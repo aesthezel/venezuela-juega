@@ -6,13 +6,41 @@
 import { type Infer as __Infer } from "spacetimedb";
 
 // Import all reducer arg schemas
+import AddBlogEditorReducer from "../add_blog_editor_reducer";
+import ClaimInitialAdminReducer from "../claim_initial_admin_reducer";
+import CreateBlogCommentReducer from "../create_blog_comment_reducer";
+import CreateBlogPostReducer from "../create_blog_post_reducer";
+import DeleteBlogCommentReducer from "../delete_blog_comment_reducer";
+import DeleteBlogPostReducer from "../delete_blog_post_reducer";
+import RecordBlogViewReducer from "../record_blog_view_reducer";
+import RemoveBlogEditorReducer from "../remove_blog_editor_reducer";
+import SetUserPermissionReducer from "../set_user_permission_reducer";
+import ToggleBlogLikeReducer from "../toggle_blog_like_reducer";
+import ToggleBlogSaveReducer from "../toggle_blog_save_reducer";
 import ToggleFavoriteReducer from "../toggle_favorite_reducer";
 import ToggleLikeReducer from "../toggle_like_reducer";
+import UpdateBlogCommentReducer from "../update_blog_comment_reducer";
+import UpdateBlogPostReducer from "../update_blog_post_reducer";
 import UpdateFireflyReducer from "../update_firefly_reducer";
+import UpsertPublicProfileReducer from "../upsert_public_profile_reducer";
 import VisitGameReducer from "../visit_game_reducer";
 
+export type AddBlogEditorParams = __Infer<typeof AddBlogEditorReducer>;
+export type ClaimInitialAdminParams = __Infer<typeof ClaimInitialAdminReducer>;
+export type CreateBlogCommentParams = __Infer<typeof CreateBlogCommentReducer>;
+export type CreateBlogPostParams = __Infer<typeof CreateBlogPostReducer>;
+export type DeleteBlogCommentParams = __Infer<typeof DeleteBlogCommentReducer>;
+export type DeleteBlogPostParams = __Infer<typeof DeleteBlogPostReducer>;
+export type RecordBlogViewParams = __Infer<typeof RecordBlogViewReducer>;
+export type RemoveBlogEditorParams = __Infer<typeof RemoveBlogEditorReducer>;
+export type SetUserPermissionParams = __Infer<typeof SetUserPermissionReducer>;
+export type ToggleBlogLikeParams = __Infer<typeof ToggleBlogLikeReducer>;
+export type ToggleBlogSaveParams = __Infer<typeof ToggleBlogSaveReducer>;
 export type ToggleFavoriteParams = __Infer<typeof ToggleFavoriteReducer>;
 export type ToggleLikeParams = __Infer<typeof ToggleLikeReducer>;
+export type UpdateBlogCommentParams = __Infer<typeof UpdateBlogCommentReducer>;
+export type UpdateBlogPostParams = __Infer<typeof UpdateBlogPostReducer>;
 export type UpdateFireflyParams = __Infer<typeof UpdateFireflyReducer>;
+export type UpsertPublicProfileParams = __Infer<typeof UpsertPublicProfileReducer>;
 export type VisitGameParams = __Infer<typeof VisitGameReducer>;
 

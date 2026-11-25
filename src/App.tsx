@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'preact/hooks';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'preact/hooks';
 import { lazy, Suspense } from 'preact/compat';
 import { Router, route } from 'preact-router';
 import { Game } from '@/types';
@@ -21,6 +21,9 @@ const JamListPage = lazy(() => import('@/pages/JamListPage'));
 const JamDetailPage = lazy(() => import('@/pages/JamDetailPage'));
 const DocsListPage = lazy(() => import('@/pages/DocsListPage'));
 const DocDetailPage = lazy(() => import('@/pages/DocDetailPage'));
+const BlogListPage = lazy(() => import('@/pages/BlogListPage'));
+const BlogDetailPage = lazy(() => import('@/pages/BlogDetailPage'));
+const BlogEditorPage = lazy(() => import('@/pages/BlogEditorPage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
 import SdbDebugOverlay from '@/spacetimedb/debug/SdbDebugOverlay';
@@ -83,7 +86,10 @@ const App = () => {
         handleYearRangeChange,
     } = useCatalogFilters(games);
 
-    const handleRouteChange = (e: any) => {
+    const currentPathRef = useRef(currentPath);
+    currentPathRef.current = currentPath;
+
+    const handleRouteChange = useCallback((e: any) => {
         const url: string = e.url;
 
         // Ensure jam data is loaded if not already present
@@ -92,7 +98,7 @@ const App = () => {
         }
 
         if (typeof window !== 'undefined') {
-            const prev = currentPath;
+            const prev = currentPathRef.current;
             if (url.startsWith('/game/') || url.startsWith('/games/')) {
                 if (prev.startsWith('/jam/')) {
                     sessionStorage.setItem('game_return_to', prev);
@@ -107,13 +113,14 @@ const App = () => {
         }
         setCurrentPath(url);
         window.scrollTo(0, 0);
-    };
+    }, []);
 
-    const handleOpenModal = (game: Game) => setSelectedGame(game);
-    const handleCloseModal = () => setSelectedGame(null);
-    const navigateToCatalog = () => route('/');
+    const handleOpenModal = useCallback((game: Game) => setSelectedGame(game), []);
+    const handleCloseModal = useCallback(() => setSelectedGame(null), []);
+    const navigateToCatalog = useCallback(() => route('/'), []);
+    const handleRefreshCatalog = useCallback(() => refreshAllCatalog(true), []);
 
-    const catalogPageProps = {
+    const catalogPageProps = useMemo(() => ({
         games,
         filteredGames,
         allGenres,
@@ -134,8 +141,30 @@ const App = () => {
         onYearRangeChange: handleYearRangeChange,
         isLoading: loading,
         isRefreshing,
-        onRefresh: () => refreshAllCatalog(true),
-    };
+        onRefresh: handleRefreshCatalog,
+    }), [
+        games,
+        filteredGames,
+        allGenres,
+        allPlatforms,
+        allStores,
+        allOrigins,
+        filterState.searchTerm,
+        filterState.activeFilters,
+        filterState.yearRange,
+        handleSearchChange,
+        handleFilterChange,
+        handleClearCategory,
+        handleClearAll,
+        handleOpenModal,
+        jamGames,
+        minYear,
+        maxYear,
+        handleYearRangeChange,
+        loading,
+        isRefreshing,
+        handleRefreshCatalog,
+    ]);
 
     // Error display is now inline inside the layout — no more early returns that block Header/Footer.
 
@@ -175,6 +204,11 @@ const App = () => {
                                     <DocDetailPage path="/docs/:docSlug" />
                                     <Redirect path="/recursos" to="/docs" />
                                     <Redirect path="/docs/" to="/docs" />
+                                    <BlogListPage path="/blog" />
+                                    <Redirect path="/blog/" to="/blog" />
+                                    <BlogEditorPage path="/blog/new" />
+                                    <BlogEditorPage path="/blog/edit/:blogSlug" />
+                                    <BlogDetailPage path="/blog/:blogSlug" />
                                     <CalendarPage path="/calendar" games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />
                                     <ChartsPage path="/charts" games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />
                                     <GameDetailPage path="/game/:gameSlug" games={allGames} />

@@ -50,6 +50,14 @@ const CatalogPage = ({
         typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
     );
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+    // Defer mounting the heavy below-the-fold catalog (~1,000+ DOM nodes) by 1 animation frame
+    // so navigating back to "/" paints the Hero immediately without a synchronous 600-800ms freeze.
+    const [catalogReady, setCatalogReady] = useState(false);
+
+    useEffect(() => {
+        const raf = window.requestAnimationFrame(() => setCatalogReady(true));
+        return () => window.cancelAnimationFrame(raf);
+    }, []);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -152,6 +160,7 @@ const CatalogPage = ({
                 isLoading={isLoading}
             />
 
+            {catalogReady && (
             <PageLayout id="catalog-content" className="relative z-10">
                 <h2 className="sr-only">Catálogo de videojuegos venezolanos</h2>
 
@@ -332,6 +341,7 @@ const CatalogPage = ({
                     </section>
                 </div>
             </PageLayout>
+            )}
 
 
         </div>

@@ -10,6 +10,65 @@ import {
   type Infer as __Infer,
 } from "spacetimedb";
 
+export const BlogComment = __t.object("BlogComment", {
+  id: __t.u64(),
+  postId: __t.u64(),
+  parentCommentId: __t.u64(),
+  authorId: __t.identity(),
+  bodyMd: __t.string(),
+  referencedPostIdsJson: __t.string(),
+  isEdited: __t.bool(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type BlogComment = __Infer<typeof BlogComment>;
+
+export const BlogPost = __t.object("BlogPost", {
+  id: __t.u64(),
+  slug: __t.string(),
+  authorId: __t.identity(),
+  title: __t.string(),
+  excerpt: __t.string(),
+  coverImage: __t.string(),
+  category: __t.string(),
+  tagsJson: __t.string(),
+  status: __t.string(),
+  contentJson: __t.string(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+  publishedAt: __t.u64(),
+});
+export type BlogPost = __Infer<typeof BlogPost>;
+
+export const BlogPostActivity = __t.object("BlogPostActivity", {
+  id: __t.u64(),
+  postId: __t.u64(),
+  userId: __t.identity(),
+  hasLiked: __t.bool(),
+  isSaved: __t.bool(),
+  updatedAt: __t.u64(),
+});
+export type BlogPostActivity = __Infer<typeof BlogPostActivity>;
+
+export const BlogPostEditor = __t.object("BlogPostEditor", {
+  id: __t.u64(),
+  postId: __t.u64(),
+  editorId: __t.identity(),
+  role: __t.string(),
+  addedBy: __t.identity(),
+  addedAt: __t.u64(),
+});
+export type BlogPostEditor = __Infer<typeof BlogPostEditor>;
+
+export const BlogPostStats = __t.object("BlogPostStats", {
+  postId: __t.u64(),
+  totalLikes: __t.u64(),
+  totalSaves: __t.u64(),
+  totalComments: __t.u64(),
+  totalViews: __t.u64(),
+});
+export type BlogPostStats = __Infer<typeof BlogPostStats>;
+
 export const Firefly = __t.object("Firefly", {
   playerId: __t.identity(),
   x: __t.f32(),
@@ -46,10 +105,41 @@ export type GameVisit = __Infer<typeof GameVisit>;
 export const MyActivity = __t.object("MyActivity", {});
 export type MyActivity = __Infer<typeof MyActivity>;
 
+export const MyBlogActivity = __t.object("MyBlogActivity", {});
+export type MyBlogActivity = __Infer<typeof MyBlogActivity>;
+
+export const MyPermissions = __t.object("MyPermissions", {});
+export type MyPermissions = __Infer<typeof MyPermissions>;
+
 export const Profile = __t.object("Profile", {
   id: __t.identity(),
   xp: __t.u64(),
   level: __t.u32(),
 });
 export type Profile = __Infer<typeof Profile>;
+
+export const UserPermission = __t.object("UserPermission", {
+  id: __t.u64(),
+  userId: __t.identity(),
+  permission: __t.string(),
+  enabled: __t.bool(),
+  grantedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type UserPermission = __Infer<typeof UserPermission>;
+
+export const UserPublicProfile = __t.object("UserPublicProfile", {
+  id: __t.identity(),
+  handle: __t.string(),
+  displayName: __t.string(),
+  avatarUrl: __t.string(),
+  bio: __t.string(),
+  roleLabel: __t.string(),
+  socialsJson: __t.string(),
+  metadataJson: __t.string(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type UserPublicProfile = __Infer<typeof UserPublicProfile>;
 

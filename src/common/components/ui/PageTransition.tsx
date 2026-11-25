@@ -6,11 +6,11 @@ interface PageTransitionProps {
 }
 
 /**
- * Standard page entry animation. Implemented with CSS so it does not pull the
- * GSAP runtime into the initial bundle.
+ * Lightweight page wrapper. Avoids starting routes at `opacity: 0` for 300-400ms
+ * so header section switches feel instantaneous.
  */
 const PageTransition = ({ children, className = '' }: PageTransitionProps) => (
-    <div className={`w-full animate-fade-in-up ${className}`}>
+    <div className={`w-full ${className}`}>
         {children}
     </div>
 );

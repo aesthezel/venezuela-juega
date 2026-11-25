@@ -33,7 +33,8 @@
     "papaparse": "^5.5.3",
     "preact": "^10.22.1",
     "preact-router": "^4.1.2",
-    "spacetimedb": "^2.1.0"
+    "spacetimedb": "2.16.1",
+    "venezuela-juega": "file:"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.8.2",

@@ -66,8 +66,11 @@ importers:
         specifier: ^4.1.2
         version: 4.1.2(preact@10.29.2)
       spacetimedb:
-        specifier: ^2.1.0
-        version: 2.2.0(react@19.2.6)
+        specifier: 2.16.1
+        version: 2.16.1(react@19.2.6)
+      venezuela-juega:
+        specifier: 'file:'
+        version: file:(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(temporal-polyfill@0.3.2)
     devDependencies:
       '@preact/preset-vite':
         specifier: ^2.8.2
@@ -1697,12 +1700,14 @@ packages:
     resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
     engines: {node: '>= 12'}
 
-  spacetimedb@2.2.0:
-    resolution: {integrity: sha512-H/bCrIegtwrL5TYqRz0ljIiESWwhMRI8KShc8UQdmMXQGo/egfor8cUxK5yDf+wH2Aa4kNPr93v+wuZloqYP8Q==}
+  spacetimedb@2.16.1:
+    resolution: {integrity: sha512-+4cXAeA9MVKBUUScPwv/ZXqH+B6KQWc+CpR4jos/plx+RiJXAIq/NcAl7aixi4mMu+hyDO/7hVTvVg/ZTHamtg==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.12.1}
     peerDependencies:
       '@angular/core': '>=17.0.0'
       '@tanstack/react-query': ^5.0.0
       react: ^18.0.0 || ^19.0.0-0 || ^19.0.0
+      solid-js: ^1.6.0
       svelte: ^4.0.0 || ^5.0.0
       undici: ^6.19.2
       vue: ^3.3.0
@@ -1712,6 +1717,8 @@ packages:
       '@tanstack/react-query':
         optional: true
       react:
+        optional: true
+      solid-js:
         optional: true
       svelte:
         optional: true
@@ -1801,6 +1808,9 @@ packages:
 
   url-polyfill@1.1.14:
     resolution: {integrity: sha512-p4f3TTAG6ADVF3mwbXw7hGw+QJyw5CnNGvYh5fCuQQZIiuKUswqcznyV3pGDP9j0TSmC4UvRKm8kl1QsX1diiQ==}
+
+  'venezuela-juega@file:':
+    resolution: {directory: '', type: directory}
 
   vite-node@3.2.4:
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
@@ -3332,7 +3342,7 @@ snapshots:
 
   source-map@0.7.6: {}
 
-  spacetimedb@2.2.0(react@19.2.6):
+  spacetimedb@2.16.1(react@19.2.6):
     dependencies:
       base64-js: 1.5.1
       headers-polyfill: 4.0.3
@@ -3408,6 +3418,39 @@ snapshots:
       picocolors: 1.1.1
 
   url-polyfill@1.1.14: {}
+
+  venezuela-juega@file:(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(temporal-polyfill@0.3.2):
+    dependencies:
+      '@chenglou/pretext': 0.0.4
+      '@fortawesome/fontawesome-svg-core': 7.2.0
+      '@fortawesome/free-brands-svg-icons': 7.2.0
+      '@fortawesome/free-regular-svg-icons': 7.2.0
+      '@fortawesome/free-solid-svg-icons': 7.2.0
+      '@fortawesome/react-fontawesome': 0.2.6(@fortawesome/fontawesome-svg-core@7.2.0)(react@19.2.6)
+      '@fullcalendar/core': 6.1.20
+      '@fullcalendar/daygrid': 6.1.20(@fullcalendar/core@6.1.20)
+      '@fullcalendar/interaction': 6.1.20(@fullcalendar/core@6.1.20)
+      '@fullcalendar/preact': 7.0.0-beta.8(preact@10.29.2)(temporal-polyfill@0.3.2)
+      '@fullcalendar/react': 6.1.20(@fullcalendar/core@6.1.20)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@preact/signals': 2.11.3(preact@10.29.2)
+      '@tailwindcss/cli': 4.3.0
+      chart.js: 4.5.1
+      daisyui: 5.5.19
+      gsap: 3.15.0
+      papaparse: 5.5.3
+      preact: 10.29.2
+      preact-router: 4.1.2(preact@10.29.2)
+      spacetimedb: 2.16.1(react@19.2.6)
+    transitivePeerDependencies:
+      - '@angular/core'
+      - '@tanstack/react-query'
+      - react
+      - react-dom
+      - solid-js
+      - svelte
+      - temporal-polyfill
+      - undici
+      - vue
 
   vite-node@3.2.4(@types/node@22.19.19)(jiti@2.7.0)(lightningcss@1.32.0)(supports-color@7.2.0)(tsx@4.23.15):
     dependencies:

@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { memo } from 'preact/compat';
 import { useRef, useEffect, useMemo, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -129,4 +130,4 @@ const ActiveJamsBanner = () => {
     );
 };
 
-export default ActiveJamsBanner;
+export default memo(ActiveJamsBanner);
