@@ -10,6 +10,29 @@ import {
   type Infer as __Infer,
 } from "spacetimedb";
 
+export const AdminAuditFeed = __t.object("AdminAuditFeed", {});
+export type AdminAuditFeed = __Infer<typeof AdminAuditFeed>;
+
+export const AdminAuditLog = __t.object("AdminAuditLog", {
+  id: __t.u64(),
+  scope: __t.string(),
+  actorId: __t.identity(),
+  action: __t.string(),
+  target: __t.string(),
+  detailsJson: __t.string(),
+  createdAt: __t.u64(),
+});
+export type AdminAuditLog = __Infer<typeof AdminAuditLog>;
+
+export const AdminUserPermissions = __t.object("AdminUserPermissions", {});
+export type AdminUserPermissions = __Infer<typeof AdminUserPermissions>;
+
+export const AdminUserRoles = __t.object("AdminUserRoles", {});
+export type AdminUserRoles = __Infer<typeof AdminUserRoles>;
+
+export const AdminUsers = __t.object("AdminUsers", {});
+export type AdminUsers = __Infer<typeof AdminUsers>;
+
 export const BlogComment = __t.object("BlogComment", {
   id: __t.u64(),
   postId: __t.u64(),
@@ -102,6 +125,16 @@ export const GameVisit = __t.object("GameVisit", {
 });
 export type GameVisit = __Infer<typeof GameVisit>;
 
+export const GuestMigrationClaim = __t.object("GuestMigrationClaim", {
+  guestId: __t.identity(),
+  claimSecret: __t.string(),
+  createdAt: __t.u64(),
+});
+export type GuestMigrationClaim = __Infer<typeof GuestMigrationClaim>;
+
+export const MyAccount = __t.object("MyAccount", {});
+export type MyAccount = __Infer<typeof MyAccount>;
+
 export const MyActivity = __t.object("MyActivity", {});
 export type MyActivity = __Infer<typeof MyActivity>;
 
@@ -111,12 +144,48 @@ export type MyBlogActivity = __Infer<typeof MyBlogActivity>;
 export const MyPermissions = __t.object("MyPermissions", {});
 export type MyPermissions = __Infer<typeof MyPermissions>;
 
+export const MyRoles = __t.object("MyRoles", {});
+export type MyRoles = __Infer<typeof MyRoles>;
+
 export const Profile = __t.object("Profile", {
   id: __t.identity(),
   xp: __t.u64(),
   level: __t.u32(),
 });
 export type Profile = __Infer<typeof Profile>;
+
+export const RbacRole = __t.object("RbacRole", {
+  slug: __t.string(),
+  label: __t.string(),
+  description: __t.string(),
+  permissionsJson: __t.string(),
+  isSystem: __t.bool(),
+  updatedAt: __t.u64(),
+});
+export type RbacRole = __Infer<typeof RbacRole>;
+
+export const SiteConfig = __t.object("SiteConfig", {
+  key: __t.string(),
+  category: __t.string(),
+  valueJson: __t.string(),
+  description: __t.string(),
+  updatedBy: __t.identity(),
+  updatedAt: __t.u64(),
+});
+export type SiteConfig = __Infer<typeof SiteConfig>;
+
+export const UserAccount = __t.object("UserAccount", {
+  id: __t.identity(),
+  issuer: __t.string(),
+  subject: __t.string(),
+  email: __t.string(),
+  name: __t.string(),
+  picture: __t.string(),
+  rolesJson: __t.string(),
+  isAuthenticated: __t.bool(),
+  lastLoginAt: __t.u64(),
+});
+export type UserAccount = __Infer<typeof UserAccount>;
 
 export const UserPermission = __t.object("UserPermission", {
   id: __t.u64(),
@@ -142,4 +211,14 @@ export const UserPublicProfile = __t.object("UserPublicProfile", {
   updatedAt: __t.u64(),
 });
 export type UserPublicProfile = __Infer<typeof UserPublicProfile>;
+
+export const UserRole = __t.object("UserRole", {
+  id: __t.u64(),
+  scope: __t.string(),
+  userId: __t.identity(),
+  roleSlug: __t.string(),
+  assignedBy: __t.identity(),
+  createdAt: __t.u64(),
+});
+export type UserRole = __Infer<typeof UserRole>;
 

@@ -106,6 +106,10 @@ export default defineConfig({
                     if (id.includes('papaparse')) {
                         return 'papaparse';
                     }
+                    // ── SpacetimeAuth OIDC client ─────────────────────────────
+                    if (id.includes('oidc-client-ts')) {
+                        return 'oidc';
+                    }
                 },
             },
         },

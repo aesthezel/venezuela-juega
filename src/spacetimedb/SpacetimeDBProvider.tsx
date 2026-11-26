@@ -1,8 +1,27 @@
 import { createContext } from 'preact';
 import { ComponentChildren } from 'preact';
 import { useContext, useEffect, useState, useMemo, useCallback, useRef } from 'preact/hooks';
+import type { User } from 'oidc-client-ts';
 import type { DbConnection } from './module_bindings';
-import { SPACETIMEDB_URI, MODULE_NAME, AUTH_TOKEN_KEY } from './config';
+import {
+    SPACETIMEDB_URI,
+    MODULE_NAME,
+    AUTH_TOKEN_KEY,
+    isSpacetimeAuthConfigured,
+} from './config';
+import {
+    AuthUserInfo,
+    clearLocalAuthSession,
+    clearPendingGuestClaim,
+    completeSpacetimeAuthCallback,
+    extractAuthUserInfo,
+    generateClaimSecret,
+    getStoredAuthUser,
+    getUserManager,
+    readPendingGuestClaim,
+    savePendingGuestClaim,
+    startSpacetimeAuthLogin,
+} from './auth';
 import { generateSlug } from '@/utils/gameUtils';
 import { trace, traceTableCounts, measureSync, countEvent } from './debug/sdbTrace';
 
@@ -14,6 +33,16 @@ interface SdbIdentity {
 
 export interface GameStats { gameSlug: string; totalHearts: number; totalVisits: number; }
 export interface MyActivity { gameSlug: string; hasLiked: boolean; isFavorite: boolean; visitCount: number; lastVisitAt?: number; }
+export interface MyPublicProfile {
+    id: string;
+    handle: string;
+    displayName: string;
+    avatarUrl: string;
+    bio: string;
+    roleLabel: string;
+    socialsJson: string;
+    metadataJson: string;
+}
 
 interface SpacetimeDBContextType {
     connection: DbConnection | null;
@@ -22,13 +51,44 @@ interface SpacetimeDBContextType {
     error: string | null;
     gameStatsMap: Record<string, GameStats>;
     myActivityMap: Record<string, MyActivity>;
+    myPublicProfile: MyPublicProfile | null;
+    isAuthenticated: boolean;
+    isAuthLoading: boolean;
+    isAuthConfigured: boolean;
+    authUser: AuthUserInfo | null;
+    myPermissions: Set<string>;
+    siteConfigMap: Record<string, string>;
+    authError: string | null;
+    login: () => Promise<void>;
+    logout: () => Promise<void>;
+    completeAuthCallback: () => Promise<string>;
 }
 
+const EMPTY_PERMISSIONS = new Set<string>();
+
 const SpacetimeDBContext = createContext<SpacetimeDBContextType>({
-    connection: null, identity: null, isConnected: false, error: null, gameStatsMap: {}, myActivityMap: {},
+    connection: null,
+    identity: null,
+    isConnected: false,
+    error: null,
+    gameStatsMap: {},
+    myActivityMap: {},
+    myPublicProfile: null,
+    isAuthenticated: false,
+    isAuthLoading: false,
+    isAuthConfigured: false,
+    authUser: null,
+    myPermissions: EMPTY_PERMISSIONS,
+    siteConfigMap: {},
+    authError: null,
+    login: async () => {},
+    logout: async () => {},
+    completeAuthCallback: async () => '/',
 });
 
 let connInst: DbConnection | null = null;
+/** Token used by the active `connInst` (`null` means anonymous/guest session). */
+let connAuthToken: string | null | undefined = undefined;
 /**
  * Generated table definitions. They are imported lazily together with the
  * SpacetimeDB SDK so the ~40 KB SDK bundle does not compete with LCP.
@@ -65,6 +125,77 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const [isConnected, setIsConnected] = useState(false);
     const [gameStatsMap, setGameStatsMap] = useState<Record<string, GameStats>>({});
     const [myActivityMap, setMyActivityMap] = useState<Record<string, MyActivity>>({});
+    const [myPublicProfile, setMyPublicProfile] = useState<MyPublicProfile | null>(null);
+    const [myPermissions, setMyPermissions] = useState<Set<string>>(EMPTY_PERMISSIONS);
+    const [siteConfigMap, setSiteConfigMap] = useState<Record<string, string>>({});
+
+    const [authUser, setAuthUser] = useState<AuthUserInfo | null>(null);
+    const [authToken, setAuthToken] = useState<string | null>(null);
+    const [isAuthLoading, setIsAuthLoading] = useState<boolean>(isSpacetimeAuthConfigured);
+    const [authError, setAuthError] = useState<string | null>(null);
+
+    const authTokenRef = useRef<string | null>(null);
+    authTokenRef.current = authToken;
+    const hasConnectedOnceRef = useRef(false);
+    const claimingGuestRef = useRef(false);
+
+    const applyOidcUser = useCallback((user: User | null) => {
+        const info = extractAuthUserInfo(user);
+        if (info && user?.id_token) {
+            setAuthUser(info);
+            setAuthToken(user.id_token);
+        } else {
+            setAuthUser(null);
+            setAuthToken(null);
+        }
+    }, []);
+
+    // Initialize OIDC session from persistent storage & listen to token lifecycle events
+    useEffect(() => {
+        if (!isSpacetimeAuthConfigured) {
+            setIsAuthLoading(false);
+            return;
+        }
+
+        let mounted = true;
+        const manager = getUserManager();
+
+        getStoredAuthUser()
+            .then((user) => {
+                if (!mounted) return;
+                applyOidcUser(user);
+            })
+            .finally(() => {
+                if (mounted) setIsAuthLoading(false);
+            });
+
+        if (!manager) return () => { mounted = false; };
+
+        const handleUserLoaded = (user: User) => {
+            if (!mounted) return;
+            applyOidcUser(user);
+            setAuthError(null);
+        };
+        const handleUserUnloaded = () => {
+            if (!mounted) return;
+            applyOidcUser(null);
+        };
+        const handleTokenExpired = () => {
+            if (!mounted) return;
+            applyOidcUser(null);
+        };
+
+        manager.events.addUserLoaded(handleUserLoaded);
+        manager.events.addUserUnloaded(handleUserUnloaded);
+        manager.events.addAccessTokenExpired(handleTokenExpired);
+
+        return () => {
+            mounted = false;
+            manager.events.removeUserLoaded(handleUserLoaded);
+            manager.events.removeUserUnloaded(handleUserUnloaded);
+            manager.events.removeAccessTokenExpired(handleTokenExpired);
+        };
+    }, [applyOidcUser]);
 
     const syncActivity = useCallback((c: DbConnection) => {
         if (!c || !c.identity) return;
@@ -130,8 +261,77 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         setGameStatsMap(result.out);
     }, []);
 
+    const syncPermissions = useCallback((c: DbConnection) => {
+        if (!c) return;
+        const next = new Set<string>();
+        const rolesBySlug = new Map<string, string[]>();
+        for (const roleRow of c.db.rbacRole.iter()) {
+            try {
+                const parsed = JSON.parse(String(roleRow.permissionsJson ?? '[]'));
+                if (Array.isArray(parsed)) {
+                    rolesBySlug.set(
+                        String(roleRow.slug),
+                        parsed.filter((v): v is string => typeof v === 'string')
+                    );
+                }
+            } catch {
+                /* ignore malformed role permissions */
+            }
+        }
+        for (const assignment of c.db.myRoles.iter()) {
+            const perms = rolesBySlug.get(String(assignment.roleSlug));
+            if (perms) {
+                for (const p of perms) next.add(p);
+            }
+        }
+        for (const r of c.db.myPermissions.iter()) {
+            const row = r as Record<string, unknown>;
+            const enabled = getBool(row, 'enabled', 'enabled');
+            const perm = getString(row, 'permission', 'permission');
+            if (!perm) continue;
+            if (enabled) next.add(perm);
+            else next.delete(perm);
+        }
+        setMyPermissions(next);
+    }, []);
+
+    const syncSiteConfig = useCallback((c: DbConnection) => {
+        if (!c) return;
+        const out: Record<string, string> = {};
+        for (const r of c.db.siteConfig.iter()) {
+            const key = String(r.key ?? '');
+            if (key) out[key] = String(r.valueJson ?? '');
+        }
+        setSiteConfigMap(out);
+    }, []);
+
+    const syncPublicProfile = useCallback((c: DbConnection) => {
+        if (!c || !c.identity) return;
+        const mid = getHex(c.identity);
+        if (!mid) return;
+        let found: MyPublicProfile | null = null;
+        for (const r of c.db.userPublicProfile.iter()) {
+            const row = r as Record<string, unknown>;
+            if (getHex(row.id) === mid) {
+                found = {
+                    id: mid,
+                    handle: getString(row, 'handle', 'handle'),
+                    displayName: getString(row, 'displayName', 'display_name'),
+                    avatarUrl: getString(row, 'avatarUrl', 'avatar_url'),
+                    bio: getString(row, 'bio', 'bio'),
+                    roleLabel: getString(row, 'roleLabel', 'role_label'),
+                    socialsJson: getString(row, 'socialsJson', 'socials_json'),
+                    metadataJson: getString(row, 'metadataJson', 'metadata_json'),
+                };
+                break;
+            }
+        }
+        setMyPublicProfile(found);
+    }, []);
+
     const statRafRef = useRef<number | null>(null);
     const activityRafRef = useRef<number | null>(null);
+    const permRafRef = useRef<number | null>(null);
     // Prevents RAF updates from firing during the initial SpacetimeDB snapshot flood.
     // Set to true only inside onApplied, once the full initial state has arrived.
     const isInitialSyncDoneRef = useRef(false);
@@ -156,11 +356,24 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         });
     }, [syncActivity]);
 
+    const onPermEvt = useCallback(() => {
+        if (!isInitialSyncDoneRef.current) return;
+        if (permRafRef.current) return;
+        permRafRef.current = requestAnimationFrame(() => {
+            permRafRef.current = null;
+            if (connInst) {
+                syncPermissions(connInst);
+                syncSiteConfig(connInst);
+                syncPublicProfile(connInst);
+            }
+        });
+    }, [syncPermissions, syncSiteConfig, syncPublicProfile]);
+
     const isSetupRef = useRef(false);
 
     const setup = useCallback((c: DbConnection) => {
-        const identity = c.identity;
-        if (!identity) {
+        const currentIdentity = c.identity;
+        if (!currentIdentity) {
             trace('subscription:skipped', { reason: 'missing-identity' });
             return;
         }
@@ -181,11 +394,39 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         c.db.my_activity.onInsert(onActivityEvt);
         c.db.my_activity.onUpdate(onActivityEvt);
         c.db.my_activity.onDelete(onActivityEvt);
+        c.db.myPermissions.onInsert(onPermEvt);
+        c.db.myPermissions.onUpdate(onPermEvt);
+        c.db.myPermissions.onDelete(onPermEvt);
+        c.db.myRoles.onInsert(onPermEvt);
+        c.db.myRoles.onUpdate(onPermEvt);
+        c.db.myRoles.onDelete(onPermEvt);
+        c.db.rbacRole.onInsert(onPermEvt);
+        c.db.rbacRole.onUpdate(onPermEvt);
+        c.db.rbacRole.onDelete(onPermEvt);
+        c.db.siteConfig.onInsert(onPermEvt);
+        c.db.siteConfig.onUpdate(onPermEvt);
+        c.db.siteConfig.onDelete(onPermEvt);
+        c.db.userPublicProfile.onInsert(onPermEvt);
+        c.db.userPublicProfile.onUpdate(onPermEvt);
+        c.db.userPublicProfile.onDelete(onPermEvt);
 
         // onApplied fires once when the full initial snapshot has been processed.
         // This is the single safe moment to do the first bulk state sync,
         // replacing the blind setTimeout(500) that could race with the snapshot arrival.
         const requestedAt = performance.now();
+        const queries = [
+            tablesRef.game_stats,
+            tablesRef.my_activity.where((row) => row.playerId.eq(currentIdentity)),
+            tablesRef.profile.where((row) => row.id.eq(currentIdentity)),
+            tablesRef.userPublicProfile.where((row) => row.id.eq(currentIdentity)),
+            tablesRef.firefly,
+            tablesRef.myPermissions,
+            tablesRef.myRoles,
+            tablesRef.rbacRole,
+            tablesRef.siteConfig,
+            ...(authTokenRef.current ? [tablesRef.myAccount] : []),
+        ];
+
         c.subscriptionBuilder()
             .onApplied(() => {
                 trace('subscription:applied', {
@@ -197,6 +438,9 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 isInitialSyncDoneRef.current = true;
                 syncStats(c);
                 syncActivity(c);
+                syncPermissions(c);
+                syncSiteConfig(c);
+                syncPublicProfile(c);
             })
             .onError((ctx) => {
                 const error = ctx.event;
@@ -204,33 +448,43 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                     error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
                 });
             })
-            // Only subscribe to the rows this client actually consumes:
-            //  - game_stats: all games (needed by the catalog)
-            //  - my_activity: only this player (favorites/likes/visits)
-            //  - profile: only this player (XP/level badge)
-            //  - firefly: presence for other visitors (small table)
-            // `profile` is keyed by identity, so this filter is index-backed.
-            // `my_activity` has no index in the generated schema; if the server
-            // rejects the filtered query, add an index on player_id server-side.
-            .subscribe([
-                tablesRef.game_stats,
-                tablesRef.my_activity.where((row) => row.playerId.eq(identity)),
-                tablesRef.profile.where((row) => row.id.eq(identity)),
-                tablesRef.firefly,
-            ]);
+            .subscribe(queries);
         trace('subscription:requested', {
             mode: 'targeted',
-            identity: identity.toHexString().slice(0, 12),
+            identity: currentIdentity.toHexString().slice(0, 12),
             queries: [
                 'game_stats',
                 'my_activity WHERE player_id = identity',
                 'profile WHERE id = identity',
                 'firefly',
+                'my_permissions',
+                ...(authTokenRef.current ? ['my_account'] : []),
             ],
         });
-    }, [onStatEvt, onActivityEvt, syncStats, syncActivity]);
+    }, [onStatEvt, onActivityEvt, onPermEvt, syncStats, syncActivity, syncPermissions, syncSiteConfig, syncPublicProfile]);
 
     useEffect(() => {
+        if (isAuthLoading) return;
+
+        // If auth state changed (login / logout) while an active connection uses a different token,
+        // tear down the previous socket cleanly before opening the new one.
+        if (connInst && connAuthToken !== authToken) {
+            try {
+                connInst.disconnect();
+            } catch {
+                /* ignore if already closed */
+            }
+            connInst = null;
+            connAuthToken = undefined;
+            isSetupRef.current = false;
+            isInitialSyncDoneRef.current = false;
+            setIdentity(null);
+            setIsConnected(false);
+            setMyActivityMap({});
+            setMyPublicProfile(null);
+            setMyPermissions(EMPTY_PERMISSIONS);
+        }
+
         trace('provider:effect', {
             hasConnection: !!connInst,
             identity,
@@ -249,6 +503,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         }
 
         let cancelled = false;
+        const targetAuthToken = authToken;
+
         const initConnection = async () => {
             if (cancelled || connInst) {
                 trace('conn:skipped', { cancelled, hasConnection: !!connInst });
@@ -271,26 +527,34 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
             if (cancelled || connInst) return;
 
+            const effectiveToken = targetAuthToken ?? (localStorage.getItem(AUTH_TOKEN_KEY) || undefined);
+
             trace('conn:builder-start', {
                 uri: SPACETIMEDB_URI,
                 module: MODULE_NAME,
-                hasToken: !!localStorage.getItem(AUTH_TOKEN_KEY),
+                hasToken: !!effectiveToken,
+                authMode: targetAuthToken ? 'spacetimeauth' : 'guest',
             });
             connectionRequestedAt = performance.now();
 
             try {
+                connAuthToken = targetAuthToken;
                 connInst = DbConnectionRuntime.builder()
                     .withUri(SPACETIMEDB_URI)
                     .withDatabaseName(MODULE_NAME)
-                    .withToken(localStorage.getItem(AUTH_TOKEN_KEY) || undefined)
+                    .withToken(effectiveToken)
                     .onConnect((c: DbConnection, id: SdbIdentity, t: string) => {
                         trace('conn:connected', {
                             identity: id.toHexString().slice(0, 12),
                             msSinceBuilder: Math.round((performance.now() - connectionRequestedAt) * 100) / 100,
                         });
+                        hasConnectedOnceRef.current = true;
                         setIdentity(id.toHexString());
                         setIsConnected(true);
-                        localStorage.setItem(AUTH_TOKEN_KEY, t);
+                        // Only persist SpacetimeDB's anonymous guest token; OIDC id_tokens live in oidc-client-ts store
+                        if (!targetAuthToken) {
+                            localStorage.setItem(AUTH_TOKEN_KEY, t);
+                        }
                         setup(c);
                     })
                     .onConnectError((_c, err) => {
@@ -299,9 +563,21 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                             msSinceBuilder: Math.round((performance.now() - connectionRequestedAt) * 100) / 100,
                         });
                         console.warn('[SpacetimeDB] Connection failed:', err);
-                        // Stale or invalid auth token: clear so subsequent attempt starts clean
-                        localStorage.removeItem(AUTH_TOKEN_KEY);
+                        connInst = null;
+                        connAuthToken = undefined;
+                        isSetupRef.current = false;
+                        isInitialSyncDoneRef.current = false;
                         setIsConnected(false);
+
+                        if (targetAuthToken) {
+                            setAuthError('Tu sesión expiró o no pudo validarse. Inicia sesión nuevamente.');
+                            clearLocalAuthSession().catch(() => {});
+                            setAuthUser(null);
+                            setAuthToken(null);
+                        } else {
+                            // Stale or invalid guest auth token: clear so subsequent attempt starts clean
+                            localStorage.removeItem(AUTH_TOKEN_KEY);
+                        }
                     })
                     .onDisconnect(() => {
                         trace('conn:disconnect', {});
@@ -318,9 +594,21 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                     error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
                 });
                 console.warn('[SpacetimeDB] Error during builder init:', err);
-                localStorage.removeItem(AUTH_TOKEN_KEY);
+                connInst = null;
+                connAuthToken = undefined;
+                if (!targetAuthToken) {
+                    localStorage.removeItem(AUTH_TOKEN_KEY);
+                }
             }
         };
+
+        // Connect immediately on login/logout transitions; defer initial guest/cold load on idle for LCP
+        if (hasConnectedOnceRef.current || targetAuthToken) {
+            initConnection();
+            return () => {
+                cancelled = true;
+            };
+        }
 
         // Defer WebSocket connection so it does not compete with initial paint / LCP
         const idleCallback = typeof window !== 'undefined' && (window as any).requestIdleCallback;
@@ -355,10 +643,123 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 clearTimeout(handle);
             }
         };
-    }, [setup, identity, isConnected]);
+    }, [setup, identity, isConnected, isAuthLoading, authToken]);
 
-    const val = useMemo(() => ({ connection: connInst, identity, isConnected, error: null, gameStatsMap, myActivityMap }), 
-        [identity, isConnected, gameStatsMap, myActivityMap]);
+    const isAuthenticated = Boolean(authUser && authToken);
+
+    // Automatically migrate pending guest progress once authenticated connection is active
+    useEffect(() => {
+        if (!isConnected || !isAuthenticated || !identity || !connInst) return;
+        const pending = readPendingGuestClaim();
+        if (!pending) return;
+
+        if (pending.guestIdentity === identity) {
+            clearPendingGuestClaim();
+            return;
+        }
+        if (claimingGuestRef.current) return;
+
+        claimingGuestRef.current = true;
+        const activeConn = connInst;
+
+        (async () => {
+            try {
+                const { Identity } = await import('spacetimedb');
+                await activeConn.reducers.claimGuestProgress({
+                    guestId: Identity.fromString(pending.guestIdentity),
+                    claimSecret: pending.claimSecret,
+                });
+                localStorage.removeItem(AUTH_TOKEN_KEY);
+            } catch (err) {
+                console.warn('[SpacetimeAuth] Could not migrate guest progress:', err);
+            } finally {
+                clearPendingGuestClaim();
+                claimingGuestRef.current = false;
+            }
+        })();
+    }, [isConnected, isAuthenticated, identity]);
+
+    const login = useCallback(async () => {
+        if (!isSpacetimeAuthConfigured) {
+            setAuthError('SpacetimeAuth aún no está configurado en el cliente (VITE_SPACETIMEAUTH_CLIENT_ID).');
+            return;
+        }
+
+        setAuthError(null);
+        const returnTo =
+            typeof window !== 'undefined'
+                ? `${window.location.pathname}${window.location.search}`
+                : '/';
+
+        if (!isAuthenticated && connInst && identity) {
+            const claimSecret = generateClaimSecret();
+            savePendingGuestClaim({
+                guestIdentity: identity,
+                claimSecret,
+                returnTo,
+            });
+            try {
+                await connInst.reducers.prepareGuestMigration({ claimSecret });
+            } catch (err) {
+                console.warn('[SpacetimeAuth] prepareGuestMigration failed, proceeding with login:', err);
+            }
+        }
+
+        await startSpacetimeAuthLogin(returnTo);
+    }, [isAuthenticated, identity]);
+
+    const logout = useCallback(async () => {
+        setAuthError(null);
+        clearPendingGuestClaim();
+        await clearLocalAuthSession();
+        setAuthUser(null);
+        setAuthToken(null);
+    }, []);
+
+    const handleCompleteAuthCallback = useCallback(async (): Promise<string> => {
+        const { user, returnTo } = await completeSpacetimeAuthCallback();
+        applyOidcUser(user);
+        setAuthError(null);
+        return returnTo;
+    }, [applyOidcUser]);
+
+    const val = useMemo(
+        () => ({
+            connection: connInst,
+            identity,
+            isConnected,
+            error: null,
+            gameStatsMap,
+            myActivityMap,
+            myPublicProfile,
+            isAuthenticated,
+            isAuthLoading,
+            isAuthConfigured: isSpacetimeAuthConfigured,
+            authUser,
+            myPermissions,
+            siteConfigMap,
+            authError,
+            login,
+            logout,
+            completeAuthCallback: handleCompleteAuthCallback,
+        }),
+        [
+            identity,
+            isConnected,
+            gameStatsMap,
+            myActivityMap,
+            myPublicProfile,
+            isAuthenticated,
+            isAuthLoading,
+            authUser,
+            myPermissions,
+            siteConfigMap,
+            authError,
+            login,
+            logout,
+            handleCompleteAuthCallback,
+        ]
+    );
 
     return <SpacetimeDBContext.Provider value={val}>{children}</SpacetimeDBContext.Provider>;
 };

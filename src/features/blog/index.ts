@@ -7,5 +7,4 @@ export { default as BlogCard } from './components/BlogCard';
 export { default as BlogContentRenderer } from './components/BlogContentRenderer';
 export { default as BlogCommentsSection } from './components/BlogCommentsSection';
 export { default as BlogBlockEditor } from './components/BlogBlockEditor';
-export { default as BlogProfileModal } from './components/BlogProfileModal';
 export { default as BlogPostLinkChip, resolveBlogPostLink } from './components/BlogPostLinkChip';

@@ -4,7 +4,8 @@ import { Router, route } from 'preact-router';
 import { Game } from '@/types';
 import { useMetadata, useCatalogFilters } from '@/hooks';
 import { FireflyProvider } from '@/common/hooks/FireflyContext';
-import { Header, Modal, LoadingSpinner, Footer, ScrollToTop, FireflyOverlay } from '@/components';
+import { Header, Modal, LoadingSpinner, Footer, ScrollToTop } from '@/components';
+import { SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
 import CatalogPage from '@/pages/CatalogPage';
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 import Redirect from '@/pages/Redirect';
@@ -24,6 +25,8 @@ const DocDetailPage = lazy(() => import('@/pages/DocDetailPage'));
 const BlogListPage = lazy(() => import('@/pages/BlogListPage'));
 const BlogDetailPage = lazy(() => import('@/pages/BlogDetailPage'));
 const BlogEditorPage = lazy(() => import('@/pages/BlogEditorPage'));
+const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage'));
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
 import SdbDebugOverlay from '@/spacetimedb/debug/SdbDebugOverlay';
@@ -174,8 +177,8 @@ const App = () => {
                 <div className="relative min-h-screen font-sans flex flex-col overflow-x-clip isolate">
                     <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
 
-                    {/* Deep Layers */}
-                    <FireflyOverlay />
+                    {/* Deep Layers & Backoffice Runtime Config */}
+                    <SiteConfigRuntime />
 
                     {/* Main Content Layers */}
                     <div className="relative flex flex-col min-h-screen">
@@ -218,6 +221,8 @@ const App = () => {
                                     <AddGamePage path="/add-game/" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
                                     <AboutPage path="/about" onNavigateToCatalog={navigateToCatalog} />
                                     <AboutPage path="/credits" onNavigateToCatalog={navigateToCatalog} />
+                                    <ProfilePage path="/profile" games={allGames} />
+                                    <AuthCallbackPage path="/auth/callback" />
                                     <NotFoundPage default games={games} onGameClick={handleOpenModal} />
                                 </Router>
                             </Suspense>

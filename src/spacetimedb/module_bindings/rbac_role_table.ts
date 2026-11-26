@@ -10,4 +10,11 @@ import {
   type Infer as __Infer,
 } from "spacetimedb";
 
-export default {};
+export default __t.row({
+  slug: __t.string().primaryKey(),
+  label: __t.string(),
+  description: __t.string(),
+  permissionsJson: __t.string().name("permissions_json"),
+  isSystem: __t.bool().name("is_system"),
+  updatedAt: __t.u64().name("updated_at"),
+});

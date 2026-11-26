@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { useCallback, useMemo, useState } from 'preact/hooks';
+import { useCallback, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faPlus,
@@ -11,6 +11,22 @@ import {
     faFloppyDisk,
     faUserPlus,
     faUserMinus,
+    faBold,
+    faItalic,
+    faCode,
+    faLink,
+    faImage,
+    faNewspaper,
+    faCopy,
+    faTableColumns,
+    faParagraph,
+    faHeading,
+    faQuoteLeft,
+    faListUl,
+    faCircleInfo,
+    faFilm,
+    faChevronDown,
+    faSliders,
 } from '@fortawesome/free-solid-svg-icons';
 import { BLOG_CATEGORIES } from '../categories';
 import {
@@ -26,7 +42,31 @@ import {
     slugifyBlogTitle,
 } from '../types';
 import type { UpsertPostInput } from '../hooks/useBlogFeed';
+import {
+    applyInlineImageInsert,
+    applyInlineWrap,
+    applyLinkInsert,
+    applyPostRefInsert,
+    detectMarkdownShortcut,
+    restoreSelection,
+} from '../utils/markdownEditing';
+import type {
+    InlineImageOptions,
+    MarkdownInlineAction,
+    TextSelectionRange,
+} from '../utils/markdownEditing';
 import BlogContentRenderer from './BlogContentRenderer';
+import MarkdownInsertModal from './MarkdownInsertModal';
+import type { InsertModalMode } from './MarkdownInsertModal';
+
+type EditorViewMode = 'edit' | 'split' | 'preview';
+
+interface PendingInsertModal {
+    mode: InsertModalMode;
+    blockId: string;
+    range: TextSelectionRange;
+    selectedText: string;
+}
 
 interface BlogBlockEditorProps {
     initialPost?: BlogPostView | null;
@@ -68,6 +108,97 @@ function createEmptyBlock(type: BlogParagraphBlock['type']): BlogParagraphBlock 
     }
 }
 
+function isMarkdownCapableBlock(block: BlogParagraphBlock | undefined): boolean {
+    if (!block) return false;
+    return (
+        block.type === 'paragraph' ||
+        block.type === 'heading' ||
+        block.type === 'quote' ||
+        block.type === 'callout' ||
+        block.type === 'list' ||
+        block.type === 'image'
+    );
+}
+
+function getBlockMarkdownText(block: BlogParagraphBlock): string {
+    switch (block.type) {
+        case 'paragraph':
+        case 'heading':
+        case 'quote':
+        case 'callout':
+            return block.md;
+        case 'list':
+            return block.items.join('\n');
+        case 'image':
+            return block.caption ?? '';
+        default:
+            return '';
+    }
+}
+
+function withBlockMarkdownText(block: BlogParagraphBlock, nextText: string): BlogParagraphBlock {
+    switch (block.type) {
+        case 'paragraph':
+        case 'heading':
+        case 'quote':
+        case 'callout':
+            return { ...block, md: nextText };
+        case 'list':
+            return { ...block, items: nextText.split('\n') };
+        case 'image':
+            return { ...block, caption: nextText };
+        default:
+            return block;
+    }
+}
+
+function autoResizeTextarea(el: HTMLTextAreaElement | null): void {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(el.scrollHeight, 84)}px`;
+}
+
+const BLOCK_TYPE_ITEMS: Array<{
+    type: BlogParagraphBlock['type'];
+    label: string;
+    icon: typeof faParagraph;
+}> = [
+    { type: 'paragraph', label: 'Párrafo', icon: faParagraph },
+    { type: 'heading', label: 'Título', icon: faHeading },
+    { type: 'quote', label: 'Cita', icon: faQuoteLeft },
+    { type: 'list', label: 'Lista', icon: faListUl },
+    { type: 'callout', label: 'Callout', icon: faCircleInfo },
+    { type: 'code', label: 'Código', icon: faCode },
+    { type: 'image', label: 'Imagen', icon: faImage },
+    { type: 'embed', label: 'Embed', icon: faFilm },
+];
+
+const BLOCK_TYPE_LABELS: Record<BlogParagraphBlock['type'], string> = {
+    paragraph: 'Párrafo',
+    heading: 'Título',
+    quote: 'Cita',
+    list: 'Lista',
+    callout: 'Callout',
+    code: 'Código',
+    image: 'Imagen',
+    embed: 'Embed',
+};
+
+const FORMAT_BUTTONS: Array<{
+    action: Exclude<MarkdownInlineAction, 'insert-paragraph-below'>;
+    label: string;
+    shortLabel: string;
+    shortcut: string;
+    icon: typeof faBold;
+}> = [
+    { action: 'bold', label: 'Negrita', shortLabel: 'Negrita', shortcut: 'Ctrl+B', icon: faBold },
+    { action: 'italic', label: 'Cursiva', shortLabel: 'Cursiva', shortcut: 'Ctrl+I', icon: faItalic },
+    { action: 'code', label: 'Código inline', shortLabel: 'Código', shortcut: 'Ctrl+E', icon: faCode },
+    { action: 'url', label: 'Enlace URL', shortLabel: 'URL', shortcut: 'Ctrl+K', icon: faLink },
+    { action: 'image', label: 'Imagen inline', shortLabel: 'ImgUrl', shortcut: 'Ctrl+Shift+I', icon: faImage },
+    { action: 'post', label: 'Enlazar post', shortLabel: 'Post', shortcut: 'Ctrl+Shift+P', icon: faNewspaper },
+];
+
 const BlogBlockEditor = ({
     initialPost,
     editors = [],
@@ -80,6 +211,15 @@ const BlogBlockEditor = ({
     onRemoveEditor,
     onCancel,
 }: BlogBlockEditorProps) => {
+    const formPrefix = useId();
+    const initialBlocks = useMemo<BlogParagraphBlock[]>(
+        () =>
+            initialPost?.content.blocks.length
+                ? initialPost.content.blocks
+                : [{ id: makeBlockId('p'), type: 'paragraph', md: '' }],
+        [initialPost]
+    );
+
     const [title, setTitle] = useState(initialPost?.title ?? '');
     const [slug, setSlug] = useState(initialPost?.slug ?? '');
     const [slugTouched, setSlugTouched] = useState(Boolean(initialPost?.slug));
@@ -88,13 +228,13 @@ const BlogBlockEditor = ({
     const [category, setCategory] = useState(initialPost?.category ?? 'noticias');
     const [tagsInput, setTagsInput] = useState((initialPost?.tags ?? []).join(', '));
     const [status, setStatus] = useState<BlogStatus>(initialPost?.status ?? 'draft');
-    const [blocks, setBlocks] = useState<BlogParagraphBlock[]>(
-        initialPost?.content.blocks.length
-            ? initialPost.content.blocks
-            : [{ id: makeBlockId('p'), type: 'paragraph', md: '' }]
-    );
+    const [blocks, setBlocks] = useState<BlogParagraphBlock[]>(initialBlocks);
 
-    const [previewMode, setPreviewMode] = useState(false);
+    const [viewMode, setViewMode] = useState<EditorViewMode>('edit');
+    const [metadataOpen, setMetadataOpen] = useState<boolean>(!initialPost);
+    const [activeBlockId, setActiveBlockId] = useState<string | null>(initialBlocks[0]?.id ?? null);
+    const [insertModal, setInsertModal] = useState<PendingInsertModal | null>(null);
+    const [statusAnnouncement, setStatusAnnouncement] = useState('');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -102,10 +242,31 @@ const BlogBlockEditor = ({
     const [newEditorRole, setNewEditorRole] = useState<BlogEditorRole>('editor');
     const [editorMsg, setEditorMsg] = useState<string | null>(null);
 
+    const fieldRefs = useRef<Record<string, HTMLTextAreaElement | HTMLInputElement | null>>({});
+
+    const announce = useCallback((message: string) => {
+        setStatusAnnouncement('');
+        requestAnimationFrame(() => setStatusAnnouncement(message));
+    }, []);
+
     const previewDoc = useMemo<BlogContentDocument>(
         () => ({ version: 1, blocks }),
         [blocks]
     );
+
+    const allPosts = useMemo<BlogPostView[]>(() => {
+        const list = Object.values(postsById);
+        list.sort((a, b) => (b.publishedAt || b.createdAt) - (a.publishedAt || a.createdAt));
+        return list;
+    }, [postsById]);
+
+    const activeBlockIndex = useMemo(() => {
+        if (!activeBlockId) return -1;
+        return blocks.findIndex((b) => b.id === activeBlockId);
+    }, [blocks, activeBlockId]);
+
+    const activeBlock = activeBlockIndex >= 0 ? blocks[activeBlockIndex] : undefined;
+    const activeBlockSupportsMarkdown = isMarkdownCapableBlock(activeBlock);
 
     const handleTitleChange = (val: string) => {
         setTitle(val);
@@ -118,24 +279,180 @@ const BlogBlockEditor = ({
         setBlocks((prev) => prev.map((b, i) => (i === index ? updater(b) : b)));
     }, []);
 
-    const moveBlock = useCallback((index: number, dir: -1 | 1) => {
-        setBlocks((prev) => {
-            const target = index + dir;
-            if (target < 0 || target >= prev.length) return prev;
-            const next = [...prev];
-            const [item] = next.splice(index, 1);
-            next.splice(target, 0, item);
-            return next;
-        });
+    const updateBlockById = useCallback((id: string, updater: (prev: BlogParagraphBlock) => BlogParagraphBlock) => {
+        setBlocks((prev) => prev.map((b) => (b.id === id ? updater(b) : b)));
     }, []);
 
-    const removeBlock = useCallback((index: number) => {
-        setBlocks((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
-    }, []);
+    const moveBlock = useCallback(
+        (index: number, dir: -1 | 1) => {
+            setBlocks((prev) => {
+                const target = index + dir;
+                if (target < 0 || target >= prev.length) return prev;
+                const next = [...prev];
+                const [item] = next.splice(index, 1);
+                next.splice(target, 0, item);
+                return next;
+            });
+            announce(dir === -1 ? `Bloque movido a la posición ${index}` : `Bloque movido a la posición ${index + 2}`);
+        },
+        [announce]
+    );
 
-    const addBlock = useCallback((type: BlogParagraphBlock['type']) => {
-        setBlocks((prev) => [...prev, createEmptyBlock(type)]);
-    }, []);
+    const duplicateBlock = useCallback(
+        (index: number) => {
+            setBlocks((prev) => {
+                const source = prev[index];
+                if (!source) return prev;
+                const copy: BlogParagraphBlock =
+                    source.type === 'list'
+                        ? { ...source, id: makeBlockId(source.type), items: [...source.items] }
+                        : { ...source, id: makeBlockId(source.type) };
+                const next = [...prev];
+                next.splice(index + 1, 0, copy);
+                setActiveBlockId(copy.id);
+                return next;
+            });
+            announce(`Bloque ${index + 1} duplicado`);
+        },
+        [announce]
+    );
+
+    const removeBlock = useCallback(
+        (index: number) => {
+            setBlocks((prev) => {
+                if (prev.length <= 1) return prev;
+                const removed = prev[index];
+                const next = prev.filter((_, i) => i !== index);
+                if (removed && removed.id === activeBlockId) {
+                    const fallback = next[Math.max(0, index - 1)] ?? next[0];
+                    setActiveBlockId(fallback?.id ?? null);
+                }
+                return next;
+            });
+            announce(`Bloque ${index + 1} eliminado`);
+        },
+        [activeBlockId, announce]
+    );
+
+    const insertBlockAt = useCallback(
+        (type: BlogParagraphBlock['type'], afterIndex?: number) => {
+            const created = createEmptyBlock(type);
+            setBlocks((prev) => {
+                if (afterIndex === undefined || afterIndex < 0 || afterIndex >= prev.length) {
+                    return [...prev, created];
+                }
+                const next = [...prev];
+                next.splice(afterIndex + 1, 0, created);
+                return next;
+            });
+            setActiveBlockId(created.id);
+            announce(`Bloque ${BLOCK_TYPE_LABELS[type]} insertado`);
+            requestAnimationFrame(() => {
+                fieldRefs.current[created.id]?.focus();
+            });
+        },
+        [announce]
+    );
+
+    const runFormatAction = useCallback(
+        (action: MarkdownInlineAction, explicitBlockId?: string) => {
+            const targetId = explicitBlockId ?? activeBlockId;
+            if (!targetId) return;
+
+            const idx = blocks.findIndex((b) => b.id === targetId);
+            const block = idx >= 0 ? blocks[idx] : undefined;
+            if (!block) return;
+
+            if (action === 'insert-paragraph-below') {
+                insertBlockAt('paragraph', idx);
+                return;
+            }
+
+            if (!isMarkdownCapableBlock(block)) return;
+
+            const el = fieldRefs.current[targetId] ?? null;
+            const currentText = getBlockMarkdownText(block);
+            const start = el?.selectionStart ?? currentText.length;
+            const end = el?.selectionEnd ?? currentText.length;
+            const range: TextSelectionRange = { start, end };
+
+            if (action === 'bold' || action === 'italic' || action === 'code') {
+                const delimiter = action === 'bold' ? '**' : action === 'italic' ? '*' : '`';
+                const placeholder = action === 'bold' ? 'negrita' : action === 'italic' ? 'cursiva' : 'código';
+                const res = applyInlineWrap(currentText, range, delimiter, placeholder);
+                updateBlockById(targetId, (prev) => withBlockMarkdownText(prev, res.value));
+                restoreSelection(el, res.selectionStart, res.selectionEnd);
+                return;
+            }
+
+            const selectedText = currentText.slice(start, end);
+            setInsertModal({
+                mode: action,
+                blockId: targetId,
+                range,
+                selectedText,
+            });
+        },
+        [activeBlockId, blocks, insertBlockAt, updateBlockById]
+    );
+
+    const handleFieldKeyDown = useCallback(
+        (e: KeyboardEvent, blockId: string) => {
+            const action = detectMarkdownShortcut(e);
+            if (!action) return;
+            e.preventDefault();
+            runFormatAction(action, blockId);
+        },
+        [runFormatAction]
+    );
+
+    const handleInsertUrlConfirm = useCallback(
+        (url: string, label: string) => {
+            if (!insertModal) return;
+            const { blockId, range } = insertModal;
+            const block = blocks.find((b) => b.id === blockId);
+            if (block && isMarkdownCapableBlock(block)) {
+                const res = applyLinkInsert(getBlockMarkdownText(block), range, url, label);
+                updateBlockById(blockId, (prev) => withBlockMarkdownText(prev, res.value));
+                restoreSelection(fieldRefs.current[blockId] ?? null, res.selectionStart, res.selectionEnd);
+                announce('Enlace insertado');
+            }
+            setInsertModal(null);
+        },
+        [announce, blocks, insertModal, updateBlockById]
+    );
+
+    const handleInsertImageConfirm = useCallback(
+        (options: InlineImageOptions) => {
+            if (!insertModal) return;
+            const { blockId, range } = insertModal;
+            const block = blocks.find((b) => b.id === blockId);
+            if (block && isMarkdownCapableBlock(block)) {
+                const res = applyInlineImageInsert(getBlockMarkdownText(block), range, options);
+                updateBlockById(blockId, (prev) => withBlockMarkdownText(prev, res.value));
+                restoreSelection(fieldRefs.current[blockId] ?? null, res.selectionStart, res.selectionEnd);
+                announce('Imagen inline insertada');
+            }
+            setInsertModal(null);
+        },
+        [announce, blocks, insertModal, updateBlockById]
+    );
+
+    const handleInsertPostConfirm = useCallback(
+        (refKey: string, label?: string) => {
+            if (!insertModal) return;
+            const { blockId, range } = insertModal;
+            const block = blocks.find((b) => b.id === blockId);
+            if (block && isMarkdownCapableBlock(block)) {
+                const res = applyPostRefInsert(getBlockMarkdownText(block), range, refKey, label);
+                updateBlockById(blockId, (prev) => withBlockMarkdownText(prev, res.value));
+                restoreSelection(fieldRefs.current[blockId] ?? null, res.selectionStart, res.selectionEnd);
+                announce('Referencia a artículo insertada');
+            }
+            setInsertModal(null);
+        },
+        [announce, blocks, insertModal, updateBlockById]
+    );
 
     const handleSave = async (e: Event) => {
         e.preventDefault();
@@ -178,156 +495,268 @@ const BlogBlockEditor = ({
         }
     };
 
+    const registerFieldRef = (blockId: string) => (el: HTMLTextAreaElement | HTMLInputElement | null) => {
+        fieldRefs.current[blockId] = el;
+        if (el && el.tagName === 'TEXTAREA') {
+            autoResizeTextarea(el as HTMLTextAreaElement);
+        }
+    };
+
     return (
-        <form onSubmit={handleSave} className="space-y-8">
-            {/* Barra superior de acciones */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-700 bg-base-200/60 p-4">
-                <div className="flex items-center gap-2">
+        <form onSubmit={handleSave} className="space-y-6">
+            {/* Región aria-live para feedback no intrusivo a lectores de pantalla */}
+            <div role="status" aria-live="polite" className="sr-only">
+                {statusAnnouncement}
+            </div>
+
+            {/* Barra superior sticky con controles accesibles y jerarquía clara */}
+            <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-700 bg-base-200/85 backdrop-blur-xl p-3.5 shadow-xl">
+                <div
+                    role="group"
+                    aria-label="Modo de visualización del editor"
+                    className="inline-flex items-center gap-1 rounded-xl border border-surface-700 bg-base-300/60 p-1"
+                >
                     <button
                         type="button"
-                        onClick={() => setPreviewMode(false)}
-                        className={`btn btn-sm rounded-xl gap-2 ${!previewMode ? 'btn-primary' : 'btn-ghost'}`}
+                        aria-pressed={viewMode === 'edit'}
+                        onClick={() => setViewMode('edit')}
+                        className={`inline-flex items-center gap-2 min-h-9 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            viewMode === 'edit'
+                                ? 'bg-accent-teal text-surface-950 shadow-sm'
+                                : 'text-base-content/75 hover:text-white'
+                        }`}
                     >
-                        <FontAwesomeIcon icon={faPen} className="text-xs" />
-                        Editor
+                        <FontAwesomeIcon icon={faPen} className="text-[11px]" aria-hidden="true" />
+                        <span>Editor</span>
                     </button>
                     <button
                         type="button"
-                        onClick={() => setPreviewMode(true)}
-                        className={`btn btn-sm rounded-xl gap-2 ${previewMode ? 'btn-primary' : 'btn-ghost'}`}
+                        aria-pressed={viewMode === 'split'}
+                        onClick={() => setViewMode('split')}
+                        className={`hidden xl:inline-flex items-center gap-2 min-h-9 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            viewMode === 'split'
+                                ? 'bg-accent-teal text-surface-950 shadow-sm'
+                                : 'text-base-content/75 hover:text-white'
+                        }`}
                     >
-                        <FontAwesomeIcon icon={faEye} className="text-xs" />
-                        Vista previa
+                        <FontAwesomeIcon icon={faTableColumns} className="text-[11px]" aria-hidden="true" />
+                        <span>Dividido</span>
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed={viewMode === 'preview'}
+                        onClick={() => setViewMode('preview')}
+                        className={`inline-flex items-center gap-2 min-h-9 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                            viewMode === 'preview'
+                                ? 'bg-accent-teal text-surface-950 shadow-sm'
+                                : 'text-base-content/75 hover:text-white'
+                        }`}
+                    >
+                        <FontAwesomeIcon icon={faEye} className="text-[11px]" aria-hidden="true" />
+                        <span>Vista previa</span>
                     </button>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <label htmlFor={`${formPrefix}-status`} className="sr-only">
+                        Estado del artículo
+                    </label>
                     <select
+                        id={`${formPrefix}-status`}
                         value={status}
                         onChange={(e) => setStatus((e.target as HTMLSelectElement).value as BlogStatus)}
-                        className="select select-bordered select-sm bg-base-300/70 rounded-xl font-bold"
-                        aria-label="Estado del artículo"
+                        className="select select-bordered min-h-10 h-10 bg-base-300/70 border-surface-700 rounded-xl text-xs font-bold"
                     >
                         <option value="draft">Borrador (draft)</option>
                         <option value="published">Publicado (published)</option>
                         <option value="archived">Archivado (archived)</option>
                     </select>
 
-                    <button type="button" onClick={onCancel} className="btn btn-ghost btn-sm rounded-xl">
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="inline-flex items-center justify-center min-h-10 px-4 rounded-xl border border-surface-700 bg-base-300/50 text-xs font-bold text-base-content/80 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                    >
                         Cancelar
                     </button>
                     <button
                         type="submit"
                         disabled={saving || !title.trim()}
-                        className="btn btn-primary btn-sm rounded-xl font-bold gap-2"
+                        className="inline-flex items-center justify-center gap-2 min-h-10 px-5 rounded-xl bg-accent-teal text-surface-950 text-xs font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed shadow-md transition-all cursor-pointer"
                     >
-                        <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" />
-                        {saving ? 'Guardando...' : initialPost ? 'Guardar cambios' : 'Crear artículo'}
+                        <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" aria-hidden="true" />
+                        <span>{saving ? 'Guardando...' : initialPost ? 'Guardar cambios' : 'Crear artículo'}</span>
                     </button>
                 </div>
             </div>
 
             {error && (
-                <div className="alert alert-error rounded-2xl text-sm">
+                <div role="alert" className="alert alert-error rounded-2xl text-sm">
                     <span>{error}</span>
                 </div>
             )}
 
-            {/* Metadatos del artículo */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-3xl border border-surface-700 bg-base-200/40 p-5">
-                <label className="form-control md:col-span-2">
-                    <span className="label-text text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1">
-                        Título *
-                    </span>
-                    <input
-                        type="text"
-                        required
-                        value={title}
-                        onInput={(e) => handleTitleChange((e.target as HTMLInputElement).value)}
-                        placeholder="Ej: Cómo creamos nuestro primer juego indie en Venezuela"
-                        className="input input-bordered bg-base-300/60 text-white font-bold"
-                    />
-                </label>
-
-                <label className="form-control">
-                    <span className="label-text text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1">
-                        Slug (URL) *
-                    </span>
-                    <input
-                        type="text"
-                        required
-                        value={slug}
-                        onInput={(e) => {
-                            setSlugTouched(true);
-                            setSlug((e.target as HTMLInputElement).value);
-                        }}
-                        placeholder="mi-primer-articulo"
-                        className="input input-bordered bg-base-300/60 font-mono text-sm"
-                    />
-                </label>
-
-                <label className="form-control">
-                    <span className="label-text text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1">
-                        Categoría
-                    </span>
-                    <select
-                        value={category}
-                        onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
-                        className="select select-bordered bg-base-300/60"
+            {/* Metadatos del artículo (colapsable al editar para priorizar el lienzo de escritura) */}
+            <section className="rounded-3xl border border-surface-700 bg-base-200/50 backdrop-blur-sm overflow-hidden">
+                <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-surface-700/60">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <span
+                            className="w-8 h-8 rounded-xl bg-accent-indigo/15 border border-accent-indigo/35 text-accent-indigo flex items-center justify-center flex-shrink-0"
+                            aria-hidden="true"
+                        >
+                            <FontAwesomeIcon icon={faSliders} className="text-xs" />
+                        </span>
+                        <div className="min-w-0">
+                            <h2 className="text-sm font-black text-white">Metadatos del artículo</h2>
+                            {!metadataOpen && (
+                                <p className="text-xs text-base-content/60 truncate">
+                                    {title || 'Sin título'} · /{slug || 'sin-slug'} · {category}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        aria-expanded={metadataOpen}
+                        aria-controls={`${formPrefix}-metadata-panel`}
+                        onClick={() => setMetadataOpen((v) => !v)}
+                        className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-xl border border-surface-700 bg-base-300/50 text-xs font-bold text-base-content/80 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
                     >
-                        {BLOG_CATEGORIES.map((c) => (
-                            <option key={c.value} value={c.value}>
-                                {c.icon} {c.label}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                        <span>{metadataOpen ? 'Ocultar metadatos' : 'Editar metadatos'}</span>
+                        <FontAwesomeIcon
+                            icon={faChevronDown}
+                            className={`text-[10px] transition-transform ${metadataOpen ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
 
-                <label className="form-control md:col-span-2">
-                    <span className="label-text text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1">
-                        Extracto / Resumen
-                    </span>
-                    <textarea
-                        rows={2}
-                        value={excerpt}
-                        onInput={(e) => setExcerpt((e.target as HTMLTextAreaElement).value)}
-                        placeholder="Breve resumen que aparecerá en las tarjetas del blog..."
-                        className="textarea textarea-bordered bg-base-300/60 text-sm"
-                    />
-                </label>
+                {metadataOpen && (
+                    <div
+                        id={`${formPrefix}-metadata-panel`}
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-5"
+                    >
+                        <div className="md:col-span-2 lg:col-span-2 space-y-1.5">
+                            <label
+                                htmlFor={`${formPrefix}-title`}
+                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
+                            >
+                                Título *
+                            </label>
+                            <input
+                                id={`${formPrefix}-title`}
+                                type="text"
+                                required
+                                value={title}
+                                onInput={(e) => handleTitleChange((e.target as HTMLInputElement).value)}
+                                placeholder="Ej: Cómo creamos nuestro primer juego indie en Venezuela"
+                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 text-white font-bold"
+                            />
+                        </div>
 
-                <label className="form-control">
-                    <span className="label-text text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1">
-                        URL de portada
-                    </span>
-                    <input
-                        type="url"
-                        value={coverImage}
-                        onInput={(e) => setCoverImage((e.target as HTMLInputElement).value)}
-                        placeholder="https://..."
-                        className="input input-bordered bg-base-300/60 text-sm"
-                    />
-                </label>
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor={`${formPrefix}-slug`}
+                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
+                            >
+                                Slug (URL) *
+                            </label>
+                            <input
+                                id={`${formPrefix}-slug`}
+                                type="text"
+                                required
+                                value={slug}
+                                onInput={(e) => {
+                                    setSlugTouched(true);
+                                    setSlug((e.target as HTMLInputElement).value);
+                                }}
+                                placeholder="mi-primer-articulo"
+                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 font-mono text-sm"
+                            />
+                        </div>
 
-                <label className="form-control">
-                    <span className="label-text text-xs font-bold uppercase tracking-wider text-base-content/60 mb-1">
-                        Tags (separados por coma)
-                    </span>
-                    <input
-                        type="text"
-                        value={tagsInput}
-                        onInput={(e) => setTagsInput((e.target as HTMLInputElement).value)}
-                        placeholder="indie, godot, gamejam"
-                        className="input input-bordered bg-base-300/60 text-sm"
-                    />
-                </label>
-            </div>
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor={`${formPrefix}-category`}
+                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
+                            >
+                                Categoría
+                            </label>
+                            <select
+                                id={`${formPrefix}-category`}
+                                value={category}
+                                onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
+                                className="select select-bordered w-full min-h-10 bg-base-300/60 border-surface-700"
+                            >
+                                {BLOG_CATEGORIES.map((c) => (
+                                    <option key={c.value} value={c.value}>
+                                        {c.icon} {c.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="md:col-span-2 lg:col-span-2 space-y-1.5">
+                            <label
+                                htmlFor={`${formPrefix}-excerpt`}
+                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
+                            >
+                                Extracto / Resumen
+                            </label>
+                            <textarea
+                                id={`${formPrefix}-excerpt`}
+                                rows={2}
+                                value={excerpt}
+                                onInput={(e) => setExcerpt((e.target as HTMLTextAreaElement).value)}
+                                placeholder="Breve resumen que aparecerá en las tarjetas del blog..."
+                                className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-sm"
+                            />
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor={`${formPrefix}-cover`}
+                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
+                            >
+                                URL de portada
+                            </label>
+                            <input
+                                id={`${formPrefix}-cover`}
+                                type="url"
+                                value={coverImage}
+                                onInput={(e) => setCoverImage((e.target as HTMLInputElement).value)}
+                                placeholder="https://..."
+                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 text-sm"
+                            />
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor={`${formPrefix}-tags`}
+                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
+                            >
+                                Tags (separados por coma)
+                            </label>
+                            <input
+                                id={`${formPrefix}-tags`}
+                                type="text"
+                                value={tagsInput}
+                                onInput={(e) => setTagsInput((e.target as HTMLInputElement).value)}
+                                placeholder="indie, godot, gamejam"
+                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 text-sm"
+                            />
+                        </div>
+                    </div>
+                )}
+            </section>
 
             {/* Cuerpo por bloques/párrafos o Vista previa */}
-            {previewMode ? (
-                <div className="rounded-3xl border border-surface-700 bg-base-200/40 p-6 sm:p-10 space-y-6">
-                    <h1 className="text-3xl sm:text-4xl font-black text-white">{title || 'Sin título'}</h1>
-                    {excerpt && <p className="text-base-content/65 text-lg">{excerpt}</p>}
+            {viewMode === 'preview' ? (
+                <div className="rounded-3xl border border-surface-700 bg-base-200/45 p-6 sm:p-10 lg:p-12 space-y-6">
+                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white text-balance">
+                        {title || 'Sin título'}
+                    </h1>
+                    {excerpt && <p className="text-base-content/70 text-lg text-pretty max-w-4xl">{excerpt}</p>}
                     <BlogContentRenderer
                         document={previewDoc}
                         postsById={postsById}
@@ -335,337 +764,680 @@ const BlogBlockEditor = ({
                     />
                 </div>
             ) : (
-                <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-lg font-black text-white">
-                            Bloques de contenido ({blocks.length})
-                        </h2>
-                        <div className="flex flex-wrap gap-1.5">
-                            {(
-                                [
-                                    ['paragraph', 'Párrafo'],
-                                    ['heading', 'Título'],
-                                    ['quote', 'Cita'],
-                                    ['list', 'Lista'],
-                                    ['callout', 'Callout'],
-                                    ['code', 'Código'],
-                                    ['image', 'Imagen'],
-                                    ['embed', 'Embed'],
-                                ] as Array<[BlogParagraphBlock['type'], string]>
-                            ).map(([type, label]) => (
+                <div
+                    className={`grid gap-6 items-start ${
+                        viewMode === 'split'
+                            ? 'grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[232px_minmax(0,1.05fr)_minmax(0,0.95fr)]'
+                            : 'grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)]'
+                    }`}
+                >
+                    {/* Panel flotante izquierdo (sticky en desktop) */}
+                    <aside
+                        aria-label="Herramientas de formato e inserción de bloques"
+                        className="hidden lg:flex flex-col gap-5 sticky top-20 rounded-2xl border border-surface-700 bg-base-200/80 backdrop-blur-md p-4 shadow-xl"
+                    >
+                        <div className="space-y-1 border-b border-surface-700/60 pb-3">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-base-content/50">
+                                Formato de selección
+                            </span>
+                            <div className="text-xs font-bold text-accent-teal truncate">
+                                {activeBlock
+                                    ? `Bloque #${activeBlockIndex + 1} · ${BLOCK_TYPE_LABELS[activeBlock.type]}`
+                                    : 'Selecciona un bloque'}
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                            {FORMAT_BUTTONS.map((btn) => (
                                 <button
-                                    key={type}
+                                    key={btn.action}
                                     type="button"
-                                    onClick={() => addBlock(type)}
-                                    className="btn btn-xs btn-outline border-surface-700 rounded-lg gap-1"
+                                    aria-disabled={!activeBlockSupportsMarkdown}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                        if (!activeBlockSupportsMarkdown) return;
+                                        runFormatAction(btn.action);
+                                    }}
+                                    title={`${btn.label} (${btn.shortcut})`}
+                                    className={`inline-flex items-center gap-2 min-h-9 px-2.5 rounded-xl border text-xs font-bold transition-all ${
+                                        activeBlockSupportsMarkdown
+                                            ? 'border-surface-700 bg-base-300/60 text-base-content/85 hover:bg-accent-teal/15 hover:border-accent-teal/50 hover:text-white cursor-pointer'
+                                            : 'border-surface-700/50 bg-base-300/25 text-base-content/35 cursor-not-allowed'
+                                    }`}
                                 >
-                                    <FontAwesomeIcon icon={faPlus} className="text-[9px]" />
-                                    {label}
+                                    <FontAwesomeIcon
+                                        icon={btn.icon}
+                                        className={`text-xs ${activeBlockSupportsMarkdown ? 'text-accent-teal' : 'opacity-40'}`}
+                                        aria-hidden="true"
+                                    />
+                                    <span className="truncate">{btn.shortLabel}</span>
                                 </button>
                             ))}
                         </div>
+
+                        {!activeBlockSupportsMarkdown && activeBlock && (
+                            <p className="text-[11px] leading-snug text-base-content/55">
+                                El bloque <span className="font-bold">{BLOCK_TYPE_LABELS[activeBlock.type]}</span> no usa Markdown inline.
+                            </p>
+                        )}
+
+                        <div className="border-t border-surface-700/60 pt-4 space-y-2.5">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-base-content/50">
+                                Insertar debajo
+                            </span>
+                            <div className="grid grid-cols-2 gap-2">
+                                {BLOCK_TYPE_ITEMS.map((item) => (
+                                    <button
+                                        key={item.type}
+                                        type="button"
+                                        onClick={() =>
+                                            insertBlockAt(
+                                                item.type,
+                                                activeBlockIndex >= 0 ? activeBlockIndex : blocks.length - 1
+                                            )
+                                        }
+                                        className="inline-flex items-center gap-2 min-h-9 px-2.5 rounded-xl border border-surface-700/80 bg-base-300/35 text-xs font-semibold text-base-content/80 hover:border-accent-teal/50 hover:bg-base-300/80 hover:text-white transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon icon={item.icon} className="text-[11px] text-base-content/60" aria-hidden="true" />
+                                        <span className="truncate">{item.label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="border-t border-surface-700/60 pt-3 text-[11px] text-base-content/50 space-y-1">
+                            <div><kbd className="kbd kbd-xs">Ctrl+B</kbd> Negrita · <kbd className="kbd kbd-xs">Ctrl+I</kbd> Cursiva</div>
+                            <div><kbd className="kbd kbd-xs">Ctrl+K</kbd> URL · <kbd className="kbd kbd-xs">Ctrl+Enter</kbd> Nuevo</div>
+                        </div>
+                    </aside>
+
+                    {/* Columna principal amplia de bloques */}
+                    <div className="space-y-4 min-w-0">
+                        {/* Barra móvil / tablet compacta */}
+                        <div className="lg:hidden sticky top-20 z-10 rounded-2xl border border-surface-700 bg-base-200/90 backdrop-blur-xl p-2.5 flex flex-wrap items-center gap-1.5 shadow-lg">
+                            <span className="text-[11px] font-black uppercase tracking-wider text-accent-teal px-1.5">
+                                {activeBlock ? `#${activeBlockIndex + 1}` : 'Formato'}
+                            </span>
+                            {FORMAT_BUTTONS.map((btn) => (
+                                <button
+                                    key={btn.action}
+                                    type="button"
+                                    aria-disabled={!activeBlockSupportsMarkdown}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                        if (!activeBlockSupportsMarkdown) return;
+                                        runFormatAction(btn.action);
+                                    }}
+                                    className="inline-flex items-center gap-1.5 min-h-9 px-2.5 rounded-xl border border-surface-700 bg-base-300/70 text-xs font-bold text-base-content/85 cursor-pointer"
+                                >
+                                    <FontAwesomeIcon icon={btn.icon} className="text-[11px] text-accent-teal" aria-hidden="true" />
+                                    <span>{btn.shortLabel}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-lg font-black text-white">
+                                Contenido del artículo <span className="text-base-content/45 font-bold text-sm">({blocks.length} bloques)</span>
+                            </h2>
+                            <div className="flex flex-wrap gap-1.5 lg:hidden">
+                                {BLOCK_TYPE_ITEMS.map(({ type, label }) => (
+                                    <button
+                                        key={type}
+                                        type="button"
+                                        onClick={() => insertBlockAt(type)}
+                                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-surface-700 bg-base-200/70 text-xs font-bold text-base-content/80 hover:text-white cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon icon={faPlus} className="text-[10px]" aria-hidden="true" />
+                                        <span>{label}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            {blocks.map((block, index) => {
+                                const isActive = block.id === activeBlockId;
+                                const supportsMd = isMarkdownCapableBlock(block);
+                                const fieldId = `${formPrefix}-block-${block.id}`;
+
+                                return (
+                                    <div key={block.id} className="space-y-2">
+                                        <div
+                                            onClick={() => setActiveBlockId(block.id)}
+                                            className={`group rounded-2xl border p-4 sm:p-5 space-y-3.5 transition-all ${
+                                                isActive
+                                                    ? 'border-accent-teal/65 bg-base-200/75 ring-1 ring-accent-teal/20 shadow-lg'
+                                                    : 'border-surface-700 bg-base-200/45 hover:border-surface-500'
+                                            }`}
+                                        >
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-[11px] font-black uppercase tracking-widest text-accent-teal">
+                                                        #{index + 1} · {BLOCK_TYPE_LABELS[block.type]}
+                                                    </span>
+                                                    {block.type === 'image' && (
+                                                        <span className="text-[11px] text-base-content/50">
+                                                            (formato aplica al pie de foto)
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    {/* Mini-barra contextual inline por bloque */}
+                                                    {supportsMd && (
+                                                        <div
+                                                            role="group"
+                                                            aria-label={`Formato para bloque ${index + 1}`}
+                                                            className={`flex items-center gap-1 mr-1 pr-2 border-r border-surface-700/80 transition-opacity ${
+                                                                isActive ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
+                                                            }`}
+                                                        >
+                                                            {FORMAT_BUTTONS.map((btn) => (
+                                                                <button
+                                                                    key={btn.action}
+                                                                    type="button"
+                                                                    onMouseDown={(e) => e.preventDefault()}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setActiveBlockId(block.id);
+                                                                        runFormatAction(btn.action, block.id);
+                                                                    }}
+                                                                    className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-transparent hover:border-accent-teal/40 hover:bg-accent-teal/15 text-base-content/75 hover:text-accent-teal transition-colors cursor-pointer"
+                                                                    title={`${btn.label} (${btn.shortcut})`}
+                                                                    aria-label={`${btn.label} en bloque ${index + 1}`}
+                                                                >
+                                                                    <FontAwesomeIcon icon={btn.icon} className="text-xs" aria-hidden="true" />
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    )}
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            duplicateBlock(index);
+                                                        }}
+                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-surface-700/60 bg-base-300/40 text-base-content/75 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                                                        title="Duplicar bloque"
+                                                        aria-label={`Duplicar bloque ${index + 1}`}
+                                                    >
+                                                        <FontAwesomeIcon icon={faCopy} className="text-xs" aria-hidden="true" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            moveBlock(index, -1);
+                                                        }}
+                                                        disabled={index === 0}
+                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-surface-700/60 bg-base-300/40 text-base-content/75 hover:text-white hover:border-surface-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                                        title="Subir bloque"
+                                                        aria-label={`Subir bloque ${index + 1}`}
+                                                    >
+                                                        <FontAwesomeIcon icon={faArrowUp} className="text-xs" aria-hidden="true" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            moveBlock(index, 1);
+                                                        }}
+                                                        disabled={index === blocks.length - 1}
+                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-surface-700/60 bg-base-300/40 text-base-content/75 hover:text-white hover:border-surface-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                                        title="Bajar bloque"
+                                                        aria-label={`Bajar bloque ${index + 1}`}
+                                                    >
+                                                        <FontAwesomeIcon icon={faArrowDown} className="text-xs" aria-hidden="true" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            removeBlock(index);
+                                                        }}
+                                                        disabled={blocks.length <= 1}
+                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                                        title="Eliminar bloque"
+                                                        aria-label={`Eliminar bloque ${index + 1}`}
+                                                    >
+                                                        <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {block.type === 'paragraph' && (
+                                                <div>
+                                                    <label htmlFor={fieldId} className="sr-only">
+                                                        Contenido del bloque {index + 1}: Párrafo
+                                                    </label>
+                                                    <textarea
+                                                        id={fieldId}
+                                                        ref={registerFieldRef(block.id)}
+                                                        rows={3}
+                                                        value={block.md}
+                                                        onFocus={() => setActiveBlockId(block.id)}
+                                                        onKeyDown={(e) => handleFieldKeyDown(e, block.id)}
+                                                        onInput={(e) => {
+                                                            const target = e.target as HTMLTextAreaElement;
+                                                            autoResizeTextarea(target);
+                                                            updateBlock(index, () => ({
+                                                                ...block,
+                                                                md: target.value,
+                                                            }));
+                                                        }}
+                                                        placeholder="Escribe en Markdown (**negrita**, *cursiva*, `código`, [enlace](url), [[post:slug]])..."
+                                                        className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-base leading-relaxed resize-y"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {block.type === 'heading' && (
+                                                <div className="flex flex-col sm:flex-row gap-2.5">
+                                                    <label htmlFor={`${fieldId}-level`} className="sr-only">
+                                                        Nivel de encabezado del bloque {index + 1}
+                                                    </label>
+                                                    <select
+                                                        id={`${fieldId}-level`}
+                                                        value={block.level}
+                                                        onChange={(e) =>
+                                                            updateBlock(index, () => ({
+                                                                ...block,
+                                                                level: Number((e.target as HTMLSelectElement).value) as 2 | 3 | 4,
+                                                            }))
+                                                        }
+                                                        className="select select-bordered min-h-10 h-10 bg-base-300/60 border-surface-700 font-bold"
+                                                    >
+                                                        <option value={2}>H2 · Sección</option>
+                                                        <option value={3}>H3 · Subsección</option>
+                                                        <option value={4}>H4 · Detalle</option>
+                                                    </select>
+                                                    <label htmlFor={fieldId} className="sr-only">
+                                                        Texto del título del bloque {index + 1}
+                                                    </label>
+                                                    <input
+                                                        id={fieldId}
+                                                        ref={registerFieldRef(block.id)}
+                                                        type="text"
+                                                        value={block.md}
+                                                        onFocus={() => setActiveBlockId(block.id)}
+                                                        onKeyDown={(e) => handleFieldKeyDown(e, block.id)}
+                                                        onInput={(e) =>
+                                                            updateBlock(index, () => ({
+                                                                ...block,
+                                                                md: (e.target as HTMLInputElement).value,
+                                                            }))
+                                                        }
+                                                        placeholder="Texto del subtítulo..."
+                                                        className="input input-bordered min-h-10 flex-1 bg-base-300/60 border-surface-700 font-bold text-base text-white"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {block.type === 'quote' && (
+                                                <div>
+                                                    <label htmlFor={fieldId} className="sr-only">
+                                                        Texto de la cita del bloque {index + 1}
+                                                    </label>
+                                                    <textarea
+                                                        id={fieldId}
+                                                        ref={registerFieldRef(block.id)}
+                                                        rows={2}
+                                                        value={block.md}
+                                                        onFocus={() => setActiveBlockId(block.id)}
+                                                        onKeyDown={(e) => handleFieldKeyDown(e, block.id)}
+                                                        onInput={(e) => {
+                                                            const target = e.target as HTMLTextAreaElement;
+                                                            autoResizeTextarea(target);
+                                                            updateBlock(index, () => ({
+                                                                ...block,
+                                                                md: target.value,
+                                                            }));
+                                                        }}
+                                                        placeholder="Texto de la cita..."
+                                                        className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-base italic resize-y"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {block.type === 'list' && (
+                                                <div className="space-y-2.5">
+                                                    <label className="inline-flex items-center gap-2.5 min-h-9 text-xs font-semibold text-base-content/75 cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="checkbox checkbox-sm"
+                                                            checked={Boolean(block.ordered)}
+                                                            onChange={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    ordered: (e.target as HTMLInputElement).checked,
+                                                                }))
+                                                            }
+                                                        />
+                                                        Lista numerada
+                                                    </label>
+                                                    <label htmlFor={fieldId} className="sr-only">
+                                                        Elementos de la lista del bloque {index + 1}
+                                                    </label>
+                                                    <textarea
+                                                        id={fieldId}
+                                                        ref={registerFieldRef(block.id)}
+                                                        rows={3}
+                                                        value={block.items.join('\n')}
+                                                        onFocus={() => setActiveBlockId(block.id)}
+                                                        onKeyDown={(e) => handleFieldKeyDown(e, block.id)}
+                                                        onInput={(e) => {
+                                                            const target = e.target as HTMLTextAreaElement;
+                                                            autoResizeTextarea(target);
+                                                            updateBlock(index, () => ({
+                                                                ...block,
+                                                                items: target.value.split('\n'),
+                                                            }));
+                                                        }}
+                                                        placeholder="Un elemento por línea (soporta Markdown inline)..."
+                                                        className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-sm leading-relaxed resize-y"
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {block.type === 'code' && (
+                                                <div className="space-y-2.5">
+                                                    <div>
+                                                        <label htmlFor={`${fieldId}-lang`} className="sr-only">
+                                                            Lenguaje de código del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={`${fieldId}-lang`}
+                                                            type="text"
+                                                            value={block.lang ?? ''}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    lang: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="Lenguaje (ej: ts, gdscript, csharp)"
+                                                            className="input input-bordered min-h-9 h-9 bg-base-300/60 border-surface-700 font-mono text-xs"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor={fieldId} className="sr-only">
+                                                            Código fuente del bloque {index + 1}
+                                                        </label>
+                                                        <textarea
+                                                            id={fieldId}
+                                                            ref={registerFieldRef(block.id)}
+                                                            rows={4}
+                                                            value={block.code}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) => {
+                                                                const target = e.target as HTMLTextAreaElement;
+                                                                autoResizeTextarea(target);
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    code: target.value,
+                                                                }));
+                                                            }}
+                                                            placeholder="Código fuente..."
+                                                            className="textarea textarea-bordered w-full bg-surface-950/75 border-surface-700 font-mono text-sm resize-y"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {block.type === 'callout' && (
+                                                <div className="space-y-2.5">
+                                                    <div className="flex flex-col sm:flex-row gap-2.5">
+                                                        <label htmlFor={`${fieldId}-kind`} className="sr-only">
+                                                            Tipo de callout del bloque {index + 1}
+                                                        </label>
+                                                        <select
+                                                            id={`${fieldId}-kind`}
+                                                            value={block.kind}
+                                                            onChange={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    kind: (e.target as HTMLSelectElement).value as BlogCalloutKind,
+                                                                }))
+                                                            }
+                                                            className="select select-bordered min-h-10 h-10 bg-base-300/60 border-surface-700"
+                                                        >
+                                                            <option value="info">Info</option>
+                                                            <option value="note">Nota</option>
+                                                            <option value="tip">Tip</option>
+                                                            <option value="warning">Aviso</option>
+                                                            <option value="danger">Peligro</option>
+                                                            <option value="success">Éxito</option>
+                                                        </select>
+                                                        <label htmlFor={`${fieldId}-title`} className="sr-only">
+                                                            Título del callout del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={`${fieldId}-title`}
+                                                            type="text"
+                                                            value={block.title ?? ''}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    title: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="Título del callout..."
+                                                            className="input input-bordered min-h-10 flex-1 bg-base-300/60 border-surface-700"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor={fieldId} className="sr-only">
+                                                            Contenido del callout del bloque {index + 1}
+                                                        </label>
+                                                        <textarea
+                                                            id={fieldId}
+                                                            ref={registerFieldRef(block.id)}
+                                                            rows={2}
+                                                            value={block.md}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onKeyDown={(e) => handleFieldKeyDown(e, block.id)}
+                                                            onInput={(e) => {
+                                                                const target = e.target as HTMLTextAreaElement;
+                                                                autoResizeTextarea(target);
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    md: target.value,
+                                                                }));
+                                                            }}
+                                                            placeholder="Contenido en Markdown..."
+                                                            className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-sm resize-y"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {block.type === 'image' && (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                    <div>
+                                                        <label htmlFor={`${fieldId}-url`} className="sr-only">
+                                                            URL de imagen del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={`${fieldId}-url`}
+                                                            type="url"
+                                                            value={block.url}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    url: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="URL de imagen..."
+                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor={`${fieldId}-alt`} className="sr-only">
+                                                            Texto alternativo de la imagen del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={`${fieldId}-alt`}
+                                                            type="text"
+                                                            value={block.alt}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    alt: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="Texto alternativo (alt)..."
+                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                        />
+                                                    </div>
+                                                    <div className="sm:col-span-2">
+                                                        <label htmlFor={fieldId} className="sr-only">
+                                                            Pie de foto del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={fieldId}
+                                                            ref={registerFieldRef(block.id)}
+                                                            type="text"
+                                                            value={block.caption ?? ''}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onKeyDown={(e) => handleFieldKeyDown(e, block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    caption: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="Pie de foto opcional (soporta Markdown inline)..."
+                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {block.type === 'embed' && (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                    <div>
+                                                        <label htmlFor={fieldId} className="sr-only">
+                                                            URL embebida del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={fieldId}
+                                                            ref={registerFieldRef(block.id)}
+                                                            type="url"
+                                                            value={block.url}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    url: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="URL embebida (YouTube, itch.io, etc.)..."
+                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor={`${fieldId}-embed-title`} className="sr-only">
+                                                            Título accesible del embed del bloque {index + 1}
+                                                        </label>
+                                                        <input
+                                                            id={`${fieldId}-embed-title`}
+                                                            type="text"
+                                                            value={block.title ?? ''}
+                                                            onFocus={() => setActiveBlockId(block.id)}
+                                                            onInput={(e) =>
+                                                                updateBlock(index, () => ({
+                                                                    ...block,
+                                                                    title: (e.target as HTMLInputElement).value,
+                                                                }))
+                                                            }
+                                                            placeholder="Título accesible..."
+                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Separador accesible para insertar un párrafo debajo */}
+                                        <div className="flex items-center justify-center">
+                                            <button
+                                                type="button"
+                                                onClick={() => insertBlockAt('paragraph', index)}
+                                                className="inline-flex items-center gap-1.5 min-h-7 px-3 rounded-full border border-transparent hover:border-accent-teal/35 text-[11px] font-bold text-base-content/45 hover:text-accent-teal hover:bg-accent-teal/10 transition-colors cursor-pointer"
+                                                aria-label={`Insertar nuevo párrafo después del bloque ${index + 1}`}
+                                            >
+                                                <FontAwesomeIcon icon={faPlus} className="text-[9px]" aria-hidden="true" />
+                                                <span>Añadir párrafo</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {blocks.map((block, index) => (
-                        <div
-                            key={block.id}
-                            className="rounded-2xl border border-surface-700 bg-base-200/40 p-4 space-y-3"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-black uppercase tracking-widest text-accent-teal">
-                                    #{index + 1} · {block.type}
-                                </span>
-                                <div className="flex items-center gap-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => moveBlock(index, -1)}
-                                        disabled={index === 0}
-                                        className="btn btn-ghost btn-xs"
-                                        title="Subir bloque"
-                                    >
-                                        <FontAwesomeIcon icon={faArrowUp} className="text-[10px]" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => moveBlock(index, 1)}
-                                        disabled={index === blocks.length - 1}
-                                        className="btn btn-ghost btn-xs"
-                                        title="Bajar bloque"
-                                    >
-                                        <FontAwesomeIcon icon={faArrowDown} className="text-[10px]" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => removeBlock(index)}
-                                        disabled={blocks.length <= 1}
-                                        className="btn btn-ghost btn-xs text-rose-400"
-                                        title="Eliminar bloque"
-                                    >
-                                        <FontAwesomeIcon icon={faTrash} className="text-[10px]" />
-                                    </button>
-                                </div>
+                    {/* Panel derecho de vista previa en vivo (solo en modo Dividido en xl+) */}
+                    {viewMode === 'split' && (
+                        <div className="hidden xl:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar rounded-3xl border border-surface-700 bg-base-200/50 p-6 space-y-5">
+                            <div className="text-[10px] font-black uppercase tracking-widest text-accent-teal">
+                                Vista previa en vivo
                             </div>
-
-                            {block.type === 'paragraph' && (
-                                <textarea
-                                    rows={3}
-                                    value={block.md}
-                                    onInput={(e) =>
-                                        updateBlock(index, () => ({
-                                            ...block,
-                                            md: (e.target as HTMLTextAreaElement).value,
-                                        }))
-                                    }
-                                    placeholder="Párrafo en Markdown (**negrita**, *cursiva*, `código`, [[post:ID|Artículo]])..."
-                                    className="textarea textarea-bordered w-full bg-base-300/60 text-sm"
-                                />
-                            )}
-
-                            {block.type === 'heading' && (
-                                <div className="flex gap-2">
-                                    <select
-                                        value={block.level}
-                                        onChange={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                level: Number((e.target as HTMLSelectElement).value) as 2 | 3 | 4,
-                                            }))
-                                        }
-                                        className="select select-bordered select-sm bg-base-300/60"
-                                    >
-                                        <option value={2}>H2</option>
-                                        <option value={3}>H3</option>
-                                        <option value={4}>H4</option>
-                                    </select>
-                                    <input
-                                        type="text"
-                                        value={block.md}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                md: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="Texto del subtítulo..."
-                                        className="input input-bordered input-sm flex-1 bg-base-300/60 font-bold"
-                                    />
-                                </div>
-                            )}
-
-                            {block.type === 'quote' && (
-                                <textarea
-                                    rows={2}
-                                    value={block.md}
-                                    onInput={(e) =>
-                                        updateBlock(index, () => ({
-                                            ...block,
-                                            md: (e.target as HTMLTextAreaElement).value,
-                                        }))
-                                    }
-                                    placeholder="Texto de la cita..."
-                                    className="textarea textarea-bordered w-full bg-base-300/60 text-sm italic"
-                                />
-                            )}
-
-                            {block.type === 'list' && (
-                                <div className="space-y-2">
-                                    <label className="inline-flex items-center gap-2 text-xs text-base-content/70 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="checkbox checkbox-xs"
-                                            checked={Boolean(block.ordered)}
-                                            onChange={(e) =>
-                                                updateBlock(index, () => ({
-                                                    ...block,
-                                                    ordered: (e.target as HTMLInputElement).checked,
-                                                }))
-                                            }
-                                        />
-                                        Lista numerada
-                                    </label>
-                                    <textarea
-                                        rows={3}
-                                        value={block.items.join('\n')}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                items: (e.target as HTMLTextAreaElement).value.split('\n'),
-                                            }))
-                                        }
-                                        placeholder="Un elemento por línea (soporta Markdown inline)..."
-                                        className="textarea textarea-bordered w-full bg-base-300/60 text-sm"
-                                    />
-                                </div>
-                            )}
-
-                            {block.type === 'code' && (
-                                <div className="space-y-2">
-                                    <input
-                                        type="text"
-                                        value={block.lang ?? ''}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                lang: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="Lenguaje (ej: ts, gdscript, csharp)"
-                                        className="input input-bordered input-xs bg-base-300/60 font-mono"
-                                    />
-                                    <textarea
-                                        rows={4}
-                                        value={block.code}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                code: (e.target as HTMLTextAreaElement).value,
-                                            }))
-                                        }
-                                        placeholder="Código fuente..."
-                                        className="textarea textarea-bordered w-full bg-surface-950/70 font-mono text-xs"
-                                    />
-                                </div>
-                            )}
-
-                            {block.type === 'callout' && (
-                                <div className="space-y-2">
-                                    <div className="flex gap-2">
-                                        <select
-                                            value={block.kind}
-                                            onChange={(e) =>
-                                                updateBlock(index, () => ({
-                                                    ...block,
-                                                    kind: (e.target as HTMLSelectElement).value as BlogCalloutKind,
-                                                }))
-                                            }
-                                            className="select select-bordered select-sm bg-base-300/60"
-                                        >
-                                            <option value="info">Info</option>
-                                            <option value="note">Nota</option>
-                                            <option value="tip">Tip</option>
-                                            <option value="warning">Aviso</option>
-                                            <option value="danger">Peligro</option>
-                                            <option value="success">Éxito</option>
-                                        </select>
-                                        <input
-                                            type="text"
-                                            value={block.title ?? ''}
-                                            onInput={(e) =>
-                                                updateBlock(index, () => ({
-                                                    ...block,
-                                                    title: (e.target as HTMLInputElement).value,
-                                                }))
-                                            }
-                                            placeholder="Título del callout..."
-                                            className="input input-bordered input-sm flex-1 bg-base-300/60"
-                                        />
-                                    </div>
-                                    <textarea
-                                        rows={2}
-                                        value={block.md}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                md: (e.target as HTMLTextAreaElement).value,
-                                            }))
-                                        }
-                                        placeholder="Contenido en Markdown..."
-                                        className="textarea textarea-bordered w-full bg-base-300/60 text-sm"
-                                    />
-                                </div>
-                            )}
-
-                            {block.type === 'image' && (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <input
-                                        type="url"
-                                        value={block.url}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                url: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="URL de imagen..."
-                                        className="input input-bordered input-sm bg-base-300/60"
-                                    />
-                                    <input
-                                        type="text"
-                                        value={block.alt}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                alt: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="Texto alternativo (alt)..."
-                                        className="input input-bordered input-sm bg-base-300/60"
-                                    />
-                                    <input
-                                        type="text"
-                                        value={block.caption ?? ''}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                caption: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="Pie de foto opcional..."
-                                        className="input input-bordered input-sm sm:col-span-2 bg-base-300/60"
-                                    />
-                                </div>
-                            )}
-
-                            {block.type === 'embed' && (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <input
-                                        type="url"
-                                        value={block.url}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                url: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="URL embebida (YouTube, itch.io, etc.)..."
-                                        className="input input-bordered input-sm bg-base-300/60"
-                                    />
-                                    <input
-                                        type="text"
-                                        value={block.title ?? ''}
-                                        onInput={(e) =>
-                                            updateBlock(index, () => ({
-                                                ...block,
-                                                title: (e.target as HTMLInputElement).value,
-                                            }))
-                                        }
-                                        placeholder="Título accesible..."
-                                        className="input input-bordered input-sm bg-base-300/60"
-                                    />
-                                </div>
-                            )}
+                            <h1 className="text-2xl font-black text-white text-balance">{title || 'Sin título'}</h1>
+                            {excerpt && <p className="text-base-content/70 text-sm text-pretty">{excerpt}</p>}
+                            <BlogContentRenderer
+                                document={previewDoc}
+                                postsById={postsById}
+                                postsBySlug={postsBySlug}
+                            />
                         </div>
-                    ))}
+                    )}
                 </div>
+            )}
+
+            {/* Modal nativo <dialog> para insertar URL, ImgUrl o referencia a Post */}
+            {insertModal && (
+                <MarkdownInsertModal
+                    mode={insertModal.mode}
+                    initialText={insertModal.selectedText}
+                    posts={allPosts}
+                    onInsertUrl={handleInsertUrlConfirm}
+                    onInsertImage={handleInsertImageConfirm}
+                    onInsertPost={handleInsertPostConfirm}
+                    onClose={() => setInsertModal(null)}
+                />
             )}
 
             {/* Gestión de editores (solo en modo edición de artículo existente) */}
             {initialPost && canManageEditors && onAddEditor && onRemoveEditor && (
-                <section className="rounded-3xl border border-surface-700 bg-base-200/40 p-5 space-y-4">
+                <section className="rounded-3xl border border-surface-700 bg-base-200/50 p-5 sm:p-6 space-y-4">
                     <h3 className="text-base font-black text-white">Editores y Coautores del artículo</h3>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2.5">
+                        <label htmlFor={`${formPrefix}-editor-hex`} className="sr-only">
+                            Identity hex del editor
+                        </label>
                         <input
+                            id={`${formPrefix}-editor-hex`}
                             type="text"
                             value={newEditorHex}
                             onInput={(e) => setNewEditorHex((e.target as HTMLInputElement).value)}
                             placeholder="Identity hex del editor (64 caracteres)..."
-                            className="input input-bordered input-sm flex-1 min-w-[220px] bg-base-300/60 font-mono text-xs"
+                            className="input input-bordered min-h-10 flex-1 min-w-[240px] bg-base-300/60 border-surface-700 font-mono text-xs"
                         />
+                        <label htmlFor={`${formPrefix}-editor-role`} className="sr-only">
+                            Rol del editor
+                        </label>
                         <select
+                            id={`${formPrefix}-editor-role`}
                             value={newEditorRole}
                             onChange={(e) => setNewEditorRole((e.target as HTMLSelectElement).value as BlogEditorRole)}
-                            className="select select-bordered select-sm bg-base-300/60"
+                            className="select select-bordered min-h-10 h-10 bg-base-300/60 border-surface-700"
                         >
                             <option value="editor">Editor</option>
                             <option value="coauthor">Coautor</option>
@@ -674,37 +1446,43 @@ const BlogBlockEditor = ({
                             type="button"
                             onClick={handleAddEditorSubmit}
                             disabled={!newEditorHex.trim()}
-                            className="btn btn-sm btn-secondary rounded-xl gap-1.5"
+                            className="inline-flex items-center justify-center gap-2 min-h-10 px-4 rounded-xl bg-accent-indigo text-white text-xs font-bold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
                         >
-                            <FontAwesomeIcon icon={faUserPlus} className="text-xs" />
-                            Asignar
+                            <FontAwesomeIcon icon={faUserPlus} className="text-xs" aria-hidden="true" />
+                            <span>Asignar</span>
                         </button>
                     </div>
 
-                    {editorMsg && <p className="text-xs text-accent-teal">{editorMsg}</p>}
+                    {editorMsg && (
+                        <p role="status" aria-live="polite" className="text-xs font-semibold text-accent-teal">
+                            {editorMsg}
+                        </p>
+                    )}
 
                     {editors.length > 0 && (
                         <ul className="space-y-2">
                             {editors.map((ed) => {
                                 const prof = profilesById[ed.editorId];
+                                const edName = prof?.displayName || shortIdentity(ed.editorId);
                                 return (
                                     <li
                                         key={ed.id}
-                                        className="flex items-center justify-between gap-2 rounded-xl border border-surface-700 bg-base-300/40 px-3 py-2 text-xs"
+                                        className="flex items-center justify-between gap-2 rounded-xl border border-surface-700 bg-base-300/40 px-3.5 py-2.5 text-xs"
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
-                                            <span className="font-bold text-white truncate">
-                                                {prof?.displayName || shortIdentity(ed.editorId)}
+                                            <span className="font-bold text-white truncate">{edName}</span>
+                                            <span className="px-2 py-0.5 rounded-full border border-surface-600 text-[10px] font-bold uppercase tracking-wider text-base-content/70">
+                                                {ed.role}
                                             </span>
-                                            <span className="badge badge-outline badge-xs">{ed.role}</span>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => onRemoveEditor(ed.editorId)}
-                                            className="btn btn-ghost btn-xs text-rose-400"
+                                            className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition-colors cursor-pointer"
                                             title="Quitar editor"
+                                            aria-label={`Quitar a ${edName} como editor`}
                                         >
-                                            <FontAwesomeIcon icon={faUserMinus} />
+                                            <FontAwesomeIcon icon={faUserMinus} aria-hidden="true" />
                                         </button>
                                     </li>
                                 );

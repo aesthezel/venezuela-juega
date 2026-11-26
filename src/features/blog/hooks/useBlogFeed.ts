@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Identity } from 'spacetimedb';
 import { useSpacetimeDB } from '@/spacetimedb/SpacetimeDBProvider';
 import { tables } from '@/spacetimedb/module_bindings';
 import type { DbConnection, SubscriptionHandle } from '@/spacetimedb/module_bindings';
@@ -177,7 +176,7 @@ export interface UpsertProfileInput {
  * - Limpieza determinista de listeners, RAF y suscripción al desmontar.
  */
 export function useBlogFeed() {
-    const { connection, identity, isConnected } = useSpacetimeDB();
+    const { connection, identity, isConnected, myPermissions } = useSpacetimeDB();
     const [snapshot, setSnapshot] = useState<FeedSnapshot>(EMPTY_SNAPSHOT);
     const [isLoading, setIsLoading] = useState(true);
     const [subError, setSubError] = useState<string | null>(null);
@@ -308,8 +307,9 @@ export function useBlogFeed() {
     }, [snapshot.posts]);
 
     const can = useCallback(
-        (permission: string): boolean => snapshot.enabledPermissions.has(permission),
-        [snapshot.enabledPermissions]
+        (permission: string): boolean =>
+            myPermissions.has(permission) || snapshot.enabledPermissions.has(permission),
+        [myPermissions, snapshot.enabledPermissions]
     );
 
     const myProfile = useMemo(
@@ -394,24 +394,6 @@ export function useBlogFeed() {
         [connection]
     );
 
-    const claimInitialAdmin = useCallback(async () => {
-        if (!connection) throw new Error('Sin conexión con SpacetimeDB.');
-        await connection.reducers.claimInitialAdmin({});
-    }, [connection]);
-
-    const setUserPermission = useCallback(
-        async (targetIdentityHex: string, permission: string, enabled: boolean) => {
-            if (!connection) throw new Error('Sin conexión con SpacetimeDB.');
-            const targetUserId = Identity.fromString(targetIdentityHex.trim());
-            await connection.reducers.setUserPermission({
-                targetUserId,
-                permission,
-                enabled,
-            });
-        },
-        [connection]
-    );
-
     return {
         posts: snapshot.posts,
         postsById,
@@ -432,7 +414,5 @@ export function useBlogFeed() {
         updatePost,
         deletePost,
         upsertProfile,
-        claimInitialAdmin,
-        setUserPermission,
     };
 }

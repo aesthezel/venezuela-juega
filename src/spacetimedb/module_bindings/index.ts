@@ -35,14 +35,23 @@ import {
 
 // Import all reducer arg schemas
 import AddBlogEditorReducer from "./add_blog_editor_reducer";
-import ClaimInitialAdminReducer from "./claim_initial_admin_reducer";
+import AdminAdjustUserProfileReducer from "./admin_adjust_user_profile_reducer";
+import AdminUpdateBlogStatusReducer from "./admin_update_blog_status_reducer";
+import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
+import AssignUserRoleReducer from "./assign_user_role_reducer";
+import ClaimGuestProgressReducer from "./claim_guest_progress_reducer";
 import CreateBlogCommentReducer from "./create_blog_comment_reducer";
 import CreateBlogPostReducer from "./create_blog_post_reducer";
 import DeleteBlogCommentReducer from "./delete_blog_comment_reducer";
 import DeleteBlogPostReducer from "./delete_blog_post_reducer";
+import DeleteRbacRoleReducer from "./delete_rbac_role_reducer";
+import DeleteSiteConfigReducer from "./delete_site_config_reducer";
+import PrepareGuestMigrationReducer from "./prepare_guest_migration_reducer";
 import RecordBlogViewReducer from "./record_blog_view_reducer";
 import RemoveBlogEditorReducer from "./remove_blog_editor_reducer";
+import RemoveUserRoleReducer from "./remove_user_role_reducer";
 import SetUserPermissionReducer from "./set_user_permission_reducer";
+import SetUserPermissionBySubjectReducer from "./set_user_permission_by_subject_reducer";
 import ToggleBlogLikeReducer from "./toggle_blog_like_reducer";
 import ToggleBlogSaveReducer from "./toggle_blog_save_reducer";
 import ToggleFavoriteReducer from "./toggle_favorite_reducer";
@@ -51,22 +60,32 @@ import UpdateBlogCommentReducer from "./update_blog_comment_reducer";
 import UpdateBlogPostReducer from "./update_blog_post_reducer";
 import UpdateFireflyReducer from "./update_firefly_reducer";
 import UpsertPublicProfileReducer from "./upsert_public_profile_reducer";
+import UpsertRbacRoleReducer from "./upsert_rbac_role_reducer";
+import UpsertSiteConfigReducer from "./upsert_site_config_reducer";
 import VisitGameReducer from "./visit_game_reducer";
 
 // Import all procedure arg schemas
 import * as GetFirefliesNearbyProcedure from "./get_fireflies_nearby_procedure";
 
 // Import all table schema definitions
+import AdminAuditFeedRow from "./admin_audit_feed_table";
+import AdminUserPermissionsRow from "./admin_user_permissions_table";
+import AdminUserRolesRow from "./admin_user_roles_table";
+import AdminUsersRow from "./admin_users_table";
 import BlogCommentRow from "./blog_comment_table";
 import BlogPostRow from "./blog_post_table";
 import BlogPostEditorRow from "./blog_post_editor_table";
 import BlogPostStatsRow from "./blog_post_stats_table";
 import FireflyRow from "./firefly_table";
 import GameStatsRow from "./game_stats_table";
+import MyAccountRow from "./my_account_table";
 import MyActivityRow from "./my_activity_table";
 import MyBlogActivityRow from "./my_blog_activity_table";
 import MyPermissionsRow from "./my_permissions_table";
+import MyRolesRow from "./my_roles_table";
 import ProfileRow from "./profile_table";
+import RbacRoleRow from "./rbac_role_table";
+import SiteConfigRow from "./site_config_table";
 import UserPublicProfileRow from "./user_public_profile_table";
 
 /** Type-only namespace exports for generated type groups. */
@@ -181,6 +200,31 @@ const tablesSchema = __schema({
       { name: 'profile_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, ProfileRow),
+  rbacRole: __table({
+    name: 'rbac_role',
+    indexes: [
+      { accessor: 'slug', name: 'rbac_role_slug_idx_btree', algorithm: 'btree', columns: [
+        'slug',
+      ] },
+    ],
+    constraints: [
+      { name: 'rbac_role_slug_key', constraint: 'unique', columns: ['slug'] },
+    ],
+  }, RbacRoleRow),
+  siteConfig: __table({
+    name: 'site_config',
+    indexes: [
+      { accessor: 'site_config_category_idx', name: 'site_config_category_idx_btree', algorithm: 'btree', columns: [
+        'category',
+      ] },
+      { accessor: 'key', name: 'site_config_key_idx_btree', algorithm: 'btree', columns: [
+        'key',
+      ] },
+    ],
+    constraints: [
+      { name: 'site_config_key_key', constraint: 'unique', columns: ['key'] },
+    ],
+  }, SiteConfigRow),
   userPublicProfile: __table({
     name: 'user_public_profile',
     indexes: [
@@ -196,6 +240,41 @@ const tablesSchema = __schema({
       { name: 'user_public_profile_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, UserPublicProfileRow),
+  adminAuditFeed: __table({
+    name: 'admin_audit_feed',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminAuditFeedRow),
+  adminUserPermissions: __table({
+    name: 'admin_user_permissions',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminUserPermissionsRow),
+  adminUserRoles: __table({
+    name: 'admin_user_roles',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminUserRolesRow),
+  adminUsers: __table({
+    name: 'admin_users',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminUsersRow),
+  myAccount: __table({
+    name: 'my_account',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyAccountRow),
   myActivity: __table({
     name: 'my_activity',
     indexes: [
@@ -217,19 +296,35 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyPermissionsRow),
+  myRoles: __table({
+    name: 'my_roles',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyRolesRow),
 });
 
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
 const reducersSchema = __reducers(
   __reducerSchema("add_blog_editor", AddBlogEditorReducer),
-  __reducerSchema("claim_initial_admin", ClaimInitialAdminReducer),
+  __reducerSchema("admin_adjust_user_profile", AdminAdjustUserProfileReducer),
+  __reducerSchema("admin_update_blog_status", AdminUpdateBlogStatusReducer),
+  __reducerSchema("admin_update_game_stats", AdminUpdateGameStatsReducer),
+  __reducerSchema("assign_user_role", AssignUserRoleReducer),
+  __reducerSchema("claim_guest_progress", ClaimGuestProgressReducer),
   __reducerSchema("create_blog_comment", CreateBlogCommentReducer),
   __reducerSchema("create_blog_post", CreateBlogPostReducer),
   __reducerSchema("delete_blog_comment", DeleteBlogCommentReducer),
   __reducerSchema("delete_blog_post", DeleteBlogPostReducer),
+  __reducerSchema("delete_rbac_role", DeleteRbacRoleReducer),
+  __reducerSchema("delete_site_config", DeleteSiteConfigReducer),
+  __reducerSchema("prepare_guest_migration", PrepareGuestMigrationReducer),
   __reducerSchema("record_blog_view", RecordBlogViewReducer),
   __reducerSchema("remove_blog_editor", RemoveBlogEditorReducer),
+  __reducerSchema("remove_user_role", RemoveUserRoleReducer),
   __reducerSchema("set_user_permission", SetUserPermissionReducer),
+  __reducerSchema("set_user_permission_by_subject", SetUserPermissionBySubjectReducer),
   __reducerSchema("toggle_blog_like", ToggleBlogLikeReducer),
   __reducerSchema("toggle_blog_save", ToggleBlogSaveReducer),
   __reducerSchema("toggle_favorite", ToggleFavoriteReducer),
@@ -238,6 +333,8 @@ const reducersSchema = __reducers(
   __reducerSchema("update_blog_post", UpdateBlogPostReducer),
   __reducerSchema("update_firefly", UpdateFireflyReducer),
   __reducerSchema("upsert_public_profile", UpsertPublicProfileReducer),
+  __reducerSchema("upsert_rbac_role", UpsertRbacRoleReducer),
+  __reducerSchema("upsert_site_config", UpsertSiteConfigReducer),
   __reducerSchema("visit_game", VisitGameReducer),
 );
 
@@ -258,14 +355,30 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "blog_post_stats": Omit<typeof tablesSchema.schemaType.tables["blogPostStats"], "accessorName"> & { readonly accessorName: "blog_post_stats" };
     /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
     readonly "game_stats": Omit<typeof tablesSchema.schemaType.tables["gameStats"], "accessorName"> & { readonly accessorName: "game_stats" };
+    /** @deprecated Use `rbacRole` instead. This alias will be removed in the next major version. */
+    readonly "rbac_role": Omit<typeof tablesSchema.schemaType.tables["rbacRole"], "accessorName"> & { readonly accessorName: "rbac_role" };
+    /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
+    readonly "site_config": Omit<typeof tablesSchema.schemaType.tables["siteConfig"], "accessorName"> & { readonly accessorName: "site_config" };
     /** @deprecated Use `userPublicProfile` instead. This alias will be removed in the next major version. */
     readonly "user_public_profile": Omit<typeof tablesSchema.schemaType.tables["userPublicProfile"], "accessorName"> & { readonly accessorName: "user_public_profile" };
+    /** @deprecated Use `adminAuditFeed` instead. This alias will be removed in the next major version. */
+    readonly "admin_audit_feed": Omit<typeof tablesSchema.schemaType.tables["adminAuditFeed"], "accessorName"> & { readonly accessorName: "admin_audit_feed" };
+    /** @deprecated Use `adminUserPermissions` instead. This alias will be removed in the next major version. */
+    readonly "admin_user_permissions": Omit<typeof tablesSchema.schemaType.tables["adminUserPermissions"], "accessorName"> & { readonly accessorName: "admin_user_permissions" };
+    /** @deprecated Use `adminUserRoles` instead. This alias will be removed in the next major version. */
+    readonly "admin_user_roles": Omit<typeof tablesSchema.schemaType.tables["adminUserRoles"], "accessorName"> & { readonly accessorName: "admin_user_roles" };
+    /** @deprecated Use `adminUsers` instead. This alias will be removed in the next major version. */
+    readonly "admin_users": Omit<typeof tablesSchema.schemaType.tables["adminUsers"], "accessorName"> & { readonly accessorName: "admin_users" };
+    /** @deprecated Use `myAccount` instead. This alias will be removed in the next major version. */
+    readonly "my_account": Omit<typeof tablesSchema.schemaType.tables["myAccount"], "accessorName"> & { readonly accessorName: "my_account" };
     /** @deprecated Use `myActivity` instead. This alias will be removed in the next major version. */
     readonly "my_activity": Omit<typeof tablesSchema.schemaType.tables["myActivity"], "accessorName"> & { readonly accessorName: "my_activity" };
     /** @deprecated Use `myBlogActivity` instead. This alias will be removed in the next major version. */
     readonly "my_blog_activity": Omit<typeof tablesSchema.schemaType.tables["myBlogActivity"], "accessorName"> & { readonly accessorName: "my_blog_activity" };
     /** @deprecated Use `myPermissions` instead. This alias will be removed in the next major version. */
     readonly "my_permissions": Omit<typeof tablesSchema.schemaType.tables["myPermissions"], "accessorName"> & { readonly accessorName: "my_permissions" };
+    /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
+    readonly "my_roles": Omit<typeof tablesSchema.schemaType.tables["myRoles"], "accessorName"> & { readonly accessorName: "my_roles" };
   };
 };
 
@@ -289,10 +402,18 @@ const tableAccessorAliases = {
   "blog_post_editor": "blogPostEditor",
   "blog_post_stats": "blogPostStats",
   "game_stats": "gameStats",
+  "rbac_role": "rbacRole",
+  "site_config": "siteConfig",
   "user_public_profile": "userPublicProfile",
+  "admin_audit_feed": "adminAuditFeed",
+  "admin_user_permissions": "adminUserPermissions",
+  "admin_user_roles": "adminUserRoles",
+  "admin_users": "adminUsers",
+  "my_account": "myAccount",
   "my_activity": "myActivity",
   "my_blog_activity": "myBlogActivity",
   "my_permissions": "myPermissions",
+  "my_roles": "myRoles",
 } as const;
 
 function __withTableAccessorAliases<T extends object>(target: T, freeze = false): T {
@@ -325,14 +446,30 @@ export type Tables = __TablesBase & {
   readonly "blog_post_stats": __TablesBase["blogPostStats"];
   /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
   readonly "game_stats": __TablesBase["gameStats"];
+  /** @deprecated Use `rbacRole` instead. This alias will be removed in the next major version. */
+  readonly "rbac_role": __TablesBase["rbacRole"];
+  /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
+  readonly "site_config": __TablesBase["siteConfig"];
   /** @deprecated Use `userPublicProfile` instead. This alias will be removed in the next major version. */
   readonly "user_public_profile": __TablesBase["userPublicProfile"];
+  /** @deprecated Use `adminAuditFeed` instead. This alias will be removed in the next major version. */
+  readonly "admin_audit_feed": __TablesBase["adminAuditFeed"];
+  /** @deprecated Use `adminUserPermissions` instead. This alias will be removed in the next major version. */
+  readonly "admin_user_permissions": __TablesBase["adminUserPermissions"];
+  /** @deprecated Use `adminUserRoles` instead. This alias will be removed in the next major version. */
+  readonly "admin_user_roles": __TablesBase["adminUserRoles"];
+  /** @deprecated Use `adminUsers` instead. This alias will be removed in the next major version. */
+  readonly "admin_users": __TablesBase["adminUsers"];
+  /** @deprecated Use `myAccount` instead. This alias will be removed in the next major version. */
+  readonly "my_account": __TablesBase["myAccount"];
   /** @deprecated Use `myActivity` instead. This alias will be removed in the next major version. */
   readonly "my_activity": __TablesBase["myActivity"];
   /** @deprecated Use `myBlogActivity` instead. This alias will be removed in the next major version. */
   readonly "my_blog_activity": __TablesBase["myBlogActivity"];
   /** @deprecated Use `myPermissions` instead. This alias will be removed in the next major version. */
   readonly "my_permissions": __TablesBase["myPermissions"];
+  /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
+  readonly "my_roles": __TablesBase["myRoles"];
 };
 
 /** The tables available in this remote SpacetimeDB module. Each table reference doubles as a query builder. */
