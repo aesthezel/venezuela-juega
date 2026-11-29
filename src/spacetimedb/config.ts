@@ -32,6 +32,11 @@ export const SPACETIMEAUTH_REDIRECT_URI = (
     (typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : '')
 ).trim();
 
+export const SPACETIMEAUTH_SILENT_REDIRECT_URI = (
+    import.meta.env.VITE_SPACETIMEAUTH_SILENT_REDIRECT_URI ||
+    (typeof window !== 'undefined' ? `${window.location.origin}/auth/silent-callback` : '')
+).trim();
+
 export const SPACETIMEAUTH_POST_LOGOUT_REDIRECT_URI = (
     import.meta.env.VITE_SPACETIMEAUTH_POST_LOGOUT_REDIRECT_URI ||
     (typeof window !== 'undefined' ? `${window.location.origin}/` : '')

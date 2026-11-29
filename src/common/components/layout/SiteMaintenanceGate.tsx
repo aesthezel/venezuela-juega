@@ -29,7 +29,7 @@ export const SiteMaintenanceGate = ({ children, currentPath, games = [] }: SiteM
     const [localAuthError, setLocalAuthError] = useState<string | null>(null);
 
     const normalizedPath = currentPath.split(/[?#]/, 1)[0];
-    const isAuthCallback = normalizedPath === '/auth/callback';
+    const isAuthCallback = normalizedPath === '/auth/callback' || normalizedPath === '/auth/silent-callback';
     const isAdminLoginPath = normalizedPath === '/admin/login';
     const shouldShowMaintenance =
         maintenanceMode.enabled && !(canBypassFeatures && !isVisitorPreview) && !isAuthCallback;

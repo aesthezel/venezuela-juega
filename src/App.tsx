@@ -28,6 +28,7 @@ const BlogListPage = lazy(() => import('@/pages/BlogListPage'));
 const BlogDetailPage = lazy(() => import('@/pages/BlogDetailPage'));
 const BlogEditorPage = lazy(() => import('@/pages/BlogEditorPage'));
 const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage'));
+const AuthSilentCallbackPage = lazy(() => import('@/pages/AuthSilentCallbackPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
@@ -276,6 +277,7 @@ const App = () => {
                                         <AboutPage path="/credits" onNavigateToCatalog={navigateToCatalog} />
                                         <ProfilePage path="/profile" games={allGames} />
                                         <AuthCallbackPage path="/auth/callback" />
+                                        <AuthSilentCallbackPage path="/auth/silent-callback" />
                                         <NotFoundPage default games={games} onGameClick={handleOpenModal} />
                                     </Router>
                                 </Suspense>

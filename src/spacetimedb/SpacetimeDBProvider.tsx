@@ -188,6 +188,11 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             return;
         }
 
+        if (typeof window !== 'undefined' && window.location.pathname === '/auth/silent-callback') {
+            setIsAuthLoading(false);
+            return;
+        }
+
         let mounted = true;
         const manager = getUserManager();
 
@@ -213,7 +218,13 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         };
         const handleTokenExpired = () => {
             if (!mounted) return;
-            applyOidcUser(null);
+            manager.signinSilent()
+                .then((user) => {
+                    if (mounted) applyOidcUser(user);
+                })
+                .catch(() => {
+                    if (mounted) applyOidcUser(null);
+                });
         };
 
         manager.events.addUserLoaded(handleUserLoaded);

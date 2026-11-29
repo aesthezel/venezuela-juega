@@ -4,6 +4,7 @@ import {
     SPACETIMEAUTH_CLIENT_ID,
     SPACETIMEAUTH_POST_LOGOUT_REDIRECT_URI,
     SPACETIMEAUTH_REDIRECT_URI,
+    SPACETIMEAUTH_SILENT_REDIRECT_URI,
     isSpacetimeAuthConfigured,
 } from './config';
 
@@ -46,9 +47,10 @@ export function getUserManager(): UserManager | null {
             authority: SPACETIMEAUTH_AUTHORITY,
             client_id: SPACETIMEAUTH_CLIENT_ID,
             redirect_uri: SPACETIMEAUTH_REDIRECT_URI,
+            silent_redirect_uri: SPACETIMEAUTH_SILENT_REDIRECT_URI,
             post_logout_redirect_uri: SPACETIMEAUTH_POST_LOGOUT_REDIRECT_URI,
             response_type: 'code',
-            scope: 'openid profile email',
+            scope: 'openid profile email offline_access',
             automaticSilentRenew: true,
             userStore: new WebStorageStateStore({ store: window.localStorage }),
         });
@@ -60,11 +62,14 @@ export async function getStoredAuthUser(): Promise<User | null> {
     const manager = getUserManager();
     if (!manager) return null;
     try {
-        const user = await manager.getUser();
-        if (!user || user.expired || !user.id_token) {
-            return null;
+        let user = await manager.getUser();
+        if (!user) return null;
+
+        if (user.expired || !user.id_token) {
+            user = await manager.signinSilent();
         }
-        return user;
+
+        return user && !user.expired && user.id_token ? user : null;
     } catch {
         return null;
     }
