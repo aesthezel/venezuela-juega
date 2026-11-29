@@ -1,10 +1,10 @@
 import { h } from 'preact';
-import { useCallback, useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faPlus,
-    faArrowUp,
-    faArrowDown,
+    faGripVertical,
+    faLightbulb,
     faTrash,
     faEye,
     faPen,
@@ -58,6 +58,15 @@ import type {
 import BlogContentRenderer from './BlogContentRenderer';
 import MarkdownInsertModal from './MarkdownInsertModal';
 import type { InsertModalMode } from './MarkdownInsertModal';
+import {
+    BLOG_HINT_CLASS,
+    BLOG_INPUT_CLASS,
+    BLOG_INPUT_COMPACT_CLASS,
+    BLOG_LABEL_CLASS,
+    BLOG_SELECT_CLASS,
+    BLOG_SELECT_COMPACT_CLASS,
+    BLOG_TEXTAREA_CLASS,
+} from '../utils/formStyles';
 
 type EditorViewMode = 'edit' | 'split' | 'preview';
 
@@ -66,6 +75,14 @@ interface PendingInsertModal {
     blockId: string;
     range: TextSelectionRange;
     selectedText: string;
+}
+
+interface BlockDragState {
+    blockId: string;
+    fromIndex: number;
+    targetIndex: number;
+    clientX: number;
+    clientY: number;
 }
 
 interface BlogBlockEditorProps {
@@ -232,7 +249,9 @@ const BlogBlockEditor = ({
 
     const [viewMode, setViewMode] = useState<EditorViewMode>('edit');
     const [metadataOpen, setMetadataOpen] = useState<boolean>(!initialPost);
+    const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
     const [activeBlockId, setActiveBlockId] = useState<string | null>(initialBlocks[0]?.id ?? null);
+    const [dragState, setDragState] = useState<BlockDragState | null>(null);
     const [insertModal, setInsertModal] = useState<PendingInsertModal | null>(null);
     const [statusAnnouncement, setStatusAnnouncement] = useState('');
     const [saving, setSaving] = useState(false);
@@ -243,6 +262,9 @@ const BlogBlockEditor = ({
     const [editorMsg, setEditorMsg] = useState<string | null>(null);
 
     const fieldRefs = useRef<Record<string, HTMLTextAreaElement | HTMLInputElement | null>>({});
+    const blockCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const dragStateRef = useRef<BlockDragState | null>(null);
+    dragStateRef.current = dragState;
 
     const announce = useCallback((message: string) => {
         setStatusAnnouncement('');
@@ -283,20 +305,114 @@ const BlogBlockEditor = ({
         setBlocks((prev) => prev.map((b) => (b.id === id ? updater(b) : b)));
     }, []);
 
-    const moveBlock = useCallback(
-        (index: number, dir: -1 | 1) => {
+    const reorderBlock = useCallback(
+        (fromIndex: number, toIndex: number) => {
+            if (fromIndex === toIndex) return;
             setBlocks((prev) => {
-                const target = index + dir;
-                if (target < 0 || target >= prev.length) return prev;
+                if (fromIndex < 0 || fromIndex >= prev.length || toIndex < 0 || toIndex >= prev.length) {
+                    return prev;
+                }
                 const next = [...prev];
-                const [item] = next.splice(index, 1);
-                next.splice(target, 0, item);
+                const [item] = next.splice(fromIndex, 1);
+                next.splice(toIndex, 0, item);
                 return next;
             });
-            announce(dir === -1 ? `Bloque movido a la posición ${index}` : `Bloque movido a la posición ${index + 2}`);
+            announce(`Bloque movido a la posición ${toIndex + 1}`);
         },
         [announce]
     );
+
+    const moveBlock = useCallback(
+        (index: number, dir: -1 | 1) => {
+            const target = index + dir;
+            if (target < 0 || target >= blocks.length) return;
+            reorderBlock(index, target);
+        },
+        [blocks.length, reorderBlock]
+    );
+
+    const computeDropTargetIndex = useCallback(
+        (clientY: number) => {
+            for (let i = 0; i < blocks.length; i++) {
+                const el = blockCardRefs.current[blocks[i].id];
+                if (!el) continue;
+                const rect = el.getBoundingClientRect();
+                if (clientY < rect.top + rect.height / 2) {
+                    return i;
+                }
+            }
+            return blocks.length;
+        },
+        [blocks]
+    );
+
+    const startBlockDrag = useCallback(
+        (e: PointerEvent, blockId: string, index: number) => {
+            if (blocks.length <= 1) return;
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            e.preventDefault();
+            e.stopPropagation();
+            setActiveBlockId(blockId);
+            setDragState({
+                blockId,
+                fromIndex: index,
+                targetIndex: index,
+                clientX: e.clientX,
+                clientY: e.clientY,
+            });
+        },
+        [blocks.length]
+    );
+
+    useEffect(() => {
+        if (!dragState) return;
+        const prevUserSelect = document.body.style.userSelect;
+        document.body.style.userSelect = 'none';
+
+        const handlePointerMove = (e: PointerEvent) => {
+            const current = dragStateRef.current;
+            if (!current) return;
+            const targetIndex = computeDropTargetIndex(e.clientY);
+            setDragState({
+                ...current,
+                targetIndex,
+                clientX: e.clientX,
+                clientY: e.clientY,
+            });
+
+            const edgeThreshold = 90;
+            if (e.clientY < edgeThreshold) {
+                window.scrollBy({ top: -14, behavior: 'auto' });
+            } else if (e.clientY > window.innerHeight - edgeThreshold) {
+                window.scrollBy({ top: 14, behavior: 'auto' });
+            }
+        };
+
+        const finishDrag = () => {
+            const current = dragStateRef.current;
+            setDragState(null);
+            if (!current) return;
+            const dest =
+                current.targetIndex > current.fromIndex
+                    ? current.targetIndex - 1
+                    : current.targetIndex;
+            if (dest !== current.fromIndex) {
+                reorderBlock(current.fromIndex, dest);
+            }
+        };
+
+        const cancelDrag = () => setDragState(null);
+
+        window.addEventListener('pointermove', handlePointerMove, { passive: true });
+        window.addEventListener('pointerup', finishDrag);
+        window.addEventListener('pointercancel', cancelDrag);
+        return () => {
+            document.body.style.userSelect = prevUserSelect;
+            window.removeEventListener('pointermove', handlePointerMove);
+            window.removeEventListener('pointerup', finishDrag);
+            window.removeEventListener('pointercancel', cancelDrag);
+        };
+    }, [Boolean(dragState), computeDropTargetIndex, reorderBlock]);
 
     const duplicateBlock = useCallback(
         (index: number) => {
@@ -565,11 +681,11 @@ const BlogBlockEditor = ({
                         id={`${formPrefix}-status`}
                         value={status}
                         onChange={(e) => setStatus((e.target as HTMLSelectElement).value as BlogStatus)}
-                        className="select select-bordered min-h-10 h-10 bg-base-300/70 border-surface-700 rounded-xl text-xs font-bold"
+                        className={BLOG_SELECT_COMPACT_CLASS}
                     >
-                        <option value="draft">Borrador (draft)</option>
-                        <option value="published">Publicado (published)</option>
-                        <option value="archived">Archivado (archived)</option>
+                        <option value="draft">Borrador</option>
+                        <option value="published">Publicado</option>
+                        <option value="archived">Archivado</option>
                     </select>
 
                     <button
@@ -634,14 +750,11 @@ const BlogBlockEditor = ({
                 {metadataOpen && (
                     <div
                         id={`${formPrefix}-metadata-panel`}
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-5"
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 p-5 sm:p-6"
                     >
-                        <div className="md:col-span-2 lg:col-span-2 space-y-1.5">
-                            <label
-                                htmlFor={`${formPrefix}-title`}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
-                            >
-                                Título *
+                        <div className="md:col-span-2 lg:col-span-2 flex flex-col gap-1.5">
+                            <label htmlFor={`${formPrefix}-title`} className={BLOG_LABEL_CLASS}>
+                                Título <span className="text-accent-teal">*</span>
                             </label>
                             <input
                                 id={`${formPrefix}-title`}
@@ -650,57 +763,56 @@ const BlogBlockEditor = ({
                                 value={title}
                                 onInput={(e) => handleTitleChange((e.target as HTMLInputElement).value)}
                                 placeholder="Ej: Cómo creamos nuestro primer juego indie en Venezuela"
-                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 text-white font-bold"
+                                className={`${BLOG_INPUT_CLASS} font-bold`}
                             />
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={`${formPrefix}-slug`}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
-                            >
-                                Slug (URL) *
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={`${formPrefix}-slug`} className={BLOG_LABEL_CLASS}>
+                                Slug (URL) <span className="text-accent-teal">*</span>
                             </label>
-                            <input
-                                id={`${formPrefix}-slug`}
-                                type="text"
-                                required
-                                value={slug}
-                                onInput={(e) => {
-                                    setSlugTouched(true);
-                                    setSlug((e.target as HTMLInputElement).value);
-                                }}
-                                placeholder="mi-primer-articulo"
-                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 font-mono text-sm"
-                            />
+                            <div className="flex items-center h-11 w-full rounded-xl bg-base-100/80 border border-surface-700 hover:border-surface-400/60 focus-within:border-accent-teal focus-within:ring-2 focus-within:ring-accent-teal/25 transition-colors overflow-hidden">
+                                <span
+                                    className="h-full px-3 flex items-center bg-base-300/60 border-r border-surface-700 text-xs font-mono font-bold text-accent-teal select-none flex-shrink-0"
+                                    aria-hidden="true"
+                                >
+                                    /blog/
+                                </span>
+                                <input
+                                    id={`${formPrefix}-slug`}
+                                    type="text"
+                                    required
+                                    value={slug}
+                                    onInput={(e) => {
+                                        setSlugTouched(true);
+                                        setSlug((e.target as HTMLInputElement).value);
+                                    }}
+                                    placeholder="mi-primer-articulo"
+                                    className="flex-1 min-w-0 h-full bg-transparent px-3 font-mono text-sm text-white placeholder:text-base-content/40 focus:outline-none"
+                                />
+                            </div>
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={`${formPrefix}-category`}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
-                            >
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={`${formPrefix}-category`} className={BLOG_LABEL_CLASS}>
                                 Categoría
                             </label>
                             <select
                                 id={`${formPrefix}-category`}
                                 value={category}
                                 onChange={(e) => setCategory((e.target as HTMLSelectElement).value)}
-                                className="select select-bordered w-full min-h-10 bg-base-300/60 border-surface-700"
+                                className={BLOG_SELECT_CLASS}
                             >
                                 {BLOG_CATEGORIES.map((c) => (
                                     <option key={c.value} value={c.value}>
-                                        {c.icon} {c.label}
+                                        {c.label}
                                     </option>
                                 ))}
                             </select>
                         </div>
 
-                        <div className="md:col-span-2 lg:col-span-2 space-y-1.5">
-                            <label
-                                htmlFor={`${formPrefix}-excerpt`}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
-                            >
+                        <div className="md:col-span-2 lg:col-span-2 flex flex-col gap-1.5">
+                            <label htmlFor={`${formPrefix}-excerpt`} className={BLOG_LABEL_CLASS}>
                                 Extracto / Resumen
                             </label>
                             <textarea
@@ -709,33 +821,42 @@ const BlogBlockEditor = ({
                                 value={excerpt}
                                 onInput={(e) => setExcerpt((e.target as HTMLTextAreaElement).value)}
                                 placeholder="Breve resumen que aparecerá en las tarjetas del blog..."
-                                className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-sm"
+                                className={`${BLOG_TEXTAREA_CLASS} min-h-[82px]`}
                             />
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={`${formPrefix}-cover`}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
-                            >
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={`${formPrefix}-cover`} className={BLOG_LABEL_CLASS}>
                                 URL de portada
                             </label>
-                            <input
-                                id={`${formPrefix}-cover`}
-                                type="url"
-                                value={coverImage}
-                                onInput={(e) => setCoverImage((e.target as HTMLInputElement).value)}
-                                placeholder="https://..."
-                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 text-sm"
-                            />
+                            <div className="flex items-center gap-2.5">
+                                <input
+                                    id={`${formPrefix}-cover`}
+                                    type="url"
+                                    value={coverImage}
+                                    onInput={(e) => setCoverImage((e.target as HTMLInputElement).value)}
+                                    placeholder="https://.../portada.jpg"
+                                    className={BLOG_INPUT_CLASS}
+                                />
+                                {coverImage.trim() && (
+                                    <div
+                                        className="w-14 h-11 rounded-xl border border-surface-700 bg-base-100 overflow-hidden flex-shrink-0"
+                                        aria-hidden="true"
+                                    >
+                                        <img
+                                            src={coverImage.trim()}
+                                            alt=""
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            <p className={BLOG_HINT_CLASS}>Imagen horizontal (16:9) recomendada.</p>
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={`${formPrefix}-tags`}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/65"
-                            >
-                                Tags (separados por coma)
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={`${formPrefix}-tags`} className={BLOG_LABEL_CLASS}>
+                                Tags
                             </label>
                             <input
                                 id={`${formPrefix}-tags`}
@@ -743,8 +864,27 @@ const BlogBlockEditor = ({
                                 value={tagsInput}
                                 onInput={(e) => setTagsInput((e.target as HTMLInputElement).value)}
                                 placeholder="indie, godot, gamejam"
-                                className="input input-bordered w-full min-h-10 bg-base-300/60 border-surface-700 text-sm"
+                                className={BLOG_INPUT_CLASS}
                             />
+                            {tagsInput.trim() ? (
+                                <div className="flex flex-wrap gap-1 pt-0.5">
+                                    {tagsInput
+                                        .split(',')
+                                        .map((t) => t.trim())
+                                        .filter(Boolean)
+                                        .slice(0, 6)
+                                        .map((tag) => (
+                                            <span
+                                                key={tag}
+                                                className="px-2 py-0.5 rounded-md bg-accent-teal/15 border border-accent-teal/30 text-accent-teal text-[10px] font-bold"
+                                            >
+                                                #{tag}
+                                            </span>
+                                        ))}
+                                </div>
+                            ) : (
+                                <p className={BLOG_HINT_CLASS}>Separados por coma.</p>
+                            )}
                         </div>
                     </div>
                 )}
@@ -845,9 +985,50 @@ const BlogBlockEditor = ({
                             </div>
                         </div>
 
-                        <div className="border-t border-surface-700/60 pt-3 text-[11px] text-base-content/50 space-y-1">
-                            <div><kbd className="kbd kbd-xs">Ctrl+B</kbd> Negrita · <kbd className="kbd kbd-xs">Ctrl+I</kbd> Cursiva</div>
-                            <div><kbd className="kbd kbd-xs">Ctrl+K</kbd> URL · <kbd className="kbd kbd-xs">Ctrl+Enter</kbd> Nuevo</div>
+                        <div className="border-t border-surface-700/60 pt-3">
+                            <div className="rounded-xl border border-surface-700/70 bg-base-100/45 p-3 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-base-content/75">
+                                        <FontAwesomeIcon icon={faLightbulb} className="text-[11px] text-accent/85" aria-hidden="true" />
+                                        <span>Sugerencia</span>
+                                    </span>
+                                    <button
+                                        type="button"
+                                        aria-expanded={shortcutsOpen}
+                                        onClick={() => setShortcutsOpen((v) => !v)}
+                                        className="text-[10px] font-bold text-accent-teal hover:underline cursor-pointer"
+                                    >
+                                        {shortcutsOpen ? 'Ocultar atajos' : 'Ver atajos'}
+                                    </button>
+                                </div>
+                                <p className="text-[11px] leading-relaxed text-base-content/55">
+                                    Arrastra el ícono <span className="font-mono text-base-content/75">⋮⋮</span> de cualquier bloque para reordenarlo o agiliza el formato con atajos.
+                                </p>
+                                {shortcutsOpen && (
+                                    <ul className="pt-1.5 border-t border-surface-700/50 space-y-1.5 text-[11px] text-base-content/65">
+                                        <li className="flex items-center justify-between gap-2">
+                                            <span>Negrita</span>
+                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+B</kbd>
+                                        </li>
+                                        <li className="flex items-center justify-between gap-2">
+                                            <span>Cursiva</span>
+                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+I</kbd>
+                                        </li>
+                                        <li className="flex items-center justify-between gap-2">
+                                            <span>Insertar URL</span>
+                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+K</kbd>
+                                        </li>
+                                        <li className="flex items-center justify-between gap-2">
+                                            <span>Nuevo bloque</span>
+                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+Enter</kbd>
+                                        </li>
+                                        <li className="flex items-center justify-between gap-2">
+                                            <span>Reordenar (foco en ⋮⋮)</span>
+                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">↑ / ↓</kbd>
+                                        </li>
+                                    </ul>
+                                )}
+                            </div>
                         </div>
                     </aside>
 
@@ -898,26 +1079,72 @@ const BlogBlockEditor = ({
                         <div className="space-y-3">
                             {blocks.map((block, index) => {
                                 const isActive = block.id === activeBlockId;
+                                const isDragging = dragState?.blockId === block.id;
+                                const showDropBefore =
+                                    Boolean(dragState) &&
+                                    dragState!.targetIndex === index &&
+                                    dragState!.fromIndex !== index &&
+                                    dragState!.fromIndex !== index - 1;
+                                const showDropAfterLast =
+                                    Boolean(dragState) &&
+                                    index === blocks.length - 1 &&
+                                    dragState!.targetIndex === blocks.length &&
+                                    dragState!.fromIndex !== blocks.length - 1;
                                 const supportsMd = isMarkdownCapableBlock(block);
                                 const fieldId = `${formPrefix}-block-${block.id}`;
 
                                 return (
                                     <div key={block.id} className="space-y-2">
+                                        {showDropBefore && (
+                                            <div
+                                                aria-hidden="true"
+                                                className="h-1 rounded-full bg-accent-teal shadow-[0_0_12px_rgba(0,161,133,0.75)] transition-all"
+                                            />
+                                        )}
                                         <div
+                                            ref={(el) => {
+                                                blockCardRefs.current[block.id] = el;
+                                            }}
                                             onClick={() => setActiveBlockId(block.id)}
                                             className={`group rounded-2xl border p-4 sm:p-5 space-y-3.5 transition-all ${
-                                                isActive
-                                                    ? 'border-accent-teal/65 bg-base-200/75 ring-1 ring-accent-teal/20 shadow-lg'
-                                                    : 'border-surface-700 bg-base-200/45 hover:border-surface-500'
+                                                isDragging
+                                                    ? 'opacity-45 scale-[0.99] border-dashed border-accent-teal/75 bg-base-200/40'
+                                                    : isActive
+                                                        ? 'border-accent-teal/65 bg-base-200/75 ring-1 ring-accent-teal/20 shadow-lg'
+                                                        : 'border-surface-700 bg-base-200/45 hover:border-surface-500'
                                             }`}
                                         >
                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-[11px] font-black uppercase tracking-widest text-accent-teal">
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <button
+                                                        type="button"
+                                                        disabled={blocks.length <= 1}
+                                                        onPointerDown={(e) => startBlockDrag(e, block.id, index)}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                                                                e.preventDefault();
+                                                                moveBlock(index, -1);
+                                                            } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                                                                e.preventDefault();
+                                                                moveBlock(index, 1);
+                                                            }
+                                                        }}
+                                                        className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-base-content/45 hover:text-accent-teal hover:bg-accent-teal/10 disabled:opacity-25 disabled:cursor-not-allowed touch-none cursor-grab active:cursor-grabbing transition-colors flex-shrink-0"
+                                                        title="Arrastra para reordenar · Usa ↑/↓ con teclado"
+                                                        aria-label={`Reordenar bloque ${index + 1} (${BLOCK_TYPE_LABELS[block.type]}). Arrastra o usa flechas arriba y abajo`}
+                                                    >
+                                                        <FontAwesomeIcon icon={faGripVertical} className="text-xs" aria-hidden="true" />
+                                                    </button>
+                                                    <span
+                                                        onPointerDown={(e) => startBlockDrag(e, block.id, index)}
+                                                        className={`text-[11px] font-black uppercase tracking-widest text-accent-teal select-none ${
+                                                            blocks.length > 1 ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+                                                        }`}
+                                                    >
                                                         #{index + 1} · {BLOCK_TYPE_LABELS[block.type]}
                                                     </span>
                                                     {block.type === 'image' && (
-                                                        <span className="text-[11px] text-base-content/50">
+                                                        <span className="text-[11px] text-base-content/50 truncate">
                                                             (formato aplica al pie de foto)
                                                         </span>
                                                     )}
@@ -969,32 +1196,6 @@ const BlogBlockEditor = ({
                                                         type="button"
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            moveBlock(index, -1);
-                                                        }}
-                                                        disabled={index === 0}
-                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-surface-700/60 bg-base-300/40 text-base-content/75 hover:text-white hover:border-surface-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                                                        title="Subir bloque"
-                                                        aria-label={`Subir bloque ${index + 1}`}
-                                                    >
-                                                        <FontAwesomeIcon icon={faArrowUp} className="text-xs" aria-hidden="true" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            moveBlock(index, 1);
-                                                        }}
-                                                        disabled={index === blocks.length - 1}
-                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-surface-700/60 bg-base-300/40 text-base-content/75 hover:text-white hover:border-surface-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                                                        title="Bajar bloque"
-                                                        aria-label={`Bajar bloque ${index + 1}`}
-                                                    >
-                                                        <FontAwesomeIcon icon={faArrowDown} className="text-xs" aria-hidden="true" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
                                                             removeBlock(index);
                                                         }}
                                                         disabled={blocks.length <= 1}
@@ -1028,7 +1229,7 @@ const BlogBlockEditor = ({
                                                             }));
                                                         }}
                                                         placeholder="Escribe en Markdown (**negrita**, *cursiva*, `código`, [enlace](url), [[post:slug]])..."
-                                                        className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-base leading-relaxed resize-y"
+                                                        className={`${BLOG_TEXTAREA_CLASS} text-base`}
                                                     />
                                                 </div>
                                             )}
@@ -1047,7 +1248,7 @@ const BlogBlockEditor = ({
                                                                 level: Number((e.target as HTMLSelectElement).value) as 2 | 3 | 4,
                                                             }))
                                                         }
-                                                        className="select select-bordered min-h-10 h-10 bg-base-300/60 border-surface-700 font-bold"
+                                                        className={`${BLOG_SELECT_CLASS} sm:w-44 font-bold flex-shrink-0`}
                                                     >
                                                         <option value={2}>H2 · Sección</option>
                                                         <option value={3}>H3 · Subsección</option>
@@ -1070,7 +1271,7 @@ const BlogBlockEditor = ({
                                                             }))
                                                         }
                                                         placeholder="Texto del subtítulo..."
-                                                        className="input input-bordered min-h-10 flex-1 bg-base-300/60 border-surface-700 font-bold text-base text-white"
+                                                        className={`${BLOG_INPUT_CLASS} flex-1 font-bold text-base`}
                                                     />
                                                 </div>
                                             )}
@@ -1096,17 +1297,17 @@ const BlogBlockEditor = ({
                                                             }));
                                                         }}
                                                         placeholder="Texto de la cita..."
-                                                        className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-base italic resize-y"
+                                                        className={`${BLOG_TEXTAREA_CLASS} text-base italic border-l-4 border-l-accent-teal`}
                                                     />
                                                 </div>
                                             )}
 
                                             {block.type === 'list' && (
                                                 <div className="space-y-2.5">
-                                                    <label className="inline-flex items-center gap-2.5 min-h-9 text-xs font-semibold text-base-content/75 cursor-pointer">
+                                                    <label className="inline-flex items-center gap-2.5 min-h-9 text-xs font-semibold text-base-content/80 cursor-pointer">
                                                         <input
                                                             type="checkbox"
-                                                            className="checkbox checkbox-sm"
+                                                            className="checkbox checkbox-sm checkbox-accent"
                                                             checked={Boolean(block.ordered)}
                                                             onChange={(e) =>
                                                                 updateBlock(index, () => ({
@@ -1136,14 +1337,14 @@ const BlogBlockEditor = ({
                                                             }));
                                                         }}
                                                         placeholder="Un elemento por línea (soporta Markdown inline)..."
-                                                        className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-sm leading-relaxed resize-y"
+                                                        className={BLOG_TEXTAREA_CLASS}
                                                     />
                                                 </div>
                                             )}
 
                                             {block.type === 'code' && (
                                                 <div className="space-y-2.5">
-                                                    <div>
+                                                    <div className="sm:max-w-xs">
                                                         <label htmlFor={`${fieldId}-lang`} className="sr-only">
                                                             Lenguaje de código del bloque {index + 1}
                                                         </label>
@@ -1159,7 +1360,7 @@ const BlogBlockEditor = ({
                                                                 }))
                                                             }
                                                             placeholder="Lenguaje (ej: ts, gdscript, csharp)"
-                                                            className="input input-bordered min-h-9 h-9 bg-base-300/60 border-surface-700 font-mono text-xs"
+                                                            className={`${BLOG_INPUT_COMPACT_CLASS} font-mono`}
                                                         />
                                                     </div>
                                                     <div>
@@ -1181,7 +1382,7 @@ const BlogBlockEditor = ({
                                                                 }));
                                                             }}
                                                             placeholder="Código fuente..."
-                                                            className="textarea textarea-bordered w-full bg-surface-950/75 border-surface-700 font-mono text-sm resize-y"
+                                                            className={`${BLOG_TEXTAREA_CLASS} bg-surface-950/90 font-mono`}
                                                         />
                                                     </div>
                                                 </div>
@@ -1202,7 +1403,7 @@ const BlogBlockEditor = ({
                                                                     kind: (e.target as HTMLSelectElement).value as BlogCalloutKind,
                                                                 }))
                                                             }
-                                                            className="select select-bordered min-h-10 h-10 bg-base-300/60 border-surface-700"
+                                                            className={`${BLOG_SELECT_CLASS} sm:w-40 flex-shrink-0`}
                                                         >
                                                             <option value="info">Info</option>
                                                             <option value="note">Nota</option>
@@ -1226,7 +1427,7 @@ const BlogBlockEditor = ({
                                                                 }))
                                                             }
                                                             placeholder="Título del callout..."
-                                                            className="input input-bordered min-h-10 flex-1 bg-base-300/60 border-surface-700"
+                                                            className={`${BLOG_INPUT_CLASS} flex-1`}
                                                         />
                                                     </div>
                                                     <div>
@@ -1249,17 +1450,17 @@ const BlogBlockEditor = ({
                                                                 }));
                                                             }}
                                                             placeholder="Contenido en Markdown..."
-                                                            className="textarea textarea-bordered w-full bg-base-300/60 border-surface-700 text-sm resize-y"
+                                                            className={BLOG_TEXTAREA_CLASS}
                                                         />
                                                     </div>
                                                 </div>
                                             )}
 
                                             {block.type === 'image' && (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                                    <div>
-                                                        <label htmlFor={`${fieldId}-url`} className="sr-only">
-                                                            URL de imagen del bloque {index + 1}
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <div className="flex flex-col gap-1">
+                                                        <label htmlFor={`${fieldId}-url`} className="text-[11px] font-bold text-base-content/70">
+                                                            URL de imagen
                                                         </label>
                                                         <input
                                                             id={`${fieldId}-url`}
@@ -1272,13 +1473,13 @@ const BlogBlockEditor = ({
                                                                     url: (e.target as HTMLInputElement).value,
                                                                 }))
                                                             }
-                                                            placeholder="URL de imagen..."
-                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                            placeholder="https://.../imagen.png"
+                                                            className={`${BLOG_INPUT_CLASS} font-mono`}
                                                         />
                                                     </div>
-                                                    <div>
-                                                        <label htmlFor={`${fieldId}-alt`} className="sr-only">
-                                                            Texto alternativo de la imagen del bloque {index + 1}
+                                                    <div className="flex flex-col gap-1">
+                                                        <label htmlFor={`${fieldId}-alt`} className="text-[11px] font-bold text-base-content/70">
+                                                            Texto alternativo (alt)
                                                         </label>
                                                         <input
                                                             id={`${fieldId}-alt`}
@@ -1291,13 +1492,13 @@ const BlogBlockEditor = ({
                                                                     alt: (e.target as HTMLInputElement).value,
                                                                 }))
                                                             }
-                                                            placeholder="Texto alternativo (alt)..."
-                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                            placeholder="Descripción breve para accesibilidad"
+                                                            className={BLOG_INPUT_CLASS}
                                                         />
                                                     </div>
-                                                    <div className="sm:col-span-2">
-                                                        <label htmlFor={fieldId} className="sr-only">
-                                                            Pie de foto del bloque {index + 1}
+                                                    <div className="sm:col-span-2 flex flex-col gap-1">
+                                                        <label htmlFor={fieldId} className="text-[11px] font-bold text-base-content/70">
+                                                            Pie de foto (opcional)
                                                         </label>
                                                         <input
                                                             id={fieldId}
@@ -1312,18 +1513,18 @@ const BlogBlockEditor = ({
                                                                     caption: (e.target as HTMLInputElement).value,
                                                                 }))
                                                             }
-                                                            placeholder="Pie de foto opcional (soporta Markdown inline)..."
-                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                            placeholder="Soporta Markdown inline..."
+                                                            className={BLOG_INPUT_CLASS}
                                                         />
                                                     </div>
                                                 </div>
                                             )}
 
                                             {block.type === 'embed' && (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                                    <div>
-                                                        <label htmlFor={fieldId} className="sr-only">
-                                                            URL embebida del bloque {index + 1}
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                    <div className="flex flex-col gap-1">
+                                                        <label htmlFor={fieldId} className="text-[11px] font-bold text-base-content/70">
+                                                            URL embebida
                                                         </label>
                                                         <input
                                                             id={fieldId}
@@ -1337,13 +1538,13 @@ const BlogBlockEditor = ({
                                                                     url: (e.target as HTMLInputElement).value,
                                                                 }))
                                                             }
-                                                            placeholder="URL embebida (YouTube, itch.io, etc.)..."
-                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                            placeholder="https://youtube.com/... o itch.io"
+                                                            className={`${BLOG_INPUT_CLASS} font-mono`}
                                                         />
                                                     </div>
-                                                    <div>
-                                                        <label htmlFor={`${fieldId}-embed-title`} className="sr-only">
-                                                            Título accesible del embed del bloque {index + 1}
+                                                    <div className="flex flex-col gap-1">
+                                                        <label htmlFor={`${fieldId}-embed-title`} className="text-[11px] font-bold text-base-content/70">
+                                                            Título accesible
                                                         </label>
                                                         <input
                                                             id={`${fieldId}-embed-title`}
@@ -1356,13 +1557,21 @@ const BlogBlockEditor = ({
                                                                     title: (e.target as HTMLInputElement).value,
                                                                 }))
                                                             }
-                                                            placeholder="Título accesible..."
-                                                            className="input input-bordered min-h-10 w-full bg-base-300/60 border-surface-700 text-sm"
+                                                            placeholder="Ej: Tráiler oficial del juego"
+                                                            className={BLOG_INPUT_CLASS}
                                                         />
                                                     </div>
                                                 </div>
                                             )}
                                         </div>
+
+                                        {/* Indicador de soltado al final de la lista */}
+                                        {showDropAfterLast && (
+                                            <div
+                                                aria-hidden="true"
+                                                className="h-1 rounded-full bg-accent-teal shadow-[0_0_12px_rgba(0,161,133,0.75)] transition-all"
+                                            />
+                                        )}
 
                                         {/* Separador accesible para insertar un párrafo debajo */}
                                         <div className="flex items-center justify-center">
@@ -1380,6 +1589,27 @@ const BlogBlockEditor = ({
                                 );
                             })}
                         </div>
+
+                        {/* Indicador flotante del bloque que se está arrastrando */}
+                        {dragState && (() => {
+                            const dragged = blocks[dragState.fromIndex];
+                            if (!dragged) return null;
+                            return (
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        left: `${dragState.clientX + 14}px`,
+                                        top: `${dragState.clientY - 18}px`,
+                                    }}
+                                    className="fixed z-[120] pointer-events-none inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-accent-teal/70 bg-base-200/95 backdrop-blur-md text-[11px] font-black uppercase tracking-wider text-accent-teal shadow-2xl"
+                                >
+                                    <FontAwesomeIcon icon={faGripVertical} className="text-[11px]" />
+                                    <span>
+                                        #{dragState.fromIndex + 1} · {BLOCK_TYPE_LABELS[dragged.type]}
+                                    </span>
+                                </div>
+                            );
+                        })()}
                     </div>
 
                     {/* Panel derecho de vista previa en vivo (solo en modo Dividido en xl+) */}
@@ -1418,35 +1648,39 @@ const BlogBlockEditor = ({
                 <section className="rounded-3xl border border-surface-700 bg-base-200/50 p-5 sm:p-6 space-y-4">
                     <h3 className="text-base font-black text-white">Editores y Coautores del artículo</h3>
 
-                    <div className="flex flex-wrap gap-2.5">
-                        <label htmlFor={`${formPrefix}-editor-hex`} className="sr-only">
-                            Identity hex del editor
-                        </label>
-                        <input
-                            id={`${formPrefix}-editor-hex`}
-                            type="text"
-                            value={newEditorHex}
-                            onInput={(e) => setNewEditorHex((e.target as HTMLInputElement).value)}
-                            placeholder="Identity hex del editor (64 caracteres)..."
-                            className="input input-bordered min-h-10 flex-1 min-w-[240px] bg-base-300/60 border-surface-700 font-mono text-xs"
-                        />
-                        <label htmlFor={`${formPrefix}-editor-role`} className="sr-only">
-                            Rol del editor
-                        </label>
-                        <select
-                            id={`${formPrefix}-editor-role`}
-                            value={newEditorRole}
-                            onChange={(e) => setNewEditorRole((e.target as HTMLSelectElement).value as BlogEditorRole)}
-                            className="select select-bordered min-h-10 h-10 bg-base-300/60 border-surface-700"
-                        >
-                            <option value="editor">Editor</option>
-                            <option value="coauthor">Coautor</option>
-                        </select>
+                    <div className="grid grid-cols-1 sm:grid-cols-[1fr_160px_auto] gap-2.5">
+                        <div>
+                            <label htmlFor={`${formPrefix}-editor-hex`} className="sr-only">
+                                Identity hex del editor
+                            </label>
+                            <input
+                                id={`${formPrefix}-editor-hex`}
+                                type="text"
+                                value={newEditorHex}
+                                onInput={(e) => setNewEditorHex((e.target as HTMLInputElement).value)}
+                                placeholder="Identity hex del editor (64 caracteres)..."
+                                className={`${BLOG_INPUT_CLASS} font-mono text-xs`}
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor={`${formPrefix}-editor-role`} className="sr-only">
+                                Rol del editor
+                            </label>
+                            <select
+                                id={`${formPrefix}-editor-role`}
+                                value={newEditorRole}
+                                onChange={(e) => setNewEditorRole((e.target as HTMLSelectElement).value as BlogEditorRole)}
+                                className={BLOG_SELECT_CLASS}
+                            >
+                                <option value="editor">Editor</option>
+                                <option value="coauthor">Coautor</option>
+                            </select>
+                        </div>
                         <button
                             type="button"
                             onClick={handleAddEditorSubmit}
                             disabled={!newEditorHex.trim()}
-                            className="inline-flex items-center justify-center gap-2 min-h-10 px-4 rounded-xl bg-accent-indigo text-white text-xs font-bold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-accent-indigo text-white text-xs font-bold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faUserPlus} className="text-xs" aria-hidden="true" />
                             <span>Asignar</span>

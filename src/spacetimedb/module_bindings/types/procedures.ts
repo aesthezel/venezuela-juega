@@ -6,8 +6,29 @@
 import { type Infer as __Infer } from "spacetimedb";
 
 // Import all procedure arg schemas
+import * as ApproveAndPublishSubmissionProcedure from "../approve_and_publish_submission_procedure";
+import * as EnrichEntityFromStoresProcedure from "../enrich_entity_from_stores_procedure";
 import * as GetFirefliesNearbyProcedure from "../get_fireflies_nearby_procedure";
+import * as PullSheetsToCacheProcedure from "../pull_sheets_to_cache_procedure";
+import * as PushAllDirtyGamesToSheetProcedure from "../push_all_dirty_games_to_sheet_procedure";
+import * as PushCatalogGameToSheetProcedure from "../push_catalog_game_to_sheet_procedure";
+import * as StartMultiSourceSyncJobProcedure from "../start_multi_source_sync_job_procedure";
+import * as TriggerStaticBuildDispatchProcedure from "../trigger_static_build_dispatch_procedure";
 
+export type ApproveAndPublishSubmissionArgs = __Infer<typeof ApproveAndPublishSubmissionProcedure.params>;
+export type ApproveAndPublishSubmissionResult = __Infer<typeof ApproveAndPublishSubmissionProcedure.returnType>;
+export type EnrichEntityFromStoresArgs = __Infer<typeof EnrichEntityFromStoresProcedure.params>;
+export type EnrichEntityFromStoresResult = __Infer<typeof EnrichEntityFromStoresProcedure.returnType>;
 export type GetFirefliesNearbyArgs = __Infer<typeof GetFirefliesNearbyProcedure.params>;
 export type GetFirefliesNearbyResult = __Infer<typeof GetFirefliesNearbyProcedure.returnType>;
+export type PullSheetsToCacheArgs = __Infer<typeof PullSheetsToCacheProcedure.params>;
+export type PullSheetsToCacheResult = __Infer<typeof PullSheetsToCacheProcedure.returnType>;
+export type PushAllDirtyGamesToSheetArgs = __Infer<typeof PushAllDirtyGamesToSheetProcedure.params>;
+export type PushAllDirtyGamesToSheetResult = __Infer<typeof PushAllDirtyGamesToSheetProcedure.returnType>;
+export type PushCatalogGameToSheetArgs = __Infer<typeof PushCatalogGameToSheetProcedure.params>;
+export type PushCatalogGameToSheetResult = __Infer<typeof PushCatalogGameToSheetProcedure.returnType>;
+export type StartMultiSourceSyncJobArgs = __Infer<typeof StartMultiSourceSyncJobProcedure.params>;
+export type StartMultiSourceSyncJobResult = __Infer<typeof StartMultiSourceSyncJobProcedure.returnType>;
+export type TriggerStaticBuildDispatchArgs = __Infer<typeof TriggerStaticBuildDispatchProcedure.params>;
+export type TriggerStaticBuildDispatchResult = __Infer<typeof TriggerStaticBuildDispatchProcedure.returnType>;
 

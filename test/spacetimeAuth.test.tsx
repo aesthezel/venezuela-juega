@@ -131,11 +131,14 @@ describe('UserProfile SpacetimeAuth integration', () => {
             logout: vi.fn(),
         });
 
-        const { getByRole, getByText } = render(<UserProfile />);
+        const { getByRole, getByText, getByTestId } = render(<UserProfile />);
+        expect(getByTestId('profile-level-badge').textContent).toBe('2');
+
         fireEvent.click(getByRole('button', { name: /Abrir perfil y actividad/i }));
 
         expect(getByText(/Guarda tu progreso para siempre/i)).toBeTruthy();
         expect(getByText(/conservar tus puntos, nivel, likes y favoritos/i)).toBeTruthy();
+        expect(getByRole('button', { name: /Añadir un juego/i })).toBeTruthy();
 
         const loginBtn = getByRole('button', { name: /Iniciar sesión/i });
         fireEvent.click(loginBtn);
@@ -154,6 +157,7 @@ describe('UserProfile SpacetimeAuth integration', () => {
             authUser: {
                 sub: 'user_999',
                 name: 'Carlos Indie',
+                preferredUsername: 'carlos_dev',
                 email: 'carlos@venezuelajuega.ve',
                 picture: '',
                 roles: ['blog_author'],
@@ -164,13 +168,21 @@ describe('UserProfile SpacetimeAuth integration', () => {
             logout,
         });
 
-        const { getByRole, getByText, getAllByText } = render(<UserProfile />);
+        const { getByRole, getByText, getByTestId } = render(<UserProfile />);
+        expect(getByTestId('profile-level-badge').textContent).toBe('4');
+
         fireEvent.click(getByRole('button', { name: /Abrir perfil y actividad/i }));
 
-        expect(getAllByText('Carlos Indie').length).toBeGreaterThanOrEqual(1);
+        expect(getByText('@carlos_dev')).toBeTruthy();
+        expect(getByText('Carlos Indie')).toBeTruthy();
+        expect(getByText('Nivel 4')).toBeTruthy();
+        expect(getByText('90 / 400 XP')).toBeTruthy();
         expect(getByText(/Sesión activa/i)).toBeTruthy();
         expect(getByText('Autor del Blog')).toBeTruthy();
-        expect(getByRole('button', { name: /Mi Perfil y Cuenta/i })).toBeTruthy();
+        expect(getByRole('button', { name: /Favoritos/i })).toBeTruthy();
+        expect(getByRole('button', { name: /Historial de juegos visitados/i })).toBeTruthy();
+        expect(getByRole('button', { name: /Editar perfil/i })).toBeTruthy();
+        expect(getByRole('button', { name: /Añadir un juego/i })).toBeTruthy();
         expect(getByRole('button', { name: /Nuevo artículo del blog/i })).toBeTruthy();
 
         fireEvent.click(getByRole('button', { name: /Cerrar sesión/i }));

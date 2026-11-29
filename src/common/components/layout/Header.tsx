@@ -166,13 +166,13 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                             })}
                         </nav>
 
-                        <div className="flex items-center gap-2 md:gap-3">
-                            <UserProfile games={games} jamGames={jamGames} />
+                        <div className="flex items-center gap-3">
+                            <UserProfile />
 
                             {/* Mobile Hamburger Trigger */}
                             <button
                                 onClick={() => setIsMenuOpen(true)}
-                                className="md:hidden w-12 h-12 flex items-center justify-center text-base-content hover:text-white transition-all rounded-xl hover:bg-white/5 border border-surface-700 cursor-pointer"
+                                className="md:hidden w-11 h-11 flex items-center justify-center text-base-content hover:text-white transition-all rounded-xl hover:bg-white/5 border border-surface-700 cursor-pointer"
                                 aria-label="Abrir menú de navegación"
                                 aria-expanded={isMenuOpen}
                                 aria-controls="mobile-navigation"

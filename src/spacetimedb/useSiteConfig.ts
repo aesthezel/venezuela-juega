@@ -15,6 +15,15 @@ export interface MaintenanceModeConfig {
     message: string;
 }
 
+export interface CatalogSyncMetaConfig {
+    envLabel: string;
+    mainSheetUpdatedAtMs: number;
+    jamsSheetUpdatedAtMs: number;
+    lastStaticBuildTriggeredAtMs: number;
+    mainCount: number;
+    jamsCount: number;
+}
+
 export function parseSiteConfigValue<T>(raw: string | undefined, fallback: T): T {
     if (!raw) return fallback;
     try {
@@ -56,10 +65,24 @@ export function useSiteConfig() {
         [siteConfigMap]
     );
 
+    const catalogSyncMeta = useMemo<CatalogSyncMetaConfig>(
+        () =>
+            parseSiteConfigValue<CatalogSyncMetaConfig>(siteConfigMap['catalog_sync_meta'], {
+                envLabel: 'production',
+                mainSheetUpdatedAtMs: 0,
+                jamsSheetUpdatedAtMs: 0,
+                lastStaticBuildTriggeredAtMs: 0,
+                mainCount: 0,
+                jamsCount: 0,
+            }),
+        [siteConfigMap]
+    );
+
     return {
         siteConfigMap,
         isFeatureEnabled,
         announcementBanner,
         maintenanceMode,
+        catalogSyncMeta,
     };
 }

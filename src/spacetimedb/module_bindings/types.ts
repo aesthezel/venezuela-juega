@@ -24,6 +24,18 @@ export const AdminAuditLog = __t.object("AdminAuditLog", {
 });
 export type AdminAuditLog = __Infer<typeof AdminAuditLog>;
 
+export const AdminCatalogGames = __t.object("AdminCatalogGames", {});
+export type AdminCatalogGames = __Infer<typeof AdminCatalogGames>;
+
+export const AdminGameSubmissions = __t.object("AdminGameSubmissions", {});
+export type AdminGameSubmissions = __Infer<typeof AdminGameSubmissions>;
+
+export const AdminJamCollections = __t.object("AdminJamCollections", {});
+export type AdminJamCollections = __Infer<typeof AdminJamCollections>;
+
+export const AdminSyncJobs = __t.object("AdminSyncJobs", {});
+export type AdminSyncJobs = __Infer<typeof AdminSyncJobs>;
+
 export const AdminUserPermissions = __t.object("AdminUserPermissions", {});
 export type AdminUserPermissions = __Infer<typeof AdminUserPermissions>;
 
@@ -92,6 +104,64 @@ export const BlogPostStats = __t.object("BlogPostStats", {
 });
 export type BlogPostStats = __Infer<typeof BlogPostStats>;
 
+export const CatalogDailyCron = __t.object("CatalogDailyCron", {
+  scheduledId: __t.u64(),
+  scheduledAt: __t.scheduleAt(),
+  cronKey: __t.string(),
+});
+export type CatalogDailyCron = __Infer<typeof CatalogDailyCron>;
+
+export const CatalogGame = __t.object("CatalogGame", {
+  id: __t.u64(),
+  scope: __t.string(),
+  sheetKind: __t.string(),
+  sheetUid: __t.u32(),
+  sheetRowNumber: __t.u32(),
+  title: __t.string(),
+  slug: __t.string(),
+  syncState: __t.string(),
+  sheetRowHash: __t.string(),
+  baseSheetJson: __t.string(),
+  workingCopyJson: __t.string(),
+  dirtyFieldsJson: __t.string(),
+  enrichmentWarningsJson: __t.string(),
+  lastError: __t.string(),
+  updatedBy: __t.identity(),
+  lastPulledAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type CatalogGame = __Infer<typeof CatalogGame>;
+
+export const CatalogSyncJob = __t.object("CatalogSyncJob", {
+  id: __t.u64(),
+  scope: __t.string(),
+  triggerKind: __t.string(),
+  selectedSourcesJson: __t.string(),
+  forceOverwrite: __t.bool(),
+  dryRun: __t.bool(),
+  targetGameId: __t.u64(),
+  status: __t.string(),
+  currentSource: __t.string(),
+  cursorStep: __t.u32(),
+  cursorOffset: __t.u32(),
+  totalItems: __t.u32(),
+  processedItems: __t.u32(),
+  updatedItems: __t.u32(),
+  failedItems: __t.u32(),
+  logsJson: __t.string(),
+  triggeredBy: __t.identity(),
+  startedAt: __t.u64(),
+  finishedAt: __t.u64(),
+});
+export type CatalogSyncJob = __Infer<typeof CatalogSyncJob>;
+
+export const CatalogSyncTick = __t.object("CatalogSyncTick", {
+  scheduledId: __t.u64(),
+  scheduledAt: __t.scheduleAt(),
+  jobId: __t.u64(),
+});
+export type CatalogSyncTick = __Infer<typeof CatalogSyncTick>;
+
 export const Firefly = __t.object("Firefly", {
   playerId: __t.identity(),
   x: __t.f32(),
@@ -118,6 +188,26 @@ export const GameStats = __t.object("GameStats", {
 });
 export type GameStats = __Infer<typeof GameStats>;
 
+export const GameSubmission = __t.object("GameSubmission", {
+  id: __t.u64(),
+  scope: __t.string(),
+  source: __t.string(),
+  sourceRef: __t.string(),
+  targetSheet: __t.string(),
+  status: __t.string(),
+  title: __t.string(),
+  slug: __t.string(),
+  payloadJson: __t.string(),
+  duplicateWarningJson: __t.string(),
+  reviewNotes: __t.string(),
+  submittedBy: __t.identity(),
+  reviewedBy: __t.identity(),
+  publishedCatalogId: __t.u64(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type GameSubmission = __Infer<typeof GameSubmission>;
+
 export const GameVisit = __t.object("GameVisit", {
   playerId: __t.identity(),
   gameSlug: __t.string(),
@@ -132,6 +222,19 @@ export const GuestMigrationClaim = __t.object("GuestMigrationClaim", {
 });
 export type GuestMigrationClaim = __Infer<typeof GuestMigrationClaim>;
 
+export const JamCollectionSource = __t.object("JamCollectionSource", {
+  id: __t.u64(),
+  scope: __t.string(),
+  name: __t.string(),
+  collectionUrl: __t.string(),
+  jamOrgUid: __t.string(),
+  jamEdition: __t.string(),
+  isActive: __t.bool(),
+  lastSyncedAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type JamCollectionSource = __Infer<typeof JamCollectionSource>;
+
 export const MyAccount = __t.object("MyAccount", {});
 export type MyAccount = __Infer<typeof MyAccount>;
 
@@ -140,6 +243,9 @@ export type MyActivity = __Infer<typeof MyActivity>;
 
 export const MyBlogActivity = __t.object("MyBlogActivity", {});
 export type MyBlogActivity = __Infer<typeof MyBlogActivity>;
+
+export const MyGameSubmissions = __t.object("MyGameSubmissions", {});
+export type MyGameSubmissions = __Infer<typeof MyGameSubmissions>;
 
 export const MyPermissions = __t.object("MyPermissions", {});
 export type MyPermissions = __Infer<typeof MyPermissions>;

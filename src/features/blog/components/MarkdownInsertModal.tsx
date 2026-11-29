@@ -10,6 +10,11 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import type { BlogPostView } from '../types';
 import type { InlineImageOptions } from '../utils/markdownEditing';
+import {
+    BLOG_INPUT_CLASS,
+    BLOG_LABEL_CLASS,
+    BLOG_SELECT_CLASS,
+} from '../utils/formStyles';
 
 export type InsertModalMode = 'url' | 'image' | 'post';
 
@@ -204,12 +209,9 @@ const MarkdownInsertModal = ({
 
                 {mode === 'url' && (
                     <div className="space-y-4">
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={urlInputId}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                            >
-                                URL destino *
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={urlInputId} className={BLOG_LABEL_CLASS}>
+                                URL destino <span className="text-accent-teal">*</span>
                             </label>
                             <input
                                 id={urlInputId}
@@ -219,14 +221,11 @@ const MarkdownInsertModal = ({
                                 value={url}
                                 onInput={(e) => setUrl((e.target as HTMLInputElement).value)}
                                 placeholder="https://ejemplo.com/recurso"
-                                className="input input-bordered w-full min-h-10 bg-base-300/70 border-surface-700 font-mono text-sm"
+                                className={`${BLOG_INPUT_CLASS} font-mono`}
                             />
                         </div>
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={labelInputId}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                            >
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={labelInputId} className={BLOG_LABEL_CLASS}>
                                 Texto del enlace
                             </label>
                             <input
@@ -235,11 +234,11 @@ const MarkdownInsertModal = ({
                                 value={label}
                                 onInput={(e) => setLabel((e.target as HTMLInputElement).value)}
                                 placeholder="Ej: Documentación oficial"
-                                className="input input-bordered w-full min-h-10 bg-base-300/70 border-surface-700 text-sm"
+                                className={BLOG_INPUT_CLASS}
                             />
                         </div>
                         {url.trim() && (
-                            <div className="rounded-xl bg-base-300/60 border border-surface-700 px-3.5 py-2.5 text-xs font-mono text-accent-teal break-all">
+                            <div className="rounded-xl bg-base-100/70 border border-surface-700 px-3.5 py-2.5 text-xs font-mono text-accent-teal break-all">
                                 [{label.trim() || url.trim()}]({url.trim()})
                             </div>
                         )}
@@ -265,12 +264,9 @@ const MarkdownInsertModal = ({
 
                 {mode === 'image' && (
                     <div className="space-y-4">
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={urlInputId}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                            >
-                                URL de la imagen *
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={urlInputId} className={BLOG_LABEL_CLASS}>
+                                URL de la imagen <span className="text-accent-teal">*</span>
                             </label>
                             <input
                                 id={urlInputId}
@@ -283,15 +279,12 @@ const MarkdownInsertModal = ({
                                     setImgPreviewOk(true);
                                 }}
                                 placeholder="https://.../captura.png"
-                                className="input input-bordered w-full min-h-10 bg-base-300/70 border-surface-700 font-mono text-sm"
+                                className={`${BLOG_INPUT_CLASS} font-mono`}
                             />
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="sm:col-span-3 space-y-1.5">
-                                <label
-                                    htmlFor={altInputId}
-                                    className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                                >
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div className="sm:col-span-3 flex flex-col gap-1.5">
+                                <label htmlFor={altInputId} className={BLOG_LABEL_CLASS}>
                                     Texto alternativo (alt)
                                 </label>
                                 <input
@@ -300,14 +293,11 @@ const MarkdownInsertModal = ({
                                     value={imgAlt}
                                     onInput={(e) => setImgAlt((e.target as HTMLInputElement).value)}
                                     placeholder="Descripción breve de la imagen"
-                                    className="input input-bordered w-full min-h-10 bg-base-300/70 border-surface-700 text-sm"
+                                    className={BLOG_INPUT_CLASS}
                                 />
                             </div>
-                            <div className="sm:col-span-2 space-y-1.5">
-                                <label
-                                    htmlFor={widthInputId}
-                                    className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                                >
+                            <div className="sm:col-span-2 flex flex-col gap-1.5">
+                                <label htmlFor={widthInputId} className={BLOG_LABEL_CLASS}>
                                     Ancho opcional
                                 </label>
                                 <input
@@ -316,14 +306,11 @@ const MarkdownInsertModal = ({
                                     value={imgWidth}
                                     onInput={(e) => setImgWidth((e.target as HTMLInputElement).value)}
                                     placeholder="Ej: 480 o 80%"
-                                    className="input input-bordered w-full min-h-10 bg-base-300/70 border-surface-700 font-mono text-xs"
+                                    className={`${BLOG_INPUT_CLASS} font-mono`}
                                 />
                             </div>
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor={alignSelectId}
-                                    className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                                >
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor={alignSelectId} className={BLOG_LABEL_CLASS}>
                                     Alineación
                                 </label>
                                 <select
@@ -334,7 +321,7 @@ const MarkdownInsertModal = ({
                                             (e.target as HTMLSelectElement).value as 'left' | 'center' | 'right' | ''
                                         )
                                     }
-                                    className="select select-bordered w-full min-h-10 bg-base-300/70 border-surface-700 text-sm"
+                                    className={BLOG_SELECT_CLASS}
                                 >
                                     <option value="center">Centro</option>
                                     <option value="">Normal</option>
@@ -345,7 +332,7 @@ const MarkdownInsertModal = ({
                         </div>
 
                         {url.trim() && imgPreviewOk && (
-                            <div className="rounded-xl border border-surface-700 bg-base-300/50 p-2.5 flex justify-center">
+                            <div className="rounded-xl border border-surface-700 bg-base-100/60 p-2.5 flex justify-center">
                                 <img
                                     src={url.trim()}
                                     alt={imgAlt || 'Vista previa de imagen'}
@@ -353,6 +340,11 @@ const MarkdownInsertModal = ({
                                     className="max-h-40 rounded-lg object-contain"
                                 />
                             </div>
+                        )}
+                        {url.trim() && !imgPreviewOk && (
+                            <p className="text-[11px] text-warning font-medium">
+                                No se pudo previsualizar la imagen. Verifica que el enlace sea público.
+                            </p>
                         )}
 
                         <div className="flex justify-end gap-2.5 pt-2">
@@ -377,11 +369,8 @@ const MarkdownInsertModal = ({
 
                 {mode === 'post' && (
                     <div className="space-y-4">
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={postLabelInputId}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                            >
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={postLabelInputId} className={BLOG_LABEL_CLASS}>
                                 Etiqueta personalizada (opcional)
                             </label>
                             <input
@@ -390,21 +379,18 @@ const MarkdownInsertModal = ({
                                 value={postLabel}
                                 onInput={(e) => setPostLabel((e.target as HTMLInputElement).value)}
                                 placeholder="Si se deja vacío usa el título del artículo"
-                                className="input input-bordered w-full min-h-10 bg-base-300/70 border-surface-700 text-sm"
+                                className={BLOG_INPUT_CLASS}
                             />
                         </div>
-                        <div className="space-y-1.5">
-                            <label
-                                htmlFor={postSearchInputId}
-                                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
-                            >
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor={postSearchInputId} className={BLOG_LABEL_CLASS}>
                                 Buscar artículo
                             </label>
                             <div className="relative">
                                 <FontAwesomeIcon
                                     icon={faMagnifyingGlass}
                                     aria-hidden="true"
-                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-base-content/45"
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-base-content/45 pointer-events-none"
                                 />
                                 <input
                                     id={postSearchInputId}
@@ -414,7 +400,7 @@ const MarkdownInsertModal = ({
                                     value={postQuery}
                                     onInput={(e) => setPostQuery((e.target as HTMLInputElement).value)}
                                     placeholder="Título, slug o ID..."
-                                    className="input input-bordered w-full min-h-10 pl-9 bg-base-300/70 border-surface-700 text-sm"
+                                    className={`${BLOG_INPUT_CLASS} pl-10`}
                                 />
                             </div>
                         </div>

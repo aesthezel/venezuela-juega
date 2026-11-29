@@ -7,14 +7,15 @@ import {
     faUser,
     faStar,
     faClose,
-    faGamepad,
+    faClockRotateLeft,
+    faUserPen,
+    faPlus,
     faRightToBracket,
     faRightFromBracket,
     faShieldHalved,
     faPenNib,
     faCircleCheck,
     faChevronRight,
-    faSliders,
 } from '@fortawesome/free-solid-svg-icons';
 
 interface UserProfileProps {
@@ -43,7 +44,12 @@ const ROLE_LABELS: Record<string, string> = {
     moderator: 'Moderador',
 };
 
-const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
+const RING_SIZE = 44;
+const RING_STROKE = 2.5;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const UserProfile = (_props: UserProfileProps) => {
     const {
         connection,
         identity,
@@ -53,6 +59,7 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
         isAuthConfigured,
         authUser,
         myPublicProfile,
+        myActivityMap,
         myPermissions,
         authError,
         login,
@@ -62,7 +69,7 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
     const [profileReady, setProfileReady] = useState(false);
     const [profile, setProfile] = useState<{ xp: bigint; level: number } | null>(null);
     const [showMenu, setShowMenu] = useState(false);
-    const [favorites, setFavorites] = useState<any[]>([]);
+    const [activityCounts, setActivityCounts] = useState({ favorites: 0, visited: 0 });
     const [authBusy, setAuthBusy] = useState(false);
     const [localAuthError, setLocalAuthError] = useState<string | null>(null);
     const [hasInteracted, setHasInteracted] = useState(() => {
@@ -89,16 +96,10 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
         };
     }, [showMenu]);
 
-    const allGamesMap = useMemo(() => {
-        const map = new Map<string, Game>();
-        [...games, ...jamGames].forEach((g) => map.set(g.slug, g));
-        return map;
-    }, [games, jamGames]);
-
     useEffect(() => {
         setProfile(null);
         setProfileReady(false);
-        setFavorites([]);
+        setActivityCounts({ favorites: 0, visited: 0 });
 
         if (!isConnected || !identity || !connection) return;
 
@@ -112,10 +113,10 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
         };
 
         const updateActivity = () => {
-            const myFavorites = Array.from(connection.db.my_activity.iter()).filter(
-                (row) => row.isFavorite === true
-            );
-            setFavorites(myFavorites);
+            const rows = Array.from(connection.db.my_activity.iter());
+            const favorites = rows.filter((row) => row.isFavorite === true).length;
+            const visited = rows.filter((row) => Number(row.visitCount ?? 0) > 0).length;
+            setActivityCounts({ favorites, visited });
         };
 
         updateProfile();
@@ -135,6 +136,16 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
             connection.db.my_activity.removeOnDelete(updateActivity);
         };
     }, [isConnected, identity, connection]);
+
+    const derivedCounts = useMemo(() => {
+        if (!myActivityMap) return activityCounts;
+        const list = Object.values(myActivityMap);
+        if (list.length === 0) return activityCounts;
+        return {
+            favorites: list.filter((a) => a.isFavorite).length,
+            visited: list.filter((a) => a.visitCount > 0).length,
+        };
+    }, [myActivityMap, activityCounts]);
 
     const handleToggleMenu = () => {
         setShowMenu((prev) => !prev);
@@ -198,132 +209,159 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
     const displayLevel = profileReady ? (profile?.level.toString() ?? '1') : '—';
     const displayXP = profile?.xp.toString() || '0';
     const nextLevelXP = (Number(profile?.level) || 1) * 100;
-    const progress = Math.min(100, (Number(displayXP) / nextLevelXP) * 100);
+    const progress = Math.max(0, Math.min(100, (Number(displayXP) / nextLevelXP) * 100));
+    const strokeDashoffset = RING_CIRCUMFERENCE - (progress / 100) * RING_CIRCUMFERENCE;
 
     const avatarUrl = myPublicProfile?.avatarUrl || authUser?.picture || '';
-    const displayName =
-        myPublicProfile?.displayName ||
-        authUser?.name ||
-        authUser?.nickname ||
+    const rawHandle = (
+        myPublicProfile?.handle ||
         authUser?.preferredUsername ||
-        authUser?.email ||
-        'Jugador verificado';
-    const handleLabel = myPublicProfile?.handle
-        ? `@${myPublicProfile.handle}`
-        : authUser?.preferredUsername
-            ? `@${authUser.preferredUsername}`
-            : '';
-    const triggerTitle = isAuthenticated
-        ? handleLabel || displayName
-        : `Nivel ${displayLevel}`;
-    const userInitial = displayName.trim().charAt(0).toUpperCase();
+        authUser?.nickname ||
+        ''
+    ).trim();
+    const handleLabel = rawHandle ? `@${rawHandle.replace(/^@+/, '')}` : '';
+    const definedName = (myPublicProfile?.displayName || authUser?.name || '').trim();
+    const showDistinctName =
+        Boolean(definedName) &&
+        definedName.toLowerCase() !== rawHandle.replace(/^@+/, '').toLowerCase();
+    const fallbackName = definedName || handleLabel || authUser?.email || 'Jugador';
+    const userInitial = (definedName || rawHandle || authUser?.email || 'U')
+        .replace(/^@+/, '')
+        .trim()
+        .charAt(0)
+        .toUpperCase();
     const visibleError = localAuthError || authError;
 
+    const triggerSummary = profileReady
+        ? `Nivel ${displayLevel} · ${displayXP} / ${nextLevelXP} XP`
+        : 'Perfil y actividad';
+
     return (
-        <div ref={dropdownRef} className="relative">
-            {/* Compact Header Trigger */}
+        <div ref={dropdownRef} className="relative flex items-center">
+            {/* Minimal Avatar Trigger with Circular XP Outline & Level Badge */}
             <button
                 type="button"
                 aria-expanded={showMenu}
                 aria-controls="profile-menu"
-                className="flex items-center gap-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-md px-1.5 py-1.5 md:pl-3.5 md:pr-1.5 rounded-full md:rounded-2xl border border-surface-700 hover:border-accent-teal-dark/50 shadow-lg cursor-pointer transition-all group relative"
+                aria-label="Abrir perfil y actividad"
+                title={triggerSummary}
                 onClick={handleToggleMenu}
+                className="relative inline-flex items-center justify-center w-11 h-11 mb-1 rounded-full cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100"
             >
-                <span className="sr-only">Abrir perfil y actividad</span>
                 {!hasInteracted && !isAuthenticated && (
-                    <span className="absolute -top-0.5 -left-0.5 z-50" aria-hidden="true">
+                    <span className="absolute top-0 right-0 z-20" aria-hidden="true">
                         <span className="block w-2.5 h-2.5 bg-secondary rounded-full border-2 border-base-100 animate-pulse" />
                     </span>
                 )}
 
-                <span className="hidden md:flex flex-col items-end pr-0.5 max-w-[136px]">
-                    {profileReady || isAuthenticated ? (
-                        <>
-                            <span className="text-[11px] font-bold text-white leading-none truncate max-w-full">
-                                {triggerTitle}
-                            </span>
-                            <span className="flex items-center gap-1.5 mt-1">
-                                <span className="text-[9px] font-black uppercase tracking-wider text-accent-teal">
-                                    Nv. {displayLevel}
-                                </span>
-                                <progress
-                                    className="progress progress-accent w-12 h-1"
-                                    value={progress}
-                                    max="100"
-                                    aria-label="Progreso de experiencia"
-                                />
-                            </span>
-                        </>
+                {/* Circular XP Progress Outline */}
+                <svg
+                    viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+                    className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
+                    aria-hidden="true"
+                >
+                    <circle
+                        cx={RING_SIZE / 2}
+                        cy={RING_SIZE / 2}
+                        r={RING_RADIUS}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={RING_STROKE}
+                        className="text-white/15"
+                    />
+                    <circle
+                        cx={RING_SIZE / 2}
+                        cy={RING_SIZE / 2}
+                        r={RING_RADIUS}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={RING_STROKE}
+                        strokeLinecap="round"
+                        strokeDasharray={RING_CIRCUMFERENCE}
+                        strokeDashoffset={profileReady ? strokeDashoffset : RING_CIRCUMFERENCE}
+                        className="text-accent transition-[stroke-dashoffset] duration-500 ease-out"
+                    />
+                </svg>
+
+                {/* Avatar */}
+                <span
+                    className="w-[35px] h-[35px] rounded-full bg-base-300 flex items-center justify-center text-accent shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-95"
+                    aria-hidden="true"
+                >
+                    {isAuthenticated && avatarUrl ? (
+                        <img src={avatarUrl} alt={fallbackName} className="w-full h-full object-cover" />
+                    ) : isAuthenticated && userInitial ? (
+                        <span className="text-xs font-black text-accent-teal">{userInitial}</span>
                     ) : (
-                        <span className="flex flex-col items-end gap-1" aria-hidden="true">
-                            <span className="block h-2.5 w-14 rounded bg-surface-700 animate-pulse" />
-                            <span className="block h-1 w-16 rounded bg-surface-700 animate-pulse mt-0.5" />
-                        </span>
+                        <FontAwesomeIcon icon={faUser} className="text-sm" />
                     )}
                 </span>
 
-                <span className="relative" aria-hidden="true">
-                    <span className="w-9 h-9 rounded-full bg-base-300 flex items-center justify-center text-accent shadow-inner border border-surface-700 transition-transform group-hover:scale-95 overflow-hidden">
-                        {isAuthenticated && avatarUrl ? (
-                            <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
-                        ) : isAuthenticated && userInitial ? (
-                            <span className="text-xs font-black text-accent-teal">{userInitial}</span>
-                        ) : (
-                            <FontAwesomeIcon icon={faUser} className="text-sm" />
-                        )}
-                    </span>
-                    {isAuthenticated && (
-                        <span
-                            className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-base-100"
-                            title="Sesión activa"
-                        />
-                    )}
+                {/* Level Number Badge Underneath */}
+                <span
+                    data-testid="profile-level-badge"
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-content ring-2 ring-base-100 text-[10px] font-black leading-none flex items-center justify-center shadow-md"
+                >
+                    {displayLevel}
                 </span>
             </button>
 
-            {/* Clean, Compact Floating Popover */}
+            {/* Compact Popover Menu (Desktop & Mobile Responsive) */}
             {showMenu && (
                 <div
                     id="profile-menu"
                     role="dialog"
                     aria-label="Menú de perfil"
-                    className="absolute right-0 mt-3 w-[312px] max-w-[calc(100vw-24px)] rounded-2xl bg-base-200/95 backdrop-blur-xl border border-surface-700 shadow-2xl z-[100] overflow-hidden"
+                    className="max-sm:fixed max-sm:right-3 max-sm:top-[76px] max-sm:w-[min(276px,calc(100vw-24px))] sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-[272px] max-h-[calc(100dvh-96px)] overflow-y-auto rounded-2xl bg-base-200/95 backdrop-blur-xl border border-surface-700 shadow-2xl z-[100]"
                 >
-                    {/* Identity Header */}
-                    <div className="p-4 flex items-center justify-between gap-3 border-b border-surface-700/80 bg-base-300/30">
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-accent-teal-dark/20 border border-accent-teal-dark/40 flex items-center justify-center text-accent-teal font-black text-sm flex-shrink-0 overflow-hidden">
+                    {/* Compact Identity Header */}
+                    <div className="px-3.5 py-3 flex items-center justify-between gap-2.5 border-b border-surface-700/80 bg-base-300/30">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-accent-teal-dark/20 border border-accent-teal-dark/40 flex items-center justify-center text-accent-teal font-black text-xs flex-shrink-0 overflow-hidden">
                                 {isAuthenticated && avatarUrl ? (
-                                    <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                                    <img src={avatarUrl} alt={fallbackName} className="w-full h-full object-cover" />
                                 ) : isAuthenticated ? (
-                                    <span>{userInitial || 'U'}</span>
+                                    <span>{userInitial}</span>
                                 ) : (
-                                    <FontAwesomeIcon icon={faUser} />
+                                    <FontAwesomeIcon icon={faUser} className="text-xs" />
                                 )}
                             </div>
                             <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                    <h3 className="text-xs font-black text-white truncate">
-                                        {isAuthenticated ? displayName : 'Visitante'}
-                                    </h3>
-                                    {isAuthenticated && (
-                                        <FontAwesomeIcon
-                                            icon={faCircleCheck}
-                                            className="text-[11px] text-emerald-400 flex-shrink-0"
-                                        />
-                                    )}
-                                </div>
-                                <p className="text-[11px] text-base-content/60 truncate">
-                                    {isAuthenticated
-                                        ? handleLabel || authUser?.email || 'Sesión activa'
-                                        : 'Modo invitado'}
-                                </p>
+                                {isAuthenticated ? (
+                                    <>
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                            <span
+                                                className={`text-xs truncate ${
+                                                    handleLabel
+                                                        ? 'font-mono font-bold text-accent-teal'
+                                                        : 'font-black text-white'
+                                                }`}
+                                            >
+                                                {handleLabel || fallbackName}
+                                            </span>
+                                            <FontAwesomeIcon
+                                                icon={faCircleCheck}
+                                                className="text-[10px] text-emerald-400 flex-shrink-0"
+                                            />
+                                        </div>
+                                        {handleLabel && showDistinctName && (
+                                            <p className="text-[11px] font-semibold text-white/90 truncate">
+                                                {definedName}
+                                            </p>
+                                        )}
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-xs font-black text-white truncate">Visitante</p>
+                                        <p className="text-[11px] text-base-content/60 truncate">Modo invitado</p>
+                                    </>
+                                )}
                             </div>
                         </div>
                         <button
                             type="button"
                             onClick={() => setShowMenu(false)}
-                            className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/10 text-base-content/60 hover:text-white transition-colors cursor-pointer"
+                            className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/10 text-base-content/60 hover:text-white transition-colors cursor-pointer"
                             aria-label="Cerrar panel de perfil"
                         >
                             <FontAwesomeIcon icon={faClose} className="text-xs" />
@@ -331,12 +369,12 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
                     </div>
 
                     {/* Compact Level & XP Strip */}
-                    <div className="px-4 py-3 border-b border-surface-700/60 bg-base-100/20 space-y-1.5">
+                    <div className="px-3.5 py-2.5 border-b border-surface-700/60 bg-base-100/20 space-y-1.5">
                         <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-black text-accent-teal uppercase tracking-wider">
+                            <span className="font-black text-accent uppercase tracking-wider">
                                 {isConnected ? `Nivel ${profileReady ? displayLevel : '…'}` : 'Conectando…'}
                             </span>
-                            <span className="font-mono text-base-content/70">
+                            <span className="font-mono text-base-content/75">
                                 {isConnected && profileReady ? `${displayXP} / ${nextLevelXP} XP` : '…'}
                             </span>
                         </div>
@@ -344,22 +382,45 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
                             className="progress progress-accent w-full h-1.5"
                             value={progress}
                             max="100"
+                            aria-label="Progreso de experiencia"
                         />
+                        {isAuthenticated && roleBadges.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1 pt-1">
+                                <FontAwesomeIcon
+                                    icon={faShieldHalved}
+                                    className="text-[10px] text-accent-teal mr-0.5"
+                                />
+                                {roleBadges.slice(0, 3).map((label) => (
+                                    <span
+                                        key={label}
+                                        className="px-1.5 py-0.5 rounded-full bg-accent-teal-dark/25 border border-accent-teal-dark/40 text-accent-teal text-[10px] font-bold leading-none"
+                                    >
+                                        {label}
+                                    </span>
+                                ))}
+                                {roleBadges.length > 3 && (
+                                    <span className="text-[10px] text-base-content/50 font-bold">
+                                        +{roleBadges.length - 3}
+                                    </span>
+                                )}
+                            </div>
+                        )}
                     </div>
 
-                    {/* Body: Guest Invitation OR Authenticated Quick Actions */}
-                    <div className="p-3 space-y-2.5">
+                    {/* Body: Guest CTA + Shortcuts */}
+                    <div className="p-2 space-y-1">
+                        {visibleError && (
+                            <p className="text-[11px] text-error font-semibold px-2 py-1">{visibleError}</p>
+                        )}
+
                         {!isAuthenticated ? (
-                            <div className="rounded-xl border border-accent-teal-dark/40 bg-gradient-to-br from-accent-teal-dark/15 to-accent-indigo/10 p-3.5 space-y-2.5">
-                                <div className="space-y-1">
+                            <div className="rounded-xl border border-accent-teal-dark/40 bg-gradient-to-br from-accent-teal-dark/15 to-accent-indigo/10 p-3 space-y-2 mb-1">
+                                <div className="space-y-0.5">
                                     <p className="text-xs font-black text-white">Guarda tu progreso para siempre</p>
-                                    <p className="text-[11px] text-base-content/75 leading-relaxed">
-                                        Inicia sesión para conservar tus puntos, nivel, likes y favoritos entre sesiones y personalizar tu perfil.
+                                    <p className="text-[11px] text-base-content/75 leading-snug">
+                                        Inicia sesión para conservar tus puntos, nivel, likes y favoritos.
                                     </p>
                                 </div>
-                                {visibleError && (
-                                    <p className="text-[11px] text-error font-semibold">{visibleError}</p>
-                                )}
                                 <button
                                     type="button"
                                     onClick={handleLogin}
@@ -376,137 +437,116 @@ const UserProfile = ({ games = [], jamGames = [] }: UserProfileProps) => {
                                 )}
                             </div>
                         ) : (
-                            <>
-                                {visibleError && (
-                                    <p className="text-[11px] text-error font-semibold px-1">{visibleError}</p>
-                                )}
-
-                                {roleBadges.length > 0 && (
-                                    <div className="flex flex-wrap items-center gap-1 px-1">
-                                        <FontAwesomeIcon
-                                            icon={faShieldHalved}
-                                            className="text-[10px] text-accent-teal mr-0.5"
-                                        />
-                                        {roleBadges.slice(0, 3).map((label) => (
-                                            <span
-                                                key={label}
-                                                className="px-2 py-0.5 rounded-full bg-accent-teal-dark/25 border border-accent-teal-dark/40 text-accent-teal text-[10px] font-bold"
-                                            >
-                                                {label}
-                                            </span>
-                                        ))}
-                                        {roleBadges.length > 3 && (
-                                            <span className="text-[10px] text-base-content/50 font-bold">
-                                                +{roleBadges.length - 3}
+                            <nav aria-label="Accesos rápidos de perfil" className="space-y-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => handleNavigate('/profile?tab=favorites')}
+                                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group"
+                                >
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                        <FontAwesomeIcon icon={faStar} className="w-3.5 text-xs text-accent flex-shrink-0" />
+                                        <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                            Favoritos
+                                        </span>
+                                    </span>
+                                    <span className="flex items-center gap-1.5 flex-shrink-0">
+                                        {derivedCounts.favorites > 0 && (
+                                            <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-base-content/80 leading-none">
+                                                {derivedCounts.favorites}
                                             </span>
                                         )}
-                                    </div>
-                                )}
+                                        <FontAwesomeIcon
+                                            icon={faChevronRight}
+                                            className="text-[10px] text-base-content/35 group-hover:text-white transition-colors"
+                                        />
+                                    </span>
+                                </button>
 
-                                <div className="space-y-1">
+                                <button
+                                    type="button"
+                                    onClick={() => handleNavigate('/profile?tab=history')}
+                                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group"
+                                >
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                        <FontAwesomeIcon icon={faClockRotateLeft} className="w-3.5 text-xs text-accent-teal flex-shrink-0" />
+                                        <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                            Historial de juegos visitados
+                                        </span>
+                                    </span>
+                                    <span className="flex items-center gap-1.5 flex-shrink-0">
+                                        {derivedCounts.visited > 0 && (
+                                            <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-base-content/80 leading-none">
+                                                {derivedCounts.visited}
+                                            </span>
+                                        )}
+                                        <FontAwesomeIcon
+                                            icon={faChevronRight}
+                                            className="text-[10px] text-base-content/35 group-hover:text-white transition-colors"
+                                        />
+                                    </span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => handleNavigate('/profile?tab=account')}
+                                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group"
+                                >
+                                    <span className="flex items-center gap-2.5 min-w-0">
+                                        <FontAwesomeIcon icon={faUserPen} className="w-3.5 text-xs text-primary flex-shrink-0" />
+                                        <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                            Editar perfil
+                                        </span>
+                                    </span>
+                                    <FontAwesomeIcon
+                                        icon={faChevronRight}
+                                        className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
+                                    />
+                                </button>
+
+                                {canWriteBlog && (
                                     <button
                                         type="button"
-                                        onClick={() => handleNavigate('/profile')}
-                                        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-surface-700/80 transition-all text-left cursor-pointer group"
+                                        onClick={() => handleNavigate('/blog/new')}
+                                        className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-accent-teal-dark/20 transition-colors text-left cursor-pointer group"
                                     >
                                         <span className="flex items-center gap-2.5 min-w-0">
-                                            <FontAwesomeIcon icon={faSliders} className="text-xs text-accent-teal" />
-                                            <span className="flex flex-col min-w-0">
-                                                <span className="text-xs font-bold text-white">Mi Perfil y Cuenta</span>
-                                                <span className="text-[10px] text-base-content/60 truncate">
-                                                    {myPublicProfile?.handle
-                                                        ? 'Editar datos, bio y actividad'
-                                                        : 'Configura tu @usuario y nombre'}
-                                                </span>
+                                            <FontAwesomeIcon icon={faPenNib} className="w-3.5 text-xs text-accent-teal flex-shrink-0" />
+                                            <span className="text-xs font-semibold text-accent-teal truncate">
+                                                Nuevo artículo del blog
                                             </span>
                                         </span>
                                         <FontAwesomeIcon
                                             icon={faChevronRight}
-                                            className="text-[10px] text-base-content/40 group-hover:text-white transition-colors"
+                                            className="text-[10px] text-accent-teal/60 flex-shrink-0"
                                         />
                                     </button>
-
-                                    {canWriteBlog && (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleNavigate('/blog/new')}
-                                            className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-accent-teal-dark/15 hover:bg-accent-teal-dark/25 border border-accent-teal-dark/40 transition-all text-left cursor-pointer group"
-                                        >
-                                            <span className="flex items-center gap-2.5">
-                                                <FontAwesomeIcon icon={faPenNib} className="text-xs text-accent-teal" />
-                                                <span className="text-xs font-bold text-accent-teal">
-                                                    Nuevo artículo del blog
-                                                </span>
-                                            </span>
-                                            <FontAwesomeIcon
-                                                icon={faChevronRight}
-                                                className="text-[10px] text-accent-teal/60"
-                                            />
-                                        </button>
-                                    )}
-                                </div>
-                            </>
+                                )}
+                            </nav>
                         )}
 
-                        {/* Compact Favorites Preview (max 2 items) */}
-                        <div className="rounded-xl border border-surface-700/70 bg-base-300/35 p-2.5 space-y-2">
-                            <div className="flex items-center justify-between px-1">
-                                <span className="text-[10px] font-black uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
-                                    <FontAwesomeIcon icon={faStar} className="text-accent" />
-                                    Favoritos ({favorites.length})
+                        <button
+                            type="button"
+                            onClick={() => handleNavigate('/add-game')}
+                            className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group border-t border-surface-700/50 mt-1 pt-2"
+                        >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                                <FontAwesomeIcon icon={faPlus} className="w-3.5 text-xs text-emerald-400 flex-shrink-0" />
+                                <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                    Añadir un juego
                                 </span>
-                                {isAuthenticated && favorites.length > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleNavigate('/profile?tab=favorites')}
-                                        className="text-[10px] font-bold text-accent-teal hover:underline cursor-pointer"
-                                    >
-                                        Ver todos
-                                    </button>
-                                )}
-                            </div>
-                            {favorites.length > 0 ? (
-                                <ul className="space-y-1">
-                                    {favorites.slice(0, 2).map((fav) => {
-                                        const game = allGamesMap.get(fav.gameSlug);
-                                        return (
-                                            <li key={fav.gameSlug}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleNavigate(`/game/${fav.gameSlug}`)}
-                                                    className="w-full flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors text-left cursor-pointer"
-                                                >
-                                                    <div className="w-7 h-7 rounded-md overflow-hidden bg-base-300 flex-shrink-0 border border-surface-700 flex items-center justify-center">
-                                                        {game?.imageUrl ? (
-                                                            <img
-                                                                src={game.imageUrl}
-                                                                alt={game.title}
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <FontAwesomeIcon icon={faGamepad} className="text-[10px] text-base-content/50" />
-                                                        )}
-                                                    </div>
-                                                    <span className="text-xs font-semibold text-base-content truncate flex-1">
-                                                        {game?.title || fav.gameSlug.replace(/-/g, ' ')}
-                                                    </span>
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            ) : (
-                                <p className="text-[11px] text-base-content/50 text-center py-1.5">
-                                    Guarda tus juegos preferidos del catálogo.
-                                </p>
-                            )}
-                        </div>
+                            </span>
+                            <FontAwesomeIcon
+                                icon={faChevronRight}
+                                className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
+                            />
+                        </button>
                     </div>
 
-                    {/* Footer */}
+                    {/* Compact Footer */}
                     {isAuthenticated && (
-                        <div className="px-3 py-2.5 border-t border-surface-700/70 bg-base-100/20 flex items-center justify-between">
-                            <span className="text-[10px] text-emerald-400 font-bold">
+                        <div className="px-3 py-2 border-t border-surface-700/70 bg-base-100/20 flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                                 Sesión activa
                             </span>
                             <button

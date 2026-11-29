@@ -1,15 +1,49 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { FireflyOverlay } from '@/components';
+import { checkCatalogFreshness } from '@/services/catalogService';
+import { gamesSignal, jamGamesSignal, jamSettingsSignal, lastRefreshedSignal } from '@/state/catalogSignals';
 
 /**
  * Renderiza elementos globales del frontend controlados en vivo desde `site_config` (Backoffice):
  * - Modo mantenimiento / banner de anuncio global
  * - Toggle de `feature_fireflies_enabled` para `<FireflyOverlay />`
+ * - Revalidación automática del CSV de Google Sheets cuando el Backoffice publica cambios (`catalog_sync_meta`)
  */
 export const SiteConfigRuntime = () => {
-    const { isFeatureEnabled, announcementBanner, maintenanceMode } = useSiteConfig();
+    const { isFeatureEnabled, announcementBanner, maintenanceMode, catalogSyncMeta } = useSiteConfig();
     const firefliesEnabled = isFeatureEnabled('feature_fireflies_enabled', true);
+    const lastCheckedStampRef = useRef<string>('');
+
+    useEffect(() => {
+        const stamp = `${catalogSyncMeta.mainSheetUpdatedAtMs}:${catalogSyncMeta.jamsSheetUpdatedAtMs}`;
+        if (
+            (catalogSyncMeta.mainSheetUpdatedAtMs === 0 && catalogSyncMeta.jamsSheetUpdatedAtMs === 0) ||
+            lastCheckedStampRef.current === stamp
+        ) {
+            return;
+        }
+        lastCheckedStampRef.current = stamp;
+
+        checkCatalogFreshness({
+            mainSheetUpdatedAtMs: catalogSyncMeta.mainSheetUpdatedAtMs,
+            jamsSheetUpdatedAtMs: catalogSyncMeta.jamsSheetUpdatedAtMs,
+        })
+            .then(({ mainGames, jamData }) => {
+                if (mainGames && mainGames.length > 0) {
+                    gamesSignal.value = mainGames;
+                    lastRefreshedSignal.value = Date.now();
+                }
+                if (jamData) {
+                    if (jamData.jamGames.length > 0) jamGamesSignal.value = jamData.jamGames;
+                    if (jamData.jamSettings.length > 0) jamSettingsSignal.value = jamData.jamSettings;
+                }
+            })
+            .catch(() => {
+                /* mantener datos cacheados / estáticos si falla red */
+            });
+    }, [catalogSyncMeta.mainSheetUpdatedAtMs, catalogSyncMeta.jamsSheetUpdatedAtMs]);
 
     const handleBannerAction = () => {
         const url = announcementBanner.url?.trim();

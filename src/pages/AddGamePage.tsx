@@ -6,6 +6,7 @@ import CloseIcon from '@/common/components/icons/CloseIcon';
 import { AddGamePageProps } from "@/types";
 import { PageLayout } from '@/components';
 import { generateSlug } from '@/utils';
+import { useSpacetimeDB } from '@/spacetimedb/connection';
 
 const initialGameState: Omit<Game, 'id'> = {
     title: '',
@@ -88,11 +89,14 @@ const FormSelect = ({ label, children, ...props }: FormSelectProps) => (
 );
 
 const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) => {
+    const { connection, isConnected } = useSpacetimeDB();
     const [game, setGame] = useState(initialGameState);
     const [linkName, setLinkName] = useState('');
     const [linkUrl, setLinkUrl] = useState('');
     const [storeName, setStoreName] = useState('');
     const [storeUrl, setStoreUrl] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitMessage, setSubmitMessage] = useState<string | null>(null);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
     const handleChange = (e: JSX.TargetedEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -129,28 +133,88 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
         setGame(prev => ({...prev, stores: prev.stores.filter((_, i) => i !== index)}));
     };
 
-    const handleSubmit = (e: JSX.TargetedEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: JSX.TargetedEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!game.title || !game.description || !game.imageUrl) {
-            console.warn('Por favor, completa los campos obligatorios: Título, Descripción e URL de la Imagen.');
+        if (!game.title || !game.description) {
+            setSubmitMessage('Por favor, completa al menos el Título y la Descripción.');
+            setSubmitStatus('error');
             return;
         }
 
-        // Generate a slug for the game
+        setIsSubmitting(true);
+        setSubmitMessage(null);
+
         const slug = generateSlug(game.title);
         const gameWithSlug = { ...game, slug, id: Date.now() };
 
-        // Save to localStorage as MVP persistence
+        const allLinks = [
+            ...game.stores.map((s) => s.url),
+            ...game.links.map((l) => l.url),
+        ]
+            .filter(Boolean)
+            .join(' | ');
+
+        const catalogPayload = {
+            title: game.title.trim(),
+            platforms: game.platform.join(', '),
+            genres: game.genre.join(', '),
+            developers: game.developers.join(', '),
+            publishers: game.publishers.join(', ') || game.developers.join(', '),
+            releaseDate: game.releaseDate.trim(),
+            lastUpdateDate: '',
+            status: game.status,
+            storesLabel: game.stores.map((s) => s.name).join(' | '),
+            links: allLinks,
+            presskit: game.pressKitUrl?.trim() || '',
+            pitch: game.pitch?.trim() || '',
+            funding: game.funding?.trim() || 'No aplica',
+            engine: game.engine.trim(),
+            origin: '',
+            languages: game.languages.join(', '),
+            featured: false,
+            featuredReason: '',
+            steamAppId: '',
+            googleAppId: '',
+            directLink: '',
+            storeUrls: {
+                steam: '',
+                gog: '',
+                itch: '',
+                nintendo: '',
+                playstation: '',
+                microsoft: '',
+                playStore: '',
+                appStore: '',
+                meta: '',
+                external: '',
+            },
+            heroUrl: game.imageHero?.trim() || game.imageUrl.trim(),
+            coverUrl: game.imageCover?.trim() || game.imageUrl.trim(),
+            miniImageUrl: game.imageUrl.trim(),
+            trailerUrl: '',
+            screenshots: '',
+            description: game.description.trim(),
+            uid: 0,
+        };
+
         try {
-            const stored = localStorage.getItem('vj_pending_games');
-            const pendingGames: Game[] = stored ? JSON.parse(stored) : [];
-            pendingGames.push(gameWithSlug as Game);
-            localStorage.setItem('vj_pending_games', JSON.stringify(pendingGames));
+            if (connection && isConnected) {
+                await connection.reducers.submitGameProposal({
+                    targetSheet: 'main',
+                    payloadJson: JSON.stringify(catalogPayload),
+                    source: 'web_form',
+                });
+                setSubmitMessage('🎉 ¡Juego enviado a la bandeja de moderación de Venezuela Juega! Un moderador revisará y publicará tu ficha pronto.');
+            } else {
+                // Respaldo offline en localStorage si aún no se estableció conexión con SpacetimeDB
+                const stored = localStorage.getItem('vj_pending_games');
+                const pendingGames: Game[] = stored ? JSON.parse(stored) : [];
+                pendingGames.push(gameWithSlug as Game);
+                localStorage.setItem('vj_pending_games', JSON.stringify(pendingGames));
+                setSubmitMessage('📦 Sin conexión al servidor en este momento: tu borrador se guardó localmente.');
+            }
 
-            // Call the parent handler (currently no-op but ready for future backend)
             onAddNewGame(game);
-
-            // Show success feedback and reset form
             setSubmitStatus('success');
             setGame(initialGameState);
             setLinkName('');
@@ -158,12 +222,14 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
             setStoreName('');
             setStoreUrl('');
 
-            // Auto-hide the success message after 5 seconds
-            setTimeout(() => setSubmitStatus('idle'), 5000);
+            setTimeout(() => setSubmitStatus('idle'), 6000);
         } catch (err) {
             console.error('Error guardando juego:', err);
+            setSubmitMessage(err instanceof Error ? err.message : 'Error al enviar la propuesta. Inténtalo de nuevo.');
             setSubmitStatus('error');
-            setTimeout(() => setSubmitStatus('idle'), 5000);
+            setTimeout(() => setSubmitStatus('idle'), 6000);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -172,12 +238,12 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
         {/* Status Toast */}
             {submitStatus === 'success' && (
                 <div className="alert alert-success shadow-lg mb-6 animate-in fade-in slide-in-from-top-4 duration-300">
-                    <span>🎉 ¡Juego guardado exitosamente! Tu envío está pendiente de revisión.</span>
+                    <span>{submitMessage || '🎉 ¡Juego enviado exitosamente! Tu envío está pendiente de moderación.'}</span>
                 </div>
             )}
             {submitStatus === 'error' && (
                 <div className="alert alert-error shadow-lg mb-6 animate-in fade-in slide-in-from-top-4 duration-300">
-                    <span>❌ Error al guardar el juego. Inténtalo de nuevo.</span>
+                    <span>❌ {submitMessage || 'Error al enviar el juego. Inténtalo de nuevo.'}</span>
                 </div>
             )}
             <h2 className="text-3xl font-bold mb-6 text-base-content">Añadir Nuevo Juego</h2>
@@ -255,8 +321,8 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     <button type="button" onClick={onNavigateToCatalog} className="btn btn-ghost">
                         Cancelar
                     </button>
-                    <button type="submit" className="btn btn-success">
-                        Guardar Juego
+                    <button type="submit" disabled={isSubmitting} className="btn btn-success">
+                        {isSubmitting ? 'Enviando a moderación...' : 'Enviar para Moderación'}
                     </button>
                 </div>
             </form>

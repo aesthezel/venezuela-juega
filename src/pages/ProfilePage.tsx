@@ -4,6 +4,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faUser,
     faStar,
+    faHeart,
+    faClockRotateLeft,
     faShieldHalved,
     faPenNib,
     faGamepad,
@@ -11,8 +13,13 @@ import {
     faTrash,
     faRightToBracket,
     faCircleCheck,
+    faTriangleExclamation,
     faLayerGroup,
     faLock,
+    faIdBadge,
+    faLink,
+    faFloppyDisk,
+    faArrowUpRightFromSquare,
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
@@ -27,9 +34,10 @@ import {
 
 interface ProfilePageProps extends RoutableProps {
     games?: Game[];
+    url?: string;
 }
 
-type ProfileTab = 'account' | 'favorites' | 'content' | 'permissions';
+type ProfileTab = 'account' | 'favorites' | 'history' | 'content' | 'permissions';
 
 const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     backoffice_access_panel: { label: 'Panel Administrativo', desc: 'Acceso al backoffice de administración.' },
@@ -45,14 +53,23 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     blog_delete_comments: { label: 'Moderador de Comentarios', desc: 'Moderar comentarios de la comunidad.' },
 };
 
-function readInitialTab(): ProfileTab {
-    if (typeof window === 'undefined') return 'account';
-    const tab = new URLSearchParams(window.location.search).get('tab');
-    if (tab === 'favorites' || tab === 'content' || tab === 'permissions') return tab;
+const QUICK_PLATFORMS = ['Itch.io', 'GitHub', 'X', 'Instagram', 'YouTube', 'Web'] as const;
+
+const FIELD_INPUT_CLASS =
+    'w-full h-11 px-3.5 rounded-xl bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 transition-colors focus:outline-none focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25 hover:border-surface-400/60';
+
+const FIELD_LABEL_CLASS = 'text-xs font-bold text-base-content/85 tracking-wide';
+
+const FIELD_HINT_CLASS = 'text-[11px] text-base-content/50 leading-snug';
+
+function readTabFromSearch(search?: string): ProfileTab {
+    const query = search ?? (typeof window !== 'undefined' ? window.location.search : '');
+    const tab = new URLSearchParams(query).get('tab');
+    if (tab === 'favorites' || tab === 'history' || tab === 'content' || tab === 'permissions') return tab;
     return 'account';
 }
 
-const ProfilePage = ({ games = [] }: ProfilePageProps) => {
+const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const {
         connection,
         identity,
@@ -68,8 +85,15 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
 
     const { posts } = useBlogFeed();
 
-    const [activeTab, setActiveTab] = useState<ProfileTab>(readInitialTab);
+    const [activeTab, setActiveTab] = useState<ProfileTab>(() => readTabFromSearch());
     const [xpState, setXpState] = useState<{ xp: number; level: number }>({ xp: 0, level: 1 });
+
+    useEffect(() => {
+        if (!url) return;
+        const queryIdx = url.indexOf('?');
+        const search = queryIdx >= 0 ? url.slice(queryIdx) : '';
+        setActiveTab(readTabFromSearch(search));
+    }, [url]);
 
     // Account basic info form state
     const existingMeta = useMemo(
@@ -91,6 +115,9 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
     const [saving, setSaving] = useState(false);
     const [saveMsg, setSaveMsg] = useState<string | null>(null);
     const [saveErr, setSaveErr] = useState<string | null>(null);
+    const [avatarPreviewError, setAvatarPreviewError] = useState(false);
+    const [socialErr, setSocialErr] = useState<string | null>(null);
+    const [touched, setTouched] = useState<{ handle?: boolean; displayName?: boolean }>({});
 
     // Sync form fields from SpacetimeDB `user_public_profile` or SpacetimeAuth OIDC defaults
     useEffect(() => {
@@ -151,6 +178,13 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
         () => activityList.filter((a) => a.isFavorite),
         [activityList]
     );
+    const visitedGames = useMemo(
+        () =>
+            activityList
+                .filter((a) => a.visitCount > 0)
+                .sort((a, b) => (b.lastVisitAt ?? 0) - (a.lastVisitAt ?? 0) || b.visitCount - a.visitCount),
+        [activityList]
+    );
     const likedCount = useMemo(
         () => activityList.filter((a) => a.hasLiked).length,
         [activityList]
@@ -177,17 +211,40 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
     const progress = Math.min(100, (xpState.xp / nextLevelXp) * 100);
 
     const handleAddSocial = () => {
-        const url = newUrl.trim();
-        if (!url) return;
+        const rawUrl = newUrl.trim();
+        if (!rawUrl) {
+            setSocialErr('Ingresa una URL para añadir el enlace.');
+            return;
+        }
+        const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+        try {
+            new URL(normalizedUrl);
+        } catch {
+            setSocialErr('Ingresa una URL válida (por ejemplo, https://itch.io/tu-perfil).');
+            return;
+        }
         const platform = newPlatform.trim() || 'Web';
-        setSocials((prev) => [...prev, { platform, url }]);
+        setSocials((prev) => [...prev, { platform, url: normalizedUrl }]);
         setNewPlatform('');
         setNewUrl('');
+        setSocialErr(null);
     };
 
     const handleRemoveSocial = (idx: number) => {
         setSocials((prev) => prev.filter((_, i) => i !== idx));
     };
+
+    const handleTrimmed = handle.trim();
+    const handleInvalidMsg =
+        touched.handle && handleTrimmed.length > 0 && handleTrimmed.length < 3
+            ? 'El nombre de usuario debe tener al menos 3 caracteres.'
+            : touched.handle && handleTrimmed.length === 0
+                ? 'El nombre de usuario es obligatorio.'
+                : null;
+    const displayNameInvalidMsg =
+        touched.displayName && displayName.trim().length === 0
+            ? 'El nombre visible es obligatorio.'
+            : null;
 
     const handleSaveAccount = async (e: Event) => {
         e.preventDefault();
@@ -326,7 +383,16 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
                         className={`btn btn-sm rounded-xl font-bold gap-2 ${resolvedTab === 'favorites' ? 'btn-primary' : 'btn-ghost text-base-content/70'}`}
                     >
                         <FontAwesomeIcon icon={faStar} className="text-xs" />
-                        Favoritos y Actividad ({favoriteGames.length})
+                        Favoritos ({favoriteGames.length})
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab('history')}
+                        className={`btn btn-sm rounded-xl font-bold gap-2 ${resolvedTab === 'history' ? 'btn-primary' : 'btn-ghost text-base-content/70'}`}
+                    >
+                        <FontAwesomeIcon icon={faClockRotateLeft} className="text-xs" />
+                        Historial ({visitedGames.length})
                     </button>
 
                     {hasContentAccess && (
@@ -356,207 +422,443 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
                 {resolvedTab === 'account' && (
                     <form
                         onSubmit={handleSaveAccount}
-                        className="rounded-3xl border border-surface-700 bg-base-200 p-6 md:p-8 space-y-5"
+                        className="rounded-3xl border border-surface-700 bg-base-200/95 shadow-2xl overflow-hidden"
                     >
-                        <div>
-                            <h2 className="text-base font-black text-white">Información básica de tu cuenta</h2>
-                            <p className="text-xs text-base-content/60 mt-0.5">
-                                Personaliza cómo te ves en Venezuela Juega. Tu correo vinculado permanece protegido y no se puede modificar desde aquí.
-                            </p>
+                        {/* Form Header */}
+                        <div className="px-6 py-5 md:px-8 md:py-6 border-b border-surface-700/80 bg-gradient-to-r from-base-300/40 via-base-200 to-accent-teal-dark/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className="space-y-1">
+                                <h2 className="text-lg font-black text-white tracking-tight">
+                                    Información de tu cuenta
+                                </h2>
+                                <p className="text-xs text-base-content/65 leading-relaxed max-w-xl">
+                                    Personaliza cómo te ve la comunidad de Venezuela Juega en el catálogo, tus favoritos y artículos.
+                                </p>
+                            </div>
+                            {authUser?.email && (
+                                <div
+                                    className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-base-100/70 border border-surface-700/90 text-xs self-start sm:self-center flex-shrink-0 max-w-full"
+                                    title="Correo vinculado a tu sesión (solo lectura)"
+                                >
+                                    <FontAwesomeIcon
+                                        icon={faLock}
+                                        className="text-[11px] text-accent-teal flex-shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <span className="font-mono text-base-content/80 truncate">
+                                        {authUser.email}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-surface-700 text-[10px] font-bold uppercase tracking-wider text-base-content/60 flex-shrink-0">
+                                        Protegido
+                                    </span>
+                                </div>
+                            )}
                         </div>
 
-                        {saveMsg && <div className="alert alert-success text-xs rounded-xl">{saveMsg}</div>}
-                        {saveErr && <div className="alert alert-error text-xs rounded-xl">{saveErr}</div>}
+                        <div className="p-6 md:p-8 space-y-8">
+                            {/* Feedback Banners */}
+                            {saveMsg && (
+                                <div
+                                    role="status"
+                                    className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 text-xs font-semibold"
+                                >
+                                    <FontAwesomeIcon icon={faCircleCheck} className="text-sm flex-shrink-0" aria-hidden="true" />
+                                    <span>{saveMsg}</span>
+                                </div>
+                            )}
+                            {saveErr && (
+                                <div
+                                    role="alert"
+                                    className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-error/10 border border-error/40 text-error text-xs font-semibold"
+                                >
+                                    <FontAwesomeIcon icon={faTriangleExclamation} className="text-sm flex-shrink-0" aria-hidden="true" />
+                                    <span>{saveErr}</span>
+                                </div>
+                            )}
 
-                        {/* Read-only Linked Email (not editable, not submitted) */}
-                        {authUser?.email && (
-                            <div className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1 flex items-center gap-1.5">
-                                    <FontAwesomeIcon icon={faLock} className="text-[10px] text-base-content/50" />
-                                    Correo electrónico vinculado
-                                </span>
-                                <input
-                                    type="email"
-                                    value={authUser.email}
-                                    disabled
-                                    readOnly
-                                    aria-readonly="true"
-                                    className="input input-bordered input-sm bg-base-300/30 text-base-content/60 cursor-not-allowed"
-                                />
-                            </div>
-                        )}
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <label className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1">
-                                    Nombre de usuario / Nickname *
-                                </span>
-                                <div className="join w-full">
-                                    <span className="join-item px-3 flex items-center bg-base-300 border border-surface-700 text-xs font-mono text-accent-teal">
-                                        @
+                            {/* Section 1: Public Identity */}
+                            <section className="space-y-4" aria-labelledby="profile-section-identity">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="w-7 h-7 rounded-lg bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
+                                        <FontAwesomeIcon icon={faIdBadge} className="text-xs" aria-hidden="true" />
                                     </span>
-                                    <input
-                                        type="text"
-                                        required
-                                        minLength={3}
-                                        maxLength={32}
-                                        value={handle}
-                                        onInput={(e) => setHandle((e.target as HTMLInputElement).value)}
-                                        placeholder="mi_usuario"
-                                        className="input input-bordered input-sm join-item w-full bg-base-300/60 font-mono"
+                                    <div>
+                                        <h3 id="profile-section-identity" className="text-sm font-extrabold text-white">
+                                            Identidad pública
+                                        </h3>
+                                        <p className="text-[11px] text-base-content/55">
+                                            Cómo te identificarán otros jugadores y desarrolladores.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    {/* @Handle */}
+                                    <div className="flex flex-col gap-1.5 w-full">
+                                        <label htmlFor="profile-handle" className={FIELD_LABEL_CLASS}>
+                                            Nombre de usuario <span className="text-accent-teal">*</span>
+                                        </label>
+                                        <div
+                                            className={`flex items-center h-11 w-full rounded-xl bg-base-100/80 border transition-colors overflow-hidden focus-within:ring-2 ${
+                                                handleInvalidMsg
+                                                    ? 'border-error focus-within:border-error focus-within:ring-error/25'
+                                                    : 'border-surface-700 hover:border-surface-400/60 focus-within:border-accent-teal focus-within:ring-accent-teal/25'
+                                            }`}
+                                        >
+                                            <span
+                                                className="h-full px-3.5 flex items-center bg-base-300/60 border-r border-surface-700 text-sm font-mono font-bold text-accent-teal select-none"
+                                                aria-hidden="true"
+                                            >
+                                                @
+                                            </span>
+                                            <input
+                                                id="profile-handle"
+                                                type="text"
+                                                required
+                                                minLength={3}
+                                                maxLength={32}
+                                                autoComplete="username"
+                                                value={handle}
+                                                onBlur={() => setTouched((prev) => ({ ...prev, handle: true }))}
+                                                onInput={(e) => {
+                                                    setHandle((e.target as HTMLInputElement).value);
+                                                    setSaveMsg(null);
+                                                }}
+                                                placeholder="mi_usuario"
+                                                aria-invalid={Boolean(handleInvalidMsg)}
+                                                aria-describedby="profile-handle-hint"
+                                                className="flex-1 min-w-0 h-full bg-transparent px-3 text-sm font-mono text-white placeholder:text-base-content/40 focus:outline-none"
+                                            />
+                                        </div>
+                                        <p
+                                            id="profile-handle-hint"
+                                            className={handleInvalidMsg ? 'text-[11px] text-error font-medium' : FIELD_HINT_CLASS}
+                                        >
+                                            {handleInvalidMsg ?? 'Mínimo 3 caracteres. Se mostrará como tu @nickname.'}
+                                        </p>
+                                    </div>
+
+                                    {/* Display Name */}
+                                    <div className="flex flex-col gap-1.5 w-full">
+                                        <label htmlFor="profile-display-name" className={FIELD_LABEL_CLASS}>
+                                            Nombre visible <span className="text-accent-teal">*</span>
+                                        </label>
+                                        <input
+                                            id="profile-display-name"
+                                            type="text"
+                                            required
+                                            maxLength={80}
+                                            autoComplete="nickname"
+                                            value={displayName}
+                                            onBlur={() => setTouched((prev) => ({ ...prev, displayName: true }))}
+                                            onInput={(e) => {
+                                                setDisplayName((e.target as HTMLInputElement).value);
+                                                setSaveMsg(null);
+                                            }}
+                                            placeholder="Cómo quieres aparecer en la comunidad"
+                                            aria-invalid={Boolean(displayNameInvalidMsg)}
+                                            aria-describedby="profile-display-hint"
+                                            className={`${FIELD_INPUT_CLASS} ${
+                                                displayNameInvalidMsg
+                                                    ? 'border-error focus:border-error focus:ring-error/25'
+                                                    : ''
+                                            }`}
+                                        />
+                                        <p
+                                            id="profile-display-hint"
+                                            className={displayNameInvalidMsg ? 'text-[11px] text-error font-medium' : FIELD_HINT_CLASS}
+                                        >
+                                            {displayNameInvalidMsg ?? 'Tu alias o nombre público en comentarios y perfil.'}
+                                        </p>
+                                    </div>
+
+                                    {/* Role / Tag */}
+                                    <div className="flex flex-col gap-1.5 w-full">
+                                        <label htmlFor="profile-role" className={FIELD_LABEL_CLASS}>
+                                            Rol o etiqueta pública
+                                        </label>
+                                        <input
+                                            id="profile-role"
+                                            type="text"
+                                            maxLength={80}
+                                            value={roleLabel}
+                                            onInput={(e) => {
+                                                setRoleLabel((e.target as HTMLInputElement).value);
+                                                setSaveMsg(null);
+                                            }}
+                                            placeholder="Desarrollador Indie, Artista, Jugador…"
+                                            className={FIELD_INPUT_CLASS}
+                                        />
+                                        <p className={FIELD_HINT_CLASS}>
+                                            Opcional. Aparece junto a tu nombre en tu perfil.
+                                        </p>
+                                    </div>
+
+                                    {/* Avatar URL with Live Preview */}
+                                    <div className="flex flex-col gap-1.5 w-full">
+                                        <label htmlFor="profile-avatar" className={FIELD_LABEL_CLASS}>
+                                            URL del Avatar
+                                        </label>
+                                        <div className="flex items-center gap-3 w-full">
+                                            <div
+                                                className="w-11 h-11 rounded-xl bg-base-100 border border-surface-700 flex items-center justify-center text-accent-teal font-black text-sm overflow-hidden flex-shrink-0"
+                                                aria-hidden="true"
+                                            >
+                                                {avatarUrl.trim() && !avatarPreviewError ? (
+                                                    <img
+                                                        src={avatarUrl.trim()}
+                                                        alt=""
+                                                        onError={() => setAvatarPreviewError(true)}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <span>{initialLetter}</span>
+                                                )}
+                                            </div>
+                                            <input
+                                                id="profile-avatar"
+                                                type="url"
+                                                value={avatarUrl}
+                                                onInput={(e) => {
+                                                    setAvatarUrl((e.target as HTMLInputElement).value);
+                                                    setAvatarPreviewError(false);
+                                                    setSaveMsg(null);
+                                                }}
+                                                placeholder="https://ejemplo.com/tu-avatar.png"
+                                                className={FIELD_INPUT_CLASS}
+                                            />
+                                        </div>
+                                        <p className={avatarPreviewError ? 'text-[11px] text-warning font-medium' : FIELD_HINT_CLASS}>
+                                            {avatarPreviewError
+                                                ? 'No pudimos cargar esa imagen. Verifica que el enlace sea público.'
+                                                : 'Enlace directo a una imagen cuadrada (PNG, JPG o WebP).'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* Section 2: Personal Info & Bio */}
+                            <section className="pt-6 border-t border-surface-700/70 space-y-5" aria-labelledby="profile-section-about">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="w-7 h-7 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center text-primary flex-shrink-0">
+                                        <FontAwesomeIcon icon={faUser} className="text-xs" aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <h3 id="profile-section-about" className="text-sm font-extrabold text-white">
+                                            Datos personales y biografía
+                                        </h3>
+                                        <p className="text-[11px] text-base-content/55">
+                                            Campos opcionales para completar tu presentación en la comunidad.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div className="flex flex-col gap-1.5 w-full">
+                                        <label htmlFor="profile-first-name" className={FIELD_LABEL_CLASS}>
+                                            Nombre
+                                        </label>
+                                        <input
+                                            id="profile-first-name"
+                                            type="text"
+                                            maxLength={60}
+                                            autoComplete="given-name"
+                                            value={firstName}
+                                            onInput={(e) => {
+                                                setFirstName((e.target as HTMLInputElement).value);
+                                                setSaveMsg(null);
+                                            }}
+                                            placeholder="Tu nombre"
+                                            className={FIELD_INPUT_CLASS}
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-col gap-1.5 w-full">
+                                        <label htmlFor="profile-last-name" className={FIELD_LABEL_CLASS}>
+                                            Apellido
+                                        </label>
+                                        <input
+                                            id="profile-last-name"
+                                            type="text"
+                                            maxLength={60}
+                                            autoComplete="family-name"
+                                            value={lastName}
+                                            onInput={(e) => {
+                                                setLastName((e.target as HTMLInputElement).value);
+                                                setSaveMsg(null);
+                                            }}
+                                            placeholder="Tu apellido"
+                                            className={FIELD_INPUT_CLASS}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col gap-1.5 w-full">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <label htmlFor="profile-bio" className={FIELD_LABEL_CLASS}>
+                                            Biografía
+                                        </label>
+                                        <span
+                                            className={`text-[11px] font-mono ${
+                                                bio.length >= 460
+                                                    ? 'text-warning font-bold'
+                                                    : 'text-base-content/50'
+                                            }`}
+                                        >
+                                            {bio.length} / 500
+                                        </span>
+                                    </div>
+                                    <textarea
+                                        id="profile-bio"
+                                        rows={4}
+                                        maxLength={500}
+                                        value={bio}
+                                        onInput={(e) => {
+                                            setBio((e.target as HTMLTextAreaElement).value);
+                                            setSaveMsg(null);
+                                        }}
+                                        placeholder="Cuéntale a la comunidad qué juegas, en qué proyectos trabajas o qué te apasiona del desarrollo de videojuegos…"
+                                        className="w-full min-h-[112px] p-3.5 rounded-xl bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 leading-relaxed resize-y transition-colors focus:outline-none focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25 hover:border-surface-400/60"
                                     />
                                 </div>
-                            </label>
+                            </section>
 
-                            <label className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1">
-                                    Nombre visible *
-                                </span>
-                                <input
-                                    type="text"
-                                    required
-                                    maxLength={80}
-                                    value={displayName}
-                                    onInput={(e) => setDisplayName((e.target as HTMLInputElement).value)}
-                                    placeholder="Cómo quieres aparecer en la comunidad"
-                                    className="input input-bordered input-sm bg-base-300/60"
-                                />
-                            </label>
-                        </div>
+                            {/* Section 3: Social Links */}
+                            <section className="pt-6 border-t border-surface-700/70 space-y-4" aria-labelledby="profile-section-links">
+                                <div className="flex items-center gap-2.5">
+                                    <span className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center text-accent flex-shrink-0">
+                                        <FontAwesomeIcon icon={faLink} className="text-xs" aria-hidden="true" />
+                                    </span>
+                                    <div>
+                                        <h3 id="profile-section-links" className="text-sm font-extrabold text-white">
+                                            Enlaces y redes
+                                        </h3>
+                                        <p className="text-[11px] text-base-content/55">
+                                            Comparte tu portafolio, Itch.io, GitHub o redes sociales.
+                                        </p>
+                                    </div>
+                                </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <label className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1">
-                                    Nombre
-                                </span>
-                                <input
-                                    type="text"
-                                    maxLength={60}
-                                    value={firstName}
-                                    onInput={(e) => setFirstName((e.target as HTMLInputElement).value)}
-                                    placeholder="Tu nombre"
-                                    className="input input-bordered input-sm bg-base-300/60"
-                                />
-                            </label>
-
-                            <label className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1">
-                                    Apellido
-                                </span>
-                                <input
-                                    type="text"
-                                    maxLength={60}
-                                    value={lastName}
-                                    onInput={(e) => setLastName((e.target as HTMLInputElement).value)}
-                                    placeholder="Tu apellido"
-                                    className="input input-bordered input-sm bg-base-300/60"
-                                />
-                            </label>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <label className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1">
-                                    Rol / Etiqueta pública
-                                </span>
-                                <input
-                                    type="text"
-                                    maxLength={80}
-                                    value={roleLabel}
-                                    onInput={(e) => setRoleLabel((e.target as HTMLInputElement).value)}
-                                    placeholder="Desarrollador Indie, Artista, Jugador…"
-                                    className="input input-bordered input-sm bg-base-300/60"
-                                />
-                            </label>
-
-                            <label className="form-control">
-                                <span className="label-text text-xs font-bold text-base-content/70 mb-1">
-                                    URL del Avatar
-                                </span>
-                                <input
-                                    type="url"
-                                    value={avatarUrl}
-                                    onInput={(e) => setAvatarUrl((e.target as HTMLInputElement).value)}
-                                    placeholder="https://..."
-                                    className="input input-bordered input-sm bg-base-300/60"
-                                />
-                            </label>
-                        </div>
-
-                        <label className="form-control">
-                            <div className="flex justify-between items-center mb-1">
-                                <span className="label-text text-xs font-bold text-base-content/70">Biografía</span>
-                                <span className="text-[10px] text-base-content/50">{bio.length}/500</span>
-                            </div>
-                            <textarea
-                                rows={3}
-                                maxLength={500}
-                                value={bio}
-                                onInput={(e) => setBio((e.target as HTMLTextAreaElement).value)}
-                                placeholder="Cuéntale a la comunidad qué juegas o qué proyectos creas…"
-                                className="textarea textarea-bordered bg-base-300/60 text-sm"
-                            />
-                        </label>
-
-                        {/* Socials */}
-                        <div className="space-y-2.5">
-                            <span className="text-xs font-bold text-base-content/70">Enlaces y redes</span>
-                            {socials.length > 0 && (
-                                <ul className="space-y-1.5">
-                                    {socials.map((s, idx) => (
-                                        <li
-                                            key={`${s.platform}-${idx}`}
-                                            className="flex items-center justify-between gap-2 rounded-xl bg-base-300/50 border border-surface-700 px-3 py-2 text-xs"
-                                        >
-                                            <span className="truncate">
-                                                <strong className="text-white mr-2">{s.platform}:</strong>
-                                                <span className="text-accent-teal">{s.url}</span>
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveSocial(idx)}
-                                                className="btn btn-ghost btn-xs text-error"
-                                                aria-label="Eliminar enlace"
+                                {socials.length > 0 && (
+                                    <ul className="space-y-2">
+                                        {socials.map((s, idx) => (
+                                            <li
+                                                key={`${s.platform}-${idx}`}
+                                                className="flex items-center justify-between gap-3 rounded-xl bg-base-100/60 border border-surface-700 px-3.5 py-2.5 text-xs group"
                                             >
-                                                <FontAwesomeIcon icon={faTrash} />
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <span className="px-2.5 py-1 rounded-lg bg-accent-teal/15 border border-accent-teal/30 text-accent-teal font-bold text-[11px] flex-shrink-0">
+                                                        {s.platform}
+                                                    </span>
+                                                    <a
+                                                        href={s.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-base-content/80 hover:text-white truncate inline-flex items-center gap-1.5 transition-colors"
+                                                    >
+                                                        <span className="truncate">{s.url}</span>
+                                                        <FontAwesomeIcon
+                                                            icon={faArrowUpRightFromSquare}
+                                                            className="text-[9px] opacity-60 flex-shrink-0"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </a>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRemoveSocial(idx)}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg text-base-content/50 hover:text-error hover:bg-error/10 transition-colors flex-shrink-0 cursor-pointer"
+                                                    aria-label={`Eliminar enlace de ${s.platform}`}
+                                                >
+                                                    <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+
+                                {/* Quick platform chips */}
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="text-[11px] text-base-content/50 mr-1">Sugerencias:</span>
+                                    {QUICK_PLATFORMS.map((platform) => {
+                                        const selected = newPlatform.trim().toLowerCase() === platform.toLowerCase();
+                                        return (
+                                            <button
+                                                key={platform}
+                                                type="button"
+                                                onClick={() => {
+                                                    setNewPlatform(platform);
+                                                    setSocialErr(null);
+                                                }}
+                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                                    selected
+                                                        ? 'bg-accent-teal/20 border-accent-teal/50 text-accent-teal'
+                                                        : 'bg-base-100/50 border-surface-700 text-base-content/70 hover:text-white hover:border-surface-400/60'
+                                                }`}
+                                            >
+                                                {platform}
                                             </button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                            <div className="flex flex-col sm:flex-row gap-2">
-                                <input
-                                    type="text"
-                                    value={newPlatform}
-                                    onInput={(e) => setNewPlatform((e.target as HTMLInputElement).value)}
-                                    placeholder="Plataforma (Itch.io, GitHub…)"
-                                    className="input input-bordered input-sm bg-base-300/60 sm:w-44"
-                                />
-                                <input
-                                    type="url"
-                                    value={newUrl}
-                                    onInput={(e) => setNewUrl((e.target as HTMLInputElement).value)}
-                                    placeholder="https://..."
-                                    className="input input-bordered input-sm bg-base-300/60 flex-1"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={handleAddSocial}
-                                    className="btn btn-outline border-surface-700 btn-sm rounded-xl gap-1"
-                                >
-                                    <FontAwesomeIcon icon={faPlus} />
-                                    Añadir
-                                </button>
-                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr_auto] gap-2.5">
+                                    <input
+                                        type="text"
+                                        aria-label="Plataforma del enlace"
+                                        value={newPlatform}
+                                        onInput={(e) => {
+                                            setNewPlatform((e.target as HTMLInputElement).value);
+                                            setSocialErr(null);
+                                        }}
+                                        placeholder="Ej: Itch.io, GitHub"
+                                        className={FIELD_INPUT_CLASS}
+                                    />
+                                    <input
+                                        type="url"
+                                        aria-label="URL del enlace"
+                                        value={newUrl}
+                                        onInput={(e) => {
+                                            setNewUrl((e.target as HTMLInputElement).value);
+                                            setSocialErr(null);
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                handleAddSocial();
+                                            }
+                                        }}
+                                        placeholder="https://tu-enlace.com"
+                                        className={FIELD_INPUT_CLASS}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={handleAddSocial}
+                                        className="h-11 px-4 rounded-xl bg-base-300/80 hover:bg-base-300 border border-surface-700 hover:border-accent-teal/50 text-xs font-bold text-white inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon icon={faPlus} className="text-[11px] text-accent-teal" aria-hidden="true" />
+                                        Añadir
+                                    </button>
+                                </div>
+                                {socialErr && (
+                                    <p role="alert" className="text-[11px] text-error font-medium">
+                                        {socialErr}
+                                    </p>
+                                )}
+                            </section>
                         </div>
 
-                        <div className="pt-2 flex justify-end">
+                        {/* Form Action Footer */}
+                        <div className="px-6 py-4 md:px-8 border-t border-surface-700/80 bg-base-100/35 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                            <p className="text-[11px] text-base-content/55">
+                                Los campos con <span className="text-accent-teal font-bold">*</span> son obligatorios.
+                            </p>
                             <button
                                 type="submit"
                                 disabled={saving || !isConnected}
-                                className="btn btn-primary rounded-xl font-bold px-6"
+                                className="btn btn-primary h-11 min-h-11 px-6 rounded-xl font-bold text-sm gap-2 shadow-lg shadow-primary/20 w-full sm:w-auto"
                             >
-                                {saving ? 'Guardando…' : 'Guardar cambios'}
+                                <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" aria-hidden="true" />
+                                {saving ? 'Guardando cambios…' : 'Guardar cambios'}
                             </button>
                         </div>
                     </form>
@@ -613,8 +915,80 @@ const ProfilePage = ({ games = [] }: ProfilePageProps) => {
                                                 <div className="text-sm font-bold text-white group-hover:text-accent-teal transition-colors truncate capitalize">
                                                     {game?.title || fav.gameSlug.replace(/-/g, ' ')}
                                                 </div>
-                                                <div className="text-xs text-base-content/60">
-                                                    {fav.visitCount} visitas {fav.hasLiked ? '· ❤️' : ''}
+                                                <div className="text-xs text-base-content/60 flex items-center gap-1.5">
+                                                    <span>{fav.visitCount} {fav.visitCount === 1 ? 'visita' : 'visitas'}</span>
+                                                    {fav.hasLiked && (
+                                                        <FontAwesomeIcon icon={faHeart} className="text-[10px] text-secondary" aria-label="Te gusta" />
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </section>
+                )}
+
+                {/* Tab 2b: Visited Games History */}
+                {resolvedTab === 'history' && (
+                    <section className="rounded-3xl border border-surface-700 bg-base-200 p-6 space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-base font-black text-white">
+                                Historial de juegos visitados ({visitedGames.length})
+                            </h2>
+                            <span className="text-xs text-base-content/60">
+                                {favoriteGames.length} favoritos · {likedCount} corazones dados
+                            </span>
+                        </div>
+
+                        {visitedGames.length === 0 ? (
+                            <div className="py-12 text-center space-y-3">
+                                <p className="text-sm text-base-content/60">
+                                    Todavía no has visitado juegos del catálogo.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => route('/')}
+                                    className="btn btn-primary btn-sm rounded-xl font-bold"
+                                >
+                                    Explorar catálogo
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {visitedGames.map((item) => {
+                                    const game = gamesBySlug.get(item.gameSlug);
+                                    return (
+                                        <button
+                                            key={item.gameSlug}
+                                            type="button"
+                                            onClick={() => route(`/game/${item.gameSlug}`)}
+                                            className="flex items-center gap-3.5 p-3 rounded-2xl bg-base-300/40 hover:bg-base-300/80 border border-surface-700 transition-all text-left cursor-pointer group"
+                                        >
+                                            <div className="w-14 h-14 rounded-xl overflow-hidden bg-base-300 flex-shrink-0 border border-surface-700 flex items-center justify-center">
+                                                {game?.imageUrl ? (
+                                                    <img
+                                                        src={game.imageUrl}
+                                                        alt={game.title}
+                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                                    />
+                                                ) : (
+                                                    <FontAwesomeIcon icon={faGamepad} className="text-base-content/50" />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="text-sm font-bold text-white group-hover:text-accent-teal transition-colors truncate capitalize">
+                                                    {game?.title || item.gameSlug.replace(/-/g, ' ')}
+                                                </div>
+                                                <div className="text-xs text-base-content/60 flex items-center gap-1.5">
+                                                    <span>{item.visitCount} {item.visitCount === 1 ? 'visita' : 'visitas'}</span>
+                                                    {item.isFavorite && (
+                                                        <FontAwesomeIcon icon={faStar} className="text-[10px] text-accent" aria-label="Favorito" />
+                                                    )}
+                                                    {item.hasLiked && (
+                                                        <FontAwesomeIcon icon={faHeart} className="text-[10px] text-secondary" aria-label="Te gusta" />
+                                                    )}
                                                 </div>
                                             </div>
                                         </button>
