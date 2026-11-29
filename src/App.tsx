@@ -6,7 +6,8 @@ import { Game } from '@/types';
 import { useMetadata, useCatalogFilters } from '@/hooks';
 import { FireflyProvider } from '@/common/hooks/FireflyContext';
 import { Header, Modal, LoadingSpinner, Footer, ScrollToTop } from '@/components';
-import { SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
+import { SiteAnnouncementBanner, SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
+import { SiteMaintenanceGate } from '@/common/components/layout/SiteMaintenanceGate';
 import CatalogPage from '@/pages/CatalogPage';
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 import Redirect from '@/pages/Redirect';
@@ -204,92 +205,96 @@ const App = () => {
         <SpacetimeDBProvider>
             <FireflyProvider currentPath={currentPath}>
                 <AppShell>
-                    <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
-
                     {/* Deep Layers & Backoffice Runtime Config */}
                     <SiteConfigRuntime />
 
-                    {/* Main Content Layers */}
-                    <div className="relative flex flex-col min-h-screen">
-                        <Header
-                            currentPath={currentPath}
-                            games={games}
-                            jamGames={jamGames}
-                        />
-                        <main id="main-content" className="flex-grow app-content pb-24" tabIndex={-1}>
-                            <ActiveJamsBanner />
-                            {error ? (
-                                <div className="text-center text-secondary text-2xl p-10">{error}</div>
-                            ) : (
-                            <Suspense fallback={<LoadingSpinner />}>
-                                <Router onChange={handleRouteChange}>
-                                    <CatalogPage path="/" {...catalogPageProps} />
-                                    <CatalogPage path="/game" {...catalogPageProps} />
-                                    <CatalogPage path="/games" {...catalogPageProps} />
-                                    <JamListPage path="/jams" games={jamGames} settings={jamSettings} onGameClick={handleOpenModal} />
-                                    <Redirect path="/game-jams" to="/jams" />
-                                    <Redirect path="/game-jams/" to="/jams" />
-                                    <Redirect path="/jams/" to="/jams" />
-                                    <JamDetailPage path="/jam/:jamName" games={jamGames} onGameClick={handleOpenModal} />
-                                    <JamDetailPage path="/jam/:jamName/:edition" games={jamGames} onGameClick={handleOpenModal} />
-                                    <DocsListPage path="/docs" />
-                                    <DocDetailPage path="/docs/:docSlug" />
-                                    <Redirect path="/recursos" to="/docs" />
-                                    <Redirect path="/docs/" to="/docs" />
-                                    <FeatureRoute
-                                        path="/blog"
-                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                        render={(routeProps) => <BlogListPage {...routeProps} />}
-                                    />
-                                    <Redirect path="/blog/" to="/blog" />
-                                    <FeatureRoute
-                                        path="/blog/new"
-                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                        render={(routeProps) => <BlogEditorPage {...routeProps} />}
-                                    />
-                                    <FeatureRoute
-                                        path="/blog/edit/:blogSlug"
-                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                        render={(routeProps) => <BlogEditorPage {...routeProps} />}
-                                    />
-                                    <FeatureRoute
-                                        path="/blog/:blogSlug"
-                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                        render={(routeProps) => <BlogDetailPage {...routeProps} />}
-                                    />
-                                    <CalendarPage path="/calendar" games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />
-                                    <ChartsPage path="/charts" games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />
-                                    <GameDetailPage path="/game/:gameSlug" games={allGames} />
-                                    <GameDetailPage path="/games/:gameSlug" games={allGames} />
-                                    <DeveloperPage path="/developer/:devSlug" games={games} jamGames={jamGames} onGameClick={handleOpenModal} />
-                                    <AddGamePage path="/add-game" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
-                                    <AddGamePage path="/add-game/" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
-                                    <AboutPage path="/about" onNavigateToCatalog={navigateToCatalog} />
-                                    <AboutPage path="/credits" onNavigateToCatalog={navigateToCatalog} />
-                                    <ProfilePage path="/profile" games={allGames} />
-                                    <AuthCallbackPage path="/auth/callback" />
-                                    <NotFoundPage default games={games} onGameClick={handleOpenModal} />
-                                </Router>
-                            </Suspense>
-                            )}
-                        </main>
-                    </div>
+                    <SiteMaintenanceGate currentPath={currentPath} games={allGames}>
+                        <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
 
-                    <Footer />
-
-                    <ScrollToTop />
-                    {selectedGame && (
-                        <div className="relative z-[100]">
-                            <Modal game={selectedGame} onClose={handleCloseModal} />
+                        {/* Main Content Layers */}
+                        <div className="relative flex flex-col min-h-screen">
+                            <Header
+                                currentPath={currentPath}
+                                games={games}
+                                jamGames={jamGames}
+                            />
+                            <main id="main-content" className="flex-grow app-content pb-24" tabIndex={-1}>
+                                <SiteAnnouncementBanner />
+                                <ActiveJamsBanner />
+                                {error ? (
+                                    <div className="text-center text-secondary text-2xl p-10">{error}</div>
+                                ) : (
+                                <Suspense fallback={<LoadingSpinner />}>
+                                    <Router onChange={handleRouteChange}>
+                                        <Redirect path="/admin/login" to="/" />
+                                        <CatalogPage path="/" {...catalogPageProps} />
+                                        <CatalogPage path="/game" {...catalogPageProps} />
+                                        <CatalogPage path="/games" {...catalogPageProps} />
+                                        <JamListPage path="/jams" games={jamGames} settings={jamSettings} onGameClick={handleOpenModal} />
+                                        <Redirect path="/game-jams" to="/jams" />
+                                        <Redirect path="/game-jams/" to="/jams" />
+                                        <Redirect path="/jams/" to="/jams" />
+                                        <JamDetailPage path="/jam/:jamName" games={jamGames} onGameClick={handleOpenModal} />
+                                        <JamDetailPage path="/jam/:jamName/:edition" games={jamGames} onGameClick={handleOpenModal} />
+                                        <DocsListPage path="/docs" />
+                                        <DocDetailPage path="/docs/:docSlug" />
+                                        <Redirect path="/recursos" to="/docs" />
+                                        <Redirect path="/docs/" to="/docs" />
+                                        <FeatureRoute
+                                            path="/blog"
+                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <BlogListPage {...routeProps} />}
+                                        />
+                                        <Redirect path="/blog/" to="/blog" />
+                                        <FeatureRoute
+                                            path="/blog/new"
+                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <BlogEditorPage {...routeProps} />}
+                                        />
+                                        <FeatureRoute
+                                            path="/blog/edit/:blogSlug"
+                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <BlogEditorPage {...routeProps} />}
+                                        />
+                                        <FeatureRoute
+                                            path="/blog/:blogSlug"
+                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <BlogDetailPage {...routeProps} />}
+                                        />
+                                        <CalendarPage path="/calendar" games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />
+                                        <ChartsPage path="/charts" games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />
+                                        <GameDetailPage path="/game/:gameSlug" games={allGames} />
+                                        <GameDetailPage path="/games/:gameSlug" games={allGames} />
+                                        <DeveloperPage path="/developer/:devSlug" games={games} jamGames={jamGames} onGameClick={handleOpenModal} />
+                                        <AddGamePage path="/add-game" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
+                                        <AddGamePage path="/add-game/" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
+                                        <AboutPage path="/about" onNavigateToCatalog={navigateToCatalog} />
+                                        <AboutPage path="/credits" onNavigateToCatalog={navigateToCatalog} />
+                                        <ProfilePage path="/profile" games={allGames} />
+                                        <AuthCallbackPage path="/auth/callback" />
+                                        <NotFoundPage default games={games} onGameClick={handleOpenModal} />
+                                    </Router>
+                                </Suspense>
+                                )}
+                            </main>
                         </div>
-                    )}
+
+                        <Footer />
+
+                        <ScrollToTop />
+                        {selectedGame && (
+                            <div className="relative z-[100]">
+                                <Modal game={selectedGame} onClose={handleCloseModal} />
+                            </div>
+                        )}
+                        <SdbDebugOverlay />
+                    </SiteMaintenanceGate>
                 </AppShell>
             </FireflyProvider>
-            <SdbDebugOverlay />
         </SpacetimeDBProvider>
     );
 };

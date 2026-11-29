@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { FireflyOverlay } from '@/components';
 import { checkCatalogFreshness } from '@/services/catalogService';
@@ -7,7 +9,6 @@ import { gamesSignal, jamGamesSignal, jamSettingsSignal, lastRefreshedSignal } f
 
 /**
  * Renderiza elementos globales del frontend controlados en vivo desde `site_config` (Backoffice):
- * - Modo mantenimiento / banner de anuncio global
  * - Toggle de `feature_fireflies_enabled` para `<FireflyOverlay />`
  * - Revalidación automática del CSV de Google Sheets cuando el Backoffice publica cambios (`catalog_sync_meta`)
  */
@@ -17,8 +18,6 @@ export const SiteConfigRuntime = () => {
         canBypassFeatures,
         isVisitorPreview,
         setVisitorPreviewMode,
-        announcementBanner,
-        maintenanceMode,
         catalogSyncMeta,
     } = useSiteConfig();
     const firefliesEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.FIREFLIES, true);
@@ -52,16 +51,6 @@ export const SiteConfigRuntime = () => {
                 /* mantener datos cacheados / estáticos si falla red */
             });
     }, [catalogSyncMeta.mainSheetUpdatedAtMs, catalogSyncMeta.jamsSheetUpdatedAtMs]);
-
-    const handleBannerAction = () => {
-        const url = announcementBanner.url?.trim();
-        if (!url) return;
-        if (url.startsWith('/')) {
-            route(url);
-        } else {
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-    };
 
     return (
         <>
@@ -107,44 +96,68 @@ export const SiteConfigRuntime = () => {
             )}
 
             {firefliesEnabled && <FireflyOverlay />}
+        </>
+    );
+};
 
-            {maintenanceMode.enabled && (
-                <div
-                    role="status"
-                    className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-[85] rounded-2xl border border-warning/50 bg-base-200/95 backdrop-blur-md p-4 shadow-2xl"
-                >
-                    <div className="text-xs font-black uppercase tracking-wider text-warning">
-                        Aviso de mantenimiento
-                    </div>
-                    <p className="text-xs text-base-content/85 mt-1 leading-relaxed">
-                        {maintenanceMode.message || 'Estamos realizando mejoras técnicas en la plataforma.'}
-                    </p>
-                </div>
-            )}
+export const SiteAnnouncementBanner = () => {
+    const { announcementBanner } = useSiteConfig();
 
-            {announcementBanner.enabled && (announcementBanner.title || announcementBanner.message) && (
-                <div className="relative z-[55] mt-20 mx-auto max-w-5xl px-4">
-                    <div className="rounded-2xl border border-accent-teal-dark/50 bg-accent-teal-dark/20 backdrop-blur-md px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
-                        <div className="space-y-0.5 text-xs">
-                            {announcementBanner.title && (
-                                <span className="font-black text-white mr-2">{announcementBanner.title}</span>
-                            )}
-                            {announcementBanner.message && (
-                                <span className="text-base-content/85">{announcementBanner.message}</span>
-                            )}
-                        </div>
-                        {announcementBanner.url && (
-                            <button
-                                type="button"
-                                onClick={handleBannerAction}
-                                className="btn btn-primary btn-xs rounded-lg font-bold whitespace-nowrap"
-                            >
-                                {announcementBanner.ctaLabel || 'Ver más'}
-                            </button>
+    if (!announcementBanner.enabled || (!announcementBanner.title && !announcementBanner.message)) return null;
+
+    const handleBannerAction = () => {
+        const url = announcementBanner.url?.trim();
+        if (!url) return;
+        if (url.startsWith('/')) {
+            route(url);
+        } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    };
+
+    return (
+        <div
+            role="region"
+            aria-label="Anuncio global"
+            data-testid="global-announcement-banner"
+            className="relative z-30 w-full overflow-hidden bg-base-200/80 backdrop-blur-md border-b border-surface-700 px-4 py-2.5"
+        >
+            <div
+                className="pointer-events-none absolute inset-0 opacity-60"
+                style={{
+                    background:
+                        'linear-gradient(90deg, rgba(242,182,61,0.08) 0%, rgba(69,124,214,0.06) 50%, rgba(227,66,98,0.08) 100%)',
+                }}
+            />
+            <div className="relative max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
+                    <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-widest text-brand-gold">
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-gold opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-gold" />
+                        </span>
+                        Anuncio
+                    </span>
+                    <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm">
+                        {announcementBanner.title && (
+                            <span className="font-black text-white break-words">{announcementBanner.title}</span>
+                        )}
+                        {announcementBanner.message && (
+                            <span className="text-base-content/85 leading-relaxed break-words">{announcementBanner.message}</span>
                         )}
                     </div>
                 </div>
-            )}
-        </>
+                {announcementBanner.url && (
+                    <button
+                        type="button"
+                        onClick={handleBannerAction}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 min-h-9 rounded-full bg-white/[0.05] border border-white/[0.1] text-white text-xs font-bold cursor-pointer transition-colors hover:bg-brand-gold/10 hover:border-brand-gold/40"
+                    >
+                        <span>{announcementBanner.ctaLabel || 'Ver más'}</span>
+                        <FontAwesomeIcon icon={faArrowRight} className="text-[10px] text-brand-gold" />
+                    </button>
+                )}
+            </div>
+        </div>
     );
 };

@@ -3,7 +3,7 @@ import { useMemo, useEffect, useRef, useState, useCallback } from 'preact/hooks'
 import { memo } from 'preact/compat';
 import { route } from 'preact-router';
 import { Game } from '@/types';
-import { CoverImage } from '@/components';
+import HeroMosaicBackdrop from './HeroMosaicBackdrop';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faGamepad, faUsers, faArrowDown,
@@ -153,26 +153,6 @@ const HeroMosaic = ({ games, jamGames = [], onCategorySelect, isLoading = false 
         }).filter(c => c.count > 0);
     }, [games, jamGames, allGames]);
 
-    // ── Mosaic background games ────────────────────────────────────────────
-    const mosaicGamesRef = useRef<Game[]>([]);
-    const lastSourceGamesRef = useRef<Game[] | null>(null);
-    const mosaicGames = useMemo(() => {
-        // Only recompute when games array reference changes AND we don't have a result yet
-        if (mosaicGamesRef.current.length > 0 && games === lastSourceGamesRef.current) {
-            return mosaicGamesRef.current;
-        }
-        const withImages = games.filter(g => {
-            const src = g.imageCover || g.imageUrl;
-            return src && src.length > 5;
-        });
-        const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-        const count = isMobile ? 6 : 28;
-        // Shuffle once and store result
-        const shuffled = [...withImages].sort(() => 0.5 - Math.random()).slice(0, count);
-        lastSourceGamesRef.current = games;
-        mosaicGamesRef.current = shuffled;
-        return shuffled;
-    }, [games]);
 
     // ── Lightweight parallax for the desktop mosaic (no GSAP/ScrollTrigger) ─
     useEffect(() => {
@@ -314,35 +294,7 @@ const HeroMosaic = ({ games, jamGames = [], onCategorySelect, isLoading = false 
             ref={containerRef}
             className="relative w-full min-h-screen overflow-hidden"
         >
-            {/* Background mosaic grid */}
-            {/*
-              Decorative mosaic: desktop only. On mobile these large, third-party
-              covers were the LCP element and accounted for most of the transfer
-              size, so the gradient background is used instead.
-            */}
-            <div
-                ref={gridRef}
-                className="pointer-events-none absolute w-[120vw] h-[200vh] -left-[10vw] -top-[50vh] -rotate-3 hidden md:grid select-none grid-cols-7 gap-4 z-[-2] will-change-transform"
-            >
-                {mosaicGames.map((game) => (
-                    <div key={game.id} className="relative h-full w-full overflow-hidden rounded-lg bg-base-200/50 border border-surface-700 shadow-xl">
-                        <CoverImage
-                            src={game.imageCover || game.imageUrl}
-                            alt=""
-                            className="h-full w-full object-cover opacity-35 grayscale transition-all duration-700"
-                            width={300}
-                            height={400}
-                            loading="lazy"
-                            fetchpriority="low"
-                            decoding="async"
-                        />
-                    </div>
-                ))}
-            </div>
-
-            {/* Gradient overlays */}
-            <div className="pointer-events-none absolute inset-0 z-[-2] bg-gradient-to-b from-surface-950/85 via-surface-950/60 to-surface-950/95" />
-            <div className="pointer-events-none absolute inset-0 z-[-2] bg-[radial-gradient(circle_at_center,transparent_0%,#0d0a11_100%)] opacity-90" />
+            <HeroMosaicBackdrop games={games} gridRef={gridRef} />
 
             {/* Hero content */}
             <div className="relative z-10 w-full flex flex-col items-center px-4 pt-24 pb-8 md:pt-28 md:pb-12 mx-auto max-w-6xl animate-fade-in">
