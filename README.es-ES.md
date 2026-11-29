@@ -1,5 +1,3 @@
-
-
 # Venezuela Juega
 Este repositorio sirve como una aplicación web que se despliega en [venezuelajuega.com](https://venezuelajuega.com) que organiza y presenta videojuegos desarrollados en Venezuela. La plataforma permite explorar, filtrar y descubrir juegos venezolanos de la manera más intuitiva, buscando ofrecer información detallada sobre cada título.
 
@@ -112,7 +110,13 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - [x] Páginas de perfil de Desarrolladores/Estudios con portafolios de juegos y co-desarrollo vinculados
 - [x] Rediseño de fondos decorativos del sitio web con grilla técnica estética de DaisyUI
 - [x] Paginas de jams en especifico, sistema reutilizable
-- [ ] Mejorar el sistema de paginas de jams y otras secciones con un sistema mejorado de CMS
+- [x] Mejorar el sistema de paginas de jams y otras secciones con un sistema mejorado de CMS
+- [x] Mejoras de cache
+- [x] Pre-renderizado de metadatos para SEO
+- [x] Optimización de carga de CSV y web estática al 100%
+- [x] Sistema de blog del a comunidad
+- [x] Agregar juego, primera iteracion dentro de la web
+- [x] Inicio de sesion por correo y edición de perfil
 - [ ] Agregar sistema de links extras
 - [ ] Agregar sistema de redes sociales
 - [ ] Conexión a API de IGDB o similar

@@ -2,6 +2,7 @@ import type { VNode } from 'preact';
 
 /**
  * Renderiza texto plano con soporte para markdown inline:
+ *   - enlaces internos de blog: [[post:123]] o [[post:123|Texto]] o [[post:mi-slug]]
  *   - imágenes: ![alt](url) o con opciones ![alt](url){width=300, height=200, align=center}
  *   - enlaces:  [texto](https://url)
  *   - negrita:  **texto**
@@ -10,7 +11,28 @@ import type { VNode } from 'preact';
  *
  * Utilidad genérica reutilizable por cualquier contenido markdown.
  */
-const TOKEN = /!\[([^\]]+)\]\(([^)]+)\)(?:\s*\{([^}]*)\})?|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g;
+const TOKEN =
+    /\[\[post:([^\]|]+?)(?:\|([^\]]+))?\]\]|!\[([^\]]+)\]\(([^)]+)\)(?:\s*\{([^}]*)\})?|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g;
+
+const POST_REF_RE = /\[\[post:([^\]|]+?)(?:\|[^\]]+)?\]\]/g;
+
+export interface RenderRichTextOptions {
+    /** Resuelve sintaxis `[[post:<id|slug>]]` o `[[post:<id|slug>|Etiqueta]]` a un VNode enriquecido. */
+    resolvePostLink?: (ref: string, label: string | undefined, key: string) => VNode | null;
+}
+
+/** Extrae referencias únicas `[[post:...]]` presentes en un texto Markdown. */
+export function extractReferencedPostRefs(text: string): string[] {
+    if (!text) return [];
+    const refs = new Set<string>();
+    const re = new RegExp(POST_REF_RE.source, 'g');
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text)) !== null) {
+        const ref = match[1]?.trim();
+        if (ref) refs.add(ref);
+    }
+    return Array.from(refs);
+}
 
 interface ImageAttrs {
     width?: string;
@@ -35,7 +57,7 @@ function parseImageAttrs(raw: string | undefined): ImageAttrs {
     return attrs;
 }
 
-export function renderRichText(text: string): (string | VNode)[] {
+export function renderRichText(text: string, options?: RenderRichTextOptions): (string | VNode)[] {
     if (!text) return [];
     const parts: (string | VNode)[] = [];
     let last = 0;
@@ -46,8 +68,37 @@ export function renderRichText(text: string): (string | VNode)[] {
     while ((match = tokenRegex.exec(text)) !== null) {
         if (match.index > last) parts.push(text.slice(last, match.index));
 
-        const [, imgAlt, imgUrl, imgAttrs, linkLabel, linkUrl, boldText, italicText, codeText] = match;
-        if (imgUrl) {
+        const [
+            rawMatch,
+            postRef,
+            postLabel,
+            imgAlt,
+            imgUrl,
+            imgAttrs,
+            linkLabel,
+            linkUrl,
+            boldText,
+            italicText,
+            codeText,
+        ] = match;
+
+        if (postRef) {
+            const key = `post-ref-${match.index}`;
+            const resolved = options?.resolvePostLink?.(postRef.trim(), postLabel?.trim(), key);
+            if (resolved) {
+                parts.push(resolved);
+            } else {
+                parts.push(
+                    <a
+                        key={key}
+                        href={`/blog/${encodeURIComponent(postRef.trim())}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-accent-indigo/15 border border-accent-indigo/30 text-accent-indigo text-xs font-bold hover:bg-accent-indigo/25 transition-colors"
+                    >
+                        {postLabel?.trim() || rawMatch}
+                    </a>
+                );
+            }
+        } else if (imgUrl) {
             const attrs = parseImageAttrs(imgAttrs);
             const centered = attrs.align === 'center';
             parts.push(

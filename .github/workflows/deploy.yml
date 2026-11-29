@@ -7,6 +7,9 @@ on:
   # CRON: Recompila y publica automáticamente cada 6 horas para capturar cambios en Google Sheets
   schedule:
     - cron: '0 */6 * * *'
+  # Disparo inmediato desde SpacetimeDB tras aprobar o replicar cambios desde el Backoffice al Excel
+  repository_dispatch:
+    types: [catalog-updated]
   workflow_dispatch:
 
 concurrency:

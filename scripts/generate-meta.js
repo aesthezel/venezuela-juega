@@ -588,14 +588,23 @@ async function main() {
     }
 
     // Save JSON snapshots for fast static cold starts (Phase 1)
+    const generatedAtMs = Date.now();
+    const catalogMeta = {
+        generatedAtMs,
+        gamesCount: mainGames.length,
+        jamGamesCount: jamGames.length,
+        jamSettingsCount: jamSettings.length,
+    };
+
     const publicDataDir = path.resolve(process.cwd(), 'public/data');
     fs.mkdirSync(publicDataDir, { recursive: true });
     fs.writeFileSync(path.join(publicDataDir, 'games.json'), JSON.stringify(mainGames, null, 2));
     fs.writeFileSync(path.join(publicDataDir, 'jams.json'), JSON.stringify({
         jamGames,
         jamSettings,
-        version: Date.now(),
+        version: generatedAtMs,
     }, null, 2));
+    fs.writeFileSync(path.join(publicDataDir, 'meta.json'), JSON.stringify(catalogMeta, null, 2));
 
     const distDataDir = path.join(distPath, 'data');
     fs.mkdirSync(distDataDir, { recursive: true });
@@ -603,8 +612,9 @@ async function main() {
     fs.writeFileSync(path.join(distDataDir, 'jams.json'), JSON.stringify({
         jamGames,
         jamSettings,
-        version: Date.now(),
+        version: generatedAtMs,
     }, null, 2));
+    fs.writeFileSync(path.join(distDataDir, 'meta.json'), JSON.stringify(catalogMeta, null, 2));
 
     console.log(`💾 Saved catalog snapshots to public/data and dist/data (${mainGames.length} main games, ${jamGames.length} jam games, ${jamSettings.length} jam venues).`);
 

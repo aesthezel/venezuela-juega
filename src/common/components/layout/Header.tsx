@@ -1,6 +1,7 @@
-import { useRef, useEffect, useState, useMemo } from 'preact/hooks';
+import { memo } from 'preact/compat';
+import { useRef, useEffect, useState, useMemo, useCallback } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartBar, faInfoCircle, faCalendarAlt, faBars, faXmark, faGamepad, faBookOpen } from '@fortawesome/free-solid-svg-icons';
+import { faChartBar, faInfoCircle, faCalendarAlt, faBars, faXmark, faGamepad, faBookOpen, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 import { Game } from '@/types';
 import { route } from 'preact-router';
 import { trackNav } from '@/utils/analytics';
@@ -23,11 +24,11 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
     const [isScrolled, setIsScrolled] = useState(false);
     const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
-    const navigateTo = (path: string) => {
+    const navigateTo = useCallback((path: string) => {
         trackNav(path, 'header');
         route(path);
         setIsMenuOpen(false);
-    };
+    }, []);
 
     useEffect(() => {
         const el = headerRef.current;
@@ -82,6 +83,7 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
     // Prefetch lazy route chunks on hover for instant navigation
     const prefetchMap: Record<string, () => void> = {
         '/jams': () => import('@/pages/JamListPage'),
+        '/blog': () => import('@/pages/BlogListPage'),
         '/calendar': () => import('@/pages/CalendarPage'),
         '/charts': () => import('@/pages/ChartsPage'),
         '/docs': () => import('@/pages/DocsListPage'),
@@ -90,6 +92,7 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
 
     const navItems = [
         { path: '/jams', label: 'Game Jams', icon: faGamepad, tooltip: null, badge: activeJamCount > 0 ? activeJamCount : null },
+        { path: '/blog', label: 'Blog', icon: faNewspaper, tooltip: null, badge: null },
         { path: '/docs', label: 'Recursos', icon: faBookOpen, tooltip: null, badge: null },
         { path: '/calendar', label: 'Calendario', icon: faCalendarAlt, tooltip: null, badge: null },
         { path: '/charts', label: 'Métricas', icon: faChartBar, tooltip: null, badge: null },
@@ -127,7 +130,9 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                     <div className="flex items-center gap-6 lg:gap-10">
                         <nav className="hidden md:flex items-center gap-1" aria-label="Navegación principal">
                             {navItems.map((item) => {
-                                const active = currentPath === item.path;
+                                const active =
+                                    currentPath === item.path ||
+                                    (item.path !== '/' && currentPath.startsWith(`${item.path}/`));
                                 const isHome = currentPath === '/' || currentPath === '';
                                 return (
                                     <div key={item.path} className="relative group/nav">
@@ -161,13 +166,13 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                             })}
                         </nav>
 
-                        <div className="flex items-center gap-2 md:gap-3">
-                            <UserProfile games={games} jamGames={jamGames} />
+                        <div className="flex items-center gap-3">
+                            <UserProfile />
 
                             {/* Mobile Hamburger Trigger */}
                             <button
                                 onClick={() => setIsMenuOpen(true)}
-                                className="md:hidden w-12 h-12 flex items-center justify-center text-base-content hover:text-white transition-all rounded-xl hover:bg-white/5 border border-surface-700 cursor-pointer"
+                                className="md:hidden w-11 h-11 flex items-center justify-center text-base-content hover:text-white transition-all rounded-xl hover:bg-white/5 border border-surface-700 cursor-pointer"
                                 aria-label="Abrir menú de navegación"
                                 aria-expanded={isMenuOpen}
                                 aria-controls="mobile-navigation"
@@ -253,4 +258,4 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
     );
 };
 
-export default Header;
+export default memo(Header);

@@ -248,10 +248,15 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
     const originChartRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
+        let cancelled = false;
+        const chartInstances: any[] = [];
+
+        // Defer creating the 6 heavy Chart.js instances by 1 animation frame so navigating to /charts paints immediately.
+        const rafId = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+
         // Defer Chart.js registration to avoid heavy global init
         Chart.register(...registerables);
-        
-        const chartInstances: any[] = [];
 
         Chart.defaults.color = '#9c8a9d';
         Chart.defaults.font.family = "'Inter', 'SF Pro', system-ui, sans-serif";
@@ -463,7 +468,11 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
             }
         }
 
+        });
+
         return () => {
+            cancelled = true;
+            window.cancelAnimationFrame(rafId);
             chartInstances.forEach(chart => chart.destroy());
         };
     }, [games]);

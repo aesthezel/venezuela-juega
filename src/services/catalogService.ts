@@ -13,6 +13,7 @@ export const JAM_CACHE_KEY = 'vj_snapshot_jams_v2';
 const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 export const GAMES_SNAPSHOT_URL = `${BASE_PATH}/data/games.json`;
 export const JAMS_SNAPSHOT_URL = `${BASE_PATH}/data/jams.json`;
+export const CATALOG_META_SNAPSHOT_URL = `${BASE_PATH}/data/meta.json`;
 
 
 export interface CacheEntry<T> {
@@ -126,33 +127,37 @@ let mainRevalidatingPromise: Promise<Game[]> | null = null;
 let jamRevalidatingPromise: Promise<JamCache> | null = null;
 
 /**
- * Revalidates games from the Edge Worker or falls back to Google Sheets CSV with lazy PapaParse.
+ * Revalidates games from the static snapshot or falls back directly to Google Sheets CSV with lazy PapaParse.
+ * When `bypassSnapshot` is true (e.g. SpacetimeDB `catalog_sync_meta` is newer than the last static build),
+ * fetches directly from the controlled Google Sheets CSV (`gviz`) until GitHub Pages finishes rebuilding.
  */
-export async function revalidateCatalogGames(): Promise<Game[]> {
+export async function revalidateCatalogGames(options?: { bypassSnapshot?: boolean }): Promise<Game[]> {
     if (mainRevalidatingPromise) return mainRevalidatingPromise;
 
     mainRevalidatingPromise = (async () => {
         try {
             // 1. First attempt: Revalidate from GitHub Pages CDN static snapshot (TTFB < 30ms, 0 429 errors)
-            try {
-                const snapRes = await fetchWithTimeout(`${GAMES_SNAPSHOT_URL}?_t=${Date.now()}`);
-                if (snapRes.ok) {
-                    const freshGames: Game[] = await snapRes.json();
-                    if (Array.isArray(freshGames) && freshGames.length > 0) {
-                        writeCache(MAIN_CACHE_KEY, SPREADSHEET_ID || 'v2', freshGames);
-                        return freshGames;
+            if (!options?.bypassSnapshot) {
+                try {
+                    const snapRes = await fetchWithTimeout(`${GAMES_SNAPSHOT_URL}?_t=${Date.now()}`);
+                    if (snapRes.ok) {
+                        const freshGames: Game[] = await snapRes.json();
+                        if (Array.isArray(freshGames) && freshGames.length > 0) {
+                            writeCache(MAIN_CACHE_KEY, SPREADSHEET_ID || 'v2', freshGames);
+                            return freshGames;
+                        }
                     }
+                } catch {
+                    // Static snapshot fetch failed; fall through to Google Sheets fallback
                 }
-            } catch {
-                // Static snapshot fetch failed; fall through to Google Sheets fallback
             }
 
-            // 2. Direct fallback to Google Sheets CSV with 5-minute bucketed cache-buster
+            // 2. Direct fallback to Google Sheets CSV with cache-buster
             if (!SPREADSHEET_ID || !SHEET_NAME) {
                 return [];
             }
 
-            const bucket = Math.floor(Date.now() / (5 * 60 * 1000));
+            const bucket = options?.bypassSnapshot ? Date.now() : Math.floor(Date.now() / (5 * 60 * 1000));
             const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}&_cb=${bucket}`;
 
             // Lazy dynamic import of PapaParse - not included in initial bundle!
@@ -191,34 +196,36 @@ export async function revalidateCatalogGames(): Promise<Game[]> {
 /**
  * Revalidates Game Jams data from GitHub Pages CDN snapshot or falls back to Google Sheets CSV.
  */
-export async function revalidateJamData(): Promise<JamCache> {
+export async function revalidateJamData(options?: { bypassSnapshot?: boolean }): Promise<JamCache> {
     if (jamRevalidatingPromise) return jamRevalidatingPromise;
 
     jamRevalidatingPromise = (async () => {
         try {
             // 1. First attempt: Revalidate from GitHub Pages CDN static snapshot (TTFB < 30ms)
-            try {
-                const snapRes = await fetchWithTimeout(`${JAMS_SNAPSHOT_URL}?_t=${Date.now()}`);
-                if (snapRes.ok) {
-                    const freshData = await snapRes.json();
-                    if (freshData && Array.isArray(freshData.jamGames)) {
-                        const payload: JamCache = {
-                            jamGames: freshData.jamGames || [],
-                            jamSettings: freshData.jamSettings || [],
-                        };
-                        writeCache(JAM_CACHE_KEY, JAM_SPREADSHEET_ID || 'v2', payload);
-                        return payload;
+            if (!options?.bypassSnapshot) {
+                try {
+                    const snapRes = await fetchWithTimeout(`${JAMS_SNAPSHOT_URL}?_t=${Date.now()}`);
+                    if (snapRes.ok) {
+                        const freshData = await snapRes.json();
+                        if (freshData && Array.isArray(freshData.jamGames)) {
+                            const payload: JamCache = {
+                                jamGames: freshData.jamGames || [],
+                                jamSettings: freshData.jamSettings || [],
+                            };
+                            writeCache(JAM_CACHE_KEY, JAM_SPREADSHEET_ID || 'v2', payload);
+                            return payload;
+                        }
                     }
+                } catch {
+                    // Snapshot fetch failed; fallback to Google Sheets
                 }
-            } catch {
-                // Snapshot fetch failed; fallback to Google Sheets
             }
 
             if (!JAM_SPREADSHEET_ID || !JAM_GAMES_SHEET || !JAM_SETTINGS_SHEET) {
                 return { jamGames: [], jamSettings: [] };
             }
 
-            const bucket = Math.floor(Date.now() / (5 * 60 * 1000));
+            const bucket = options?.bypassSnapshot ? Date.now() : Math.floor(Date.now() / (5 * 60 * 1000));
             const gamesUrl = `https://docs.google.com/spreadsheets/d/${JAM_SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(JAM_GAMES_SHEET)}&_cb=${bucket}`;
             const settingsUrl = `https://docs.google.com/spreadsheets/d/${JAM_SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(JAM_SETTINGS_SHEET)}&_cb=${bucket}`;
 
@@ -364,4 +371,44 @@ export async function getJamCatalogData(
     }
 
     return revalidateJamData();
+}
+
+/**
+ * Compara la marca temporal de última publicación en Google Sheets (`catalog_sync_meta` desde SpacetimeDB)
+ * contra el caché local del navegador y el snapshot estático `/data/meta.json`.
+ * Si Google Sheets tiene cambios más recientes que el último build estático de GitHub Pages,
+ * revalida de forma segura desde el CSV controlado de Google Sheets.
+ */
+export async function checkCatalogFreshness(meta: {
+    mainSheetUpdatedAtMs: number;
+    jamsSheetUpdatedAtMs: number;
+}): Promise<{ mainGames?: Game[]; jamData?: JamCache }> {
+    let staticGeneratedAtMs = 0;
+    try {
+        const res = await fetchWithTimeout(`${CATALOG_META_SNAPSHOT_URL}?_t=${Date.now()}`, 2500);
+        if (res.ok) {
+            const parsed = await res.json();
+            staticGeneratedAtMs = Number(parsed?.generatedAtMs ?? 0);
+        }
+    } catch {
+        /* meta.json opcional */
+    }
+
+    const out: { mainGames?: Game[]; jamData?: JamCache } = {};
+
+    const mainCache = readCache<Game[]>(MAIN_CACHE_KEY, SPREADSHEET_ID || 'v2');
+    const mainKnownTs = Math.max(mainCache?.timestamp ?? 0, staticGeneratedAtMs);
+    if (meta.mainSheetUpdatedAtMs > 0 && meta.mainSheetUpdatedAtMs > mainKnownTs) {
+        const fresh = await revalidateCatalogGames({ bypassSnapshot: true });
+        if (fresh.length > 0) out.mainGames = fresh;
+    }
+
+    const jamCache = readCache<JamCache>(JAM_CACHE_KEY, JAM_SPREADSHEET_ID || 'v2');
+    const jamKnownTs = Math.max(jamCache?.timestamp ?? 0, staticGeneratedAtMs);
+    if (meta.jamsSheetUpdatedAtMs > 0 && meta.jamsSheetUpdatedAtMs > jamKnownTs) {
+        const freshJams = await revalidateJamData({ bypassSnapshot: true });
+        if (freshJams.jamGames.length > 0) out.jamData = freshJams;
+    }
+
+    return out;
 }

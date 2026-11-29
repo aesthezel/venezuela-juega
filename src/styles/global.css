@@ -390,6 +390,16 @@ article, .game-card-item {
     }
 }
 
+/* ─── Native <dialog> scroll containment (modern-web-guidance) ─── */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
 /* ─── Respect reduced-motion preferences globally ─── */
 @media (prefers-reduced-motion: reduce) {
     *,
