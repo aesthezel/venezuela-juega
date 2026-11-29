@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'preact/hooks';
 import { lazy, Suspense } from 'preact/compat';
-import { Router, route } from 'preact-router';
+import type { ComponentChildren } from 'preact';
+import { Router, route, type RoutableProps } from 'preact-router';
 import { Game } from '@/types';
 import { useMetadata, useCatalogFilters } from '@/hooks';
 import { FireflyProvider } from '@/common/hooks/FireflyContext';
@@ -29,6 +30,7 @@ const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import SdbDebugOverlay from '@/spacetimedb/debug/SdbDebugOverlay';
 import ActiveJamsBanner from '@/features/jam/components/ActiveJamsBanner';
 import {
@@ -43,6 +45,33 @@ import {
     loadJamCatalogData,
     refreshAllCatalog,
 } from '@/state/catalogSignals';
+
+interface FeatureRouteProps extends RoutableProps {
+    featureKey: string;
+    defaultEnabled?: boolean;
+    fallback: ComponentChildren;
+    render: (routeProps: RoutableProps) => ComponentChildren;
+}
+
+const FeatureRoute = ({
+    featureKey,
+    defaultEnabled = true,
+    fallback,
+    render,
+    ...routeProps
+}: FeatureRouteProps) => {
+    const { isFeatureEnabled } = useSiteConfig();
+    return isFeatureEnabled(featureKey, defaultEnabled) ? <>{render(routeProps)}</> : <>{fallback}</>;
+};
+
+const AppShell = ({ children }: { children: ComponentChildren }) => {
+    const { canBypassFeatures } = useSiteConfig();
+    return (
+        <div className={`relative min-h-screen font-sans flex flex-col overflow-x-clip isolate ${canBypassFeatures ? 'pt-9' : ''}`}>
+            {children}
+        </div>
+    );
+};
 
 const App = () => {
     const [selectedGame, setSelectedGame] = useState<Game | null>(null);
@@ -174,7 +203,7 @@ const App = () => {
     return (
         <SpacetimeDBProvider>
             <FireflyProvider currentPath={currentPath}>
-                <div className="relative min-h-screen font-sans flex flex-col overflow-x-clip isolate">
+                <AppShell>
                     <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
 
                     {/* Deep Layers & Backoffice Runtime Config */}
@@ -207,11 +236,31 @@ const App = () => {
                                     <DocDetailPage path="/docs/:docSlug" />
                                     <Redirect path="/recursos" to="/docs" />
                                     <Redirect path="/docs/" to="/docs" />
-                                    <BlogListPage path="/blog" />
+                                    <FeatureRoute
+                                        path="/blog"
+                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                        render={(routeProps) => <BlogListPage {...routeProps} />}
+                                    />
                                     <Redirect path="/blog/" to="/blog" />
-                                    <BlogEditorPage path="/blog/new" />
-                                    <BlogEditorPage path="/blog/edit/:blogSlug" />
-                                    <BlogDetailPage path="/blog/:blogSlug" />
+                                    <FeatureRoute
+                                        path="/blog/new"
+                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                        render={(routeProps) => <BlogEditorPage {...routeProps} />}
+                                    />
+                                    <FeatureRoute
+                                        path="/blog/edit/:blogSlug"
+                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                        render={(routeProps) => <BlogEditorPage {...routeProps} />}
+                                    />
+                                    <FeatureRoute
+                                        path="/blog/:blogSlug"
+                                        featureKey={SITE_FEATURE_FLAGS.BLOG}
+                                        fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                        render={(routeProps) => <BlogDetailPage {...routeProps} />}
+                                    />
                                     <CalendarPage path="/calendar" games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />
                                     <ChartsPage path="/charts" games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />
                                     <GameDetailPage path="/game/:gameSlug" games={allGames} />
@@ -238,7 +287,7 @@ const App = () => {
                             <Modal game={selectedGame} onClose={handleCloseModal} />
                         </div>
                     )}
-                </div>
+                </AppShell>
             </FireflyProvider>
             <SdbDebugOverlay />
         </SpacetimeDBProvider>

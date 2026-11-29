@@ -57,7 +57,10 @@ interface SpacetimeDBContextType {
     isAuthConfigured: boolean;
     authUser: AuthUserInfo | null;
     myPermissions: Set<string>;
+    myRoles: Set<string>;
     siteConfigMap: Record<string, string>;
+    visitorPreviewMode: boolean;
+    setVisitorPreviewMode: (enabled: boolean) => void;
     authError: string | null;
     login: () => Promise<void>;
     logout: () => Promise<void>;
@@ -65,6 +68,8 @@ interface SpacetimeDBContextType {
 }
 
 const EMPTY_PERMISSIONS = new Set<string>();
+const EMPTY_ROLES = new Set<string>();
+const VISITOR_PREVIEW_STORAGE_KEY = 'vj_visitor_preview_mode';
 
 const SpacetimeDBContext = createContext<SpacetimeDBContextType>({
     connection: null,
@@ -79,7 +84,10 @@ const SpacetimeDBContext = createContext<SpacetimeDBContextType>({
     isAuthConfigured: false,
     authUser: null,
     myPermissions: EMPTY_PERMISSIONS,
+    myRoles: EMPTY_ROLES,
     siteConfigMap: {},
+    visitorPreviewMode: false,
+    setVisitorPreviewMode: () => {},
     authError: null,
     login: async () => {},
     logout: async () => {},
@@ -127,7 +135,30 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const [myActivityMap, setMyActivityMap] = useState<Record<string, MyActivity>>({});
     const [myPublicProfile, setMyPublicProfile] = useState<MyPublicProfile | null>(null);
     const [myPermissions, setMyPermissions] = useState<Set<string>>(EMPTY_PERMISSIONS);
+    const [myRoles, setMyRoles] = useState<Set<string>>(EMPTY_ROLES);
     const [siteConfigMap, setSiteConfigMap] = useState<Record<string, string>>({});
+    const [visitorPreviewMode, setVisitorPreviewModeState] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        try {
+            return sessionStorage.getItem(VISITOR_PREVIEW_STORAGE_KEY) === 'true';
+        } catch {
+            return false;
+        }
+    });
+
+    const setVisitorPreviewMode = useCallback((enabled: boolean) => {
+        setVisitorPreviewModeState(enabled);
+        if (typeof window === 'undefined') return;
+        try {
+            if (enabled) {
+                sessionStorage.setItem(VISITOR_PREVIEW_STORAGE_KEY, 'true');
+            } else {
+                sessionStorage.removeItem(VISITOR_PREVIEW_STORAGE_KEY);
+            }
+        } catch {
+            /* ignore storage errors */
+        }
+    }, []);
 
     const [authUser, setAuthUser] = useState<AuthUserInfo | null>(null);
     const [authToken, setAuthToken] = useState<string | null>(null);
@@ -278,12 +309,16 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 /* ignore malformed role permissions */
             }
         }
+        const nextRoles = new Set<string>();
         for (const assignment of c.db.myRoles.iter()) {
-            const perms = rolesBySlug.get(String(assignment.roleSlug));
+            const slug = String(assignment.roleSlug ?? '').trim();
+            if (slug) nextRoles.add(slug);
+            const perms = rolesBySlug.get(slug);
             if (perms) {
                 for (const p of perms) next.add(p);
             }
         }
+        setMyRoles(nextRoles);
         for (const r of c.db.myPermissions.iter()) {
             const row = r as Record<string, unknown>;
             const enabled = getBool(row, 'enabled', 'enabled');
@@ -737,7 +772,10 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             isAuthConfigured: isSpacetimeAuthConfigured,
             authUser,
             myPermissions,
+            myRoles,
             siteConfigMap,
+            visitorPreviewMode,
+            setVisitorPreviewMode,
             authError,
             login,
             logout,
@@ -753,7 +791,10 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             isAuthLoading,
             authUser,
             myPermissions,
+            myRoles,
             siteConfigMap,
+            visitorPreviewMode,
+            setVisitorPreviewMode,
             authError,
             login,
             logout,

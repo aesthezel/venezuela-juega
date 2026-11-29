@@ -1,5 +1,12 @@
 import { useMemo } from 'preact/hooks';
 import { useSpacetimeDB } from './connection';
+import { hasFeatureBypassRole } from './featureBypassRoles';
+
+export const SITE_FEATURE_FLAGS = {
+    FIREFLIES: 'feature_fireflies_enabled',
+    BLOG: 'feature_blog_enabled',
+    XP: 'feature_xp_enabled',
+} as const;
 
 export interface AnnouncementBannerConfig {
     enabled: boolean;
@@ -34,9 +41,30 @@ export function parseSiteConfigValue<T>(raw: string | undefined, fallback: T): T
 }
 
 export function useSiteConfig() {
-    const { siteConfigMap } = useSpacetimeDB();
+    const {
+        siteConfigMap,
+        myRoles,
+        authUser,
+        visitorPreviewMode,
+        setVisitorPreviewMode,
+    } = useSpacetimeDB();
+
+    const canBypassFeatures = useMemo(() => {
+        const combinedRoles: string[] = [];
+        if (myRoles) {
+            myRoles.forEach((r) => combinedRoles.push(r));
+        }
+        if (authUser?.roles) {
+            authUser.roles.forEach((r) => combinedRoles.push(r));
+        }
+        return hasFeatureBypassRole(combinedRoles);
+    }, [myRoles, authUser?.roles]);
+
+    const isVisitorPreview = canBypassFeatures && Boolean(visitorPreviewMode);
+    const bypassDisabledFeatures = canBypassFeatures && !isVisitorPreview;
 
     const isFeatureEnabled = (key: string, defaultValue = true): boolean => {
+        if (bypassDisabledFeatures) return true;
         const raw = siteConfigMap[key];
         if (raw === undefined) return defaultValue;
         const parsed = parseSiteConfigValue<unknown>(raw, defaultValue);
@@ -81,6 +109,9 @@ export function useSiteConfig() {
     return {
         siteConfigMap,
         isFeatureEnabled,
+        canBypassFeatures,
+        isVisitorPreview,
+        setVisitorPreviewMode,
         announcementBanner,
         maintenanceMode,
         catalogSyncMeta,

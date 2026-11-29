@@ -6,6 +6,7 @@ import { Game } from '@/types';
 import { route } from 'preact-router';
 import { trackNav } from '@/utils/analytics';
 import { getActiveJams } from '@/features/jam/registry';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import UserProfile from './UserProfile';
 
 interface HeaderProps {
@@ -72,6 +73,9 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
         return () => { document.body.style.overflow = overflow; };
     }, [isMenuOpen]);
 
+    const { isFeatureEnabled, canBypassFeatures } = useSiteConfig();
+    const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
+
     const activeJamCount = useMemo(
         () =>
             getActiveJams().filter((j) =>
@@ -90,20 +94,26 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
         '/about': () => import('@/pages/AboutPage'),
     };
 
-    const navItems = [
-        { path: '/jams', label: 'Game Jams', icon: faGamepad, tooltip: null, badge: activeJamCount > 0 ? activeJamCount : null },
-        { path: '/blog', label: 'Blog', icon: faNewspaper, tooltip: null, badge: null },
-        { path: '/docs', label: 'Recursos', icon: faBookOpen, tooltip: null, badge: null },
-        { path: '/calendar', label: 'Calendario', icon: faCalendarAlt, tooltip: null, badge: null },
-        { path: '/charts', label: 'Métricas', icon: faChartBar, tooltip: null, badge: null },
-        { path: '/about', label: 'Créditos', icon: faInfoCircle, tooltip: null, badge: null },
-    ];
+    const navItems = useMemo(
+        () =>
+            [
+                { path: '/jams', label: 'Game Jams', icon: faGamepad, tooltip: null, badge: activeJamCount > 0 ? activeJamCount : null },
+                ...(blogEnabled
+                    ? [{ path: '/blog', label: 'Blog', icon: faNewspaper, tooltip: null, badge: null }]
+                    : []),
+                { path: '/docs', label: 'Recursos', icon: faBookOpen, tooltip: null, badge: null },
+                { path: '/calendar', label: 'Calendario', icon: faCalendarAlt, tooltip: null, badge: null },
+                { path: '/charts', label: 'Métricas', icon: faChartBar, tooltip: null, badge: null },
+                { path: '/about', label: 'Créditos', icon: faInfoCircle, tooltip: null, badge: null },
+            ],
+        [activeJamCount, blogEnabled]
+    );
 
     return (
         <>
             <header
                 ref={headerRef}
-                className={`fixed top-0 left-0 right-0 z-[60] h-20 w-full will-change-transform transition-all duration-300 ${isHeaderVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'} ${isScrolled
+                className={`fixed ${canBypassFeatures ? 'top-9' : 'top-0'} left-0 right-0 z-[60] h-20 w-full will-change-transform transition-all duration-300 ${isHeaderVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'} ${isScrolled
                     ? 'bg-base-100/80 backdrop-blur-lg border-b border-surface-700 shadow-xl py-0'
                     : 'bg-transparent border-b border-transparent py-2'
                     }`}

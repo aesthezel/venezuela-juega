@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { Game } from '@/types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -204,7 +205,11 @@ const UserProfile = (_props: UserProfileProps) => {
         return Array.from(labels);
     }, [myPermissions, authUser?.roles]);
 
-    const canWriteBlog = Boolean(myPermissions?.has('blog_write_post'));
+    const { isFeatureEnabled } = useSiteConfig();
+    const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
+    const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
+
+    const canWriteBlog = blogEnabled && Boolean(myPermissions?.has('blog_write_post'));
 
     const displayLevel = profileReady ? (profile?.level.toString() ?? '1') : '—';
     const displayXP = profile?.xp.toString() || '0';
@@ -232,7 +237,7 @@ const UserProfile = (_props: UserProfileProps) => {
         .toUpperCase();
     const visibleError = localAuthError || authError;
 
-    const triggerSummary = profileReady
+    const triggerSummary = xpEnabled && profileReady
         ? `Nivel ${displayLevel} · ${displayXP} / ${nextLevelXP} XP`
         : 'Perfil y actividad';
 
@@ -255,37 +260,39 @@ const UserProfile = (_props: UserProfileProps) => {
                 )}
 
                 {/* Circular XP Progress Outline */}
-                <svg
-                    viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-                    className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
-                    aria-hidden="true"
-                >
-                    <circle
-                        cx={RING_SIZE / 2}
-                        cy={RING_SIZE / 2}
-                        r={RING_RADIUS}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={RING_STROKE}
-                        className="text-white/15"
-                    />
-                    <circle
-                        cx={RING_SIZE / 2}
-                        cy={RING_SIZE / 2}
-                        r={RING_RADIUS}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={RING_STROKE}
-                        strokeLinecap="round"
-                        strokeDasharray={RING_CIRCUMFERENCE}
-                        strokeDashoffset={profileReady ? strokeDashoffset : RING_CIRCUMFERENCE}
-                        className="text-accent transition-[stroke-dashoffset] duration-500 ease-out"
-                    />
-                </svg>
+                {xpEnabled && (
+                    <svg
+                        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+                        className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
+                        aria-hidden="true"
+                    >
+                        <circle
+                            cx={RING_SIZE / 2}
+                            cy={RING_SIZE / 2}
+                            r={RING_RADIUS}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={RING_STROKE}
+                            className="text-white/15"
+                        />
+                        <circle
+                            cx={RING_SIZE / 2}
+                            cy={RING_SIZE / 2}
+                            r={RING_RADIUS}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={RING_STROKE}
+                            strokeLinecap="round"
+                            strokeDasharray={RING_CIRCUMFERENCE}
+                            strokeDashoffset={profileReady ? strokeDashoffset : RING_CIRCUMFERENCE}
+                            className="text-accent transition-[stroke-dashoffset] duration-500 ease-out"
+                        />
+                    </svg>
+                )}
 
                 {/* Avatar */}
                 <span
-                    className="w-[35px] h-[35px] rounded-full bg-base-300 flex items-center justify-center text-accent shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-95"
+                    className={`w-[35px] h-[35px] rounded-full bg-base-300 flex items-center justify-center text-accent shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-95 ${!xpEnabled ? 'ring-1 ring-surface-700' : ''}`}
                     aria-hidden="true"
                 >
                     {isAuthenticated && avatarUrl ? (
@@ -298,12 +305,14 @@ const UserProfile = (_props: UserProfileProps) => {
                 </span>
 
                 {/* Level Number Badge Underneath */}
-                <span
-                    data-testid="profile-level-badge"
-                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-content ring-2 ring-base-100 text-[10px] font-black leading-none flex items-center justify-center shadow-md"
-                >
-                    {displayLevel}
-                </span>
+                {xpEnabled && (
+                    <span
+                        data-testid="profile-level-badge"
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-content ring-2 ring-base-100 text-[10px] font-black leading-none flex items-center justify-center shadow-md"
+                    >
+                        {displayLevel}
+                    </span>
+                )}
             </button>
 
             {/* Compact Popover Menu (Desktop & Mobile Responsive) */}
@@ -369,43 +378,49 @@ const UserProfile = (_props: UserProfileProps) => {
                     </div>
 
                     {/* Compact Level & XP Strip */}
-                    <div className="px-3.5 py-2.5 border-b border-surface-700/60 bg-base-100/20 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-black text-accent uppercase tracking-wider">
-                                {isConnected ? `Nivel ${profileReady ? displayLevel : '…'}` : 'Conectando…'}
-                            </span>
-                            <span className="font-mono text-base-content/75">
-                                {isConnected && profileReady ? `${displayXP} / ${nextLevelXP} XP` : '…'}
-                            </span>
+                    {(xpEnabled || (isAuthenticated && roleBadges.length > 0)) && (
+                        <div className="px-3.5 py-2.5 border-b border-surface-700/60 bg-base-100/20 space-y-1.5">
+                            {xpEnabled && (
+                                <>
+                                    <div className="flex items-center justify-between text-[11px]">
+                                        <span className="font-black text-accent uppercase tracking-wider">
+                                            {isConnected ? `Nivel ${profileReady ? displayLevel : '…'}` : 'Conectando…'}
+                                        </span>
+                                        <span className="font-mono text-base-content/75">
+                                            {isConnected && profileReady ? `${displayXP} / ${nextLevelXP} XP` : '…'}
+                                        </span>
+                                    </div>
+                                    <progress
+                                        className="progress progress-accent w-full h-1.5"
+                                        value={progress}
+                                        max="100"
+                                        aria-label="Progreso de experiencia"
+                                    />
+                                </>
+                            )}
+                            {isAuthenticated && roleBadges.length > 0 && (
+                                <div className={`flex flex-wrap items-center gap-1 ${xpEnabled ? 'pt-1' : ''}`}>
+                                    <FontAwesomeIcon
+                                        icon={faShieldHalved}
+                                        className="text-[10px] text-accent-teal mr-0.5"
+                                    />
+                                    {roleBadges.slice(0, 3).map((label) => (
+                                        <span
+                                            key={label}
+                                            className="px-1.5 py-0.5 rounded-full bg-accent-teal-dark/25 border border-accent-teal-dark/40 text-accent-teal text-[10px] font-bold leading-none"
+                                        >
+                                            {label}
+                                        </span>
+                                    ))}
+                                    {roleBadges.length > 3 && (
+                                        <span className="text-[10px] text-base-content/50 font-bold">
+                                            +{roleBadges.length - 3}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
                         </div>
-                        <progress
-                            className="progress progress-accent w-full h-1.5"
-                            value={progress}
-                            max="100"
-                            aria-label="Progreso de experiencia"
-                        />
-                        {isAuthenticated && roleBadges.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1 pt-1">
-                                <FontAwesomeIcon
-                                    icon={faShieldHalved}
-                                    className="text-[10px] text-accent-teal mr-0.5"
-                                />
-                                {roleBadges.slice(0, 3).map((label) => (
-                                    <span
-                                        key={label}
-                                        className="px-1.5 py-0.5 rounded-full bg-accent-teal-dark/25 border border-accent-teal-dark/40 text-accent-teal text-[10px] font-bold leading-none"
-                                    >
-                                        {label}
-                                    </span>
-                                ))}
-                                {roleBadges.length > 3 && (
-                                    <span className="text-[10px] text-base-content/50 font-bold">
-                                        +{roleBadges.length - 3}
-                                    </span>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                    )}
 
                     {/* Body: Guest CTA + Shortcuts */}
                     <div className="p-2 space-y-1">
@@ -418,7 +433,9 @@ const UserProfile = (_props: UserProfileProps) => {
                                 <div className="space-y-0.5">
                                     <p className="text-xs font-black text-white">Guarda tu progreso para siempre</p>
                                     <p className="text-[11px] text-base-content/75 leading-snug">
-                                        Inicia sesión para conservar tus puntos, nivel, likes y favoritos.
+                                        {xpEnabled
+                                            ? 'Inicia sesión para conservar tus puntos, nivel, likes y favoritos.'
+                                            : 'Inicia sesión para conservar tus likes y favoritos.'}
                                     </p>
                                 </div>
                                 <button

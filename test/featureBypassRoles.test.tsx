@@ -1,0 +1,125 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, fireEvent, cleanup } from '@testing-library/preact';
+
+const mockUseSpacetimeDB = vi.fn();
+const mockSetVisitorPreviewMode = vi.fn();
+
+vi.mock('@/spacetimedb/connection', () => ({
+    useSpacetimeDB: () => mockUseSpacetimeDB(),
+}));
+
+vi.mock('@/components', () => ({
+    FireflyOverlay: () => <div data-testid="firefly-overlay" />,
+}));
+
+vi.mock('@/services/catalogService', () => ({
+    checkCatalogFreshness: vi.fn(),
+}));
+
+import { hasFeatureBypassRole } from '@/spacetimedb/featureBypassRoles';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
+
+const FeatureProbe = () => {
+    const { isFeatureEnabled, canBypassFeatures, isVisitorPreview } = useSiteConfig();
+    return (
+        <div>
+            <span data-testid="can-bypass">{String(canBypassFeatures)}</span>
+            <span data-testid="visitor-preview">{String(isVisitorPreview)}</span>
+            <span data-testid="blog-enabled">{String(isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true))}</span>
+            <span data-testid="xp-enabled">{String(isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true))}</span>
+        </div>
+    );
+};
+
+describe('Feature bypass roles & Visitor Preview Mode', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    afterEach(() => {
+        cleanup();
+    });
+
+    it('matches Super Admin roles case-insensitively', () => {
+        expect(hasFeatureBypassRole(['superadmin'])).toBe(true);
+        expect(hasFeatureBypassRole(['Super_Admin'])).toBe(true);
+        expect(hasFeatureBypassRole(['editor'])).toBe(false);
+        expect(hasFeatureBypassRole([])).toBe(false);
+    });
+
+    it('allows Super Admin to see disabled features unless visitorPreviewMode is active', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'false',
+                [SITE_FEATURE_FLAGS.XP]: 'false',
+            },
+            myRoles: new Set(['superadmin']),
+            authUser: null,
+            visitorPreviewMode: false,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        const { getByTestId, rerender } = render(<FeatureProbe />);
+        expect(getByTestId('can-bypass').textContent).toBe('true');
+        expect(getByTestId('visitor-preview').textContent).toBe('false');
+        expect(getByTestId('blog-enabled').textContent).toBe('true');
+        expect(getByTestId('xp-enabled').textContent).toBe('true');
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'false',
+                [SITE_FEATURE_FLAGS.XP]: 'false',
+            },
+            myRoles: new Set(['superadmin']),
+            authUser: null,
+            visitorPreviewMode: true,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        rerender(<FeatureProbe />);
+        expect(getByTestId('visitor-preview').textContent).toBe('true');
+        expect(getByTestId('blog-enabled').textContent).toBe('false');
+        expect(getByTestId('xp-enabled').textContent).toBe('false');
+    });
+
+    it('renders the slim Visitor Mode banner only for bypass roles and toggles preview mode', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {},
+            myRoles: new Set(['editor']),
+            authUser: null,
+            visitorPreviewMode: false,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        const { queryByTestId, getByRole, rerender } = render(<SiteConfigRuntime />);
+        expect(queryByTestId('visitor-preview-banner')).toBeNull();
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {},
+            myRoles: new Set(['superadmin']),
+            authUser: null,
+            visitorPreviewMode: false,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        rerender(<SiteConfigRuntime />);
+        expect(queryByTestId('visitor-preview-banner')).not.toBeNull();
+
+        fireEvent.click(getByRole('button', { name: 'Ver como Visitante' }));
+        expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(true);
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {},
+            myRoles: new Set(['superadmin']),
+            authUser: null,
+            visitorPreviewMode: true,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        rerender(<SiteConfigRuntime />);
+        fireEvent.click(getByRole('button', { name: 'Volver a Super Admin' }));
+        expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(false);
+    });
+});

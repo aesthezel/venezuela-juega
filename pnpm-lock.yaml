@@ -68,9 +68,6 @@ importers:
       spacetimedb:
         specifier: 2.16.1
         version: 2.16.1(react@19.2.6)
-      venezuela-juega:
-        specifier: 'file:'
-        version: file:(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
     devDependencies:
       '@preact/preset-vite':
         specifier: ^2.8.2
@@ -1797,9 +1794,6 @@ packages:
   url-polyfill@1.1.14:
     resolution: {integrity: sha512-p4f3TTAG6ADVF3mwbXw7hGw+QJyw5CnNGvYh5fCuQQZIiuKUswqcznyV3pGDP9j0TSmC4UvRKm8kl1QsX1diiQ==}
 
-  'venezuela-juega@file:':
-    resolution: {directory: '', type: directory}
-
   vite-node@3.2.4:
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
@@ -3390,39 +3384,6 @@ snapshots:
       picocolors: 1.1.1
 
   url-polyfill@1.1.14: {}
-
-  venezuela-juega@file:(react-dom@19.2.6(react@19.2.6))(react@19.2.6):
-    dependencies:
-      '@chenglou/pretext': 0.0.4
-      '@fortawesome/fontawesome-svg-core': 7.2.0
-      '@fortawesome/free-brands-svg-icons': 7.2.0
-      '@fortawesome/free-regular-svg-icons': 7.2.0
-      '@fortawesome/free-solid-svg-icons': 7.2.0
-      '@fortawesome/react-fontawesome': 0.2.6(@fortawesome/fontawesome-svg-core@7.2.0)(react@19.2.6)
-      '@fullcalendar/core': 6.1.20
-      '@fullcalendar/daygrid': 6.1.20(@fullcalendar/core@6.1.20)
-      '@fullcalendar/interaction': 6.1.20(@fullcalendar/core@6.1.20)
-      '@fullcalendar/react': 6.1.20(@fullcalendar/core@6.1.20)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
-      '@preact/signals': 2.11.4(preact@10.29.8)
-      '@tailwindcss/cli': 4.3.0
-      chart.js: 4.5.1
-      daisyui: 5.5.19
-      gsap: 3.15.0
-      oidc-client-ts: 3.5.0
-      papaparse: 5.5.3
-      preact: 10.29.8
-      preact-router: 4.1.2(preact@10.29.8)
-      spacetimedb: 2.16.1(react@19.2.6)
-    transitivePeerDependencies:
-      - '@angular/core'
-      - '@tanstack/react-query'
-      - preact-render-to-string
-      - react
-      - react-dom
-      - solid-js
-      - svelte
-      - undici
-      - vue
 
   vite-node@3.2.4(@types/node@22.19.19)(jiti@2.7.0)(lightningcss@1.32.0)(supports-color@7.2.0)(tsx@4.23.15):
     dependencies:

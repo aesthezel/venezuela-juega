@@ -23,6 +23,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { Game } from '@/types';
 import {
     BLOG_PERMISSIONS,
@@ -195,9 +196,13 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
         [posts, identity]
     );
 
+    const { isFeatureEnabled } = useSiteConfig();
+    const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
+    const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
+
     const canWriteBlog = myPermissions.has(BLOG_PERMISSIONS.BLOG_WRITE_POST);
     const canEditAnyBlog = myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
-    const hasContentAccess = canWriteBlog || canEditAnyBlog;
+    const hasContentAccess = blogEnabled && (canWriteBlog || canEditAnyBlog);
     const hasSpecialPermissions = myPermissions.size > 0;
 
     // Ensure activeTab is always valid for the user's current permissions
@@ -349,20 +354,22 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                         </div>
 
                         {/* Level & XP Box */}
-                        <div className="rounded-2xl border border-surface-700 bg-base-100/50 px-5 py-3.5 min-w-[200px] space-y-1.5">
-                            <div className="flex items-center justify-between text-xs">
-                                <span className="font-black uppercase tracking-wider text-accent-teal">
-                                    Nivel {xpState.level}
-                                </span>
-                                <span className="font-mono text-base-content/75">
-                                    {xpState.xp} / {nextLevelXp} XP
-                                </span>
+                        {xpEnabled && (
+                            <div className="rounded-2xl border border-surface-700 bg-base-100/50 px-5 py-3.5 min-w-[200px] space-y-1.5">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="font-black uppercase tracking-wider text-accent-teal">
+                                        Nivel {xpState.level}
+                                    </span>
+                                    <span className="font-mono text-base-content/75">
+                                        {xpState.xp} / {nextLevelXp} XP
+                                    </span>
+                                </div>
+                                <progress className="progress progress-accent w-full h-2" value={progress} max="100" />
+                                <div className="text-[10px] text-base-content/50">
+                                    {favoriteGames.length} favoritos · {likedCount} likes
+                                </div>
                             </div>
-                            <progress className="progress progress-accent w-full h-2" value={progress} max="100" />
-                            <div className="text-[10px] text-base-content/50">
-                                {favoriteGames.length} favoritos · {likedCount} likes
-                            </div>
-                        </div>
+                        )}
                     </div>
                 </section>
 

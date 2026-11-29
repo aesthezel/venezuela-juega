@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
-import { useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { FireflyOverlay } from '@/components';
 import { checkCatalogFreshness } from '@/services/catalogService';
 import { gamesSignal, jamGamesSignal, jamSettingsSignal, lastRefreshedSignal } from '@/state/catalogSignals';
@@ -12,8 +12,16 @@ import { gamesSignal, jamGamesSignal, jamSettingsSignal, lastRefreshedSignal } f
  * - Revalidación automática del CSV de Google Sheets cuando el Backoffice publica cambios (`catalog_sync_meta`)
  */
 export const SiteConfigRuntime = () => {
-    const { isFeatureEnabled, announcementBanner, maintenanceMode, catalogSyncMeta } = useSiteConfig();
-    const firefliesEnabled = isFeatureEnabled('feature_fireflies_enabled', true);
+    const {
+        isFeatureEnabled,
+        canBypassFeatures,
+        isVisitorPreview,
+        setVisitorPreviewMode,
+        announcementBanner,
+        maintenanceMode,
+        catalogSyncMeta,
+    } = useSiteConfig();
+    const firefliesEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.FIREFLIES, true);
     const lastCheckedStampRef = useRef<string>('');
 
     useEffect(() => {
@@ -57,6 +65,47 @@ export const SiteConfigRuntime = () => {
 
     return (
         <>
+            {canBypassFeatures && (
+                <div
+                    role="region"
+                    aria-label="Modo de vista previa"
+                    data-testid="visitor-preview-banner"
+                    className={`fixed top-0 left-0 right-0 z-[70] h-9 px-3 sm:px-6 flex items-center justify-between gap-2 text-[11px] border-b backdrop-blur-md transition-colors ${
+                        isVisitorPreview
+                            ? 'bg-amber-950/90 border-warning/40 text-amber-100'
+                            : 'bg-base-300/95 border-accent-teal/30 text-base-content/90'
+                    }`}
+                >
+                    <div className="flex items-center gap-2 min-w-0">
+                        <span
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded font-black uppercase tracking-wider text-[9px] flex-shrink-0 ${
+                                isVisitorPreview
+                                    ? 'bg-warning text-black'
+                                    : 'bg-accent-teal/20 text-accent-teal border border-accent-teal/40'
+                            }`}
+                        >
+                            {isVisitorPreview ? 'Modo Visitante' : 'Super Admin'}
+                        </span>
+                        <span className="truncate text-base-content/80">
+                            {isVisitorPreview
+                                ? 'Estás viendo el sitio temporalmente como un visitante.'
+                                : 'Ves todas las secciones aunque estén deshabilitadas.'}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setVisitorPreviewMode(!isVisitorPreview)}
+                        className={`px-2.5 py-1 rounded-lg font-bold text-[11px] whitespace-nowrap cursor-pointer transition-colors flex-shrink-0 ${
+                            isVisitorPreview
+                                ? 'bg-warning text-black hover:bg-warning/90'
+                                : 'bg-accent-teal/20 text-accent-teal hover:bg-accent-teal/30 border border-accent-teal/40'
+                        }`}
+                    >
+                        {isVisitorPreview ? 'Volver a Super Admin' : 'Ver como Visitante'}
+                    </button>
+                </div>
+            )}
+
             {firefliesEnabled && <FireflyOverlay />}
 
             {maintenanceMode.enabled && (
