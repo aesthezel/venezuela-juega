@@ -103,8 +103,8 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
                 <h1 className="text-3xl font-black text-white">Permiso requerido</h1>
                 <p className="text-sm text-base-content/65 max-w-md leading-relaxed">
                     {isEditing
-                        ? 'Solo el autor, editores asignados o usuarios con blog_edit_any_post pueden editar este artículo.'
-                        : 'Necesitas el permiso granular blog_write_post para crear nuevos artículos.'}
+                        ? 'Solo el autor, los editores asignados y los editores autorizados pueden editar este artículo.'
+                        : 'Solo los autores autorizados pueden crear nuevos artículos.'}
                 </p>
                 <button
                     type="button"

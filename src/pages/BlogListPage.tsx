@@ -327,8 +327,8 @@ const BlogListPage = (_props: BlogListPageProps) => {
                         {visiblePosts.length > 0
                             ? 'Prueba limpiando los filtros o usando otro término de búsqueda.'
                             : canWritePost
-                            ? 'Tienes el permiso blog_write_post activo. ¡Publica el primer artículo de la comunidad!'
-                            : 'Los autores con permiso blog_write_post pueden publicar aquí en tiempo real.'}
+                            ? '¡Publica el primer artículo de la comunidad!'
+                            : 'Los autores autorizados pueden publicar aquí en tiempo real.'}
                     </p>
                     {hasActiveFilters && (
                         <button

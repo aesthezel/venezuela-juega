@@ -1088,7 +1088,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         className="rounded-2xl border border-accent-teal-dark/40 bg-accent-teal-dark/10 p-4 space-y-1"
                                     >
                                         <div className="text-xs font-black text-white">
-                                            {info?.label || perm}
+                                            {info?.label || 'Acceso especial'}
                                         </div>
                                         {info?.desc && (
                                             <p className="text-[11px] text-base-content/70 leading-relaxed">

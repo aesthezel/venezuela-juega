@@ -191,7 +191,7 @@ const UserProfile = (_props: UserProfileProps) => {
         if (myPermissions) {
             myPermissions.forEach((perm) => {
                 if (perm === 'backoffice_access_panel') return;
-                labels.add(PERMISSION_LABELS[perm] ?? perm);
+                labels.add(PERMISSION_LABELS[perm] ?? 'Acceso especial');
             });
         }
         if (authUser?.roles) {
