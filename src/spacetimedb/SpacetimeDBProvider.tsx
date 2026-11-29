@@ -24,6 +24,7 @@ import {
 } from './auth';
 import { generateSlug } from '@/utils/gameUtils';
 import { trace, traceTableCounts, measureSync, countEvent } from './debug/sdbTrace';
+import { getSpacetimeDBRetryDelay } from './connectionRetry';
 
 /** Minimal interface for SpacetimeDB identity objects returned by the SDK. */
 interface SdbIdentity {
@@ -48,6 +49,7 @@ interface SpacetimeDBContextType {
     connection: DbConnection | null;
     identity: string | null;
     isConnected: boolean;
+    isSiteConfigLoaded: boolean;
     error: string | null;
     gameStatsMap: Record<string, GameStats>;
     myActivityMap: Record<string, MyActivity>;
@@ -75,6 +77,7 @@ const SpacetimeDBContext = createContext<SpacetimeDBContextType>({
     connection: null,
     identity: null,
     isConnected: false,
+    isSiteConfigLoaded: false,
     error: null,
     gameStatsMap: {},
     myActivityMap: {},
@@ -131,6 +134,8 @@ const getBool   = (r: Record<string, unknown>, c: string, s: string): boolean =>
 export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren }) => {
     const [identity, setIdentity] = useState<string | null>(null);
     const [isConnected, setIsConnected] = useState(false);
+    const [isSiteConfigLoaded, setIsSiteConfigLoaded] = useState(false);
+    const [connectionRetryTick, setConnectionRetryTick] = useState(0);
     const [gameStatsMap, setGameStatsMap] = useState<Record<string, GameStats>>({});
     const [myActivityMap, setMyActivityMap] = useState<Record<string, MyActivity>>({});
     const [myPublicProfile, setMyPublicProfile] = useState<MyPublicProfile | null>(null);
@@ -169,6 +174,10 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     authTokenRef.current = authToken;
     const hasConnectedOnceRef = useRef(false);
     const claimingGuestRef = useRef(false);
+    const connectionRetryAttemptRef = useRef(0);
+    const connectionRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const connectionGenerationRef = useRef(0);
+    const previousConnectionAuthTokenRef = useRef(authToken);
 
     const applyOidcUser = useCallback((user: User | null) => {
         const info = extractAuthUserInfo(user);
@@ -478,6 +487,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 trace('subscription:applied', {
                     waitedMs: Math.round((performance.now() - requestedAt) * 100) / 100,
                 });
+                if (connInst !== c) return;
                 traceTableCounts('subscription:snapshot', c.db, [
                     'firefly', 'game_stats', 'profile', 'my_activity',
                 ]);
@@ -487,12 +497,20 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 syncPermissions(c);
                 syncSiteConfig(c);
                 syncPublicProfile(c);
+                setIsSiteConfigLoaded(true);
             })
             .onError((ctx) => {
                 const error = ctx.event;
                 trace('subscription:error', {
                     error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
                 });
+                if (!isInitialSyncDoneRef.current) {
+                    try {
+                        c.disconnect();
+                    } catch {
+                        /* ignore if the connection is already closed */
+                    }
+                }
             })
             .subscribe(queries);
         trace('subscription:requested', {
@@ -510,6 +528,16 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     }, [onStatEvt, onActivityEvt, onPermEvt, syncStats, syncActivity, syncPermissions, syncSiteConfig, syncPublicProfile]);
 
     useEffect(() => {
+        if (previousConnectionAuthTokenRef.current !== authToken) {
+            previousConnectionAuthTokenRef.current = authToken;
+            connectionGenerationRef.current += 1;
+            connectionRetryAttemptRef.current = 0;
+            if (connectionRetryTimerRef.current !== null) {
+                clearTimeout(connectionRetryTimerRef.current);
+                connectionRetryTimerRef.current = null;
+            }
+        }
+
         if (isAuthLoading) return;
 
         // If auth state changed (login / logout) while an active connection uses a different token,
@@ -526,6 +554,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             isInitialSyncDoneRef.current = false;
             setIdentity(null);
             setIsConnected(false);
+            setIsSiteConfigLoaded(false);
             setMyActivityMap({});
             setMyPublicProfile(null);
             setMyPermissions(EMPTY_PERMISSIONS);
@@ -533,16 +562,14 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
         trace('provider:effect', {
             hasConnection: !!connInst,
-            identity,
-            isConnected,
             active: connInst ? connInst.isActive : null,
         });
 
         if (connInst) {
             if (connInst.isActive && connInst.identity) {
                 const h = connInst.identity.toHexString();
-                if (identity !== h) setIdentity(h);
-                if (!isConnected) setIsConnected(true);
+                setIdentity(h);
+                setIsConnected(true);
                 setup(connInst);
             }
             return;
@@ -550,6 +577,17 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
         let cancelled = false;
         const targetAuthToken = authToken;
+        const scheduleRetry = () => {
+            if (cancelled || connectionRetryTimerRef.current !== null) return;
+            const attempt = connectionRetryAttemptRef.current;
+            const delayMs = getSpacetimeDBRetryDelay(attempt);
+            connectionRetryAttemptRef.current += 1;
+            trace('conn:retry-scheduled', { attempt: attempt + 1, delayMs });
+            connectionRetryTimerRef.current = setTimeout(() => {
+                connectionRetryTimerRef.current = null;
+                setConnectionRetryTick((tick) => tick + 1);
+            }, delayMs);
+        };
 
         const initConnection = async () => {
             if (cancelled || connInst) {
@@ -568,6 +606,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 trace('conn:import-error', {
                     error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
                 });
+                scheduleRetry();
                 return;
             }
 
@@ -582,6 +621,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 authMode: targetAuthToken ? 'spacetimeauth' : 'guest',
             });
             connectionRequestedAt = performance.now();
+            const connectionGeneration = ++connectionGenerationRef.current;
 
             try {
                 connAuthToken = targetAuthToken;
@@ -590,11 +630,17 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                     .withDatabaseName(MODULE_NAME)
                     .withToken(effectiveToken)
                     .onConnect((c: DbConnection, id: SdbIdentity, t: string) => {
+                        if (connectionGeneration !== connectionGenerationRef.current) return;
                         trace('conn:connected', {
                             identity: id.toHexString().slice(0, 12),
                             msSinceBuilder: Math.round((performance.now() - connectionRequestedAt) * 100) / 100,
                         });
                         hasConnectedOnceRef.current = true;
+                        connectionRetryAttemptRef.current = 0;
+                        if (connectionRetryTimerRef.current !== null) {
+                            clearTimeout(connectionRetryTimerRef.current);
+                            connectionRetryTimerRef.current = null;
+                        }
                         setIdentity(id.toHexString());
                         setIsConnected(true);
                         // Only persist SpacetimeDB's anonymous guest token; OIDC id_tokens live in oidc-client-ts store
@@ -604,6 +650,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         setup(c);
                     })
                     .onConnectError((_c, err) => {
+                        if (connectionGeneration !== connectionGenerationRef.current) return;
                         trace('conn:error', {
                             error: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
                             msSinceBuilder: Math.round((performance.now() - connectionRequestedAt) * 100) / 100,
@@ -613,22 +660,29 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         connAuthToken = undefined;
                         isSetupRef.current = false;
                         isInitialSyncDoneRef.current = false;
+                        setIdentity(null);
                         setIsConnected(false);
+                        setIsSiteConfigLoaded(false);
+                        setMyActivityMap({});
+                        setMyPublicProfile(null);
+                        setMyPermissions(EMPTY_PERMISSIONS);
 
-                        if (targetAuthToken) {
-                            setAuthError('Tu sesión expiró o no pudo validarse. Inicia sesión nuevamente.');
-                            clearLocalAuthSession().catch(() => {});
-                            setAuthUser(null);
-                            setAuthToken(null);
-                        } else {
-                            // Stale or invalid guest auth token: clear so subsequent attempt starts clean
-                            localStorage.removeItem(AUTH_TOKEN_KEY);
-                        }
+                        scheduleRetry();
                     })
                     .onDisconnect(() => {
+                        if (connectionGeneration !== connectionGenerationRef.current) return;
                         trace('conn:disconnect', {});
-                        setIsConnected(false);
+                        connInst = null;
+                        connAuthToken = undefined;
+                        isInitialSyncDoneRef.current = false;
                         isSetupRef.current = false;
+                        setIdentity(null);
+                        setIsConnected(false);
+                        setIsSiteConfigLoaded(false);
+                        setMyActivityMap({});
+                        setMyPublicProfile(null);
+                        setMyPermissions(EMPTY_PERMISSIONS);
+                        scheduleRetry();
                     })
                     .build();
 
@@ -642,14 +696,12 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 console.warn('[SpacetimeDB] Error during builder init:', err);
                 connInst = null;
                 connAuthToken = undefined;
-                if (!targetAuthToken) {
-                    localStorage.removeItem(AUTH_TOKEN_KEY);
-                }
+                scheduleRetry();
             }
         };
 
         // Connect immediately on login/logout transitions; defer initial guest/cold load on idle for LCP
-        if (hasConnectedOnceRef.current || targetAuthToken) {
+        if (hasConnectedOnceRef.current || targetAuthToken || connectionRetryTick > 0) {
             initConnection();
             return () => {
                 cancelled = true;
@@ -689,7 +741,14 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 clearTimeout(handle);
             }
         };
-    }, [setup, identity, isConnected, isAuthLoading, authToken]);
+    }, [setup, isAuthLoading, authToken, connectionRetryTick]);
+
+    useEffect(() => () => {
+        if (connectionRetryTimerRef.current !== null) {
+            clearTimeout(connectionRetryTimerRef.current);
+            connectionRetryTimerRef.current = null;
+        }
+    }, []);
 
     const isAuthenticated = Boolean(authUser && authToken);
 
@@ -774,6 +833,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             connection: connInst,
             identity,
             isConnected,
+            isSiteConfigLoaded,
             error: null,
             gameStatsMap,
             myActivityMap,
@@ -795,6 +855,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         [
             identity,
             isConnected,
+            isSiteConfigLoaded,
             gameStatsMap,
             myActivityMap,
             myPublicProfile,

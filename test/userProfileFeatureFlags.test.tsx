@@ -11,10 +11,11 @@ vi.mock('@/spacetimedb/connection', () => ({
 import UserProfile from '@/common/components/layout/UserProfile';
 import { SITE_FEATURE_FLAGS } from '@/spacetimedb/useSiteConfig';
 
-const baseSdbState = (siteConfigMap: Record<string, string>) => ({
+const baseSdbState = (siteConfigMap: Record<string, string>, isSiteConfigLoaded = true) => ({
     connection: null,
     identity: null,
     isConnected: false,
+    isSiteConfigLoaded,
     isAuthenticated: true,
     isAuthLoading: false,
     isAuthConfigured: true,
@@ -67,5 +68,21 @@ describe('UserProfile feature flags (site_config)', () => {
         fireEvent.click(getByRole('button', { name: 'Abrir perfil y actividad' }));
         expect(queryByLabelText('Progreso de experiencia')).not.toBeNull();
         expect(queryByText('Nuevo artículo del blog')).not.toBeNull();
+    });
+
+    it('hides XP and blog features until the site configuration snapshot is loaded', () => {
+        mockUseSpacetimeDB.mockReturnValue(
+            baseSdbState({
+                [SITE_FEATURE_FLAGS.XP]: 'true',
+                [SITE_FEATURE_FLAGS.BLOG]: 'true',
+            }, false)
+        );
+
+        const { queryByTestId, getByRole, queryByLabelText, queryByText } = render(<UserProfile />);
+        expect(queryByTestId('profile-level-badge')).toBeNull();
+
+        fireEvent.click(getByRole('button', { name: 'Abrir perfil y actividad' }));
+        expect(queryByLabelText('Progreso de experiencia')).toBeNull();
+        expect(queryByText('Nuevo artículo del blog')).toBeNull();
     });
 });

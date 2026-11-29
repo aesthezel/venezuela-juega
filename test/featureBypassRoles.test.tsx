@@ -55,6 +55,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
                 [SITE_FEATURE_FLAGS.BLOG]: 'false',
                 [SITE_FEATURE_FLAGS.XP]: 'false',
             },
+            isSiteConfigLoaded: true,
             myRoles: new Set(['superadmin']),
             authUser: null,
             visitorPreviewMode: false,
@@ -72,6 +73,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
                 [SITE_FEATURE_FLAGS.BLOG]: 'false',
                 [SITE_FEATURE_FLAGS.XP]: 'false',
             },
+            isSiteConfigLoaded: true,
             myRoles: new Set(['superadmin']),
             authUser: null,
             visitorPreviewMode: true,
@@ -87,6 +89,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
     it('renders the slim Visitor Mode banner only for bypass roles and toggles preview mode', () => {
         mockUseSpacetimeDB.mockReturnValue({
             siteConfigMap: {},
+            isSiteConfigLoaded: true,
             myRoles: new Set(['editor']),
             authUser: null,
             visitorPreviewMode: false,
@@ -98,6 +101,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
 
         mockUseSpacetimeDB.mockReturnValue({
             siteConfigMap: {},
+            isSiteConfigLoaded: true,
             myRoles: new Set(['superadmin']),
             authUser: null,
             visitorPreviewMode: false,
@@ -112,6 +116,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
 
         mockUseSpacetimeDB.mockReturnValue({
             siteConfigMap: {},
+            isSiteConfigLoaded: true,
             myRoles: new Set(['superadmin']),
             authUser: null,
             visitorPreviewMode: true,

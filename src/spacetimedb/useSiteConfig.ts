@@ -43,6 +43,7 @@ export function parseSiteConfigValue<T>(raw: string | undefined, fallback: T): T
 export function useSiteConfig() {
     const {
         siteConfigMap,
+        isSiteConfigLoaded,
         myRoles,
         authUser,
         visitorPreviewMode,
@@ -64,6 +65,7 @@ export function useSiteConfig() {
     const bypassDisabledFeatures = canBypassFeatures && !isVisitorPreview;
 
     const isFeatureEnabled = (key: string, defaultValue = true): boolean => {
+        if (!isSiteConfigLoaded) return false;
         if (bypassDisabledFeatures) return true;
         const raw = siteConfigMap[key];
         if (raw === undefined) return defaultValue;
@@ -108,6 +110,7 @@ export function useSiteConfig() {
 
     return {
         siteConfigMap,
+        isSiteConfigLoaded,
         isFeatureEnabled,
         canBypassFeatures,
         isVisitorPreview,

@@ -38,6 +38,7 @@ describe('Frontend feature flags (site_config)', () => {
             siteConfigMap: {
                 [SITE_FEATURE_FLAGS.BLOG]: 'false',
             },
+            isSiteConfigLoaded: true,
         });
 
         const { queryAllByText } = render(<Header currentPath="/" />);
@@ -47,6 +48,7 @@ describe('Frontend feature flags (site_config)', () => {
     it('shows the Blog navigation item when feature_blog_enabled is true or missing', () => {
         mockUseSpacetimeDB.mockReturnValue({
             siteConfigMap: {},
+            isSiteConfigLoaded: true,
         });
 
         const { queryAllByText, rerender } = render(<Header currentPath="/" />);
@@ -56,6 +58,7 @@ describe('Frontend feature flags (site_config)', () => {
             siteConfigMap: {
                 [SITE_FEATURE_FLAGS.BLOG]: 'true',
             },
+            isSiteConfigLoaded: true,
         });
         rerender(<Header currentPath="/" />);
         expect(queryAllByText('Blog').length).toBeGreaterThan(0);
@@ -67,6 +70,7 @@ describe('Frontend feature flags (site_config)', () => {
                 [SITE_FEATURE_FLAGS.BLOG]: 'false',
                 [SITE_FEATURE_FLAGS.XP]: 'not-valid-json',
             },
+            isSiteConfigLoaded: true,
         });
 
         const { getByTestId, rerender } = render(<HookProbe flagKey={SITE_FEATURE_FLAGS.BLOG} />);
@@ -76,6 +80,53 @@ describe('Frontend feature flags (site_config)', () => {
         expect(getByTestId('flag-value').textContent).toBe('true');
 
         rerender(<HookProbe flagKey={SITE_FEATURE_FLAGS.FIREFLIES} />);
+        expect(getByTestId('flag-value').textContent).toBe('true');
+    });
+
+    it('keeps features hidden until the initial site configuration snapshot is applied', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'true',
+            },
+            isSiteConfigLoaded: false,
+        });
+
+        const probe = render(<HookProbe flagKey={SITE_FEATURE_FLAGS.BLOG} />);
+        const header = render(<Header currentPath="/" />);
+        const { getByTestId } = probe;
+        expect(getByTestId('flag-value').textContent).toBe('false');
+        expect(header.queryAllByText('Blog')).toHaveLength(0);
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'true',
+            },
+            isSiteConfigLoaded: true,
+        });
+        probe.rerender(<HookProbe flagKey={SITE_FEATURE_FLAGS.BLOG} />);
+        expect(getByTestId('flag-value').textContent).toBe('true');
+    });
+
+    it('does not let a bypass role enable features before configuration has loaded', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'false',
+            },
+            isSiteConfigLoaded: false,
+            myRoles: new Set(['superadmin']),
+        });
+
+        const { getByTestId, rerender } = render(<HookProbe flagKey={SITE_FEATURE_FLAGS.BLOG} />);
+        expect(getByTestId('flag-value').textContent).toBe('false');
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'false',
+            },
+            isSiteConfigLoaded: true,
+            myRoles: new Set(['superadmin']),
+        });
+        rerender(<HookProbe flagKey={SITE_FEATURE_FLAGS.BLOG} />);
         expect(getByTestId('flag-value').textContent).toBe('true');
     });
 });
