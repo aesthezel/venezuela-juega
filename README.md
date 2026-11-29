@@ -114,6 +114,9 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - [x] Mejoras de cache
 - [x] Pre-renderizado de metadatos para SEO
 - [x] Optimización de carga de CSV y web estática al 100%
+- [x] Sistema de blog del a comunidad
+- [x] Agregar juego, primera iteracion dentro de la web
+- [x] Inicio de sesion por correo y edición de perfil
 - [ ] Agregar sistema de links extras
 - [ ] Agregar sistema de redes sociales
 - [ ] Conexión a API de IGDB o similar
