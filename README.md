@@ -117,6 +117,8 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - [x] Sistema de blog del a comunidad
 - [x] Agregar juego, primera iteracion dentro de la web
 - [x] Inicio de sesion por correo y edición de perfil
+- [x] Modo mantenimiento
+- [x] Deshabilitador de secciones (modo preview)
 - [ ] Agregar sistema de links extras
 - [ ] Agregar sistema de redes sociales
 - [ ] Conexión a API de IGDB o similar
