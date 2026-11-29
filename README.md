@@ -13,7 +13,7 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 ## 🛠️ Tecnologías utilizadas
 ### Librerías principales
 - **Preact** 10.22.1
-- **SpacetimeDB** 2.1.0
+- **SpacetimeDB** 2.16.3
 - **TypeScript** 5.8.2
 - **Preact Router** 4.1.2
 - **Vite** 6.2.0
