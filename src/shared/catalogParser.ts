@@ -18,6 +18,14 @@ export interface JamSettingRow {
     UID: string;
 }
 
+export const GAME_UID_REGEX = /^vj_[0-9a-hjkmnp-tv-z]{16}$/;
+
+export function normalizeGameUid(raw?: string): string | undefined {
+    if (!raw) return undefined;
+    const candidate = raw.trim().toLowerCase();
+    return GAME_UID_REGEX.test(candidate) ? candidate : undefined;
+}
+
 export const CORRECT_HEADERS = [
     'Título del videojuego', 'Plataforma(s)', 'Género(s)', 'Desarrollador(es)',
     'Distribuidor', 'Fecha de lanzamiento', 'Última actualización', 'Estado actual',
@@ -25,7 +33,8 @@ export const CORRECT_HEADERS = [
     'Origen inicial', 'Idioma(s) disponible(s)', 'Destacado', 'Descripción del Destacado', 'steam_appid',
     'google_appid', 'Enlace directo', 'Steam', 'GOG', 'Itch', 'Nintendo Shop',
     'PlayStation Store', 'Microsoft Store', 'Play Store', 'App Store', 'Meta',
-    'Tienda externa', 'Hero', 'Portada', 'Mini Image', 'Trailer', 'Screenshots', 'Descripción'
+    'Tienda externa', 'Hero', 'Portada', 'Mini Image', 'Trailer', 'Screenshots', 'Descripción',
+    'UID'
 ];
 
 export const REQUIRED_COLUMNS = [
@@ -110,8 +119,11 @@ export function parseMainRows(data: string[][]): Game[] {
             })
             .filter((link): link is { name: string; url: string } => link !== null);
 
+        const gameUid = normalizeGameUid(rowObject['UID']);
+
         return {
             id: existingSlugs.size + 1,
+            ...(gameUid ? { uid: gameUid } : {}),
             slug: uniqueSlug,
             title,
             platform: parseStringToArray(rowObject['Plataforma(s)']),
@@ -174,12 +186,27 @@ export function parseJamGamesRows(data: string[][]): JamGame[] {
     const colIndex: Record<string, number> = {};
     headerRow.forEach((name, i) => { if (name) colIndex[name] = i; });
 
-    // Find unnamed incremental ID column or explicit ID column
+    // Find explicit UID column (or unnamed trailing column holding `vj_...` values)
+    const findGameUidColumn = (): number => {
+        const namedIdx = headerRow.findIndex(name => String(name).trim().toLowerCase() === 'uid');
+        if (namedIdx !== -1) return namedIdx;
+        const bodyRows = data.slice(headerIndex + 1);
+        for (let i = headerRow.length - 1; i >= 0; i--) {
+            if (String(headerRow[i] ?? '').trim()) continue;
+            const sample = bodyRows.find(row => String(row[i] ?? '').trim());
+            if (sample && GAME_UID_REGEX.test(String(sample[i]).trim().toLowerCase())) return i;
+        }
+        return -1;
+    };
+    const gameUidIndex = findGameUidColumn();
+
+    // Find unnamed incremental ID column or explicit ID column (legacy fallback for runtime `id`)
     const findIdColumn = (): number => {
         const namedIdx = headerRow.findIndex(name => String(name).trim().toLowerCase() === 'id');
         if (namedIdx !== -1) return namedIdx;
         const bodyRows = data.slice(headerIndex + 1);
         for (let i = headerRow.length - 1; i >= 0; i--) {
+            if (i === gameUidIndex) continue;
             if (String(headerRow[i] ?? '').trim()) continue;
             const sample = bodyRows.find(row => String(row[i] ?? '').trim());
             if (sample && /^\d+$/.test(String(sample[i]).trim())) return i;
@@ -208,9 +235,11 @@ export function parseJamGamesRows(data: string[][]): JamGame[] {
         const baseSlug = generateSlug(title);
         const uniqueSlug = ensureUniqueSlug(baseSlug, existingSlugs);
         const explicitId = idIndex !== -1 ? Number(String(row[idIndex] ?? '').trim()) : NaN;
+        const gameUid = gameUidIndex !== -1 ? normalizeGameUid(row[gameUidIndex]) : undefined;
 
         return {
             id: Number.isInteger(explicitId) && explicitId > 0 ? explicitId : index + 1,
+            ...(gameUid ? { uid: gameUid } : {}),
             slug: uniqueSlug,
             title,
             platform: parseStringToArray(col('Plataforma(s)', row)),

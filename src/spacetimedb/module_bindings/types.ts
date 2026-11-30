@@ -115,7 +115,7 @@ export const CatalogGame = __t.object("CatalogGame", {
   id: __t.u64(),
   scope: __t.string(),
   sheetKind: __t.string(),
-  sheetUid: __t.u32(),
+  sheetUid: __t.string(),
   sheetRowNumber: __t.u32(),
   title: __t.string(),
   slug: __t.string(),

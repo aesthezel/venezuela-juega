@@ -7,6 +7,7 @@ import { type Infer as __Infer } from "spacetimedb";
 
 // Import all procedure arg schemas
 import * as ApproveAndPublishSubmissionProcedure from "../approve_and_publish_submission_procedure";
+import * as BackfillCatalogGameUidsProcedure from "../backfill_catalog_game_uids_procedure";
 import * as EnrichEntityFromStoresProcedure from "../enrich_entity_from_stores_procedure";
 import * as GetFirefliesNearbyProcedure from "../get_fireflies_nearby_procedure";
 import * as PullSheetsToCacheProcedure from "../pull_sheets_to_cache_procedure";
@@ -17,6 +18,8 @@ import * as TriggerStaticBuildDispatchProcedure from "../trigger_static_build_di
 
 export type ApproveAndPublishSubmissionArgs = __Infer<typeof ApproveAndPublishSubmissionProcedure.params>;
 export type ApproveAndPublishSubmissionResult = __Infer<typeof ApproveAndPublishSubmissionProcedure.returnType>;
+export type BackfillCatalogGameUidsArgs = __Infer<typeof BackfillCatalogGameUidsProcedure.params>;
+export type BackfillCatalogGameUidsResult = __Infer<typeof BackfillCatalogGameUidsProcedure.returnType>;
 export type EnrichEntityFromStoresArgs = __Infer<typeof EnrichEntityFromStoresProcedure.params>;
 export type EnrichEntityFromStoresResult = __Infer<typeof EnrichEntityFromStoresProcedure.returnType>;
 export type GetFirefliesNearbyArgs = __Infer<typeof GetFirefliesNearbyProcedure.params>;

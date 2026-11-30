@@ -7,8 +7,11 @@ import { GameStatus, GameOrigin } from '../enums';
  * such as title, platform, genre, and development status.
  */
 export interface Game {
-    /** Unique identifier for the game */
+    /** Runtime sequential identifier used for UI rendering */
     id: number;
+
+    /** Immutable global Unique ID (`vj_<16 base32>`) persisted in Google Sheets & SpacetimeDB */
+    uid?: string;
 
     /** URL-friendly version of the game title */
     slug: string;

@@ -14,7 +14,7 @@ export default __t.row({
   id: __t.u64().primaryKey(),
   scope: __t.string(),
   sheetKind: __t.string().name("sheet_kind"),
-  sheetUid: __t.u32().name("sheet_uid"),
+  sheetUid: __t.string().name("sheet_uid"),
   sheetRowNumber: __t.u32().name("sheet_row_number"),
   title: __t.string(),
   slug: __t.string(),

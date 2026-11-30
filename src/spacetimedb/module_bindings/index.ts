@@ -75,6 +75,7 @@ import VisitGameReducer from "./visit_game_reducer";
 
 // Import all procedure arg schemas
 import * as ApproveAndPublishSubmissionProcedure from "./approve_and_publish_submission_procedure";
+import * as BackfillCatalogGameUidsProcedure from "./backfill_catalog_game_uids_procedure";
 import * as EnrichEntityFromStoresProcedure from "./enrich_entity_from_stores_procedure";
 import * as GetFirefliesNearbyProcedure from "./get_fireflies_nearby_procedure";
 import * as PullSheetsToCacheProcedure from "./pull_sheets_to_cache_procedure";
@@ -406,6 +407,7 @@ const reducersSchema = __reducers(
 /** The schema information for all procedures in this module. This is defined the same way as the procedures would have been defined in the server. */
 const proceduresSchema = __procedures(
   __procedureSchema("approve_and_publish_submission", ApproveAndPublishSubmissionProcedure.params, ApproveAndPublishSubmissionProcedure.returnType),
+  __procedureSchema("backfill_catalog_game_uids", BackfillCatalogGameUidsProcedure.params, BackfillCatalogGameUidsProcedure.returnType),
   __procedureSchema("enrich_entity_from_stores", EnrichEntityFromStoresProcedure.params, EnrichEntityFromStoresProcedure.returnType),
   __procedureSchema("get_fireflies_nearby", GetFirefliesNearbyProcedure.params, GetFirefliesNearbyProcedure.returnType),
   __procedureSchema("pull_sheets_to_cache", PullSheetsToCacheProcedure.params, PullSheetsToCacheProcedure.returnType),

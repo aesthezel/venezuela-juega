@@ -194,7 +194,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
             trailerUrl: '',
             screenshots: '',
             description: game.description.trim(),
-            uid: 0,
+            uid: '',
         };
 
         try {
