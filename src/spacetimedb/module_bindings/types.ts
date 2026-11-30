@@ -115,7 +115,7 @@ export const CatalogGame = __t.object("CatalogGame", {
   id: __t.u64(),
   scope: __t.string(),
   sheetKind: __t.string(),
-  sheetUid: __t.string(),
+  sheetUid: __t.u32(),
   sheetRowNumber: __t.u32(),
   title: __t.string(),
   slug: __t.string(),
@@ -131,6 +131,27 @@ export const CatalogGame = __t.object("CatalogGame", {
   updatedAt: __t.u64(),
 });
 export type CatalogGame = __Infer<typeof CatalogGame>;
+
+export const CatalogGameV2 = __t.object("CatalogGameV2", {
+  id: __t.u64(),
+  scope: __t.string(),
+  sheetKind: __t.string(),
+  sheetUid: __t.string(),
+  sheetRowNumber: __t.u32(),
+  title: __t.string(),
+  slug: __t.string(),
+  syncState: __t.string(),
+  sheetRowHash: __t.string(),
+  baseSheetJson: __t.string(),
+  workingCopyJson: __t.string(),
+  dirtyFieldsJson: __t.string(),
+  enrichmentWarningsJson: __t.string(),
+  lastError: __t.string(),
+  updatedBy: __t.identity(),
+  lastPulledAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type CatalogGameV2 = __Infer<typeof CatalogGameV2>;
 
 export const CatalogSyncJob = __t.object("CatalogSyncJob", {
   id: __t.u64(),
