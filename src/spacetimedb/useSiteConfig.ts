@@ -1,12 +1,20 @@
 import { useMemo } from 'preact/hooks';
 import { useSpacetimeDB } from './connection';
 import { hasFeatureBypassRole } from './featureBypassRoles';
+import {
+    DEFAULT_SECTION_STATE,
+    SITE_SECTIONS,
+    parseSectionState,
+    type SectionState,
+} from './siteSections';
+
+export { SITE_SECTIONS, parseSectionState, type SectionState, type SectionStatus } from './siteSections';
 
 export const SITE_FEATURE_FLAGS = {
     FIREFLIES: 'feature_fireflies_enabled',
-    BLOG: 'feature_blog_enabled',
+    BLOG: SITE_SECTIONS.BLOG,
     XP: 'feature_xp_enabled',
-    STREAMS: 'feature_streams_enabled',
+    STREAMS: SITE_SECTIONS.STREAMS,
 } as const;
 
 /**
@@ -15,9 +23,19 @@ export const SITE_FEATURE_FLAGS = {
  */
 export const FRONTEND_SITE_CONFIG_KEYS = [
     SITE_FEATURE_FLAGS.FIREFLIES,
-    SITE_FEATURE_FLAGS.BLOG,
     SITE_FEATURE_FLAGS.XP,
-    SITE_FEATURE_FLAGS.STREAMS,
+    SITE_SECTIONS.CATALOG,
+    SITE_SECTIONS.GAME_DETAIL,
+    SITE_SECTIONS.JAMS,
+    SITE_SECTIONS.STREAMS,
+    SITE_SECTIONS.BLOG,
+    SITE_SECTIONS.DOCS,
+    SITE_SECTIONS.CALENDAR,
+    SITE_SECTIONS.CHARTS,
+    SITE_SECTIONS.ABOUT,
+    SITE_SECTIONS.ADD_GAME,
+    SITE_SECTIONS.DEVELOPER,
+    SITE_SECTIONS.PROFILE,
     'banner_announcement',
     'maintenance_mode',
     'catalog_sync_meta',
@@ -85,7 +103,19 @@ export function useSiteConfig() {
         const raw = siteConfigMap[key];
         if (raw === undefined) return defaultValue;
         const parsed = parseSiteConfigValue<unknown>(raw, defaultValue);
-        return typeof parsed === 'boolean' ? parsed : defaultValue;
+        if (typeof parsed === 'boolean') return parsed;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const status = (parsed as Record<string, unknown>).status;
+            if (typeof status === 'string') {
+                return status === 'enabled';
+            }
+        }
+        return defaultValue;
+    };
+
+    const getSectionState = (key: string): SectionState => {
+        if (bypassDisabledFeatures) return DEFAULT_SECTION_STATE;
+        return parseSectionState(siteConfigMap[key]);
     };
 
     const announcementBanner = useMemo<AnnouncementBannerConfig>(
@@ -127,6 +157,7 @@ export function useSiteConfig() {
         siteConfigMap,
         isSiteConfigLoaded,
         isFeatureEnabled,
+        getSectionState,
         canBypassFeatures,
         isVisitorPreview,
         setVisitorPreviewMode,

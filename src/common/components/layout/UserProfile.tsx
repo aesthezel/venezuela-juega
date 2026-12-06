@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
-import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_FEATURE_FLAGS, SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { Game } from '@/types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -220,6 +220,7 @@ const UserProfile = (_props: UserProfileProps) => {
     const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
     const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
+    const addGameEnabled = isFeatureEnabled(SITE_SECTIONS.ADD_GAME, true);
 
     const canWriteBlog = blogEnabled && Boolean(myPermissions?.has('blog_write_post'));
     const canPublishStream =
@@ -578,22 +579,24 @@ const UserProfile = (_props: UserProfileProps) => {
                             </nav>
                         )}
 
-                        <button
-                            type="button"
-                            onClick={() => handleNavigate('/add-game')}
-                            className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group border-t border-surface-700/50 mt-1 pt-2"
-                        >
-                            <span className="flex items-center gap-2.5 min-w-0">
-                                <FontAwesomeIcon icon={faPlus} className="w-3.5 text-xs text-emerald-400 flex-shrink-0" />
-                                <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
-                                    Añadir un juego
+                        {addGameEnabled && (
+                            <button
+                                type="button"
+                                onClick={() => handleNavigate('/add-game')}
+                                className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group border-t border-surface-700/50 mt-1 pt-2"
+                            >
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                    <FontAwesomeIcon icon={faPlus} className="w-3.5 text-xs text-emerald-400 flex-shrink-0" />
+                                    <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                        Añadir un juego
+                                    </span>
                                 </span>
-                            </span>
-                            <FontAwesomeIcon
-                                icon={faChevronRight}
-                                className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
-                            />
-                        </button>
+                                <FontAwesomeIcon
+                                    icon={faChevronRight}
+                                    className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
+                                />
+                            </button>
+                        )}
                     </div>
 
                     {/* Compact Footer */}

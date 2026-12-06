@@ -6,7 +6,7 @@ import { Game } from '@/types';
 import { route } from 'preact-router';
 import { trackNav } from '@/utils/analytics';
 import { getActiveJams } from '@/features/jam/registry';
-import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import UserProfile from './UserProfile';
 
 interface HeaderProps {
@@ -73,9 +73,18 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
         return () => { document.body.style.overflow = overflow; };
     }, [isMenuOpen]);
 
-    const { isFeatureEnabled, canBypassFeatures } = useSiteConfig();
-    const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
-    const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
+    const { getSectionState, isSiteConfigLoaded, canBypassFeatures } = useSiteConfig();
+    const jamsState = getSectionState(SITE_SECTIONS.JAMS);
+    const streamsState = isSiteConfigLoaded
+        ? getSectionState(SITE_SECTIONS.STREAMS)
+        : { status: 'disabled' as const, message: '' };
+    const blogState = isSiteConfigLoaded
+        ? getSectionState(SITE_SECTIONS.BLOG)
+        : { status: 'disabled' as const, message: '' };
+    const docsState = getSectionState(SITE_SECTIONS.DOCS);
+    const calendarState = getSectionState(SITE_SECTIONS.CALENDAR);
+    const chartsState = getSectionState(SITE_SECTIONS.CHARTS);
+    const aboutState = getSectionState(SITE_SECTIONS.ABOUT);
 
     const activeJamCount = useMemo(
         () =>
@@ -99,19 +108,38 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
     const navItems = useMemo(
         () =>
             [
-                { path: '/jams', label: 'Game Jams', icon: faGamepad, tooltip: null, badge: activeJamCount > 0 ? activeJamCount : null },
-                ...(streamsEnabled
-                    ? [{ path: '/streams', label: 'Streams', icon: faTowerBroadcast, tooltip: null, badge: null }]
+                ...(jamsState.status !== 'disabled'
+                    ? [{ path: '/jams', label: 'Game Jams', icon: faGamepad, tooltip: null, badge: activeJamCount > 0 ? activeJamCount : null, maintenance: jamsState.status === 'maintenance' }]
                     : []),
-                ...(blogEnabled
-                    ? [{ path: '/blog', label: 'Blog', icon: faNewspaper, tooltip: null, badge: null }]
+                ...(streamsState.status !== 'disabled'
+                    ? [{ path: '/streams', label: 'Streams', icon: faTowerBroadcast, tooltip: null, badge: null, maintenance: streamsState.status === 'maintenance' }]
                     : []),
-                { path: '/docs', label: 'Recursos', icon: faBookOpen, tooltip: null, badge: null },
-                { path: '/calendar', label: 'Calendario', icon: faCalendarAlt, tooltip: null, badge: null },
-                { path: '/charts', label: 'Métricas', icon: faChartBar, tooltip: null, badge: null },
-                { path: '/about', label: 'Créditos', icon: faInfoCircle, tooltip: null, badge: null },
+                ...(blogState.status !== 'disabled'
+                    ? [{ path: '/blog', label: 'Blog', icon: faNewspaper, tooltip: null, badge: null, maintenance: blogState.status === 'maintenance' }]
+                    : []),
+                ...(docsState.status !== 'disabled'
+                    ? [{ path: '/docs', label: 'Recursos', icon: faBookOpen, tooltip: null, badge: null, maintenance: docsState.status === 'maintenance' }]
+                    : []),
+                ...(calendarState.status !== 'disabled'
+                    ? [{ path: '/calendar', label: 'Calendario', icon: faCalendarAlt, tooltip: null, badge: null, maintenance: calendarState.status === 'maintenance' }]
+                    : []),
+                ...(chartsState.status !== 'disabled'
+                    ? [{ path: '/charts', label: 'Métricas', icon: faChartBar, tooltip: null, badge: null, maintenance: chartsState.status === 'maintenance' }]
+                    : []),
+                ...(aboutState.status !== 'disabled'
+                    ? [{ path: '/about', label: 'Créditos', icon: faInfoCircle, tooltip: null, badge: null, maintenance: aboutState.status === 'maintenance' }]
+                    : []),
             ],
-        [activeJamCount, blogEnabled, streamsEnabled]
+        [
+            activeJamCount,
+            jamsState.status,
+            streamsState.status,
+            blogState.status,
+            docsState.status,
+            calendarState.status,
+            chartsState.status,
+            aboutState.status,
+        ]
     );
 
     return (
@@ -155,14 +183,34 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                                             onClick={() => navigateTo(item.path)}
                                             onMouseEnter={() => prefetchMap[item.path]?.()}
                                             aria-current={active ? 'page' : undefined}
+                                            title={item.maintenance ? 'En mantenimiento' : undefined}
+                                            style={
+                                                item.maintenance
+                                                    ? {
+                                                          backgroundImage:
+                                                              'repeating-linear-gradient(135deg, rgba(242,182,61,0.10) 0 6px, transparent 6px 12px)',
+                                                      }
+                                                    : undefined
+                                            }
                                             className={`relative flex items-center gap-2.5 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-300 cursor-pointer ${active
                                                 ? 'text-white bg-accent-teal-dark/20 shadow-[0_0_15px_rgba(6,182,212,0.15)] ring-1 ring-accent-teal-dark/40'
                                                 : 'text-base-content/70 hover:text-white hover:bg-white/5'
-                                                }`}
+                                                } ${item.maintenance ? 'opacity-80 ring-1 ring-brand-gold/25' : ''}`}
                                         >
                                             <FontAwesomeIcon icon={item.icon} className={`text-xs ${active ? 'text-accent-teal' : 'text-base-content/70 group-hover/nav:text-base-content/70 transition-colors'}`} />
                                             <span>{item.label}</span>
-                                            {item.badge && (
+                                            {item.maintenance && (
+                                                <>
+                                                    <span className="sr-only">(en mantenimiento)</span>
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-sm bg-brand-gold px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-surface-950 shadow rotate-6"
+                                                    >
+                                                        WIP
+                                                    </span>
+                                                </>
+                                            )}
+                                            {item.badge && !item.maintenance && (
                                                 <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-accent-teal text-surface-900 text-[10px] font-black">
                                                     {item.badge}
                                                 </span>
@@ -243,17 +291,37 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                                     key={item.path}
                                     onClick={() => navigateTo(item.path)}
                                     aria-current={active ? 'page' : undefined}
+                                    title={item.maintenance ? 'En mantenimiento' : undefined}
+                                    style={
+                                        item.maintenance
+                                            ? {
+                                                  backgroundImage:
+                                                      'repeating-linear-gradient(135deg, rgba(242,182,61,0.10) 0 6px, transparent 6px 12px)',
+                                              }
+                                            : undefined
+                                    }
                                     className={`flex items-center gap-4 p-4 rounded-2xl transition-all border cursor-pointer ${active
                                         ? 'bg-accent-teal-dark/20 border-accent-teal-dark/40 text-white shadow-[0_0_20px_rgba(6,182,212,0.15)]'
                                         : 'bg-white/5 border-transparent text-base-content/70'
-                                        }`}
+                                        } ${item.maintenance ? 'opacity-85 border-brand-gold/25' : ''}`}
                                 >
                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${active ? 'bg-accent-teal-dark text-base-100' : 'bg-base-300 text-base-content/70'
                                         }`}>
                                         <FontAwesomeIcon icon={item.icon} />
                                     </div>
                                     <span className="font-bold flex-1">{item.label}</span>
-                                    {item.badge && (
+                                    {item.maintenance && (
+                                        <>
+                                            <span className="sr-only">(en mantenimiento)</span>
+                                            <span
+                                                aria-hidden="true"
+                                                className="inline-flex items-center justify-center px-2 h-5 rounded-full bg-brand-gold/20 text-brand-gold text-[10px] font-black tracking-wider uppercase"
+                                            >
+                                                WIP
+                                            </span>
+                                        </>
+                                    )}
+                                    {item.badge && !item.maintenance && (
                                         <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-accent-teal text-surface-900 text-[10px] font-black">
                                             {item.badge}
                                         </span>

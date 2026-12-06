@@ -8,6 +8,7 @@ import { FireflyProvider } from '@/common/hooks/FireflyContext';
 import { Header, Modal, LoadingSpinner, Footer, ScrollToTop } from '@/components';
 import { SiteAnnouncementBanner, SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
 import { SiteMaintenanceGate } from '@/common/components/layout/SiteMaintenanceGate';
+import { SectionMaintenancePage } from '@/common/components/layout/SectionMaintenancePage';
 import CatalogPage from '@/pages/CatalogPage';
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 import Redirect from '@/pages/Redirect';
@@ -33,7 +34,7 @@ const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const StreamsPage = lazy(() => import('@/pages/StreamsPage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
-import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import SdbDebugOverlay from '@/spacetimedb/debug/SdbDebugOverlay';
 import ActiveJamsBanner from '@/features/jam/components/ActiveJamsBanner';
 import {
@@ -49,27 +50,55 @@ import {
     refreshAllCatalog,
 } from '@/state/catalogSignals';
 
-interface FeatureRouteProps extends RoutableProps {
-    featureKey: string;
-    defaultEnabled?: boolean;
+interface SectionRouteProps extends RoutableProps {
+    sectionKey: string;
+    sectionLabel: string;
     allowBeforeConfigLoaded?: boolean;
-    fallback: ComponentChildren;
+    maintenanceOnDisabled?: boolean;
+    hideHomeButtonOnMaintenance?: boolean;
+    notFound: ComponentChildren;
     render: (routeProps: RoutableProps) => ComponentChildren;
 }
 
-const FeatureRoute = ({
-    featureKey,
-    defaultEnabled = true,
+const SectionRoute = ({
+    sectionKey,
+    sectionLabel,
     allowBeforeConfigLoaded = false,
-    fallback,
+    maintenanceOnDisabled = false,
+    hideHomeButtonOnMaintenance = false,
+    notFound,
     render,
     ...routeProps
-}: FeatureRouteProps) => {
-    const { isFeatureEnabled, isSiteConfigLoaded } = useSiteConfig();
-    const enabled =
-        (!isSiteConfigLoaded && allowBeforeConfigLoaded) ||
-        isFeatureEnabled(featureKey, defaultEnabled);
-    return enabled ? <>{render(routeProps)}</> : <>{fallback}</>;
+}: SectionRouteProps) => {
+    const { getSectionState, isSiteConfigLoaded } = useSiteConfig();
+
+    if (!isSiteConfigLoaded) {
+        return allowBeforeConfigLoaded ? <>{render(routeProps)}</> : <>{notFound}</>;
+    }
+
+    const state = getSectionState(sectionKey);
+    if (state.status === 'enabled') {
+        return <>{render(routeProps)}</>;
+    }
+    if (state.status === 'maintenance' || maintenanceOnDisabled) {
+        return (
+            <SectionMaintenancePage
+                sectionLabel={sectionLabel}
+                message={state.message}
+                hideHomeButton={hideHomeButtonOnMaintenance}
+                games={allGamesSignal.value}
+            />
+        );
+    }
+    return <>{notFound}</>;
+};
+
+const GatedActiveJamsBanner = () => {
+    const { getSectionState, isSiteConfigLoaded } = useSiteConfig();
+    if (isSiteConfigLoaded && getSectionState(SITE_SECTIONS.JAMS).status !== 'enabled') {
+        return null;
+    }
+    return <ActiveJamsBanner />;
 };
 
 const AppShell = ({ children }: { children: ComponentChildren }) => {
@@ -227,78 +256,216 @@ const App = () => {
                             />
                             <main id="main-content" className="flex-grow app-content pb-24" tabIndex={-1}>
                                 <SiteAnnouncementBanner />
-                                <ActiveJamsBanner />
+                                <GatedActiveJamsBanner />
                                 {error ? (
                                     <div className="text-center text-secondary text-2xl p-10">{error}</div>
                                 ) : (
                                 <Suspense fallback={<LoadingSpinner />}>
                                     <Router onChange={handleRouteChange}>
                                         <Redirect path="/admin/login" to="/" />
-                                        <CatalogPage path="/" {...catalogPageProps} />
-                                        <CatalogPage path="/game" {...catalogPageProps} />
-                                        <CatalogPage path="/games" {...catalogPageProps} />
-                                        <JamListPage path="/jams" games={jamGames} settings={jamSettings} onGameClick={handleOpenModal} />
+                                        <SectionRoute
+                                            path="/"
+                                            sectionKey={SITE_SECTIONS.CATALOG}
+                                            sectionLabel="Catálogo"
+                                            allowBeforeConfigLoaded
+                                            maintenanceOnDisabled
+                                            hideHomeButtonOnMaintenance
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={() => <CatalogPage {...catalogPageProps} />}
+                                        />
+                                        <SectionRoute
+                                            path="/game"
+                                            sectionKey={SITE_SECTIONS.CATALOG}
+                                            sectionLabel="Catálogo"
+                                            allowBeforeConfigLoaded
+                                            maintenanceOnDisabled
+                                            hideHomeButtonOnMaintenance
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={() => <CatalogPage {...catalogPageProps} />}
+                                        />
+                                        <SectionRoute
+                                            path="/games"
+                                            sectionKey={SITE_SECTIONS.CATALOG}
+                                            sectionLabel="Catálogo"
+                                            allowBeforeConfigLoaded
+                                            maintenanceOnDisabled
+                                            hideHomeButtonOnMaintenance
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={() => <CatalogPage {...catalogPageProps} />}
+                                        />
+                                        <SectionRoute
+                                            path="/jams"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Game Jams"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <JamListPage {...routeProps} games={jamGames} settings={jamSettings} onGameClick={handleOpenModal} />}
+                                        />
                                         <Redirect path="/game-jams" to="/jams" />
                                         <Redirect path="/game-jams/" to="/jams" />
                                         <Redirect path="/jams/" to="/jams" />
-                                        <JamDetailPage path="/jam/:jamName" games={jamGames} onGameClick={handleOpenModal} />
-                                        <JamDetailPage path="/jam/:jamName/:edition" games={jamGames} onGameClick={handleOpenModal} />
-                                        <DocsListPage path="/docs" />
-                                        <DocDetailPage path="/docs/:docSlug" />
+                                        <SectionRoute
+                                            path="/jam/:jamName"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Game Jams"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <JamDetailPage {...routeProps} games={jamGames} onGameClick={handleOpenModal} />}
+                                        />
+                                        <SectionRoute
+                                            path="/jam/:jamName/:edition"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Game Jams"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <JamDetailPage {...routeProps} games={jamGames} onGameClick={handleOpenModal} />}
+                                        />
+                                        <SectionRoute
+                                            path="/docs"
+                                            sectionKey={SITE_SECTIONS.DOCS}
+                                            sectionLabel="Recursos"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <DocsListPage {...routeProps} />}
+                                        />
+                                        <SectionRoute
+                                            path="/docs/:docSlug"
+                                            sectionKey={SITE_SECTIONS.DOCS}
+                                            sectionLabel="Recursos"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <DocDetailPage {...routeProps} />}
+                                        />
                                         <Redirect path="/recursos" to="/docs" />
                                         <Redirect path="/docs/" to="/docs" />
-                                        <FeatureRoute
+                                        <SectionRoute
                                             path="/blog"
-                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            sectionKey={SITE_SECTIONS.BLOG}
+                                            sectionLabel="Blog"
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => <BlogListPage {...routeProps} />}
                                         />
                                         <Redirect path="/blog/" to="/blog" />
-                                        <FeatureRoute
+                                        <SectionRoute
                                             path="/blog/new"
-                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            sectionKey={SITE_SECTIONS.BLOG}
+                                            sectionLabel="Blog"
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => <BlogEditorPage {...routeProps} />}
                                         />
-                                        <FeatureRoute
+                                        <SectionRoute
                                             path="/blog/edit/:blogSlug"
-                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            sectionKey={SITE_SECTIONS.BLOG}
+                                            sectionLabel="Blog"
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => <BlogEditorPage {...routeProps} />}
                                         />
-                                        <FeatureRoute
+                                        <SectionRoute
                                             path="/blog/:blogSlug"
-                                            featureKey={SITE_FEATURE_FLAGS.BLOG}
-                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            sectionKey={SITE_SECTIONS.BLOG}
+                                            sectionLabel="Blog"
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => <BlogDetailPage {...routeProps} />}
                                         />
-                                        <FeatureRoute
+                                        <SectionRoute
                                             path="/streams"
-                                            featureKey={SITE_FEATURE_FLAGS.STREAMS}
-                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            sectionKey={SITE_SECTIONS.STREAMS}
+                                            sectionLabel="Streams"
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => (
                                                 <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
                                             )}
                                         />
                                         <Redirect path="/streams/" to="/streams" />
-                                        <FeatureRoute
+                                        <SectionRoute
                                             path="/streams/:streamSlug"
-                                            featureKey={SITE_FEATURE_FLAGS.STREAMS}
-                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            sectionKey={SITE_SECTIONS.STREAMS}
+                                            sectionLabel="Streams"
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => (
                                                 <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
                                             )}
                                         />
-                                        <CalendarPage path="/calendar" games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />
-                                        <ChartsPage path="/charts" games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />
-                                        <GameDetailPage path="/game/:gameSlug" games={allGames} />
-                                        <GameDetailPage path="/games/:gameSlug" games={allGames} />
-                                        <DeveloperPage path="/developer/:devSlug" games={games} jamGames={jamGames} onGameClick={handleOpenModal} />
-                                        <AddGamePage path="/add-game" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
-                                        <AddGamePage path="/add-game/" onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />
-                                        <AboutPage path="/about" onNavigateToCatalog={navigateToCatalog} />
-                                        <AboutPage path="/credits" onNavigateToCatalog={navigateToCatalog} />
-                                        <ProfilePage path="/profile" games={allGames} />
+                                        <SectionRoute
+                                            path="/calendar"
+                                            sectionKey={SITE_SECTIONS.CALENDAR}
+                                            sectionLabel="Calendario"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <CalendarPage {...routeProps} games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />}
+                                        />
+                                        <SectionRoute
+                                            path="/charts"
+                                            sectionKey={SITE_SECTIONS.CHARTS}
+                                            sectionLabel="Métricas"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <ChartsPage {...routeProps} games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />}
+                                        />
+                                        <SectionRoute
+                                            path="/game/:gameSlug"
+                                            sectionKey={SITE_SECTIONS.GAME_DETAIL}
+                                            sectionLabel="Detalle de Juego"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <GameDetailPage {...routeProps} games={allGames} />}
+                                        />
+                                        <SectionRoute
+                                            path="/games/:gameSlug"
+                                            sectionKey={SITE_SECTIONS.GAME_DETAIL}
+                                            sectionLabel="Detalle de Juego"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <GameDetailPage {...routeProps} games={allGames} />}
+                                        />
+                                        <SectionRoute
+                                            path="/developer/:devSlug"
+                                            sectionKey={SITE_SECTIONS.DEVELOPER}
+                                            sectionLabel="Desarrolladores"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <DeveloperPage {...routeProps} games={games} jamGames={jamGames} onGameClick={handleOpenModal} />}
+                                        />
+                                        <SectionRoute
+                                            path="/add-game"
+                                            sectionKey={SITE_SECTIONS.ADD_GAME}
+                                            sectionLabel="Enviar Juego"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <AddGamePage {...routeProps} onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />}
+                                        />
+                                        <SectionRoute
+                                            path="/add-game/"
+                                            sectionKey={SITE_SECTIONS.ADD_GAME}
+                                            sectionLabel="Enviar Juego"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <AddGamePage {...routeProps} onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />}
+                                        />
+                                        <SectionRoute
+                                            path="/about"
+                                            sectionKey={SITE_SECTIONS.ABOUT}
+                                            sectionLabel="Créditos"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <AboutPage {...routeProps} onNavigateToCatalog={navigateToCatalog} />}
+                                        />
+                                        <SectionRoute
+                                            path="/credits"
+                                            sectionKey={SITE_SECTIONS.ABOUT}
+                                            sectionLabel="Créditos"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <AboutPage {...routeProps} onNavigateToCatalog={navigateToCatalog} />}
+                                        />
+                                        <SectionRoute
+                                            path="/profile"
+                                            sectionKey={SITE_SECTIONS.PROFILE}
+                                            sectionLabel="Perfil"
+                                            allowBeforeConfigLoaded
+                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => <ProfilePage {...routeProps} games={allGames} />}
+                                        />
                                         <AuthCallbackPage path="/auth/callback" />
                                         <AuthSilentCallbackPage path="/auth/silent-callback" />
                                         <NotFoundPage default games={games} onGameClick={handleOpenModal} />
