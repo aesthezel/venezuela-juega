@@ -17,7 +17,11 @@ vi.mock('@/services/catalogService', () => ({
     checkCatalogFreshness: vi.fn(),
 }));
 
-import { hasFeatureBypassRole } from '@/spacetimedb/featureBypassRoles';
+import {
+    FEATURE_BYPASS_PERMISSION,
+    hasFeatureBypassAccess,
+    hasFeatureBypassRole,
+} from '@/spacetimedb/featureBypassRoles';
 import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
 
@@ -130,6 +134,50 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
 
         rerender(<SiteConfigRuntime />);
         fireEvent.click(getByRole('button', { name: 'Volver a Super Admin' }));
+        expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(false);
+    });
+
+    it('grants preview bypass and Visitor Mode banner to non-superadmin roles with frontend_preview_disabled permission', () => {
+        expect(hasFeatureBypassAccess(['qa_tester'], new Set([FEATURE_BYPASS_PERMISSION]))).toBe(true);
+        expect(hasFeatureBypassAccess(['qa_tester'], new Set())).toBe(false);
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.BLOG]: 'false',
+                [SITE_FEATURE_FLAGS.STREAMS]: JSON.stringify({ status: 'maintenance', message: 'WIP' }),
+            },
+            isSiteConfigLoaded: true,
+            myRoles: new Set(['qa_tester']),
+            myPermissions: new Set([FEATURE_BYPASS_PERMISSION]),
+            authUser: null,
+            visitorPreviewMode: false,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        const probe = render(<FeatureProbe />);
+        expect(probe.getByTestId('can-bypass').textContent).toBe('true');
+        expect(probe.getByTestId('blog-enabled').textContent).toBe('true');
+        expect(probe.getByTestId('streams-enabled').textContent).toBe('true');
+        cleanup();
+
+        const banner = render(<SiteConfigRuntime />);
+        expect(banner.queryByTestId('visitor-preview-banner')).not.toBeNull();
+        expect(banner.getByText('Vista Previa')).toBeTruthy();
+        fireEvent.click(banner.getByRole('button', { name: 'Ver como Visitante' }));
+        expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(true);
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {},
+            isSiteConfigLoaded: true,
+            myRoles: new Set(['qa_tester']),
+            myPermissions: new Set([FEATURE_BYPASS_PERMISSION]),
+            authUser: null,
+            visitorPreviewMode: true,
+            setVisitorPreviewMode: mockSetVisitorPreviewMode,
+        });
+
+        banner.rerender(<SiteConfigRuntime />);
+        fireEvent.click(banner.getByRole('button', { name: 'Volver a Vista Previa' }));
         expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(false);
     });
 });

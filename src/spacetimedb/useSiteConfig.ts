@@ -1,6 +1,9 @@
 import { useMemo } from 'preact/hooks';
 import { useSpacetimeDB } from './connection';
-import { hasFeatureBypassRole } from './featureBypassRoles';
+import {
+    hasFeatureBypassAccess,
+    hasFeatureBypassRole,
+} from './featureBypassRoles';
 import {
     DEFAULT_SECTION_STATE,
     SITE_SECTIONS,
@@ -79,13 +82,14 @@ export function useSiteConfig() {
     const {
         siteConfigMap,
         isSiteConfigLoaded,
+        myPermissions,
         myRoles,
         authUser,
         visitorPreviewMode,
         setVisitorPreviewMode,
     } = useSpacetimeDB();
 
-    const canBypassFeatures = useMemo(() => {
+    const { canBypassFeatures, isSuperAdminBypass } = useMemo(() => {
         const combinedRoles: string[] = [];
         if (myRoles) {
             myRoles.forEach((r) => combinedRoles.push(r));
@@ -93,8 +97,11 @@ export function useSiteConfig() {
         if (authUser?.roles) {
             authUser.roles.forEach((r) => combinedRoles.push(r));
         }
-        return hasFeatureBypassRole(combinedRoles);
-    }, [myRoles, authUser?.roles]);
+        return {
+            canBypassFeatures: hasFeatureBypassAccess(combinedRoles, myPermissions),
+            isSuperAdminBypass: hasFeatureBypassRole(combinedRoles),
+        };
+    }, [myRoles, myPermissions, authUser?.roles]);
 
     const isVisitorPreview = canBypassFeatures && Boolean(visitorPreviewMode);
     const bypassDisabledFeatures = canBypassFeatures && !isVisitorPreview;
@@ -161,6 +168,7 @@ export function useSiteConfig() {
         isFeatureEnabled,
         getSectionState,
         canBypassFeatures,
+        isSuperAdminBypass,
         isVisitorPreview,
         setVisitorPreviewMode,
         announcementBanner,

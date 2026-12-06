@@ -16,6 +16,7 @@ export const SiteConfigRuntime = () => {
     const {
         isFeatureEnabled,
         canBypassFeatures,
+        isSuperAdminBypass,
         isVisitorPreview,
         setVisitorPreviewMode,
         catalogSyncMeta,
@@ -73,7 +74,11 @@ export const SiteConfigRuntime = () => {
                                     : 'bg-accent-teal/20 text-accent-teal border border-accent-teal/40'
                             }`}
                         >
-                            {isVisitorPreview ? 'Modo Visitante' : 'Super Admin'}
+                            {isVisitorPreview
+                                ? 'Modo Visitante'
+                                : isSuperAdminBypass
+                                    ? 'Super Admin'
+                                    : 'Vista Previa'}
                         </span>
                         <span className="truncate text-base-content/80">
                             {isVisitorPreview
@@ -90,7 +95,11 @@ export const SiteConfigRuntime = () => {
                                 : 'bg-accent-teal/20 text-accent-teal hover:bg-accent-teal/30 border border-accent-teal/40'
                         }`}
                     >
-                        {isVisitorPreview ? 'Volver a Super Admin' : 'Ver como Visitante'}
+                        {isVisitorPreview
+                            ? isSuperAdminBypass
+                                ? 'Volver a Super Admin'
+                                : 'Volver a Vista Previa'
+                            : 'Ver como Visitante'}
                     </button>
                 </div>
             )}
