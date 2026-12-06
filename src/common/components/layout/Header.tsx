@@ -7,6 +7,7 @@ import { route } from 'preact-router';
 import { trackNav } from '@/utils/analytics';
 import { getActiveJams } from '@/features/jam/registry';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { PatchNotesButton } from '@/features/patch-notes/PatchNotesButton';
 import UserProfile from './UserProfile';
 
 interface HeaderProps {
@@ -152,22 +153,25 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                     }`}
             >
                 <div className="container mx-auto px-6 h-full flex items-center justify-between relative">
-                    {/* Logo Section */}
-                    <button
-                        onClick={() => navigateTo('/')}
-                        className="group flex items-center gap-3 hover:opacity-90 transition-opacity cursor-pointer"
-                        aria-label="Ir al inicio"
-                    >
-                        <img
-                            src={LOGO_URL}
-                            alt="Venezuela Juega"
-                            width="1000"
-                            height="1000"
-                            decoding="async"
-                            className={`w-auto object-contain transition-all duration-500 ${isScrolled ? 'h-7 md:h-8' : 'h-8 md:h-10'
-                                } drop-shadow-lg`}
-                        />
-                    </button>
+                    {/* Logo + Patch Notes Section */}
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => navigateTo('/')}
+                            className="group flex items-center gap-3 hover:opacity-90 transition-opacity cursor-pointer"
+                            aria-label="Ir al inicio"
+                        >
+                            <img
+                                src={LOGO_URL}
+                                alt="Venezuela Juega"
+                                width="1000"
+                                height="1000"
+                                decoding="async"
+                                className={`w-auto object-contain transition-all duration-500 ${isScrolled ? 'h-7 md:h-8' : 'h-8 md:h-10'
+                                    } drop-shadow-lg`}
+                            />
+                        </button>
+                        <PatchNotesButton />
+                    </div>
 
                     {/* Desktop Navigation & Profile */}
                     <div className="flex items-center gap-6 lg:gap-10">

@@ -15,6 +15,7 @@ export const SITE_FEATURE_FLAGS = {
     BLOG: SITE_SECTIONS.BLOG,
     XP: 'feature_xp_enabled',
     STREAMS: SITE_SECTIONS.STREAMS,
+    PATCH_NOTES: 'feature_patch_notes_enabled',
 } as const;
 
 /**
@@ -24,6 +25,7 @@ export const SITE_FEATURE_FLAGS = {
 export const FRONTEND_SITE_CONFIG_KEYS = [
     SITE_FEATURE_FLAGS.FIREFLIES,
     SITE_FEATURE_FLAGS.XP,
+    SITE_FEATURE_FLAGS.PATCH_NOTES,
     SITE_SECTIONS.CATALOG,
     SITE_SECTIONS.GAME_DETAIL,
     SITE_SECTIONS.JAMS,

@@ -45,10 +45,12 @@ import CloseStreamPollReducer from "./close_stream_poll_reducer";
 import CreateBlogCommentReducer from "./create_blog_comment_reducer";
 import CreateBlogPostReducer from "./create_blog_post_reducer";
 import CreateCostreamRoomReducer from "./create_costream_room_reducer";
+import CreatePatchNoteReducer from "./create_patch_note_reducer";
 import CreateStreamPollReducer from "./create_stream_poll_reducer";
 import DeleteBlogCommentReducer from "./delete_blog_comment_reducer";
 import DeleteBlogPostReducer from "./delete_blog_post_reducer";
 import DeleteJamCollectionSourceReducer from "./delete_jam_collection_source_reducer";
+import DeletePatchNoteReducer from "./delete_patch_note_reducer";
 import DeleteRbacRoleReducer from "./delete_rbac_role_reducer";
 import DeleteSiteConfigReducer from "./delete_site_config_reducer";
 import DeleteStreamChatMessageReducer from "./delete_stream_chat_message_reducer";
@@ -59,6 +61,7 @@ import InviteToCostreamReducer from "./invite_to_costream_reducer";
 import JoinStreamPresenceReducer from "./join_stream_presence_reducer";
 import LeaveCostreamRoomReducer from "./leave_costream_room_reducer";
 import LeaveStreamPresenceReducer from "./leave_stream_presence_reducer";
+import MarkPatchNotesSeenReducer from "./mark_patch_notes_seen_reducer";
 import ModerateStreamQuestionReducer from "./moderate_stream_question_reducer";
 import PrepareGuestMigrationReducer from "./prepare_guest_migration_reducer";
 import RecordBlogViewReducer from "./record_blog_view_reducer";
@@ -69,6 +72,7 @@ import RespondCostreamInviteReducer from "./respond_costream_invite_reducer";
 import SaveCatalogGameDraftReducer from "./save_catalog_game_draft_reducer";
 import SendStreamChatMessageReducer from "./send_stream_chat_message_reducer";
 import SendStreamReactionReducer from "./send_stream_reaction_reducer";
+import SetPatchNoteStatusReducer from "./set_patch_note_status_reducer";
 import SetStreamHighlightReducer from "./set_stream_highlight_reducer";
 import SetUserPermissionReducer from "./set_user_permission_reducer";
 import SetUserPermissionBySubjectReducer from "./set_user_permission_by_subject_reducer";
@@ -82,6 +86,7 @@ import UpdateBlogCommentReducer from "./update_blog_comment_reducer";
 import UpdateBlogPostReducer from "./update_blog_post_reducer";
 import UpdateCatalogCronConfigReducer from "./update_catalog_cron_config_reducer";
 import UpdateFireflyReducer from "./update_firefly_reducer";
+import UpdatePatchNoteReducer from "./update_patch_note_reducer";
 import UpdateStreamSessionStatusReducer from "./update_stream_session_status_reducer";
 import UpdateSubmissionDraftReducer from "./update_submission_draft_reducer";
 import UpsertJamCollectionSourceReducer from "./upsert_jam_collection_source_reducer";
@@ -123,8 +128,10 @@ import MyAccountRow from "./my_account_table";
 import MyActivityRow from "./my_activity_table";
 import MyBlogActivityRow from "./my_blog_activity_table";
 import MyGameSubmissionsRow from "./my_game_submissions_table";
+import MyPatchNoteReadRow from "./my_patch_note_read_table";
 import MyPermissionsRow from "./my_permissions_table";
 import MyRolesRow from "./my_roles_table";
+import PatchNoteRow from "./patch_note_table";
 import ProfileRow from "./profile_table";
 import RbacRoleRow from "./rbac_role_table";
 import SiteConfigRow from "./site_config_table";
@@ -242,6 +249,27 @@ const tablesSchema = __schema({
       { name: 'game_stats_game_slug_key', constraint: 'unique', columns: ['gameSlug'] },
     ],
   }, GameStatsRow),
+  patchNote: __table({
+    name: 'patch_note',
+    indexes: [
+      { accessor: 'id', name: 'patch_note_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'patch_note_published_idx', name: 'patch_note_published_at_idx_btree', algorithm: 'btree', columns: [
+        'publishedAt',
+      ] },
+      { accessor: 'slug', name: 'patch_note_slug_idx_btree', algorithm: 'btree', columns: [
+        'slug',
+      ] },
+      { accessor: 'patch_note_status_idx', name: 'patch_note_status_idx_btree', algorithm: 'btree', columns: [
+        'status',
+      ] },
+    ],
+    constraints: [
+      { name: 'patch_note_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'patch_note_slug_key', constraint: 'unique', columns: ['slug'] },
+    ],
+  }, PatchNoteRow),
   profile: __table({
     name: 'profile',
     indexes: [
@@ -554,6 +582,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyGameSubmissionsRow),
+  myPatchNoteRead: __table({
+    name: 'my_patch_note_read',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyPatchNoteReadRow),
   myPermissions: __table({
     name: 'my_permissions',
     indexes: [
@@ -583,10 +618,12 @@ const reducersSchema = __reducers(
   __reducerSchema("create_blog_comment", CreateBlogCommentReducer),
   __reducerSchema("create_blog_post", CreateBlogPostReducer),
   __reducerSchema("create_costream_room", CreateCostreamRoomReducer),
+  __reducerSchema("create_patch_note", CreatePatchNoteReducer),
   __reducerSchema("create_stream_poll", CreateStreamPollReducer),
   __reducerSchema("delete_blog_comment", DeleteBlogCommentReducer),
   __reducerSchema("delete_blog_post", DeleteBlogPostReducer),
   __reducerSchema("delete_jam_collection_source", DeleteJamCollectionSourceReducer),
+  __reducerSchema("delete_patch_note", DeletePatchNoteReducer),
   __reducerSchema("delete_rbac_role", DeleteRbacRoleReducer),
   __reducerSchema("delete_site_config", DeleteSiteConfigReducer),
   __reducerSchema("delete_stream_chat_message", DeleteStreamChatMessageReducer),
@@ -597,6 +634,7 @@ const reducersSchema = __reducers(
   __reducerSchema("join_stream_presence", JoinStreamPresenceReducer),
   __reducerSchema("leave_costream_room", LeaveCostreamRoomReducer),
   __reducerSchema("leave_stream_presence", LeaveStreamPresenceReducer),
+  __reducerSchema("mark_patch_notes_seen", MarkPatchNotesSeenReducer),
   __reducerSchema("moderate_stream_question", ModerateStreamQuestionReducer),
   __reducerSchema("prepare_guest_migration", PrepareGuestMigrationReducer),
   __reducerSchema("record_blog_view", RecordBlogViewReducer),
@@ -607,6 +645,7 @@ const reducersSchema = __reducers(
   __reducerSchema("save_catalog_game_draft", SaveCatalogGameDraftReducer),
   __reducerSchema("send_stream_chat_message", SendStreamChatMessageReducer),
   __reducerSchema("send_stream_reaction", SendStreamReactionReducer),
+  __reducerSchema("set_patch_note_status", SetPatchNoteStatusReducer),
   __reducerSchema("set_stream_highlight", SetStreamHighlightReducer),
   __reducerSchema("set_user_permission", SetUserPermissionReducer),
   __reducerSchema("set_user_permission_by_subject", SetUserPermissionBySubjectReducer),
@@ -620,6 +659,7 @@ const reducersSchema = __reducers(
   __reducerSchema("update_blog_post", UpdateBlogPostReducer),
   __reducerSchema("update_catalog_cron_config", UpdateCatalogCronConfigReducer),
   __reducerSchema("update_firefly", UpdateFireflyReducer),
+  __reducerSchema("update_patch_note", UpdatePatchNoteReducer),
   __reducerSchema("update_stream_session_status", UpdateStreamSessionStatusReducer),
   __reducerSchema("update_submission_draft", UpdateSubmissionDraftReducer),
   __reducerSchema("upsert_jam_collection_source", UpsertJamCollectionSourceReducer),
@@ -657,6 +697,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "blog_post_stats": Omit<typeof tablesSchema.schemaType.tables["blogPostStats"], "accessorName"> & { readonly accessorName: "blog_post_stats" };
     /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
     readonly "game_stats": Omit<typeof tablesSchema.schemaType.tables["gameStats"], "accessorName"> & { readonly accessorName: "game_stats" };
+    /** @deprecated Use `patchNote` instead. This alias will be removed in the next major version. */
+    readonly "patch_note": Omit<typeof tablesSchema.schemaType.tables["patchNote"], "accessorName"> & { readonly accessorName: "patch_note" };
     /** @deprecated Use `rbacRole` instead. This alias will be removed in the next major version. */
     readonly "rbac_role": Omit<typeof tablesSchema.schemaType.tables["rbacRole"], "accessorName"> & { readonly accessorName: "rbac_role" };
     /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
@@ -709,6 +751,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "my_blog_activity": Omit<typeof tablesSchema.schemaType.tables["myBlogActivity"], "accessorName"> & { readonly accessorName: "my_blog_activity" };
     /** @deprecated Use `myGameSubmissions` instead. This alias will be removed in the next major version. */
     readonly "my_game_submissions": Omit<typeof tablesSchema.schemaType.tables["myGameSubmissions"], "accessorName"> & { readonly accessorName: "my_game_submissions" };
+    /** @deprecated Use `myPatchNoteRead` instead. This alias will be removed in the next major version. */
+    readonly "my_patch_note_read": Omit<typeof tablesSchema.schemaType.tables["myPatchNoteRead"], "accessorName"> & { readonly accessorName: "my_patch_note_read" };
     /** @deprecated Use `myPermissions` instead. This alias will be removed in the next major version. */
     readonly "my_permissions": Omit<typeof tablesSchema.schemaType.tables["myPermissions"], "accessorName"> & { readonly accessorName: "my_permissions" };
     /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
@@ -736,6 +780,7 @@ const tableAccessorAliases = {
   "blog_post_editor": "blogPostEditor",
   "blog_post_stats": "blogPostStats",
   "game_stats": "gameStats",
+  "patch_note": "patchNote",
   "rbac_role": "rbacRole",
   "site_config": "siteConfig",
   "stream_chat_message": "streamChatMessage",
@@ -762,6 +807,7 @@ const tableAccessorAliases = {
   "my_activity": "myActivity",
   "my_blog_activity": "myBlogActivity",
   "my_game_submissions": "myGameSubmissions",
+  "my_patch_note_read": "myPatchNoteRead",
   "my_permissions": "myPermissions",
   "my_roles": "myRoles",
 } as const;
@@ -796,6 +842,8 @@ export type Tables = __TablesBase & {
   readonly "blog_post_stats": __TablesBase["blogPostStats"];
   /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
   readonly "game_stats": __TablesBase["gameStats"];
+  /** @deprecated Use `patchNote` instead. This alias will be removed in the next major version. */
+  readonly "patch_note": __TablesBase["patchNote"];
   /** @deprecated Use `rbacRole` instead. This alias will be removed in the next major version. */
   readonly "rbac_role": __TablesBase["rbacRole"];
   /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
@@ -848,6 +896,8 @@ export type Tables = __TablesBase & {
   readonly "my_blog_activity": __TablesBase["myBlogActivity"];
   /** @deprecated Use `myGameSubmissions` instead. This alias will be removed in the next major version. */
   readonly "my_game_submissions": __TablesBase["myGameSubmissions"];
+  /** @deprecated Use `myPatchNoteRead` instead. This alias will be removed in the next major version. */
+  readonly "my_patch_note_read": __TablesBase["myPatchNoteRead"];
   /** @deprecated Use `myPermissions` instead. This alias will be removed in the next major version. */
   readonly "my_permissions": __TablesBase["myPermissions"];
   /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */

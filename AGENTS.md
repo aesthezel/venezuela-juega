@@ -15,6 +15,13 @@ Follow the canonical rules for database logic and client SDK:
 - **General Rules:** See [.agents/rules/spacetimedb.md](.agents/rules/spacetimedb.md)
 - **TypeScript SDK:** See [.agents/rules/spacetimedb-typescript.md](.agents/rules/spacetimedb-typescript.md)
 
+### Reactividad Estable y Reconexión (Obligatorio en Frontend y Backoffice)
+Para evitar desmontajes de rutas o reinicios de formularios ante eventos de SpacetimeDB o renovaciones OIDC:
+1. **Conexión ligada al `sub` (no al JWT crudo):** El `useEffect` que abre/cierra el WebSocket debe depender de `authSessionSub` (`authUser?.sub`), nunca del `id_token` crudo. El token más reciente vive en `authTokenRef.current`; así un *silent token renew* nunca desconecta el socket ni desmonta la UI.
+2. **Stale-While-Reconnecting:** Ante un `onDisconnect` / `onConnectError` transitorio, NO limpiar `isSiteConfigLoaded`, `siteConfigMap`, `myPermissions`, `myRoles`, `myPublicProfile` ni `data` (en Backoffice `AuthGate` mantiene `{children}` montado cuando `hasSyncedOnce === true` y muestra un aviso flotante no bloqueante). Solo limpiar estado de sesión cuando cambia el `sub` (login/logout explícito).
+3. **Listeners por dominio + Igualdad estructural:** Cada tabla o dominio debe tener su propio callback/RAF (`onPermissionsEvt`, `onSiteConfigEvt`, `onPublicProfileEvt`, `applyDirtyTables`) y devolver la referencia `prev` en `setState` si el contenido no cambió, evitando re-renders en cascada.
+4. **Hooks de features:** Los hooks que leen tablas de SpacetimeDB (ej. `usePatchNotes`) no deben vaciar su estado local (`setItems([])`) durante reconexiones transitorias (`!isConnected`).
+
 ## Key Conventions
 - **Framework**: Preact with hooks (useState, useEffect, useMemo)
 - **Styling**: Tailwind CSS (loaded via CDN, use utility classes)

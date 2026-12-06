@@ -268,11 +268,39 @@ export type MyBlogActivity = __Infer<typeof MyBlogActivity>;
 export const MyGameSubmissions = __t.object("MyGameSubmissions", {});
 export type MyGameSubmissions = __Infer<typeof MyGameSubmissions>;
 
+export const MyPatchNoteRead = __t.object("MyPatchNoteRead", {});
+export type MyPatchNoteRead = __Infer<typeof MyPatchNoteRead>;
+
 export const MyPermissions = __t.object("MyPermissions", {});
 export type MyPermissions = __Infer<typeof MyPermissions>;
 
 export const MyRoles = __t.object("MyRoles", {});
 export type MyRoles = __Infer<typeof MyRoles>;
+
+export const PatchNote = __t.object("PatchNote", {
+  id: __t.u64(),
+  slug: __t.string(),
+  version: __t.string(),
+  title: __t.string(),
+  summary: __t.string(),
+  category: __t.string(),
+  coverImage: __t.string(),
+  contentMd: __t.string(),
+  status: __t.string(),
+  isPinned: __t.bool(),
+  authorId: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+  publishedAt: __t.u64(),
+});
+export type PatchNote = __Infer<typeof PatchNote>;
+
+export const PatchNoteRead = __t.object("PatchNoteRead", {
+  userId: __t.identity(),
+  lastSeenPatchId: __t.u64(),
+  lastSeenAt: __t.u64(),
+});
+export type PatchNoteRead = __Infer<typeof PatchNoteRead>;
 
 export const Profile = __t.object("Profile", {
   id: __t.identity(),
