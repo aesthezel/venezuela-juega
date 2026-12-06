@@ -19,6 +19,7 @@ import {
 import type { Game } from '@/types';
 import {
     STREAM_CATEGORIES,
+    type ParsedStreamUrl,
     type StreamCategory,
     type StreamStatus,
     type StreamTournamentMeta,
@@ -28,7 +29,6 @@ import {
     getStreamKindLabel,
     getStreamPlatformMeta,
     parseStreamUrl,
-    type ParsedStreamUrl,
 } from '../urlParser';
 import { useStreamsFeed } from '../hooks/useStreamsFeed';
 import StreamPlatformBadge from './StreamPlatformBadge';

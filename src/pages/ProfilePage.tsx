@@ -60,6 +60,10 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     blog_delete_any_post: { label: 'Gestor del Blog', desc: 'Eliminar artículos publicados o borradores.' },
     blog_manage_editors: { label: 'Coordinación de Editores', desc: 'Asignar coautores y editores en artículos.' },
     blog_delete_comments: { label: 'Moderador de Comentarios', desc: 'Moderar comentarios de la comunidad.' },
+    catalog_view_entries: { label: 'Visor del Catálogo', desc: 'Consultar el espejo cacheado del catálogo, envíos y sincronizaciones.' },
+    catalog_moderate_submissions: { label: 'Moderador de Envíos', desc: 'Revisar, enriquecer, aprobar o rechazar juegos enviados.' },
+    catalog_edit_games: { label: 'Editor del Catálogo', desc: 'Editar fichas cacheadas de juegos antes de replicar a Sheets.' },
+    catalog_sync_sheets: { label: 'Sincronizador de Catálogo', desc: 'Ejecutar sincronizaciones con Google Sheets, tiendas y builds.' },
     streams_publish_channel: { label: 'Streamer Verificado', desc: 'Publicar y transmitir canales propios en la sección Streams.' },
     streams_manage_any: { label: 'Gestor de Streams', desc: 'Administrar transmisiones y torneos en la plataforma.' },
     streams_highlight_session: { label: 'Curador de Streams', desc: 'Destacar streams y torneos en el escenario principal.' },
@@ -1197,9 +1201,13 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         <div className="text-xs font-black text-white">
                                             {info?.label || 'Acceso especial'}
                                         </div>
-                                        {info?.desc && (
+                                        {info?.desc ? (
                                             <p className="text-[11px] text-base-content/70 leading-relaxed">
                                                 {info.desc}
+                                            </p>
+                                        ) : (
+                                            <p className="text-[11px] font-mono text-accent-teal/80 break-all">
+                                                {perm}
                                             </p>
                                         )}
                                     </div>

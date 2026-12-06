@@ -29,6 +29,7 @@ const FeatureProbe = () => {
             <span data-testid="visitor-preview">{String(isVisitorPreview)}</span>
             <span data-testid="blog-enabled">{String(isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true))}</span>
             <span data-testid="xp-enabled">{String(isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true))}</span>
+            <span data-testid="streams-enabled">{String(isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true))}</span>
         </div>
     );
 };
@@ -54,6 +55,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
             siteConfigMap: {
                 [SITE_FEATURE_FLAGS.BLOG]: 'false',
                 [SITE_FEATURE_FLAGS.XP]: 'false',
+                [SITE_FEATURE_FLAGS.STREAMS]: 'false',
             },
             isSiteConfigLoaded: true,
             myRoles: new Set(['superadmin']),
@@ -67,11 +69,13 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
         expect(getByTestId('visitor-preview').textContent).toBe('false');
         expect(getByTestId('blog-enabled').textContent).toBe('true');
         expect(getByTestId('xp-enabled').textContent).toBe('true');
+        expect(getByTestId('streams-enabled').textContent).toBe('true');
 
         mockUseSpacetimeDB.mockReturnValue({
             siteConfigMap: {
                 [SITE_FEATURE_FLAGS.BLOG]: 'false',
                 [SITE_FEATURE_FLAGS.XP]: 'false',
+                [SITE_FEATURE_FLAGS.STREAMS]: 'false',
             },
             isSiteConfigLoaded: true,
             myRoles: new Set(['superadmin']),
@@ -84,6 +88,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
         expect(getByTestId('visitor-preview').textContent).toBe('true');
         expect(getByTestId('blog-enabled').textContent).toBe('false');
         expect(getByTestId('xp-enabled').textContent).toBe('false');
+        expect(getByTestId('streams-enabled').textContent).toBe('false');
     });
 
     it('renders the slim Visitor Mode banner only for bypass roles and toggles preview mode', () => {

@@ -73,9 +73,9 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
         return () => { document.body.style.overflow = overflow; };
     }, [isMenuOpen]);
 
-    const { isFeatureEnabled, canBypassFeatures, isSiteConfigLoaded } = useSiteConfig();
+    const { isFeatureEnabled, canBypassFeatures } = useSiteConfig();
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
-    const streamsEnabled = !isSiteConfigLoaded || isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
+    const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
 
     const activeJamCount = useMemo(
         () =>

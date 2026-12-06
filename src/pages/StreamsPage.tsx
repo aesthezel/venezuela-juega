@@ -14,6 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { SITE_FEATURE_FLAGS, parseSiteConfigValue, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import type { Game } from '@/types';
 import {
     HighlightedStage,
@@ -93,6 +94,11 @@ function buildInstantStream(
 
 const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPageProps) => {
     const { identity } = useSpacetimeDB();
+    const { siteConfigMap, canBypassFeatures, isVisitorPreview } = useSiteConfig();
+    const isStreamsDisabledForVisitors =
+        canBypassFeatures &&
+        !isVisitorPreview &&
+        parseSiteConfigValue<boolean>(siteConfigMap[SITE_FEATURE_FLAGS.STREAMS], true) === false;
     const {
         streams,
         highlightedStreams,
@@ -488,6 +494,14 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                         <span className="px-2.5 py-1 rounded-full bg-base-200 border border-surface-700 text-[11px] font-semibold text-base-content/70">
                             En tiempo real · YouTube, Twitch y Kick
                         </span>
+                        {isStreamsDisabledForVisitors && (
+                            <span
+                                data-testid="streams-superadmin-bypass-badge"
+                                className="px-2.5 py-1 rounded-full bg-warning/15 border border-warning/40 text-warning text-[11px] font-bold"
+                            >
+                                Oculto para visitantes · Visible en modo Super Admin
+                            </span>
+                        )}
                     </div>
                     <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight text-balance">
                         Streams y Torneos

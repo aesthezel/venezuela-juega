@@ -275,7 +275,6 @@ const App = () => {
                                         <FeatureRoute
                                             path="/streams"
                                             featureKey={SITE_FEATURE_FLAGS.STREAMS}
-                                            allowBeforeConfigLoaded
                                             fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => (
                                                 <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
@@ -285,7 +284,6 @@ const App = () => {
                                         <FeatureRoute
                                             path="/streams/:streamSlug"
                                             featureKey={SITE_FEATURE_FLAGS.STREAMS}
-                                            allowBeforeConfigLoaded
                                             fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => (
                                                 <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
