@@ -122,7 +122,7 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - [x] Secciones con deshabilitador y mantenimientos
 - [x] Secciones dinámicas y desactivación y activación de características.
 - [x] Sistema de streams
-- [ ] Notas de parche del sitio web
+- [x] Notas de parche del sitio web
 - [ ] Agregar sistema de links extras
 - [ ] Agregar sistema de redes sociales
 - [ ] Conexión a API de IGDB o similar
