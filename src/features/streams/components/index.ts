@@ -5,3 +5,4 @@ export { default as StreamParticipationPanel } from './StreamParticipationPanel'
 export { default as HighlightedStage } from './HighlightedStage';
 export { default as StreamUrlTester } from './StreamUrlTester';
 export { default as StreamCard } from './StreamCard';
+export { default as StreamerProfileManager } from './StreamerProfileManager';

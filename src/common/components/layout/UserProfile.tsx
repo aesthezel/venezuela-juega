@@ -17,6 +17,7 @@ import {
     faPenNib,
     faCircleCheck,
     faChevronRight,
+    faTowerBroadcast,
 } from '@fortawesome/free-solid-svg-icons';
 
 interface UserProfileProps {
@@ -33,8 +34,10 @@ const PERMISSION_LABELS: Record<string, string> = {
     blog_manage_editors: 'Coord. Editores',
     blog_delete_any_post: 'Gestor Blog',
     blog_delete_comments: 'Moderador',
-    streams_publish: 'Streamer',
-    streams_highlight: 'Curador Streams',
+    streams_publish_channel: 'Streamer',
+    streams_highlight_session: 'Curador Streams',
+    streams_manage_any: 'Gestor Streams',
+    streams_moderate_interactions: 'Mod Streams',
 };
 
 const ROLE_LABELS: Record<string, string> = {
@@ -212,8 +215,15 @@ const UserProfile = (_props: UserProfileProps) => {
     const { isFeatureEnabled } = useSiteConfig();
     const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
+    const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
 
     const canWriteBlog = blogEnabled && Boolean(myPermissions?.has('blog_write_post'));
+    const canPublishStream =
+        streamsEnabled &&
+        Boolean(
+            myPermissions?.has('streams_publish_channel') ||
+                myPermissions?.has('streams_manage_any')
+        );
 
     const displayLevel = profileReady ? (profile?.level.toString() ?? '1') : '—';
     const displayXP = profile?.xp.toString() || '0';
@@ -523,6 +533,25 @@ const UserProfile = (_props: UserProfileProps) => {
                                         className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
                                     />
                                 </button>
+
+                                {canPublishStream && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleNavigate('/profile?tab=streamer')}
+                                        className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-brand-red/15 transition-colors text-left cursor-pointer group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <FontAwesomeIcon icon={faTowerBroadcast} className="w-3.5 text-xs text-brand-red flex-shrink-0" />
+                                            <span className="text-xs font-semibold text-white group-hover:text-brand-red truncate">
+                                                Mi Canal de Stream
+                                            </span>
+                                        </span>
+                                        <FontAwesomeIcon
+                                            icon={faChevronRight}
+                                            className="text-[10px] text-brand-red/60 flex-shrink-0"
+                                        />
+                                    </button>
+                                )}
 
                                 {canWriteBlog && (
                                     <button

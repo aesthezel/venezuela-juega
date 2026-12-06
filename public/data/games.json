@@ -1,6 +1,7 @@
 [
   {
     "id": 2,
+    "uid": "vj_m91rk9j2v5d7zjdr",
     "slug": "false-oath",
     "title": "False Oath",
     "platform": [
@@ -56,6 +57,7 @@
   },
   {
     "id": 3,
+    "uid": "vj_m91rk9j2tk1ck110",
     "slug": "alia-domus",
     "title": "Alia Domus",
     "platform": [
@@ -115,6 +117,7 @@
   },
   {
     "id": 4,
+    "uid": "vj_m91rk9j2dvzpy985",
     "slug": "deep-nightmare-phobias",
     "title": "Deep Nightmare: Phobias",
     "platform": [
@@ -167,6 +170,7 @@
   },
   {
     "id": 5,
+    "uid": "vj_m91rk9j25wvewdq9",
     "slug": "llanos-reckoning",
     "title": "Llanos Reckoning",
     "platform": [
@@ -209,6 +213,7 @@
   },
   {
     "id": 6,
+    "uid": "vj_m91rk9j2a51sfb2b",
     "slug": "lion-the-last-homeland",
     "title": "LION The Last Homeland",
     "platform": [
@@ -224,7 +229,7 @@
       "GAL Ramírez"
     ],
     "releaseDate": "12/17/2022",
-    "lastUpdateDate": "10/23/2026",
+    "lastUpdateDate": "11/03/2026",
     "status": "Acceso anticipado",
     "stores": [
       {
@@ -282,6 +287,7 @@
   },
   {
     "id": 7,
+    "uid": "vj_m91rk9j2ay9f1d4f",
     "slug": "realm-of-kingdoms",
     "title": "Realm Of Kingdoms",
     "platform": [
@@ -328,6 +334,7 @@
   },
   {
     "id": 8,
+    "uid": "vj_m91rk9j2twz77x3f",
     "slug": "shadows-of-christmas-eve",
     "title": "Shadows of Christmas Eve",
     "platform": [
@@ -380,6 +387,7 @@
   },
   {
     "id": 9,
+    "uid": "vj_m91rk9j2azzazv11",
     "slug": "nine-lives-high",
     "title": "Nine Lives High",
     "platform": [
@@ -430,6 +438,7 @@
   },
   {
     "id": 10,
+    "uid": "vj_m91rk9j2pewf1k92",
     "slug": "venova-adventure",
     "title": "Venova Adventure",
     "platform": [
@@ -469,6 +478,7 @@
   },
   {
     "id": 11,
+    "uid": "vj_m91rk9j2xm0566jg",
     "slug": "terranova-adventure",
     "title": "Terranova Adventure",
     "platform": [
@@ -508,6 +518,7 @@
   },
   {
     "id": 12,
+    "uid": "vj_m91rk9j2080tm1vq",
     "slug": "venova-adventure-reforged",
     "title": "Venova Adventure: Reforged",
     "platform": [
@@ -547,6 +558,7 @@
   },
   {
     "id": 13,
+    "uid": "vj_m91rk9j2z77wws6n",
     "slug": "block-block-block",
     "title": "Block Block Block",
     "platform": [
@@ -564,7 +576,7 @@
       "Aender Lara"
     ],
     "releaseDate": "8/5/2026",
-    "lastUpdateDate": "10/8/2026",
+    "lastUpdateDate": "10/28/2026",
     "status": "En desarrollo",
     "stores": [
       {
@@ -597,6 +609,7 @@
   },
   {
     "id": 14,
+    "uid": "vj_m91rk9j2gkxtdhth",
     "slug": "mind-keeper",
     "title": "Mind Keeper",
     "platform": [
@@ -651,6 +664,7 @@
   },
   {
     "id": 15,
+    "uid": "vj_m91rk9j2yzw21y8w",
     "slug": "chosen-of-god",
     "title": "Chosen of God",
     "platform": [
@@ -714,6 +728,7 @@
   },
   {
     "id": 16,
+    "uid": "vj_m91rk9j2kwqs0q9t",
     "slug": "the-membrane",
     "title": "The Membrane",
     "platform": [
@@ -765,6 +780,7 @@
   },
   {
     "id": 17,
+    "uid": "vj_m91rk9j2xh48yfa1",
     "slug": "the-coin-goblin",
     "title": "The Coin Goblin",
     "platform": [
@@ -821,6 +837,7 @@
   },
   {
     "id": 18,
+    "uid": "vj_m91rk9j2zzpc8yst",
     "slug": "pradera",
     "title": "Pradera",
     "platform": [
@@ -886,6 +903,7 @@
   },
   {
     "id": 19,
+    "uid": "vj_m91rk9j2r6yj5tdv",
     "slug": "tales-from-the-dark-manor",
     "title": "Tales from the Dark Manor",
     "platform": [
@@ -938,6 +956,7 @@
   },
   {
     "id": 20,
+    "uid": "vj_m91rk9j2r6mewzmw",
     "slug": "el-manguanguas",
     "title": "El Manguanguas",
     "platform": [
@@ -980,6 +999,7 @@
   },
   {
     "id": 21,
+    "uid": "vj_m91rk9j26qtcqjgw",
     "slug": "el-milagro-de-san-martin",
     "title": "El Milagro de San Martin",
     "platform": [
@@ -1031,6 +1051,7 @@
   },
   {
     "id": 22,
+    "uid": "vj_m91rk9j2ng22pa9g",
     "slug": "the-last-cat-in-the-universe",
     "title": "The Last Cat in the Universe",
     "platform": [
@@ -1087,6 +1108,7 @@
   },
   {
     "id": 23,
+    "uid": "vj_m91rk9j24tmbrkbd",
     "slug": "princess-pomu-and-the-5-moons",
     "title": "Princess Pomu and the 5 Moons",
     "platform": [
@@ -1147,6 +1169,7 @@
   },
   {
     "id": 24,
+    "uid": "vj_m91rk9j2044dembb",
     "slug": "skills-raids",
     "title": "Skills & Raids",
     "platform": [
@@ -1163,7 +1186,7 @@
       "Eddie H.Hinestroza"
     ],
     "releaseDate": "7/27/2026",
-    "lastUpdateDate": "8/10/2026",
+    "lastUpdateDate": "11/03/2026",
     "status": "Lanzado",
     "stores": [
       {
@@ -1204,6 +1227,7 @@
   },
   {
     "id": 25,
+    "uid": "vj_m91rk9j2ckphey6m",
     "slug": "wander-stars",
     "title": "Wander Stars",
     "platform": [
@@ -1258,6 +1282,7 @@
   },
   {
     "id": 26,
+    "uid": "vj_m91rk9j2cgqfnzpq",
     "slug": "sokobond-express",
     "title": "Sokobond Express",
     "platform": [
@@ -1326,6 +1351,7 @@
   },
   {
     "id": 27,
+    "uid": "vj_m91rk9j2trcb91cm",
     "slug": "chamin",
     "title": "Chamin",
     "platform": [
@@ -1374,6 +1400,7 @@
   },
   {
     "id": 28,
+    "uid": "vj_m91rk9j2kes35pe0",
     "slug": "lavanana",
     "title": "Lavanana",
     "platform": [
@@ -1443,6 +1470,7 @@
   },
   {
     "id": 29,
+    "uid": "vj_m91rk9j285x3v37m",
     "slug": "curses-daggers",
     "title": "Curses & Daggers",
     "platform": [
@@ -1495,6 +1523,7 @@
   },
   {
     "id": 30,
+    "uid": "vj_m91rk9j2yad2h7k6",
     "slug": "lavatro",
     "title": "Lavatro",
     "platform": [
@@ -1546,6 +1575,7 @@
   },
   {
     "id": 31,
+    "uid": "vj_m91rk9j2nf2ccw56",
     "slug": "bullet-brain",
     "title": "Bullet Brain",
     "platform": [
@@ -1604,6 +1634,7 @@
   },
   {
     "id": 32,
+    "uid": "vj_m91rk9j20mfwjjwg",
     "slug": "rogue-rollers",
     "title": "Rogue Rollers",
     "platform": [
@@ -1663,6 +1694,7 @@
   },
   {
     "id": 33,
+    "uid": "vj_m91rk9j2mqjj3dae",
     "slug": "void-trackers",
     "title": "Void Trackers",
     "platform": [
@@ -1707,6 +1739,7 @@
   },
   {
     "id": 34,
+    "uid": "vj_m91rk9j2gjc6hdst",
     "slug": "earth-pulse",
     "title": "Earth Pulse",
     "platform": [
@@ -1756,6 +1789,7 @@
   },
   {
     "id": 35,
+    "uid": "vj_m91rk9j2r7sv9swn",
     "slug": "eternal-guardian-forbidden-portals",
     "title": "Eternal Guardian: Forbidden Portals",
     "platform": [
@@ -1814,6 +1848,7 @@
   },
   {
     "id": 36,
+    "uid": "vj_m91rk9j24mqmdyg7",
     "slug": "penalty-world",
     "title": "Penalty World",
     "platform": [
@@ -1874,6 +1909,7 @@
   },
   {
     "id": 37,
+    "uid": "vj_m91rk9j2xthwj64s",
     "slug": "everydayness",
     "title": "EVERYDAYNESS;;",
     "platform": [
@@ -1915,6 +1951,7 @@
   },
   {
     "id": 38,
+    "uid": "vj_m91rk9j2v6aw75jv",
     "slug": "scrappy-craft",
     "title": "Scrappy Craft",
     "platform": [
@@ -1933,7 +1970,7 @@
       "Team Momoy"
     ],
     "releaseDate": "11/1/2026",
-    "lastUpdateDate": "4/1/2026",
+    "lastUpdateDate": "12/04/2026",
     "status": "En desarrollo",
     "stores": [
       {
@@ -1955,8 +1992,8 @@
     "imageHero": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4359360/b8ffbc304209c9ed86b64c2bf01f46b1278a9258/library_hero.jpg",
     "trailerUrl": "https://video.fastly.steamstatic.com/store_trailers/4359360/2114820396/b9e7867d4c590fd589e2c4e29fb0df5de2aab8c8/1772003469/microtrailer.mp4",
     "description": "Scrappy Craft es un juego de gestión donde diriges una pequeña forja. Busca basura y combínala para crear más de 10000 armas absurdas como espadas plátano o escudos frisbee, compra mejoras, desbloquea recetas y vende tus obras a peculiares clientes como nutrias con corbata o monstruos de espagueti.",
-    "isHighlighted": false,
-    "highlightReason": "",
+    "isHighlighted": true,
+    "highlightReason": "¡Ya disponible en Steam para su compra!",
     "screenshots": [
       "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4359360/b75883dc531ffb1b9f2396a3e0ef085208f4fd83/ss_b75883dc531ffb1b9f2396a3e0ef085208f4fd83.1920x1080.jpg?t=1773211083",
       "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4359360/2d512b5e44cb2c6139f00af23cf882ec56260775/ss_2d512b5e44cb2c6139f00af23cf882ec56260775.1920x1080.jpg?t=1773211083",
@@ -1969,6 +2006,7 @@
   },
   {
     "id": 39,
+    "uid": "vj_m91rk9j2377zq5gm",
     "slug": "pokerface",
     "title": "Pokerface",
     "platform": [
@@ -2015,6 +2053,7 @@
   },
   {
     "id": 40,
+    "uid": "vj_m91rk9j24yg8gzra",
     "slug": "the-valley",
     "title": "The Valley",
     "platform": [
@@ -2069,6 +2108,7 @@
   },
   {
     "id": 41,
+    "uid": "vj_m91rk9j25g89tg8c",
     "slug": "planetary-sim",
     "title": "Planetary Sim",
     "platform": [
@@ -2119,6 +2159,7 @@
   },
   {
     "id": 42,
+    "uid": "vj_m91rk9j2nx5yszyq",
     "slug": "rust-ruin",
     "title": "Rust & Ruin",
     "platform": [
@@ -2170,6 +2211,7 @@
   },
   {
     "id": 43,
+    "uid": "vj_m91rk9j20bpb1wq1",
     "slug": "tower-of-pandemonium",
     "title": "Tower of Pandemonium",
     "platform": [
@@ -2221,6 +2263,7 @@
   },
   {
     "id": 44,
+    "uid": "vj_m91rk9j2xjyh5g0p",
     "slug": "downbreak",
     "title": "Downbreak",
     "platform": [
@@ -2280,6 +2323,7 @@
   },
   {
     "id": 45,
+    "uid": "vj_m91rk9j2yrwtxqvk",
     "slug": "mazgeon",
     "title": "Mazgeon",
     "platform": [
@@ -2338,6 +2382,7 @@
   },
   {
     "id": 46,
+    "uid": "vj_m91rk9j20trk91as",
     "slug": "about-fishing",
     "title": "About Fishing",
     "platform": [
@@ -2392,6 +2437,7 @@
   },
   {
     "id": 47,
+    "uid": "vj_m91rk9j2cmxdb1y2",
     "slug": "mechanophagia",
     "title": "Mechanophagia",
     "platform": [
@@ -2449,6 +2495,7 @@
   },
   {
     "id": 48,
+    "uid": "vj_m91rk9j23cmjzpd6",
     "slug": "cashout",
     "title": "CASHOUT",
     "platform": [
@@ -2492,6 +2539,7 @@
   },
   {
     "id": 49,
+    "uid": "vj_m91rk9j2hksxykf4",
     "slug": "hold-the-wall",
     "title": "Hold The Wall",
     "platform": [
@@ -2540,6 +2588,7 @@
   },
   {
     "id": 50,
+    "uid": "vj_m91rk9j28k02aak2",
     "slug": "alone",
     "title": "Alone",
     "platform": [
@@ -2592,6 +2641,7 @@
   },
   {
     "id": 51,
+    "uid": "vj_m91rk9j2zxc0xtap",
     "slug": "jason-maxx",
     "title": "Jason Maxx",
     "platform": [
@@ -2649,6 +2699,7 @@
   },
   {
     "id": 52,
+    "uid": "vj_m91rk9j2dmxsn4se",
     "slug": "the-knight-of-the-kingdom",
     "title": "The Knight of The Kingdom",
     "platform": [
@@ -2706,6 +2757,7 @@
   },
   {
     "id": 53,
+    "uid": "vj_m91rk9j2zw2dgnge",
     "slug": "oyasumii",
     "title": "OYASUMII",
     "platform": [
@@ -2774,6 +2826,7 @@
   },
   {
     "id": 54,
+    "uid": "vj_m91rk9j2z5ks0479",
     "slug": "haggle-battle",
     "title": "Haggle Battle",
     "platform": [
@@ -2829,6 +2882,7 @@
   },
   {
     "id": 55,
+    "uid": "vj_m91rk9j2j9vkhmxh",
     "slug": "death-flag",
     "title": "Death Flag",
     "platform": [
@@ -2887,6 +2941,7 @@
   },
   {
     "id": 56,
+    "uid": "vj_m91rk9j25htj48p5",
     "slug": "backstab",
     "title": "Backstab",
     "platform": [
@@ -2923,6 +2978,7 @@
   },
   {
     "id": 57,
+    "uid": "vj_m91rk9j27vk73nep",
     "slug": "oblitus-mortis",
     "title": "Oblitus Mortis",
     "platform": [
@@ -2975,6 +3031,7 @@
   },
   {
     "id": 58,
+    "uid": "vj_m91rk9j2zafdjvqy",
     "slug": "punchball-street",
     "title": "Punchball Street",
     "platform": [
@@ -3011,6 +3068,7 @@
   },
   {
     "id": 59,
+    "uid": "vj_m91rk9j2me80zkk4",
     "slug": "celestial-bastion",
     "title": "Celestial Bastion",
     "platform": [
@@ -3049,6 +3107,7 @@
   },
   {
     "id": 60,
+    "uid": "vj_m91rk9j2954gba5h",
     "slug": "forest-6174",
     "title": "Forest 6174",
     "platform": [
@@ -3109,6 +3168,7 @@
   },
   {
     "id": 61,
+    "uid": "vj_m91rk9j2pddegjhk",
     "slug": "what-comes-after-vr",
     "title": "What Comes After VR",
     "platform": [
@@ -3164,6 +3224,7 @@
   },
   {
     "id": 62,
+    "uid": "vj_m91rk9j2zyynz2s0",
     "slug": "mental-haze",
     "title": "Mental Haze",
     "platform": [
@@ -3246,6 +3307,7 @@
   },
   {
     "id": 63,
+    "uid": "vj_m91rk9j2ftr00edn",
     "slug": "animas",
     "title": "Animas",
     "platform": [
@@ -3302,6 +3364,7 @@
   },
   {
     "id": 64,
+    "uid": "vj_m91rk9j2dzejqqt4",
     "slug": "code-bunny",
     "title": "CODE Bunny",
     "platform": [
@@ -3353,6 +3416,7 @@
   },
   {
     "id": 65,
+    "uid": "vj_m91rk9j2zmwbc8ja",
     "slug": "the-requiem-of-shadows",
     "title": "The Requiem Of Shadows",
     "platform": [
@@ -3390,6 +3454,7 @@
   },
   {
     "id": 66,
+    "uid": "vj_m91rk9j2prknbps5",
     "slug": "cold-vr",
     "title": "COLD VR",
     "platform": [
@@ -3455,6 +3520,7 @@
   },
   {
     "id": 67,
+    "uid": "vj_m91rk9j2g6ehcv8h",
     "slug": "spell-card-workshop",
     "title": "東方呪文作成者 ~ Spell Card Workshop",
     "platform": [
@@ -3504,6 +3570,7 @@
   },
   {
     "id": 68,
+    "uid": "vj_m91rk9j2ngxc55bw",
     "slug": "leiloa",
     "title": "Leiloa",
     "platform": [
@@ -3543,6 +3610,7 @@
   },
   {
     "id": 69,
+    "uid": "vj_m91rk9j24zhbnyw3",
     "slug": "wuopa",
     "title": "WuoPa",
     "platform": [
@@ -3589,6 +3657,7 @@
   },
   {
     "id": 70,
+    "uid": "vj_m91rk9j2advy5cks",
     "slug": "ikal-myths",
     "title": "Ikal Myths",
     "platform": [
@@ -3639,6 +3708,7 @@
   },
   {
     "id": 71,
+    "uid": "vj_m91rk9j2x7bcjfj4",
     "slug": "simplex-complex",
     "title": "Simplex & Complex",
     "platform": [
@@ -3684,6 +3754,7 @@
   },
   {
     "id": 72,
+    "uid": "vj_m91rk9j2f61jv9yv",
     "slug": "kabloom",
     "title": "Kabloom",
     "platform": [
@@ -3721,6 +3792,7 @@
   },
   {
     "id": 73,
+    "uid": "vj_m91rk9j2gxwmbcm9",
     "slug": "star-breakout",
     "title": "Star Breakout",
     "platform": [
@@ -3760,6 +3832,7 @@
   },
   {
     "id": 74,
+    "uid": "vj_m91rk9j2zj4m4cf5",
     "slug": "umi-machines",
     "title": "Umi Machines",
     "platform": [
@@ -3807,6 +3880,7 @@
   },
   {
     "id": 75,
+    "uid": "vj_m91rk9j23meqbz0s",
     "slug": "eques-dux",
     "title": "Eques Dux",
     "platform": [
@@ -3855,6 +3929,7 @@
   },
   {
     "id": 76,
+    "uid": "vj_m91rk9j2z4578fmb",
     "slug": "dreamau-adventures",
     "title": "Dreamau Adventures",
     "platform": [
@@ -3930,6 +4005,7 @@
   },
   {
     "id": 77,
+    "uid": "vj_m91rk9j2d4rszwag",
     "slug": "pip-pepper-park-planner",
     "title": "Pip Pepper Park Planner",
     "platform": [
@@ -3986,6 +4062,7 @@
   },
   {
     "id": 78,
+    "uid": "vj_m91rk9j2xcj5kkaf",
     "slug": "into-the-gloom",
     "title": "Into The Gloom",
     "platform": [
@@ -4049,6 +4126,7 @@
   },
   {
     "id": 79,
+    "uid": "vj_m91rk9j2qnnh6wn7",
     "slug": "paperface-blood-pact",
     "title": "Paperface: Blood Pact",
     "platform": [
@@ -4100,6 +4178,7 @@
   },
   {
     "id": 80,
+    "uid": "vj_m91rk9j2exmrc7ha",
     "slug": "long-war-eternal-nightmare",
     "title": "Long War: Eternal Nightmare",
     "platform": [
@@ -4139,6 +4218,7 @@
   },
   {
     "id": 81,
+    "uid": "vj_m91rk9j2rpeyj571",
     "slug": "beta-chevere",
     "title": "Beta Chévere",
     "platform": [
@@ -4180,6 +4260,7 @@
   },
   {
     "id": 82,
+    "uid": "vj_m91rk9j24aydam51",
     "slug": "evil-day-la-casa-abandonada",
     "title": "EviL Day: La Casa Abandonada",
     "platform": [
@@ -4229,6 +4310,7 @@
   },
   {
     "id": 83,
+    "uid": "vj_m91rk9j2ggrj5z2a",
     "slug": "kitty-crash",
     "title": "Kitty Crash",
     "platform": [
@@ -4275,6 +4357,7 @@
   },
   {
     "id": 84,
+    "uid": "vj_m91rk9j2hq9a7y2j",
     "slug": "tengo-20-bolos-y-permiso-hasta-las-7",
     "title": "Tengo 20 Bolos y permiso hasta las 7",
     "platform": [
@@ -4318,6 +4401,7 @@
   },
   {
     "id": 85,
+    "uid": "vj_m91rk9j2j5yjgsb9",
     "slug": "hirocato-the-delivery-hero",
     "title": "Hirocato - The Delivery Hero",
     "platform": [
@@ -4377,6 +4461,7 @@
   },
   {
     "id": 86,
+    "uid": "vj_m91rk9j2g0tf2fhc",
     "slug": "the-midnight-bus",
     "title": "The Midnight Bus",
     "platform": [
@@ -4432,6 +4517,7 @@
   },
   {
     "id": 87,
+    "uid": "vj_m91rk9j2akqcfasc",
     "slug": "psicosis",
     "title": "Psicosis",
     "platform": [
@@ -4486,6 +4572,7 @@
   },
   {
     "id": 88,
+    "uid": "vj_m91rk9j2ffjajs6z",
     "slug": "tower-takedown",
     "title": "Tower Takedown",
     "platform": [
@@ -4533,6 +4620,7 @@
   },
   {
     "id": 89,
+    "uid": "vj_m91rk9j2ajp818yy",
     "slug": "crazy-shop-keepers",
     "title": "Crazy Shop Keepers",
     "platform": [
@@ -4580,6 +4668,7 @@
   },
   {
     "id": 90,
+    "uid": "vj_m91rk9j2ayh9p13h",
     "slug": "21-blitz",
     "title": "21 Blitz",
     "platform": [
@@ -4627,6 +4716,7 @@
   },
   {
     "id": 91,
+    "uid": "vj_m91rk9j28d7xtyd7",
     "slug": "guardians-keep",
     "title": "Guardian's Keep",
     "platform": [
@@ -4663,6 +4753,7 @@
   },
   {
     "id": 92,
+    "uid": "vj_m91rk9j2jgagwxf8",
     "slug": "ruzsville",
     "title": "Ruzsville",
     "platform": [
@@ -4701,6 +4792,7 @@
   },
   {
     "id": 93,
+    "uid": "vj_m91rk9j2n9q9w5yb",
     "slug": "answer-to-survive",
     "title": "Answer to survive",
     "platform": [
@@ -4755,6 +4847,7 @@
   },
   {
     "id": 94,
+    "uid": "vj_m91rk9j2bvhz8zg6",
     "slug": "warehouse",
     "title": "Warehouse",
     "platform": [
@@ -4791,6 +4884,7 @@
   },
   {
     "id": 95,
+    "uid": "vj_m91rk9j2760rdvw8",
     "slug": "jackis",
     "title": "Jackis",
     "platform": [
@@ -4833,6 +4927,7 @@
   },
   {
     "id": 96,
+    "uid": "vj_m91rk9j2t8m7rdnw",
     "slug": "space-travel",
     "title": "Space Travel",
     "platform": [
@@ -4891,6 +4986,7 @@
   },
   {
     "id": 97,
+    "uid": "vj_m91rk9j2n0qspggc",
     "slug": "virtual-droid-2",
     "title": "Virtual Droid 2",
     "platform": [
@@ -4967,6 +5063,7 @@
   },
   {
     "id": 98,
+    "uid": "vj_m91rk9j2sw65gyyj",
     "slug": "haunting-gears",
     "title": "Haunting Gears",
     "platform": [
@@ -5020,6 +5117,7 @@
   },
   {
     "id": 99,
+    "uid": "vj_m91rk9j2zptamfge",
     "slug": "star-chaos",
     "title": "Star Chaos",
     "platform": [
@@ -5065,6 +5163,7 @@
   },
   {
     "id": 100,
+    "uid": "vj_m91rk9j2jm2ed9qn",
     "slug": "the-whistler",
     "title": "The Whistler",
     "platform": [
@@ -5115,6 +5214,7 @@
   },
   {
     "id": 101,
+    "uid": "vj_m91rk9j2rt4geprd",
     "slug": "too-late",
     "title": "Too Late",
     "platform": [
@@ -5183,6 +5283,7 @@
   },
   {
     "id": 102,
+    "uid": "vj_m91rk9j23c1289az",
     "slug": "eye-killer",
     "title": "Eye Killer",
     "platform": [
@@ -5234,6 +5335,7 @@
   },
   {
     "id": 103,
+    "uid": "vj_m91rk9j2ppcxr185",
     "slug": "spark-and-paths",
     "title": "Spark and Paths",
     "platform": [
@@ -5279,6 +5381,7 @@
   },
   {
     "id": 104,
+    "uid": "vj_m91rk9j2nqrn6eh7",
     "slug": "bonfire",
     "title": "Bonfire",
     "platform": [
@@ -5322,6 +5425,7 @@
   },
   {
     "id": 105,
+    "uid": "vj_m91rk9j2qm35ssq0",
     "slug": "dark-zone",
     "title": "Dark Zone",
     "platform": [
@@ -5376,6 +5480,7 @@
   },
   {
     "id": 106,
+    "uid": "vj_m91rk9j2nzjkx7gv",
     "slug": "choro-2021",
     "title": "Choro 2021",
     "platform": [
@@ -5450,6 +5555,7 @@
   },
   {
     "id": 107,
+    "uid": "vj_m91rk9j28w3swjwb",
     "slug": "sewer-expedition",
     "title": "Sewer Expedition",
     "platform": [
@@ -5496,6 +5602,7 @@
   },
   {
     "id": 108,
+    "uid": "vj_m91rk9j2990n9r8j",
     "slug": "five-nights-at-freddys-para-pobres-security-breach",
     "title": "Five nights at Freddy's para pobres: Security Breach",
     "platform": [
@@ -5535,6 +5642,7 @@
   },
   {
     "id": 109,
+    "uid": "vj_m91rk9j2p6yb9bnr",
     "slug": "project-meentack",
     "title": "Project ME.EN.TACK",
     "platform": [
@@ -5573,6 +5681,7 @@
   },
   {
     "id": 110,
+    "uid": "vj_m91rk9j27myqcfzx",
     "slug": "shift-of-war",
     "title": "Shift of War",
     "platform": [
@@ -5623,6 +5732,7 @@
   },
   {
     "id": 111,
+    "uid": "vj_m91rk9j2wx5d1ym9",
     "slug": "solitarie-game",
     "title": "Solitarie Game",
     "platform": [
@@ -5677,6 +5787,7 @@
   },
   {
     "id": 112,
+    "uid": "vj_m91rk9j23xwq14zt",
     "slug": "abya",
     "title": "Abya",
     "platform": [
@@ -5714,6 +5825,7 @@
   },
   {
     "id": 113,
+    "uid": "vj_m91rk9j2jxmzb3zq",
     "slug": "maturin-city-stories",
     "title": "Maturín City Stories",
     "platform": [
@@ -5750,6 +5862,7 @@
   },
   {
     "id": 114,
+    "uid": "vj_m91rk9j2kxw37tr2",
     "slug": "stick-survivors",
     "title": "Stick Survivors",
     "platform": [
@@ -5802,6 +5915,7 @@
   },
   {
     "id": 115,
+    "uid": "vj_m91rk9j21mgka7sv",
     "slug": "caida-club",
     "title": "Caida Club",
     "platform": [
@@ -5820,7 +5934,7 @@
     ],
     "releaseDate": "1/31/2023",
     "lastUpdateDate": "7/28/2023",
-    "status": "Perdido",
+    "status": "Lanzado",
     "stores": [
       {
         "name": "Play Store",
@@ -5862,6 +5976,7 @@
   },
   {
     "id": 116,
+    "uid": "vj_m91rk9j2vvzbk522",
     "slug": "mastercube",
     "title": "MasterCube",
     "platform": [
@@ -5911,6 +6026,7 @@
   },
   {
     "id": 117,
+    "uid": "vj_m91rk9j2sr1nd8b3",
     "slug": "downgrade-dungeon",
     "title": "Downgrade Dungeon",
     "platform": [
@@ -5960,6 +6076,7 @@
   },
   {
     "id": 118,
+    "uid": "vj_m91rk9j2zevdv50j",
     "slug": "mazinger-z-salva-a-venezuela",
     "title": "MAZINGER Z Salva a Venezuela",
     "platform": [
@@ -6029,6 +6146,7 @@
   },
   {
     "id": 119,
+    "uid": "vj_m91rk9j2azym7pm7",
     "slug": "umi-force-unlimited",
     "title": "Umi Force Unlimited",
     "platform": [
@@ -6070,6 +6188,7 @@
   },
   {
     "id": 120,
+    "uid": "vj_m91rk9j2ztjn4n1b",
     "slug": "arepa-over-it",
     "title": "Arepa Over It",
     "platform": [
@@ -6121,6 +6240,7 @@
   },
   {
     "id": 121,
+    "uid": "vj_m91rk9j24xr451z5",
     "slug": "super-pionero",
     "title": "Super Pionero",
     "platform": [
@@ -6176,6 +6296,7 @@
   },
   {
     "id": 122,
+    "uid": "vj_m91rk9j238qwjz9p",
     "slug": "nanotes",
     "title": "NANOTÉS",
     "platform": [
@@ -6225,6 +6346,7 @@
   },
   {
     "id": 123,
+    "uid": "vj_m91rk9j2askd6ge6",
     "slug": "cursed-ruby",
     "title": "Cursed Ruby",
     "platform": [
@@ -6272,6 +6394,7 @@
   },
   {
     "id": 124,
+    "uid": "vj_m91rk9j2mrptaqj8",
     "slug": "robots-strike-back",
     "title": "Robots Strike Back",
     "platform": [
@@ -6336,6 +6459,7 @@
   },
   {
     "id": 125,
+    "uid": "vj_m91rk9j2xs81rry3",
     "slug": "smash-down",
     "title": "Smash Down",
     "platform": [
@@ -6381,6 +6505,7 @@
   },
   {
     "id": 126,
+    "uid": "vj_m91rk9j2yjqdsyxs",
     "slug": "mazinger-z-atari-st",
     "title": "MAZINGER Z Atari ST",
     "platform": [
@@ -6445,6 +6570,7 @@
   },
   {
     "id": 127,
+    "uid": "vj_m91rk9j29seby6c0",
     "slug": "mazinger-shooting-gallery-game",
     "title": "Mazinger Shooting Gallery Game",
     "platform": [
@@ -6513,6 +6639,7 @@
   },
   {
     "id": 128,
+    "uid": "vj_m91rk9j26f2ng5wx",
     "slug": "2deadly",
     "title": "2Deadly",
     "platform": [
@@ -6552,6 +6679,7 @@
   },
   {
     "id": 129,
+    "uid": "vj_m91rk9j2fb894t4c",
     "slug": "in-the-line-of-my-heart",
     "title": "In The Line Of My Heart",
     "platform": [
@@ -6604,6 +6732,7 @@
   },
   {
     "id": 130,
+    "uid": "vj_m91rk9j2nhbs5733",
     "slug": "gravituz",
     "title": "Gravituz",
     "platform": [
@@ -6654,6 +6783,7 @@
   },
   {
     "id": 131,
+    "uid": "vj_m91rk9j2ck7kct4p",
     "slug": "mazinger-vs-gran-mazinger",
     "title": "Mazinger Vs. Gran Mazinger",
     "platform": [
@@ -6788,6 +6918,7 @@
   },
   {
     "id": 132,
+    "uid": "vj_m91rk9j2mx758pdb",
     "slug": "iwariwe",
     "title": "Iwariwë",
     "platform": [
@@ -6844,6 +6975,7 @@
   },
   {
     "id": 133,
+    "uid": "vj_m91rk9j2g6j51zr1",
     "slug": "jose-espada-larga",
     "title": "José Espada Larga",
     "platform": [
@@ -6889,6 +7021,7 @@
   },
   {
     "id": 134,
+    "uid": "vj_m91rk9j20ys3b818",
     "slug": "maze-of-disorder",
     "title": "Maze of Disorder",
     "platform": [
@@ -6936,6 +7069,7 @@
   },
   {
     "id": 135,
+    "uid": "vj_m91rk9j291t4fj3s",
     "slug": "umi-4-games-super-rocos",
     "title": "Umi 4 Games (Super Rocos)",
     "platform": [
@@ -6982,6 +7116,7 @@
   },
   {
     "id": 136,
+    "uid": "vj_m91rk9j2xhcj14rs",
     "slug": "the-victorian-librarian",
     "title": "The Victorian Librarian",
     "platform": [
@@ -7025,6 +7160,7 @@
   },
   {
     "id": 137,
+    "uid": "vj_m91rk9j2ttxnrq7w",
     "slug": "the-hero-the-witch-and-the-flan",
     "title": "The Hero, The Witch, And The Flan",
     "platform": [
@@ -7081,6 +7217,7 @@
   },
   {
     "id": 138,
+    "uid": "vj_m91rk9j24x7bhve8",
     "slug": "underhero",
     "title": "Underhero",
     "platform": [
@@ -7174,6 +7311,7 @@
   },
   {
     "id": 139,
+    "uid": "vj_m91rk9j292pz145c",
     "slug": "klaus",
     "title": "-KLAUS-",
     "platform": [
@@ -7240,6 +7378,7 @@
   },
   {
     "id": 140,
+    "uid": "vj_m91rk9j2a7y1jzr7",
     "slug": "chronotura",
     "title": "Chronotura",
     "platform": [
@@ -7288,6 +7427,7 @@
   },
   {
     "id": 141,
+    "uid": "vj_m91rk9j2r2e98s32",
     "slug": "malrrabas-tower",
     "title": "Malrrabas Tower",
     "platform": [
@@ -7335,6 +7475,7 @@
   },
   {
     "id": 142,
+    "uid": "vj_m91rk9j2ntns3wan",
     "slug": "va-11-hall-a-cyberpunk-bartender-action",
     "title": "VA-11 Hall-A: Cyberpunk Bartender Action",
     "platform": [
@@ -7403,6 +7544,7 @@
   },
   {
     "id": 143,
+    "uid": "vj_m91rk9j2bcftw52c",
     "slug": "bgc-adventures",
     "title": "BGC Adventure's",
     "platform": [
@@ -7442,6 +7584,7 @@
   },
   {
     "id": 144,
+    "uid": "vj_m91rk9j2c6816egs",
     "slug": "spectrum",
     "title": "Spectrum",
     "platform": [
@@ -7512,6 +7655,7 @@
   },
   {
     "id": 145,
+    "uid": "vj_m91rk9j2h34gxsf8",
     "slug": "cazadores-de-momos",
     "title": "Cazadores de Momos",
     "platform": [
@@ -7558,6 +7702,7 @@
   },
   {
     "id": 146,
+    "uid": "vj_m91rk9j291chgvqq",
     "slug": "nanomites",
     "title": "Nanomites",
     "platform": [
@@ -7602,6 +7747,7 @@
   },
   {
     "id": 147,
+    "uid": "vj_m91rk9j2ayj9xa4t",
     "slug": "vnzla2017",
     "title": "VNZLA2017",
     "platform": [
@@ -7647,6 +7793,7 @@
   },
   {
     "id": 148,
+    "uid": "vj_m91rk9j2ngahhs3w",
     "slug": "el-grito-del-llano",
     "title": "El Grito del Llano",
     "platform": [
@@ -7697,6 +7844,7 @@
   },
   {
     "id": 149,
+    "uid": "vj_m91rk9j2ns0xn79c",
     "slug": "super-patria-figthel",
     "title": "SUPER PATRIA FIGTHEL",
     "platform": [
@@ -7733,6 +7881,7 @@
   },
   {
     "id": 150,
+    "uid": "vj_m91rk9j2hk413ecw",
     "slug": "systole",
     "title": "Systole",
     "platform": [
@@ -7771,6 +7920,7 @@
   },
   {
     "id": 151,
+    "uid": "vj_m91rk9j2wke6matc",
     "slug": "blame-clotilde",
     "title": "Blame Clotilde",
     "platform": [
@@ -7814,6 +7964,7 @@
   },
   {
     "id": 152,
+    "uid": "vj_m91rk9j2b8p7xh2n",
     "slug": "el-canto-del-autana",
     "title": "El Canto del Autana",
     "platform": [
@@ -7852,6 +8003,7 @@
   },
   {
     "id": 153,
+    "uid": "vj_m91rk9j2nezyvhc3",
     "slug": "venezuela-quiz",
     "title": "Venezuela Quiz",
     "platform": [
@@ -7889,6 +8041,7 @@
   },
   {
     "id": 154,
+    "uid": "vj_m91rk9j2k7gstkvz",
     "slug": "el-bachaquerometro-the-game",
     "title": "El Bachaquerometro (The Game)",
     "platform": [
@@ -7927,6 +8080,7 @@
   },
   {
     "id": 155,
+    "uid": "vj_m91rk9j28q642cfr",
     "slug": "eligo",
     "title": "Eligo",
     "platform": [
@@ -7964,6 +8118,7 @@
   },
   {
     "id": 156,
+    "uid": "vj_m91rk9j2dt0np2f2",
     "slug": "voting-day",
     "title": "Voting Day",
     "platform": [
@@ -8005,6 +8160,7 @@
   },
   {
     "id": 157,
+    "uid": "vj_m91rk9j2rn18yfvx",
     "slug": "tele",
     "title": "Tele",
     "platform": [
@@ -8041,6 +8197,7 @@
   },
   {
     "id": 158,
+    "uid": "vj_m91rk9j2vftc2jpp",
     "slug": "nacion-motorizada",
     "title": "Nación Motorizada",
     "platform": [
@@ -8078,6 +8235,7 @@
   },
   {
     "id": 159,
+    "uid": "vj_m91rk9j2pc92vrf2",
     "slug": "arritmia",
     "title": "Arritmia",
     "platform": [
@@ -8115,6 +8273,7 @@
   },
   {
     "id": 160,
+    "uid": "vj_m91rk9j2m2rrhj4m",
     "slug": "marriage-is-like-the-devil",
     "title": "Marriage is like the Devil",
     "platform": [
@@ -8151,6 +8310,7 @@
   },
   {
     "id": 161,
+    "uid": "vj_m91rk9j2r3vns0aq",
     "slug": "ltfly-rise-of-the-arachnids",
     "title": "Lt.Fly Rise of the Arachnids",
     "platform": [
@@ -8189,6 +8349,7 @@
   },
   {
     "id": 162,
+    "uid": "vj_m91rk9j29jc85wb3",
     "slug": "normal",
     "title": "Normal",
     "platform": [
@@ -8225,6 +8386,7 @@
   },
   {
     "id": 163,
+    "uid": "vj_m91rk9j2tdjsnhc8",
     "slug": "gwen-the-magic-nanny",
     "title": "GWEN THE MAGIC NANNY",
     "platform": [
@@ -8262,6 +8424,7 @@
   },
   {
     "id": 164,
+    "uid": "vj_m91rk9j25n3qafqt",
     "slug": "lt-fly-vs-the-spiders-from-above",
     "title": "Lt. Fly vs The Spiders from Above",
     "platform": [
@@ -8299,6 +8462,7 @@
   },
   {
     "id": 165,
+    "uid": "vj_m91rk9j2wb82ttpq",
     "slug": "horse-racing-simulator",
     "title": "Horse Racing Simulator",
     "platform": [
@@ -8336,6 +8500,7 @@
   },
   {
     "id": 166,
+    "uid": "vj_m91rk9j2k37bkyt5",
     "slug": "phineas-and-ferb-robot-attack",
     "title": "Phineas and Ferb: Robot Attack",
     "platform": [
@@ -8373,6 +8538,7 @@
   },
   {
     "id": 167,
+    "uid": "vj_m91rk9j28ew4kfsa",
     "slug": "crazy-bus",
     "title": "Crazy Bus",
     "platform": [
@@ -8410,6 +8576,7 @@
   },
   {
     "id": 168,
+    "uid": "vj_m91rk9j2kf5hvfge",
     "slug": "juego-domino",
     "title": "Juego Dominó",
     "platform": [
@@ -8451,6 +8618,7 @@
   },
   {
     "id": 169,
+    "uid": "vj_m91rk9j296h75k5n",
     "slug": "umi-5-de-vuelta-al-mundo-de-las-letras",
     "title": "Umi 5 de vuelta al mundo de las letras",
     "platform": [
@@ -8487,6 +8655,7 @@
   },
   {
     "id": 170,
+    "uid": "vj_m91rk9j2rsb8cs3g",
     "slug": "game-maker",
     "title": "Game Maker",
     "platform": [
@@ -8524,6 +8693,7 @@
   },
   {
     "id": 171,
+    "uid": "vj_m91rk9j20fzqb72h",
     "slug": "umi-3-en-el-mundo-de-las-letras",
     "title": "Umi 3 en el mundo de las letras",
     "platform": [
@@ -8560,6 +8730,7 @@
   },
   {
     "id": 172,
+    "uid": "vj_m91rk9j2k26xkadw",
     "slug": "umi-2-en-el-mundo-de-los-numeros",
     "title": "Umi 2 en el mundo de los números",
     "platform": [
@@ -8596,6 +8767,7 @@
   },
   {
     "id": 173,
+    "uid": "vj_m91rk9j2m2kh26ah",
     "slug": "las-aventuras-de-umi",
     "title": "Las Aventuras de Umi",
     "platform": [
@@ -8632,6 +8804,7 @@
   },
   {
     "id": 174,
+    "uid": "vj_m91rk9j2vfscg6jq",
     "slug": "mazinger-z-8-bits",
     "title": "Mazinger Z 8 bits",
     "platform": [
@@ -8668,6 +8841,7 @@
   },
   {
     "id": 175,
+    "uid": "vj_m91rk9j2wz9s235b",
     "slug": "the-boomhiker",
     "title": "The Boomhiker",
     "platform": [
@@ -8712,6 +8886,7 @@
   },
   {
     "id": 176,
+    "uid": "vj_m91rk9j25zkf4z01",
     "slug": "the-no-arms-knight",
     "title": "The No Arms Knight",
     "platform": [
@@ -8767,6 +8942,7 @@
   },
   {
     "id": 177,
+    "uid": "vj_m91rk9j24e3479kz",
     "slug": "venezolario",
     "title": "Venezolario",
     "platform": [
@@ -8832,6 +9008,7 @@
   },
   {
     "id": 178,
+    "uid": "vj_m91rk9j2k2s2400c",
     "slug": "twin-mission",
     "title": "Twin Mission",
     "platform": [
@@ -8871,6 +9048,7 @@
   },
   {
     "id": 179,
+    "uid": "vj_m91rk9j2nh5w3g42",
     "slug": "bbb-bubbly-beer-bar",
     "title": "BBB: Bubbly Beer Bar",
     "platform": [
@@ -8916,6 +9094,7 @@
   },
   {
     "id": 180,
+    "uid": "vj_m91rk9j21z7dmj83",
     "slug": "cosmos",
     "title": "Cosmos",
     "platform": [
@@ -8956,6 +9135,7 @@
   },
   {
     "id": 181,
+    "uid": "vj_m91rk9j2jxcqbk55",
     "slug": "lost-pages",
     "title": "Lost Pages",
     "platform": [
@@ -9000,6 +9180,7 @@
   },
   {
     "id": 182,
+    "uid": "vj_m91rk9j2t2vzvz2a",
     "slug": "veronicas-secret-the-whistler",
     "title": "Veronica's Secret: The Whistler",
     "platform": [
@@ -9057,6 +9238,7 @@
   },
   {
     "id": 183,
+    "uid": "vj_m91rk9j2hnqetqa9",
     "slug": "amalivaca",
     "title": "Amalivaca",
     "platform": [
@@ -9097,6 +9279,7 @@
   },
   {
     "id": 184,
+    "uid": "vj_m91rk9j23c4wpsrf",
     "slug": "palmix-wave",
     "title": "Palmix Wave",
     "platform": [
@@ -9142,6 +9325,7 @@
   },
   {
     "id": 185,
+    "uid": "vj_m91rk9j2n9wybwgh",
     "slug": "mugball",
     "title": "Mugball",
     "platform": [
@@ -9179,6 +9363,7 @@
   },
   {
     "id": 186,
+    "uid": "vj_m91rk9j2dzm66kwe",
     "slug": "moto-taxi-destroyer",
     "title": "Moto Taxi Destroyer",
     "platform": [
@@ -9215,6 +9400,7 @@
   },
   {
     "id": 187,
+    "uid": "vj_m91rk9j27tntwkag",
     "slug": "gloplosh",
     "title": "Gloplosh",
     "platform": [
@@ -9251,6 +9437,7 @@
   },
   {
     "id": 188,
+    "uid": "vj_m91rk9j219jbrcjm",
     "slug": "auto-arepa",
     "title": "Auto-Arepa",
     "platform": [
@@ -9292,6 +9479,7 @@
   },
   {
     "id": 189,
+    "uid": "vj_m91rk9j2zcewzbca",
     "slug": "take-a-break",
     "title": "Take a Break",
     "platform": [
@@ -9333,6 +9521,7 @@
   },
   {
     "id": 190,
+    "uid": "vj_m91rk9j260kvdsms",
     "slug": "bachaco-the-game",
     "title": "Bachaco The Game",
     "platform": [
@@ -9382,6 +9571,7 @@
   },
   {
     "id": 191,
+    "uid": "vj_m91rk9j231ppd232",
     "slug": "mushroom-escape",
     "title": "Mushroom Escape",
     "platform": [
@@ -9420,6 +9610,7 @@
   },
   {
     "id": 192,
+    "uid": "vj_m91rk9j21mq6dxj2",
     "slug": "zaperoco",
     "title": "Zaperoco",
     "platform": [
@@ -9458,6 +9649,7 @@
   },
   {
     "id": 193,
+    "uid": "vj_m91rk9j2sj8ep6jt",
     "slug": "deep-nightmare-phobias-1",
     "title": "Deep Nightmare: Phobias",
     "platform": [
@@ -9494,6 +9686,7 @@
   },
   {
     "id": 194,
+    "uid": "vj_m91rk9j27g5zdsaz",
     "slug": "trinity-archetype",
     "title": "Trinity Archetype",
     "platform": [
@@ -9552,6 +9745,7 @@
   },
   {
     "id": 195,
+    "uid": "vj_m91rk9j21642bbgb",
     "slug": "45-parabellum-bloodhound-cyberpunk-active-time-action",
     "title": ".45 PARABELLUM BLOODHOUND - Cyberpunk Active Time Action",
     "platform": [
@@ -9600,6 +9794,7 @@
   },
   {
     "id": 196,
+    "uid": "vj_m91rk9j2r5bc6s2z",
     "slug": "backrooms-eternals",
     "title": "Backrooms: Eternals",
     "platform": [
@@ -9649,6 +9844,7 @@
   },
   {
     "id": 197,
+    "uid": "vj_m91rk9j2zgtwthdn",
     "slug": "loryforg",
     "title": "LoryForg",
     "platform": [
@@ -9686,6 +9882,7 @@
   },
   {
     "id": 198,
+    "uid": "vj_m91rk9j2wfwnny5x",
     "slug": "n1rv-ann-a-cyberpunk-bartender-action",
     "title": "N1RV Ann-A: Cyberpunk Bartender Action",
     "platform": [
@@ -9739,6 +9936,7 @@
   },
   {
     "id": 199,
+    "uid": "vj_m91rk9j2rrd4betx",
     "slug": "moon-rat",
     "title": "Moon Rat",
     "platform": [
@@ -9791,6 +9989,7 @@
   },
   {
     "id": 200,
+    "uid": "vj_m91rk9j28454b48d",
     "slug": "country-adventure",
     "title": "Country Adventure",
     "platform": [
@@ -9841,6 +10040,7 @@
   },
   {
     "id": 201,
+    "uid": "vj_m91rk9j2n13j5tbw",
     "slug": "cabron-rastrero",
     "title": "Cabrón Rastrero",
     "platform": [
@@ -9880,6 +10080,7 @@
   },
   {
     "id": 202,
+    "uid": "vj_m91rk9j22ps9t2w2",
     "slug": "erase-una-vez-un-caballero",
     "title": "Erase una vez un caballero",
     "platform": [

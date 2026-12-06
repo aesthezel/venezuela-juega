@@ -22,8 +22,10 @@ interface StreamCardProps {
     onSelect: (stream: StreamItem) => void;
     onAddToCoStream?: (stream: StreamItem) => void;
     onGameClick?: (game: Game) => void;
-    onToggleHighlight?: (id: string) => void;
-    onRemoveLocal?: (id: string) => void;
+    onToggleHighlight?: (stream: StreamItem) => void;
+    onDeleteStream?: (stream: StreamItem) => void;
+    canToggleHighlight?: boolean;
+    canDelete?: boolean;
 }
 
 const STATUS_LABELS: Record<StreamItem['status'], { label: string; classes: string }> = {
@@ -42,7 +44,9 @@ const StreamCard = ({
     onAddToCoStream,
     onGameClick,
     onToggleHighlight,
-    onRemoveLocal,
+    onDeleteStream,
+    canToggleHighlight = false,
+    canDelete = false,
 }: StreamCardProps) => {
     const categoryMeta = getStreamCategoryMeta(stream.category);
     const statusInfo = STATUS_LABELS[stream.status];
@@ -174,10 +178,10 @@ const StreamCard = ({
                         </button>
                     )}
 
-                    {stream.isLocalCustom && onToggleHighlight && (
+                    {canToggleHighlight && onToggleHighlight && (
                         <button
                             type="button"
-                            onClick={() => onToggleHighlight(stream.id)}
+                            onClick={() => onToggleHighlight(stream)}
                             aria-label={stream.isHighlighted ? 'Quitar de destacados' : 'Destacar stream'}
                             title={stream.isHighlighted ? 'Quitar de destacados' : 'Destacar stream'}
                             className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
@@ -190,12 +194,12 @@ const StreamCard = ({
                         </button>
                     )}
 
-                    {stream.isLocalCustom && onRemoveLocal && (
+                    {canDelete && onDeleteStream && (
                         <button
                             type="button"
-                            onClick={() => onRemoveLocal(stream.id)}
+                            onClick={() => onDeleteStream(stream)}
                             aria-label={`Eliminar ${stream.title}`}
-                            title="Eliminar de sesión local"
+                            title="Eliminar transmisión"
                             className="w-9 h-9 rounded-xl border border-surface-700 bg-base-300/50 text-base-content/60 hover:text-brand-red hover:border-brand-red/40 flex items-center justify-center transition-colors cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />

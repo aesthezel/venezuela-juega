@@ -41,23 +41,35 @@ import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
 import AssignUserRoleReducer from "./assign_user_role_reducer";
 import CancelCatalogSyncJobReducer from "./cancel_catalog_sync_job_reducer";
 import ClaimGuestProgressReducer from "./claim_guest_progress_reducer";
+import CloseStreamPollReducer from "./close_stream_poll_reducer";
 import CreateBlogCommentReducer from "./create_blog_comment_reducer";
 import CreateBlogPostReducer from "./create_blog_post_reducer";
+import CreateCostreamRoomReducer from "./create_costream_room_reducer";
+import CreateStreamPollReducer from "./create_stream_poll_reducer";
 import DeleteBlogCommentReducer from "./delete_blog_comment_reducer";
 import DeleteBlogPostReducer from "./delete_blog_post_reducer";
 import DeleteJamCollectionSourceReducer from "./delete_jam_collection_source_reducer";
 import DeleteRbacRoleReducer from "./delete_rbac_role_reducer";
 import DeleteSiteConfigReducer from "./delete_site_config_reducer";
+import DeleteStreamSessionReducer from "./delete_stream_session_reducer";
+import DeleteStreamerChannelReducer from "./delete_streamer_channel_reducer";
 import DiscardCatalogGameDraftReducer from "./discard_catalog_game_draft_reducer";
+import InviteToCostreamReducer from "./invite_to_costream_reducer";
+import LeaveCostreamRoomReducer from "./leave_costream_room_reducer";
+import ModerateStreamQuestionReducer from "./moderate_stream_question_reducer";
 import PrepareGuestMigrationReducer from "./prepare_guest_migration_reducer";
 import RecordBlogViewReducer from "./record_blog_view_reducer";
 import RejectGameSubmissionReducer from "./reject_game_submission_reducer";
 import RemoveBlogEditorReducer from "./remove_blog_editor_reducer";
 import RemoveUserRoleReducer from "./remove_user_role_reducer";
+import RespondCostreamInviteReducer from "./respond_costream_invite_reducer";
 import SaveCatalogGameDraftReducer from "./save_catalog_game_draft_reducer";
+import SendStreamReactionReducer from "./send_stream_reaction_reducer";
+import SetStreamHighlightReducer from "./set_stream_highlight_reducer";
 import SetUserPermissionReducer from "./set_user_permission_reducer";
 import SetUserPermissionBySubjectReducer from "./set_user_permission_by_subject_reducer";
 import SubmitGameProposalReducer from "./submit_game_proposal_reducer";
+import SubmitStreamQuestionReducer from "./submit_stream_question_reducer";
 import ToggleBlogLikeReducer from "./toggle_blog_like_reducer";
 import ToggleBlogSaveReducer from "./toggle_blog_save_reducer";
 import ToggleFavoriteReducer from "./toggle_favorite_reducer";
@@ -66,12 +78,16 @@ import UpdateBlogCommentReducer from "./update_blog_comment_reducer";
 import UpdateBlogPostReducer from "./update_blog_post_reducer";
 import UpdateCatalogCronConfigReducer from "./update_catalog_cron_config_reducer";
 import UpdateFireflyReducer from "./update_firefly_reducer";
+import UpdateStreamSessionStatusReducer from "./update_stream_session_status_reducer";
 import UpdateSubmissionDraftReducer from "./update_submission_draft_reducer";
 import UpsertJamCollectionSourceReducer from "./upsert_jam_collection_source_reducer";
 import UpsertPublicProfileReducer from "./upsert_public_profile_reducer";
 import UpsertRbacRoleReducer from "./upsert_rbac_role_reducer";
 import UpsertSiteConfigReducer from "./upsert_site_config_reducer";
+import UpsertStreamSessionReducer from "./upsert_stream_session_reducer";
+import UpsertStreamerChannelReducer from "./upsert_streamer_channel_reducer";
 import VisitGameReducer from "./visit_game_reducer";
+import VoteStreamPollReducer from "./vote_stream_poll_reducer";
 
 // Import all procedure arg schemas
 import * as ApproveAndPublishSubmissionProcedure from "./approve_and_publish_submission_procedure";
@@ -108,6 +124,15 @@ import MyRolesRow from "./my_roles_table";
 import ProfileRow from "./profile_table";
 import RbacRoleRow from "./rbac_role_table";
 import SiteConfigRow from "./site_config_table";
+import StreamCostreamMemberRow from "./stream_costream_member_table";
+import StreamCostreamRoomRow from "./stream_costream_room_table";
+import StreamPollRow from "./stream_poll_table";
+import StreamPollVoteRow from "./stream_poll_vote_table";
+import StreamQuestionRow from "./stream_question_table";
+import StreamReactionEventRow from "./stream_reaction_event_table";
+import StreamReactionStatsRow from "./stream_reaction_stats_table";
+import StreamSessionRow from "./stream_session_table";
+import StreamerChannelRow from "./streamer_channel_table";
 import UserPublicProfileRow from "./user_public_profile_table";
 
 /** Type-only namespace exports for generated type groups. */
@@ -247,6 +272,155 @@ const tablesSchema = __schema({
       { name: 'site_config_key_key', constraint: 'unique', columns: ['key'] },
     ],
   }, SiteConfigRow),
+  streamCostreamMember: __table({
+    name: 'stream_costream_member',
+    indexes: [
+      { accessor: 'member_key', name: 'stream_costream_member_member_key_idx_btree', algorithm: 'btree', columns: [
+        'memberKey',
+      ] },
+      { accessor: 'costream_member_owner_idx', name: 'stream_costream_member_owner_id_idx_btree', algorithm: 'btree', columns: [
+        'ownerId',
+      ] },
+      { accessor: 'costream_member_room_idx', name: 'stream_costream_member_room_id_idx_btree', algorithm: 'btree', columns: [
+        'roomId',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_costream_member_member_key_key', constraint: 'unique', columns: ['memberKey'] },
+    ],
+  }, StreamCostreamMemberRow),
+  streamCostreamRoom: __table({
+    name: 'stream_costream_room',
+    indexes: [
+      { accessor: 'costream_room_game_idx', name: 'stream_costream_room_game_slug_idx_btree', algorithm: 'btree', columns: [
+        'gameSlug',
+      ] },
+      { accessor: 'costream_room_host_idx', name: 'stream_costream_room_host_owner_id_idx_btree', algorithm: 'btree', columns: [
+        'hostOwnerId',
+      ] },
+      { accessor: 'id', name: 'stream_costream_room_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'slug', name: 'stream_costream_room_slug_idx_btree', algorithm: 'btree', columns: [
+        'slug',
+      ] },
+      { accessor: 'costream_room_status_idx', name: 'stream_costream_room_status_idx_btree', algorithm: 'btree', columns: [
+        'status',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_costream_room_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'stream_costream_room_slug_key', constraint: 'unique', columns: ['slug'] },
+    ],
+  }, StreamCostreamRoomRow),
+  streamPoll: __table({
+    name: 'stream_poll',
+    indexes: [
+      { accessor: 'id', name: 'stream_poll_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'stream_poll_stream_idx', name: 'stream_poll_stream_id_idx_btree', algorithm: 'btree', columns: [
+        'streamId',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_poll_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, StreamPollRow),
+  streamPollVote: __table({
+    name: 'stream_poll_vote',
+    indexes: [
+      { accessor: 'stream_poll_vote_poll_idx', name: 'stream_poll_vote_poll_id_idx_btree', algorithm: 'btree', columns: [
+        'pollId',
+      ] },
+      { accessor: 'vote_key', name: 'stream_poll_vote_vote_key_idx_btree', algorithm: 'btree', columns: [
+        'voteKey',
+      ] },
+      { accessor: 'stream_poll_vote_voter_idx', name: 'stream_poll_vote_voter_id_idx_btree', algorithm: 'btree', columns: [
+        'voterId',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_poll_vote_vote_key_key', constraint: 'unique', columns: ['voteKey'] },
+    ],
+  }, StreamPollVoteRow),
+  streamQuestion: __table({
+    name: 'stream_question',
+    indexes: [
+      { accessor: 'id', name: 'stream_question_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'stream_question_stream_idx', name: 'stream_question_stream_id_idx_btree', algorithm: 'btree', columns: [
+        'streamId',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_question_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, StreamQuestionRow),
+  streamReactionEvent: __table({
+    name: 'stream_reaction_event',
+    indexes: [
+    ],
+    constraints: [
+    ],
+    event: true,
+  }, StreamReactionEventRow),
+  streamReactionStats: __table({
+    name: 'stream_reaction_stats',
+    indexes: [
+      { accessor: 'stream_id', name: 'stream_reaction_stats_stream_id_idx_btree', algorithm: 'btree', columns: [
+        'streamId',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_reaction_stats_stream_id_key', constraint: 'unique', columns: ['streamId'] },
+    ],
+  }, StreamReactionStatsRow),
+  streamSession: __table({
+    name: 'stream_session',
+    indexes: [
+      { accessor: 'stream_session_channel_idx', name: 'stream_session_channel_id_idx_btree', algorithm: 'btree', columns: [
+        'channelId',
+      ] },
+      { accessor: 'id', name: 'stream_session_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'stream_session_highlighted_idx', name: 'stream_session_is_highlighted_idx_btree', algorithm: 'btree', columns: [
+        'isHighlighted',
+      ] },
+      { accessor: 'stream_session_owner_idx', name: 'stream_session_owner_id_idx_btree', algorithm: 'btree', columns: [
+        'ownerId',
+      ] },
+      { accessor: 'slug', name: 'stream_session_slug_idx_btree', algorithm: 'btree', columns: [
+        'slug',
+      ] },
+      { accessor: 'stream_session_status_idx', name: 'stream_session_status_idx_btree', algorithm: 'btree', columns: [
+        'status',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_session_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'stream_session_slug_key', constraint: 'unique', columns: ['slug'] },
+    ],
+  }, StreamSessionRow),
+  streamerChannel: __table({
+    name: 'streamer_channel',
+    indexes: [
+      { accessor: 'id', name: 'streamer_channel_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'streamer_channel_owner_idx', name: 'streamer_channel_owner_id_idx_btree', algorithm: 'btree', columns: [
+        'ownerId',
+      ] },
+      { accessor: 'streamer_channel_platform_idx', name: 'streamer_channel_platform_idx_btree', algorithm: 'btree', columns: [
+        'platform',
+      ] },
+    ],
+    constraints: [
+      { name: 'streamer_channel_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, StreamerChannelRow),
   userPublicProfile: __table({
     name: 'user_public_profile',
     indexes: [
@@ -371,23 +545,35 @@ const reducersSchema = __reducers(
   __reducerSchema("assign_user_role", AssignUserRoleReducer),
   __reducerSchema("cancel_catalog_sync_job", CancelCatalogSyncJobReducer),
   __reducerSchema("claim_guest_progress", ClaimGuestProgressReducer),
+  __reducerSchema("close_stream_poll", CloseStreamPollReducer),
   __reducerSchema("create_blog_comment", CreateBlogCommentReducer),
   __reducerSchema("create_blog_post", CreateBlogPostReducer),
+  __reducerSchema("create_costream_room", CreateCostreamRoomReducer),
+  __reducerSchema("create_stream_poll", CreateStreamPollReducer),
   __reducerSchema("delete_blog_comment", DeleteBlogCommentReducer),
   __reducerSchema("delete_blog_post", DeleteBlogPostReducer),
   __reducerSchema("delete_jam_collection_source", DeleteJamCollectionSourceReducer),
   __reducerSchema("delete_rbac_role", DeleteRbacRoleReducer),
   __reducerSchema("delete_site_config", DeleteSiteConfigReducer),
+  __reducerSchema("delete_stream_session", DeleteStreamSessionReducer),
+  __reducerSchema("delete_streamer_channel", DeleteStreamerChannelReducer),
   __reducerSchema("discard_catalog_game_draft", DiscardCatalogGameDraftReducer),
+  __reducerSchema("invite_to_costream", InviteToCostreamReducer),
+  __reducerSchema("leave_costream_room", LeaveCostreamRoomReducer),
+  __reducerSchema("moderate_stream_question", ModerateStreamQuestionReducer),
   __reducerSchema("prepare_guest_migration", PrepareGuestMigrationReducer),
   __reducerSchema("record_blog_view", RecordBlogViewReducer),
   __reducerSchema("reject_game_submission", RejectGameSubmissionReducer),
   __reducerSchema("remove_blog_editor", RemoveBlogEditorReducer),
   __reducerSchema("remove_user_role", RemoveUserRoleReducer),
+  __reducerSchema("respond_costream_invite", RespondCostreamInviteReducer),
   __reducerSchema("save_catalog_game_draft", SaveCatalogGameDraftReducer),
+  __reducerSchema("send_stream_reaction", SendStreamReactionReducer),
+  __reducerSchema("set_stream_highlight", SetStreamHighlightReducer),
   __reducerSchema("set_user_permission", SetUserPermissionReducer),
   __reducerSchema("set_user_permission_by_subject", SetUserPermissionBySubjectReducer),
   __reducerSchema("submit_game_proposal", SubmitGameProposalReducer),
+  __reducerSchema("submit_stream_question", SubmitStreamQuestionReducer),
   __reducerSchema("toggle_blog_like", ToggleBlogLikeReducer),
   __reducerSchema("toggle_blog_save", ToggleBlogSaveReducer),
   __reducerSchema("toggle_favorite", ToggleFavoriteReducer),
@@ -396,12 +582,16 @@ const reducersSchema = __reducers(
   __reducerSchema("update_blog_post", UpdateBlogPostReducer),
   __reducerSchema("update_catalog_cron_config", UpdateCatalogCronConfigReducer),
   __reducerSchema("update_firefly", UpdateFireflyReducer),
+  __reducerSchema("update_stream_session_status", UpdateStreamSessionStatusReducer),
   __reducerSchema("update_submission_draft", UpdateSubmissionDraftReducer),
   __reducerSchema("upsert_jam_collection_source", UpsertJamCollectionSourceReducer),
   __reducerSchema("upsert_public_profile", UpsertPublicProfileReducer),
   __reducerSchema("upsert_rbac_role", UpsertRbacRoleReducer),
   __reducerSchema("upsert_site_config", UpsertSiteConfigReducer),
+  __reducerSchema("upsert_stream_session", UpsertStreamSessionReducer),
+  __reducerSchema("upsert_streamer_channel", UpsertStreamerChannelReducer),
   __reducerSchema("visit_game", VisitGameReducer),
+  __reducerSchema("vote_stream_poll", VoteStreamPollReducer),
 );
 
 /** The schema information for all procedures in this module. This is defined the same way as the procedures would have been defined in the server. */
@@ -433,6 +623,24 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "rbac_role": Omit<typeof tablesSchema.schemaType.tables["rbacRole"], "accessorName"> & { readonly accessorName: "rbac_role" };
     /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
     readonly "site_config": Omit<typeof tablesSchema.schemaType.tables["siteConfig"], "accessorName"> & { readonly accessorName: "site_config" };
+    /** @deprecated Use `streamCostreamMember` instead. This alias will be removed in the next major version. */
+    readonly "stream_costream_member": Omit<typeof tablesSchema.schemaType.tables["streamCostreamMember"], "accessorName"> & { readonly accessorName: "stream_costream_member" };
+    /** @deprecated Use `streamCostreamRoom` instead. This alias will be removed in the next major version. */
+    readonly "stream_costream_room": Omit<typeof tablesSchema.schemaType.tables["streamCostreamRoom"], "accessorName"> & { readonly accessorName: "stream_costream_room" };
+    /** @deprecated Use `streamPoll` instead. This alias will be removed in the next major version. */
+    readonly "stream_poll": Omit<typeof tablesSchema.schemaType.tables["streamPoll"], "accessorName"> & { readonly accessorName: "stream_poll" };
+    /** @deprecated Use `streamPollVote` instead. This alias will be removed in the next major version. */
+    readonly "stream_poll_vote": Omit<typeof tablesSchema.schemaType.tables["streamPollVote"], "accessorName"> & { readonly accessorName: "stream_poll_vote" };
+    /** @deprecated Use `streamQuestion` instead. This alias will be removed in the next major version. */
+    readonly "stream_question": Omit<typeof tablesSchema.schemaType.tables["streamQuestion"], "accessorName"> & { readonly accessorName: "stream_question" };
+    /** @deprecated Use `streamReactionEvent` instead. This alias will be removed in the next major version. */
+    readonly "stream_reaction_event": Omit<typeof tablesSchema.schemaType.tables["streamReactionEvent"], "accessorName"> & { readonly accessorName: "stream_reaction_event" };
+    /** @deprecated Use `streamReactionStats` instead. This alias will be removed in the next major version. */
+    readonly "stream_reaction_stats": Omit<typeof tablesSchema.schemaType.tables["streamReactionStats"], "accessorName"> & { readonly accessorName: "stream_reaction_stats" };
+    /** @deprecated Use `streamSession` instead. This alias will be removed in the next major version. */
+    readonly "stream_session": Omit<typeof tablesSchema.schemaType.tables["streamSession"], "accessorName"> & { readonly accessorName: "stream_session" };
+    /** @deprecated Use `streamerChannel` instead. This alias will be removed in the next major version. */
+    readonly "streamer_channel": Omit<typeof tablesSchema.schemaType.tables["streamerChannel"], "accessorName"> & { readonly accessorName: "streamer_channel" };
     /** @deprecated Use `userPublicProfile` instead. This alias will be removed in the next major version. */
     readonly "user_public_profile": Omit<typeof tablesSchema.schemaType.tables["userPublicProfile"], "accessorName"> & { readonly accessorName: "user_public_profile" };
     /** @deprecated Use `adminAuditFeed` instead. This alias will be removed in the next major version. */
@@ -488,6 +696,15 @@ const tableAccessorAliases = {
   "game_stats": "gameStats",
   "rbac_role": "rbacRole",
   "site_config": "siteConfig",
+  "stream_costream_member": "streamCostreamMember",
+  "stream_costream_room": "streamCostreamRoom",
+  "stream_poll": "streamPoll",
+  "stream_poll_vote": "streamPollVote",
+  "stream_question": "streamQuestion",
+  "stream_reaction_event": "streamReactionEvent",
+  "stream_reaction_stats": "streamReactionStats",
+  "stream_session": "streamSession",
+  "streamer_channel": "streamerChannel",
   "user_public_profile": "userPublicProfile",
   "admin_audit_feed": "adminAuditFeed",
   "admin_catalog_games": "adminCatalogGames",
@@ -539,6 +756,24 @@ export type Tables = __TablesBase & {
   readonly "rbac_role": __TablesBase["rbacRole"];
   /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
   readonly "site_config": __TablesBase["siteConfig"];
+  /** @deprecated Use `streamCostreamMember` instead. This alias will be removed in the next major version. */
+  readonly "stream_costream_member": __TablesBase["streamCostreamMember"];
+  /** @deprecated Use `streamCostreamRoom` instead. This alias will be removed in the next major version. */
+  readonly "stream_costream_room": __TablesBase["streamCostreamRoom"];
+  /** @deprecated Use `streamPoll` instead. This alias will be removed in the next major version. */
+  readonly "stream_poll": __TablesBase["streamPoll"];
+  /** @deprecated Use `streamPollVote` instead. This alias will be removed in the next major version. */
+  readonly "stream_poll_vote": __TablesBase["streamPollVote"];
+  /** @deprecated Use `streamQuestion` instead. This alias will be removed in the next major version. */
+  readonly "stream_question": __TablesBase["streamQuestion"];
+  /** @deprecated Use `streamReactionEvent` instead. This alias will be removed in the next major version. */
+  readonly "stream_reaction_event": __TablesBase["streamReactionEvent"];
+  /** @deprecated Use `streamReactionStats` instead. This alias will be removed in the next major version. */
+  readonly "stream_reaction_stats": __TablesBase["streamReactionStats"];
+  /** @deprecated Use `streamSession` instead. This alias will be removed in the next major version. */
+  readonly "stream_session": __TablesBase["streamSession"];
+  /** @deprecated Use `streamerChannel` instead. This alias will be removed in the next major version. */
+  readonly "streamer_channel": __TablesBase["streamerChannel"];
   /** @deprecated Use `userPublicProfile` instead. This alias will be removed in the next major version. */
   readonly "user_public_profile": __TablesBase["userPublicProfile"];
   /** @deprecated Use `adminAuditFeed` instead. This alias will be removed in the next major version. */

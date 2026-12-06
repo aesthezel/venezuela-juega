@@ -14,7 +14,6 @@ import {
     type AddLocalStreamInput,
     type ParsedStreamUrl,
     type StreamCategory,
-    type StreamItem,
 } from '../types';
 import {
     getStreamKindLabel,
@@ -27,9 +26,10 @@ interface StreamUrlTesterProps {
     isOpen: boolean;
     onClose: () => void;
     initialUrl?: string;
+    canPublish?: boolean;
     onPlayNow: (parsed: ParsedStreamUrl, input: AddLocalStreamInput) => void;
     onPlayAsCoStream?: (parsed: ParsedStreamUrl, input: AddLocalStreamInput) => void;
-    onSaveLocal: (input: AddLocalStreamInput) => StreamItem | null;
+    onPublishStream?: (input: AddLocalStreamInput) => Promise<void>;
 }
 
 const SAMPLE_PRESETS = [
@@ -46,16 +46,18 @@ const StreamUrlTester = ({
     isOpen,
     onClose,
     initialUrl = '',
+    canPublish = false,
     onPlayNow,
     onPlayAsCoStream,
-    onSaveLocal,
+    onPublishStream,
 }: StreamUrlTesterProps) => {
     const [urlInput, setUrlInput] = useState(initialUrl);
     const [title, setTitle] = useState('');
     const [streamerName, setStreamerName] = useState('');
     const [category, setCategory] = useState<StreamCategory>('variety');
-    const [isHighlighted, setIsHighlighted] = useState(true);
+    const [publishBusy, setPublishBusy] = useState(false);
     const [savedMsg, setSavedMsg] = useState<string | null>(null);
+    const [publishErr, setPublishErr] = useState<string | null>(null);
 
     useEffect(() => {
         if (initialUrl) {
@@ -72,7 +74,6 @@ const StreamUrlTester = ({
         title: title.trim() || undefined,
         streamerName: streamerName.trim() || undefined,
         category,
-        isHighlighted,
     });
 
     const handlePlayNow = (e: Event) => {
@@ -82,11 +83,18 @@ const StreamUrlTester = ({
         onPlayNow(parsed, buildInput());
     };
 
-    const handleSaveLocal = () => {
-        if (!parsed) return;
-        const created = onSaveLocal(buildInput());
-        if (created) {
-            setSavedMsg(`"${created.title}" se guardó en tu sesión local.`);
+    const handlePublish = async () => {
+        if (!parsed || !onPublishStream || publishBusy) return;
+        setPublishBusy(true);
+        setPublishErr(null);
+        setSavedMsg(null);
+        try {
+            await onPublishStream(buildInput());
+            setSavedMsg('¡Stream publicado en tiempo real en Venezuela Juega!');
+        } catch (err) {
+            setPublishErr(err instanceof Error ? err.message : String(err));
+        } finally {
+            setPublishBusy(false);
         }
     };
 
@@ -111,7 +119,7 @@ const StreamUrlTester = ({
                         Probar URL de YouTube, Twitch o Kick
                     </h2>
                     <p className="text-xs sm:text-sm text-base-content/70 leading-relaxed">
-                        Pega cualquier enlace público para validar su formato embebible y reproducirlo al instante en el escenario principal o guardarlo en tu navegador.
+                        Pega cualquier enlace público para validar su formato embebible y reproducirlo al instante en el escenario principal o como Co-Stream.
                     </p>
                 </div>
                 <button
@@ -266,52 +274,47 @@ const StreamUrlTester = ({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                    <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-base-content/85 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={isHighlighted}
-                            onChange={(e) => setIsHighlighted((e.target as HTMLInputElement).checked)}
-                            className="checkbox checkbox-sm checkbox-accent"
-                        />
-                        <span>Marcar como Highlighted Stream al guardar</span>
-                    </label>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                    {canPublish && onPublishStream && (
                         <button
                             type="button"
-                            disabled={!parsed}
-                            onClick={handleSaveLocal}
+                            disabled={!parsed || publishBusy}
+                            onClick={handlePublish}
                             className="btn btn-outline border-surface-700 hover:border-accent-teal btn-sm h-10 px-4 rounded-xl font-bold gap-2"
                         >
                             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-                            <span>Guardar en sesión local</span>
+                            <span>{publishBusy ? 'Publicando…' : 'Publicar en Streams'}</span>
                         </button>
-                        {onPlayAsCoStream && (
-                            <button
-                                type="button"
-                                disabled={!parsed}
-                                onClick={handlePlayAsCoStream}
-                                className="btn btn-outline border-accent-teal/50 text-accent-teal hover:bg-accent-teal hover:text-surface-950 btn-sm h-10 px-4 rounded-xl font-bold gap-2"
-                            >
-                                <FontAwesomeIcon icon={faLayerGroup} aria-hidden="true" />
-                                <span>Añadir como Co-Stream</span>
-                            </button>
-                        )}
+                    )}
+                    {onPlayAsCoStream && (
                         <button
-                            type="submit"
+                            type="button"
                             disabled={!parsed}
-                            className="btn btn-primary btn-sm h-10 px-5 rounded-xl font-bold gap-2"
+                            onClick={handlePlayAsCoStream}
+                            className="btn btn-outline border-accent-teal/50 text-accent-teal hover:bg-accent-teal hover:text-surface-950 btn-sm h-10 px-4 rounded-xl font-bold gap-2"
                         >
-                            <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
-                            <span>Reproducir ahora</span>
+                            <FontAwesomeIcon icon={faLayerGroup} aria-hidden="true" />
+                            <span>Añadir como Co-Stream</span>
                         </button>
-                    </div>
+                    )}
+                    <button
+                        type="submit"
+                        disabled={!parsed}
+                        className="btn btn-primary btn-sm h-10 px-5 rounded-xl font-bold gap-2"
+                    >
+                        <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
+                        <span>Reproducir ahora</span>
+                    </button>
                 </div>
 
                 {savedMsg && (
                     <p role="status" className="text-xs font-semibold text-accent-teal">
                         {savedMsg}
+                    </p>
+                )}
+                {publishErr && (
+                    <p role="alert" className="text-xs font-semibold text-error">
+                        {publishErr}
                     </p>
                 )}
             </form>

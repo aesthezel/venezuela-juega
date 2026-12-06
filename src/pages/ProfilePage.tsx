@@ -34,6 +34,8 @@ import {
     useBlogFeed,
 } from '@/features/blog';
 import {
+    STREAM_PERMISSIONS,
+    StreamerProfileManager,
     detectStreamUrlsInSocials,
     getStreamKindLabel,
     getStreamPlatformMeta,
@@ -44,7 +46,7 @@ interface ProfilePageProps extends RoutableProps {
     url?: string;
 }
 
-type ProfileTab = 'account' | 'favorites' | 'history' | 'content' | 'permissions';
+type ProfileTab = 'account' | 'favorites' | 'history' | 'streamer' | 'content' | 'permissions';
 
 const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     backoffice_access_panel: { label: 'Panel Administrativo', desc: 'Acceso al backoffice de administración.' },
@@ -58,9 +60,9 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     blog_delete_any_post: { label: 'Gestor del Blog', desc: 'Eliminar artículos publicados o borradores.' },
     blog_manage_editors: { label: 'Coordinación de Editores', desc: 'Asignar coautores y editores en artículos.' },
     blog_delete_comments: { label: 'Moderador de Comentarios', desc: 'Moderar comentarios de la comunidad.' },
-    streams_publish: { label: 'Streamer Verificado', desc: 'Publicar y transmitir canales propios en la sección Streams.' },
+    streams_publish_channel: { label: 'Streamer Verificado', desc: 'Publicar y transmitir canales propios en la sección Streams.' },
     streams_manage_any: { label: 'Gestor de Streams', desc: 'Administrar transmisiones y torneos en la plataforma.' },
-    streams_highlight: { label: 'Curador de Streams', desc: 'Destacar streams y torneos en el escenario principal.' },
+    streams_highlight_session: { label: 'Curador de Streams', desc: 'Destacar streams y torneos en el escenario principal.' },
     streams_moderate_interactions: { label: 'Moderador de Streams', desc: 'Moderar encuestas, preguntas y reacciones en vivo.' },
 };
 
@@ -76,7 +78,15 @@ const FIELD_HINT_CLASS = 'text-[11px] text-base-content/50 leading-snug';
 function readTabFromSearch(search?: string): ProfileTab {
     const query = search ?? (typeof window !== 'undefined' ? window.location.search : '');
     const tab = new URLSearchParams(query).get('tab');
-    if (tab === 'favorites' || tab === 'history' || tab === 'content' || tab === 'permissions') return tab;
+    if (
+        tab === 'favorites' ||
+        tab === 'history' ||
+        tab === 'streamer' ||
+        tab === 'content' ||
+        tab === 'permissions'
+    ) {
+        return tab;
+    }
     return 'account';
 }
 
@@ -214,15 +224,21 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const { isFeatureEnabled } = useSiteConfig();
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
     const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
+    const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
 
     const canWriteBlog = myPermissions.has(BLOG_PERMISSIONS.BLOG_WRITE_POST);
     const canEditAnyBlog = myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
     const hasContentAccess = blogEnabled && (canWriteBlog || canEditAnyBlog);
+    const canPublishStream =
+        myPermissions.has(STREAM_PERMISSIONS.STREAMS_PUBLISH_CHANNEL) ||
+        myPermissions.has(STREAM_PERMISSIONS.STREAMS_MANAGE_ANY);
+    const hasStreamerAccess = streamsEnabled && canPublishStream;
     const hasSpecialPermissions = myPermissions.size > 0;
 
     // Ensure activeTab is always valid for the user's current permissions
     const resolvedTab: ProfileTab =
         (activeTab === 'content' && !hasContentAccess) ||
+        (activeTab === 'streamer' && !hasStreamerAccess) ||
         (activeTab === 'permissions' && !hasSpecialPermissions)
             ? 'account'
             : activeTab;
@@ -416,6 +432,17 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                         <FontAwesomeIcon icon={faClockRotateLeft} className="text-xs" />
                         Historial ({visitedGames.length})
                     </button>
+
+                    {hasStreamerAccess && (
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('streamer')}
+                            className={`btn btn-sm rounded-xl font-bold gap-2 ${resolvedTab === 'streamer' ? 'btn-primary' : 'btn-ghost text-base-content/70'}`}
+                        >
+                            <FontAwesomeIcon icon={faTowerBroadcast} className="text-xs" />
+                            Mi Canal de Stream
+                        </button>
+                    )}
 
                     {hasContentAccess && (
                         <button
@@ -876,7 +903,9 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                                     Canales de streaming detectados
                                                 </h4>
                                                 <p className="text-[11px] text-base-content/70">
-                                                    Estos enlaces son compatibles con la futura asignación de rol Streamer y el reproductor integrado.
+                                                    {hasStreamerAccess
+                                                        ? 'Puedes registrar estos enlaces como canales oficiales en la pestaña «Mi Canal de Stream».'
+                                                        : 'Estos enlaces son compatibles con el rol Streamer y el reproductor integrado de Streams.'}
                                                 </p>
                                             </div>
                                         </div>
@@ -1138,6 +1167,14 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             </div>
                         )}
                     </section>
+                )}
+
+                {/* Tab Streamer: Mi Canal de Stream (only rendered if user has streams_publish_channel) */}
+                {resolvedTab === 'streamer' && hasStreamerAccess && (
+                    <StreamerProfileManager
+                        games={games}
+                        detectedSocialStreams={detectedStreamChannels}
+                    />
                 )}
 
                 {/* Tab 4: Permisos (only rendered if user has special permissions) */}

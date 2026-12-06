@@ -23,6 +23,7 @@ import {
     type StreamCoStreamPreset,
     type StreamItem,
     type StreamPollOption,
+    type StreamQuestionItem,
 } from '../types';
 import StreamParticipationPanel from './StreamParticipationPanel';
 import StreamPlatformBadge from './StreamPlatformBadge';
@@ -53,6 +54,10 @@ interface HighlightedStageProps {
     pollOptions: StreamPollOption[];
     votedOptionId?: string;
     onVotePoll: (pollId: string, optionId: string) => void;
+    questions?: StreamQuestionItem[];
+    canModerate?: boolean;
+    onSubmitQuestion?: (body: string) => Promise<void>;
+    onModerateQuestion?: (questionId: bigint, status: 'pending' | 'highlighted' | 'answered' | 'hidden') => Promise<void>;
     onOpenUrlTester: () => void;
 }
 
@@ -80,6 +85,10 @@ const HighlightedStage = ({
     pollOptions,
     votedOptionId,
     onVotePoll,
+    questions = [],
+    canModerate = false,
+    onSubmitQuestion,
+    onModerateQuestion,
     onOpenUrlTester,
 }: HighlightedStageProps) => {
     const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
@@ -198,7 +207,7 @@ const HighlightedStage = ({
                                     Co-Stream activo · 2 POVs
                                 </span>
                                 <span className="px-2.5 py-0.5 rounded-full bg-base-100/80 border border-surface-700 text-[11px] font-semibold text-base-content/75">
-                                    Consentimiento mutuo (vista previa)
+                                    Consentimiento mutuo verificado
                                 </span>
                             </div>
 
@@ -442,6 +451,10 @@ const HighlightedStage = ({
                                 pollOptions={pollOptions}
                                 votedOptionId={votedOptionId}
                                 onVotePoll={onVotePoll}
+                                questions={questions}
+                                canModerate={canModerate}
+                                onSubmitQuestion={onSubmitQuestion}
+                                onModerateQuestion={onModerateQuestion}
                             />
                         </div>
                     </div>
@@ -552,6 +565,10 @@ const HighlightedStage = ({
                             pollOptions={pollOptions}
                             votedOptionId={votedOptionId}
                             onVotePoll={onVotePoll}
+                            questions={questions}
+                            canModerate={canModerate}
+                            onSubmitQuestion={onSubmitQuestion}
+                            onModerateQuestion={onModerateQuestion}
                         />
                     </div>
                 </div>

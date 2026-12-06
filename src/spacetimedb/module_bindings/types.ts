@@ -301,6 +301,130 @@ export const SiteConfig = __t.object("SiteConfig", {
 });
 export type SiteConfig = __Infer<typeof SiteConfig>;
 
+export const StreamCostreamMember = __t.object("StreamCostreamMember", {
+  memberKey: __t.string(),
+  roomId: __t.u64(),
+  streamSessionId: __t.u64(),
+  ownerId: __t.identity(),
+  inviteStatus: __t.string(),
+  slotOrder: __t.u8(),
+  updatedAt: __t.u64(),
+});
+export type StreamCostreamMember = __Infer<typeof StreamCostreamMember>;
+
+export const StreamCostreamRoom = __t.object("StreamCostreamRoom", {
+  id: __t.u64(),
+  slug: __t.string(),
+  hostOwnerId: __t.identity(),
+  title: __t.string(),
+  description: __t.string(),
+  gameSlug: __t.string(),
+  gameTitle: __t.string(),
+  status: __t.string(),
+  maxMembers: __t.u8(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type StreamCostreamRoom = __Infer<typeof StreamCostreamRoom>;
+
+export const StreamPoll = __t.object("StreamPoll", {
+  id: __t.u64(),
+  streamId: __t.u64(),
+  creatorId: __t.identity(),
+  question: __t.string(),
+  optionsJson: __t.string(),
+  isActive: __t.bool(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type StreamPoll = __Infer<typeof StreamPoll>;
+
+export const StreamPollVote = __t.object("StreamPollVote", {
+  voteKey: __t.string(),
+  pollId: __t.u64(),
+  voterId: __t.identity(),
+  optionId: __t.string(),
+  createdAt: __t.u64(),
+});
+export type StreamPollVote = __Infer<typeof StreamPollVote>;
+
+export const StreamQuestion = __t.object("StreamQuestion", {
+  id: __t.u64(),
+  streamId: __t.u64(),
+  authorId: __t.identity(),
+  body: __t.string(),
+  upvotes: __t.u32(),
+  status: __t.string(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type StreamQuestion = __Infer<typeof StreamQuestion>;
+
+export const StreamReactionCooldown = __t.object("StreamReactionCooldown", {
+  cooldownKey: __t.string(),
+  windowStartAt: __t.u64(),
+  burstCount: __t.u32(),
+});
+export type StreamReactionCooldown = __Infer<typeof StreamReactionCooldown>;
+
+export const StreamReactionEvent = __t.object("StreamReactionEvent", {
+  streamId: __t.u64(),
+  senderId: __t.identity(),
+  emojiKey: __t.string(),
+  createdAt: __t.u64(),
+});
+export type StreamReactionEvent = __Infer<typeof StreamReactionEvent>;
+
+export const StreamReactionStats = __t.object("StreamReactionStats", {
+  streamId: __t.u64(),
+  countsJson: __t.string(),
+  totalReactions: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type StreamReactionStats = __Infer<typeof StreamReactionStats>;
+
+export const StreamSession = __t.object("StreamSession", {
+  id: __t.u64(),
+  channelId: __t.u64(),
+  ownerId: __t.identity(),
+  slug: __t.string(),
+  title: __t.string(),
+  description: __t.string(),
+  platform: __t.string(),
+  streamUrl: __t.string(),
+  category: __t.string(),
+  status: __t.string(),
+  isHighlighted: __t.bool(),
+  highlightPriority: __t.i32(),
+  highlightBadge: __t.string(),
+  tagsJson: __t.string(),
+  gameSlug: __t.string(),
+  gameTitle: __t.string(),
+  jamSlug: __t.string(),
+  tournamentJson: __t.string(),
+  viewerCount: __t.u32(),
+  scheduledStartAtMs: __t.u64(),
+  startedAtMs: __t.u64(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type StreamSession = __Infer<typeof StreamSession>;
+
+export const StreamerChannel = __t.object("StreamerChannel", {
+  id: __t.u64(),
+  ownerId: __t.identity(),
+  platform: __t.string(),
+  rawUrl: __t.string(),
+  canonicalUrl: __t.string(),
+  resolvedChannelId: __t.string(),
+  displayName: __t.string(),
+  defaultCategory: __t.string(),
+  isVerified: __t.bool(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type StreamerChannel = __Infer<typeof StreamerChannel>;
+
 export const UserAccount = __t.object("UserAccount", {
   id: __t.identity(),
   issuer: __t.string(),

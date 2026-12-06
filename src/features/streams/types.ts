@@ -33,9 +33,11 @@ export type ReactionEmojiKey =
     | 'clutch';
 
 export const STREAM_PERMISSIONS = {
-    STREAMS_PUBLISH: 'streams_publish',
+    STREAMS_PUBLISH: 'streams_publish_channel',
+    STREAMS_PUBLISH_CHANNEL: 'streams_publish_channel',
     STREAMS_MANAGE_ANY: 'streams_manage_any',
-    STREAMS_HIGHLIGHT: 'streams_highlight',
+    STREAMS_HIGHLIGHT: 'streams_highlight_session',
+    STREAMS_HIGHLIGHT_SESSION: 'streams_highlight_session',
     STREAMS_MODERATE_INTERACTIONS: 'streams_moderate_interactions',
 } as const;
 
@@ -159,6 +161,9 @@ export interface StreamStreamerInfo {
 
 export interface StreamItem {
     id: string;
+    sessionIdBigInt?: bigint;
+    channelId?: string;
+    ownerId?: string;
     slug: string;
     title: string;
     description: string;
@@ -182,6 +187,60 @@ export interface StreamItem {
     initialReactions?: Partial<Record<ReactionEmojiKey, number>>;
     isDemoStub?: boolean;
     isLocalCustom?: boolean;
+    createdAt: number;
+}
+
+export interface StreamerChannelItem {
+    id: string;
+    idBigInt: bigint;
+    ownerId: string;
+    platform: StreamPlatform;
+    rawUrl: string;
+    canonicalUrl: string;
+    resolvedChannelId: string;
+    displayName: string;
+    defaultCategory: StreamCategory;
+    isVerified: boolean;
+    createdAt: number;
+    updatedAt: number;
+}
+
+export interface StreamCostreamMemberView {
+    memberKey: string;
+    roomId: string;
+    roomIdBigInt: bigint;
+    streamSessionId: string;
+    streamSessionIdBigInt: bigint;
+    ownerId: string;
+    inviteStatus: CoStreamInviteStatus;
+    slotOrder: number;
+    updatedAt: number;
+}
+
+export interface StreamCostreamRoomView {
+    id: string;
+    idBigInt: bigint;
+    slug: string;
+    hostOwnerId: string;
+    title: string;
+    description: string;
+    gameSlug?: string;
+    gameTitle?: string;
+    status: 'active' | 'ended';
+    maxMembers: number;
+    members: StreamCostreamMemberView[];
+    createdAt: number;
+}
+
+export interface StreamQuestionItem {
+    id: string;
+    idBigInt: bigint;
+    streamId: string;
+    authorId: string;
+    authorName: string;
+    body: string;
+    upvotes: number;
+    status: 'pending' | 'highlighted' | 'answered' | 'hidden';
     createdAt: number;
 }
 

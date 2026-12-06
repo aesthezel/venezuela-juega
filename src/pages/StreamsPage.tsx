@@ -13,10 +13,10 @@ import {
     faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
+import { useSpacetimeDB } from '@/spacetimedb/connection';
 import type { Game } from '@/types';
 import {
     HighlightedStage,
-    PREVIEW_COSTREAMS,
     STREAM_CATEGORIES,
     StreamCard,
     StreamUrlTester,
@@ -92,24 +92,21 @@ function buildInstantStream(
 }
 
 const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPageProps) => {
+    const { identity } = useSpacetimeDB();
     const {
         streams,
         highlightedStreams,
+        costreamRooms,
         liveCount,
-        addLocalStream,
-        removeLocalStream,
-        toggleLocalHighlight,
+        isLoading,
+        canPublishStream,
+        canHighlightStream,
+        canManageAnyStream,
+        canModerateInteractions,
+        upsertSession,
+        deleteSession,
+        setHighlight,
     } = useStreamsFeed();
-
-    const {
-        sendReaction,
-        getReactionCounts,
-        getFloatingForStream,
-        getHypeLevel,
-        votePoll,
-        votedOptionByPollId,
-        getPollOptions,
-    } = useStreamReactions();
 
     const queryParams = useMemo(() => readQueryStreamParams(url), [url]);
 
@@ -186,7 +183,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         return map;
     }, [games]);
 
-    const activeStream = useMemo<StreamItem>(() => {
+    const activeStream = useMemo<StreamItem | null>(() => {
         if (ephemeralStream && selectedStreamId === ephemeralStream.id) {
             return ephemeralStream;
         }
@@ -194,10 +191,24 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
             const match = streams.find((s) => s.id === selectedStreamId);
             if (match) return match;
         }
-        return highlightedStreams[0] ?? streams[0];
+        return highlightedStreams[0] ?? streams[0] ?? null;
     }, [ephemeralStream, selectedStreamId, streams, highlightedStreams]);
 
+    const {
+        sendReaction,
+        getReactionCounts,
+        getFloatingForStream,
+        getHypeLevel,
+        votePoll,
+        votedOptionByPollId,
+        getPollOptions,
+        questions,
+        submitQuestion,
+        moderateQuestion,
+    } = useStreamReactions(activeStream?.sessionIdBigInt ?? null);
+
     const activeCoStream = useMemo<StreamItem | null>(() => {
+        if (!activeStream) return null;
         let candidate: StreamItem | null = null;
         if (ephemeralCoStream && coStreamId === ephemeralCoStream.id) {
             candidate = ephemeralCoStream;
@@ -206,11 +217,11 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         }
         if (!candidate || candidate.id === activeStream.id) return null;
         return candidate;
-    }, [ephemeralCoStream, coStreamId, streams, activeStream.id]);
+    }, [ephemeralCoStream, coStreamId, streams, activeStream]);
 
     const activeParsed = useMemo(
-        () => parseStreamUrl(activeStream.url, { autoplay: autoEmbedActive }),
-        [activeStream.url, autoEmbedActive]
+        () => (activeStream ? parseStreamUrl(activeStream.url, { autoplay: autoEmbedActive }) : null),
+        [activeStream, autoEmbedActive]
     );
 
     // El 2.º reproductor en Co-Stream siempre inicia silenciado para evitar eco entre streams
@@ -222,21 +233,41 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         [activeCoStream, coAutoEmbedActive]
     );
 
-    const activeLinkedGame = activeStream.gameSlug
+    const activeLinkedGame = activeStream?.gameSlug
         ? gamesBySlug.get(activeStream.gameSlug.toLowerCase())
         : undefined;
 
+    // Salas Co-Stream reales de SpacetimeDB (solo miembros con consentimiento 'accepted')
     const coStreamPresets = useMemo(() => {
         const out: Array<{ preset: StreamCoStreamPreset; primary: StreamItem; secondary: StreamItem }> = [];
-        for (const preset of PREVIEW_COSTREAMS) {
-            const primary = streams.find((s) => s.id === preset.primaryStreamId);
-            const secondary = streams.find((s) => s.id === preset.secondaryStreamId);
+        for (const room of costreamRooms) {
+            if (room.status !== 'active') continue;
+            const accepted = room.members
+                .filter((m) => m.inviteStatus === 'accepted')
+                .sort((a, b) => a.slotOrder - b.slotOrder);
+            if (accepted.length < 2) continue;
+            const primary = streams.find((s) => s.id === accepted[0].streamSessionId);
+            const secondary = streams.find((s) => s.id === accepted[1].streamSessionId);
             if (primary && secondary && primary.id !== secondary.id) {
-                out.push({ preset, primary, secondary });
+                out.push({
+                    preset: {
+                        id: room.id,
+                        slug: room.slug,
+                        title: room.title,
+                        description: room.description,
+                        gameSlug: room.gameSlug,
+                        gameTitle: room.gameTitle,
+                        primaryStreamId: primary.id,
+                        secondaryStreamId: secondary.id,
+                        consentStatus: 'accepted',
+                    },
+                    primary,
+                    secondary,
+                });
             }
         }
         return out;
-    }, [streams]);
+    }, [costreamRooms, streams]);
 
     const scrollToStage = () => {
         if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
@@ -244,31 +275,34 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         }
     };
 
-    const handleSelectStream = useCallback((stream: StreamItem) => {
-        setEphemeralStream(null);
-        setSelectedStreamId(stream.id);
-        setAutoEmbedActive(!stream.isDemoStub);
-        if (coStreamId === stream.id) {
-            setEphemeralCoStream(null);
-            setCoStreamId(null);
-            setCoAutoEmbedActive(false);
-        }
-        scrollToStage();
-    }, [coStreamId]);
+    const handleSelectStream = useCallback(
+        (stream: StreamItem) => {
+            setEphemeralStream(null);
+            setSelectedStreamId(stream.id);
+            setAutoEmbedActive(!stream.isDemoStub);
+            if (coStreamId === stream.id) {
+                setEphemeralCoStream(null);
+                setCoStreamId(null);
+                setCoAutoEmbedActive(false);
+            }
+            scrollToStage();
+        },
+        [coStreamId]
+    );
 
     const handleAddToCoStream = useCallback(
         (stream: StreamItem) => {
-            if (stream.id === activeStream.id) return;
+            if (!activeStream || stream.id === activeStream.id) return;
             setEphemeralCoStream(null);
             setCoStreamId(stream.id);
             setCoAutoEmbedActive(!stream.isDemoStub);
             scrollToStage();
         },
-        [activeStream.id]
+        [activeStream]
     );
 
     const handleSwapCoStream = useCallback(() => {
-        if (!activeCoStream) return;
+        if (!activeStream || !activeCoStream) return;
         const currentPrimary = activeStream;
         const currentSecondary = activeCoStream;
         const primaryWasEphemeral = Boolean(ephemeralStream && currentPrimary.id === ephemeralStream.id);
@@ -340,32 +374,54 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         []
     );
 
-    const handleSaveLocal = useCallback(
-        (input: AddLocalStreamInput) => {
-            const created = addLocalStream(input);
-            if (created) {
-                setEphemeralStream(null);
-                setSelectedStreamId(created.id);
-                setAutoEmbedActive(true);
-            }
-            return created;
+    const handlePublishTestedStream = useCallback(
+        async (input: AddLocalStreamInput) => {
+            const parsed = parseStreamUrl(input.url);
+            if (!parsed) throw new Error('URL de stream inválida.');
+            await upsertSession({
+                title: input.title?.trim() || `Stream de ${parsed.displayIdentifier}`,
+                description:
+                    input.description?.trim() ||
+                    `Transmisión en vivo desde ${getStreamPlatformMeta(parsed.platform).label}.`,
+                streamUrl: parsed.canonicalUrl,
+                category: input.category ?? 'variety',
+                status: parsed.kind === 'vod' || parsed.kind === 'clip' ? 'vod' : 'live',
+                tags: [getStreamPlatformMeta(parsed.platform).label],
+                gameSlug: input.gameSlug,
+                gameTitle: input.gameTitle,
+            });
+            setEphemeralStream(null);
         },
-        [addLocalStream]
+        [upsertSession]
     );
 
-    const handleRemoveLocalStream = useCallback(
-        (id: string) => {
-            removeLocalStream(id);
-            if (selectedStreamId === id) {
+    const handleToggleHighlight = useCallback(
+        (stream: StreamItem) => {
+            if (!canHighlightStream || stream.sessionIdBigInt === undefined) return;
+            void setHighlight(
+                stream.sessionIdBigInt,
+                !stream.isHighlighted,
+                !stream.isHighlighted ? 90 : 50,
+                !stream.isHighlighted ? 'Destacado' : ''
+            );
+        },
+        [canHighlightStream, setHighlight]
+    );
+
+    const handleDeleteStream = useCallback(
+        (stream: StreamItem) => {
+            if (stream.sessionIdBigInt === undefined) return;
+            void deleteSession(stream.sessionIdBigInt);
+            if (selectedStreamId === stream.id) {
                 setSelectedStreamId(null);
                 setAutoEmbedActive(false);
             }
-            if (coStreamId === id) {
+            if (coStreamId === stream.id) {
                 setCoStreamId(null);
                 setCoAutoEmbedActive(false);
             }
         },
-        [removeLocalStream, selectedStreamId, coStreamId]
+        [deleteSession, selectedStreamId, coStreamId]
     );
 
     const filteredStreams = useMemo(() => {
@@ -408,11 +464,16 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         setActiveStatus('all');
     };
 
-    const activeReactionCounts = getReactionCounts(activeStream);
-    const activeFloatingReactions = getFloatingForStream(activeStream.id);
-    const activeHypeLevel = getHypeLevel(activeStream);
-    const activePollOptions = activeStream.poll ? getPollOptions(activeStream.poll) : [];
-    const activePollVote = activeStream.poll ? votedOptionByPollId[activeStream.poll.id] : undefined;
+    const activeReactionCounts = activeStream ? getReactionCounts(activeStream) : undefined;
+    const activeFloatingReactions = activeStream ? getFloatingForStream(activeStream.id) : [];
+    const activeHypeLevel = activeStream ? getHypeLevel(activeStream) : 0;
+    const activePollOptions = activeStream?.poll ? getPollOptions(activeStream.poll) : [];
+    const activePollVote = activeStream?.poll ? votedOptionByPollId[activeStream.poll.id] : undefined;
+    const canModerateActiveStream = Boolean(
+        activeStream &&
+            (canModerateInteractions ||
+                (identity && activeStream.ownerId && activeStream.ownerId === identity))
+    );
 
     return (
         <PageLayout backButton className="space-y-10 pb-16">
@@ -425,7 +486,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                             {liveCount} en vivo ahora
                         </span>
                         <span className="px-2.5 py-1 rounded-full bg-base-200 border border-surface-700 text-[11px] font-semibold text-base-content/70">
-                            Vista previa frontend · YouTube, Twitch y Kick
+                            En tiempo real · YouTube, Twitch y Kick
                         </span>
                     </div>
                     <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight text-balance">
@@ -437,6 +498,16 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
+                    {canPublishStream && (
+                        <button
+                            type="button"
+                            onClick={() => route('/profile?tab=streamer')}
+                            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-2xl bg-base-200 border border-accent-teal/45 text-accent-teal font-black text-sm hover:bg-accent-teal/15 transition-all cursor-pointer"
+                        >
+                            <FontAwesomeIcon icon={faTowerBroadcast} aria-hidden="true" />
+                            <span>Mi Canal de Stream</span>
+                        </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => setIsTesterOpen((prev) => !prev)}
@@ -454,38 +525,88 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                 isOpen={isTesterOpen}
                 onClose={() => setIsTesterOpen(false)}
                 initialUrl={queryParams.url}
+                canPublish={canPublishStream}
                 onPlayNow={handlePlayTestedUrl}
                 onPlayAsCoStream={handlePlayTestedAsCoStream}
-                onSaveLocal={handleSaveLocal}
+                onPublishStream={handlePublishTestedStream}
             />
 
             {/* Main Highlighted / Co-Stream Stage */}
-            <HighlightedStage
-                stream={activeStream}
-                highlightedStreams={highlightedStreams}
-                parsed={activeParsed}
-                isTheater={isTheater}
-                onToggleTheater={() => setIsTheater((prev) => !prev)}
-                autoEmbed={autoEmbedActive}
-                coStream={activeCoStream}
-                coParsed={activeCoParsed}
-                coAutoEmbed={coAutoEmbedActive}
-                coStreamPresets={coStreamPresets}
-                onSwapCoStream={handleSwapCoStream}
-                onClearCoStream={handleClearCoStream}
-                onActivateCoStreamPreset={handleActivateCoStreamPreset}
-                linkedGame={activeLinkedGame}
-                onGameClick={onGameClick}
-                onSelectStream={handleSelectStream}
-                reactionCounts={activeReactionCounts}
-                floatingReactions={activeFloatingReactions}
-                hypeLevel={activeHypeLevel}
-                onReact={(key) => sendReaction(activeStream.id, key)}
-                pollOptions={activePollOptions}
-                votedOptionId={activePollVote}
-                onVotePoll={votePoll}
-                onOpenUrlTester={() => setIsTesterOpen(true)}
-            />
+            {activeStream && activeReactionCounts ? (
+                <HighlightedStage
+                    stream={activeStream}
+                    highlightedStreams={highlightedStreams}
+                    parsed={activeParsed}
+                    isTheater={isTheater}
+                    onToggleTheater={() => setIsTheater((prev) => !prev)}
+                    autoEmbed={autoEmbedActive}
+                    coStream={activeCoStream}
+                    coParsed={activeCoParsed}
+                    coAutoEmbed={coAutoEmbedActive}
+                    coStreamPresets={coStreamPresets}
+                    onSwapCoStream={handleSwapCoStream}
+                    onClearCoStream={handleClearCoStream}
+                    onActivateCoStreamPreset={handleActivateCoStreamPreset}
+                    linkedGame={activeLinkedGame}
+                    onGameClick={onGameClick}
+                    onSelectStream={handleSelectStream}
+                    reactionCounts={activeReactionCounts}
+                    floatingReactions={activeFloatingReactions}
+                    hypeLevel={activeHypeLevel}
+                    onReact={(key) => sendReaction(activeStream, key)}
+                    pollOptions={activePollOptions}
+                    votedOptionId={activePollVote}
+                    onVotePoll={votePoll}
+                    questions={questions}
+                    canModerate={canModerateActiveStream}
+                    onSubmitQuestion={
+                        activeStream.sessionIdBigInt !== undefined
+                            ? (body) => submitQuestion(activeStream.sessionIdBigInt!, body)
+                            : undefined
+                    }
+                    onModerateQuestion={moderateQuestion}
+                    onOpenUrlTester={() => setIsTesterOpen(true)}
+                />
+            ) : (
+                <section
+                    aria-label="Sin transmisiones activas"
+                    className="rounded-3xl border border-dashed border-surface-700 bg-base-200/45 py-16 px-6 text-center space-y-4"
+                >
+                    <FontAwesomeIcon icon={faRadio} className="text-4xl text-accent-teal/70" aria-hidden="true" />
+                    <div className="space-y-1.5 max-w-lg mx-auto">
+                        <h2 className="text-2xl font-black text-white">
+                            {isLoading
+                                ? 'Conectando con las transmisiones en vivo…'
+                                : 'Aún no hay transmisiones activas en este momento'}
+                        </h2>
+                        <p className="text-sm text-base-content/70 leading-relaxed">
+                            {canPublishStream
+                                ? 'Tienes rol Streamer activo. Publica tu primera transmisión desde «Mi Canal de Stream» o prueba cualquier URL de YouTube, Twitch o Kick ahora mismo.'
+                                : 'Cuando los streamers de la comunidad inicien directo, aparecerán aquí en tiempo real. También puedes cargar una URL pública con el probador.'}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-3 pt-1">
+                        {canPublishStream && (
+                            <button
+                                type="button"
+                                onClick={() => route('/profile?tab=streamer')}
+                                className="btn btn-primary btn-sm rounded-xl font-bold gap-2"
+                            >
+                                <FontAwesomeIcon icon={faTowerBroadcast} aria-hidden="true" />
+                                Configurar mi stream
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => setIsTesterOpen(true)}
+                            className="btn btn-outline border-surface-700 hover:border-accent-teal btn-sm rounded-xl font-bold gap-2"
+                        >
+                            <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+                            Probar URL de stream
+                        </button>
+                    </div>
+                </section>
+            )}
 
             {/* Directory: Varied Streams & Tournaments */}
             <section aria-labelledby="streams-directory-heading" className="space-y-6 pt-4 border-t border-surface-700/70">
@@ -639,13 +760,15 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                             </p>
                         </div>
                         <div className="flex flex-wrap justify-center gap-3">
-                            <button
-                                type="button"
-                                onClick={clearFilters}
-                                className="btn btn-outline border-surface-700 btn-sm rounded-xl font-bold"
-                            >
-                                Limpiar filtros
-                            </button>
+                            {hasFilters && (
+                                <button
+                                    type="button"
+                                    onClick={clearFilters}
+                                    className="btn btn-outline border-surface-700 btn-sm rounded-xl font-bold"
+                                >
+                                    Limpiar filtros
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => setIsTesterOpen(true)}
@@ -658,24 +781,29 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {filteredStreams.map((stream) => (
-                            <StreamCard
-                                key={stream.id}
-                                stream={stream}
-                                isActive={stream.id === activeStream.id}
-                                isCoStreamActive={Boolean(activeCoStream && stream.id === activeCoStream.id)}
-                                linkedGame={
-                                    stream.gameSlug
-                                        ? gamesBySlug.get(stream.gameSlug.toLowerCase())
-                                        : undefined
-                                }
-                                onSelect={handleSelectStream}
-                                onAddToCoStream={handleAddToCoStream}
-                                onGameClick={onGameClick}
-                                onToggleHighlight={toggleLocalHighlight}
-                                onRemoveLocal={handleRemoveLocalStream}
-                            />
-                        ))}
+                        {filteredStreams.map((stream) => {
+                            const isOwner = Boolean(identity && stream.ownerId === identity);
+                            return (
+                                <StreamCard
+                                    key={stream.id}
+                                    stream={stream}
+                                    isActive={Boolean(activeStream && stream.id === activeStream.id)}
+                                    isCoStreamActive={Boolean(activeCoStream && stream.id === activeCoStream.id)}
+                                    linkedGame={
+                                        stream.gameSlug
+                                            ? gamesBySlug.get(stream.gameSlug.toLowerCase())
+                                            : undefined
+                                    }
+                                    onSelect={handleSelectStream}
+                                    onAddToCoStream={handleAddToCoStream}
+                                    onGameClick={onGameClick}
+                                    canToggleHighlight={canHighlightStream && stream.sessionIdBigInt !== undefined}
+                                    onToggleHighlight={handleToggleHighlight}
+                                    canDelete={(isOwner || canManageAnyStream) && stream.sessionIdBigInt !== undefined}
+                                    onDeleteStream={handleDeleteStream}
+                                />
+                            );
+                        })}
                     </div>
                 )}
             </section>
@@ -694,7 +822,9 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                             ¿Haces streams o transmites torneos?
                         </h2>
                         <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                            Agrega desde ahora tus enlaces de Twitch, YouTube o Kick en tu perfil de Venezuela Juega. Cuando activemos el rol de Streamer en SpacetimeDB, tus canales aparecerán conectados automáticamente aquí y podrán enlazarse en Co-Stream.
+                            {canPublishStream
+                                ? 'Tu cuenta ya cuenta con permisos de Streamer. Registra tus canales de Twitch, YouTube o Kick, activa transmisiones en vivo y arma salas Co-Stream desde tu perfil.'
+                                : 'Agrega tus enlaces de Twitch, YouTube o Kick en tu perfil de Venezuela Juega. Al recibir el rol de Streamer podrás publicar tus directos y salas Co-Stream directamente aquí.'}
                         </p>
                     </div>
                 </div>
@@ -702,11 +832,11 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                 <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
                     <button
                         type="button"
-                        onClick={() => route('/profile?tab=account')}
+                        onClick={() => route(canPublishStream ? '/profile?tab=streamer' : '/profile?tab=account')}
                         className="inline-flex items-center gap-2 min-h-11 px-5 rounded-2xl bg-base-100 border border-surface-700 hover:border-accent-teal text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faSliders} className="text-accent-teal" aria-hidden="true" />
-                        <span>Configurar canal en mi perfil</span>
+                        <span>{canPublishStream ? 'Gestionar mi canal de stream' : 'Configurar canal en mi perfil'}</span>
                     </button>
                 </div>
             </section>

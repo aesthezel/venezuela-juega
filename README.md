@@ -119,6 +119,8 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - [x] Inicio de sesion por correo y edición de perfil
 - [x] Modo mantenimiento
 - [x] Deshabilitador de secciones (modo preview)
+- [x] Secciones dinámicas y desactivación y activación de características.
+- [x] Sistema de streams
 - [ ] Agregar sistema de links extras
 - [ ] Agregar sistema de redes sociales
 - [ ] Conexión a API de IGDB o similar

@@ -4,15 +4,25 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faArrowUpRightFromSquare,
     faBolt,
+    faCheck,
     faCircleCheck,
+    faCircleQuestion,
     faComments,
+    faEyeSlash,
     faGamepad,
+    faPaperPlane,
     faRadio,
+    faStar,
     faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import { useFireflyOverlay } from '@/common/hooks/FireflyContext';
 import type { Game } from '@/types';
-import type { ParsedStreamUrl, StreamItem, StreamPollOption } from '../types';
+import type {
+    ParsedStreamUrl,
+    StreamItem,
+    StreamPollOption,
+    StreamQuestionItem,
+} from '../types';
 import { getStreamPlatformMeta } from '../urlParser';
 
 interface StreamParticipationPanelProps {
@@ -25,6 +35,10 @@ interface StreamParticipationPanelProps {
     pollOptions: StreamPollOption[];
     votedOptionId?: string;
     onVotePoll: (pollId: string, optionId: string) => void;
+    questions?: StreamQuestionItem[];
+    canModerate?: boolean;
+    onSubmitQuestion?: (body: string) => Promise<void>;
+    onModerateQuestion?: (questionId: bigint, status: 'pending' | 'highlighted' | 'answered' | 'hidden') => Promise<void>;
 }
 
 type PanelTab = 'participation' | 'chat';
@@ -39,10 +53,34 @@ const StreamParticipationPanel = ({
     pollOptions,
     votedOptionId,
     onVotePoll,
+    questions = [],
+    canModerate = false,
+    onSubmitQuestion,
+    onModerateQuestion,
 }: StreamParticipationPanelProps) => {
     const [activeTab, setActiveTab] = useState<PanelTab>('participation');
     const [chatSlot, setChatSlot] = useState<'primary' | 'secondary'>('primary');
     const [chatOptIn, setChatOptIn] = useState(false);
+    const [questionDraft, setQuestionDraft] = useState('');
+    const [questionBusy, setQuestionBusy] = useState(false);
+    const [questionError, setQuestionError] = useState<string | null>(null);
+
+    const visibleQuestions = questions.filter((q) => canModerate || q.status !== 'hidden');
+
+    const handleSendQuestion = async (e: Event) => {
+        e.preventDefault();
+        if (!onSubmitQuestion || questionBusy || questionDraft.trim().length < 4) return;
+        setQuestionBusy(true);
+        setQuestionError(null);
+        try {
+            await onSubmitQuestion(questionDraft.trim());
+            setQuestionDraft('');
+        } catch (err) {
+            setQuestionError(err instanceof Error ? err.message : String(err));
+        } finally {
+            setQuestionBusy(false);
+        }
+    };
 
     // Presencia real de SpacetimeDB (Luciérnagas) en la ruta actual
     const { otherFireflies } = useFireflyOverlay();
@@ -266,13 +304,113 @@ const StreamParticipationPanel = ({
                         </section>
                     )}
 
-                    {/* SpacetimeDB Interactive Note */}
-                    <div className="rounded-xl border border-dashed border-surface-700 bg-base-300/30 p-3 space-y-1">
-                        <p className="text-xs font-bold text-white">Próximamente con SpacetimeDB</p>
-                        <p className="text-[11px] text-base-content/65 leading-relaxed">
-                            Salas Co-Stream con invitación y aceptación mutua, ráfagas de emojis sincronizadas, preguntas Q&amp;A votadas y overlay OBS.
-                        </p>
-                    </div>
+                    {/* Live Q&A coupled to SpacetimeDB */}
+                    {stream.sessionIdBigInt !== undefined && (
+                        <section
+                            aria-label="Preguntas en vivo al streamer"
+                            className="rounded-xl border border-surface-700 bg-base-100/60 p-3.5 space-y-3"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-black text-white flex items-center gap-1.5">
+                                    <FontAwesomeIcon icon={faCircleQuestion} className="text-accent-teal" aria-hidden="true" />
+                                    Preguntas Q&amp;A
+                                </span>
+                                <span className="text-[11px] font-mono text-base-content/55">
+                                    {visibleQuestions.length}
+                                </span>
+                            </div>
+
+                            {onSubmitQuestion && (
+                                <form onSubmit={handleSendQuestion} className="flex gap-1.5">
+                                    <input
+                                        type="text"
+                                        maxLength={280}
+                                        value={questionDraft}
+                                        onInput={(e) => setQuestionDraft((e.target as HTMLInputElement).value)}
+                                        placeholder="Haz una pregunta al streamer…"
+                                        aria-label="Escribir pregunta al streamer"
+                                        className="flex-1 h-9 px-3 rounded-xl bg-base-200 border border-surface-700 text-xs text-white placeholder:text-base-content/45 focus:outline-none focus:border-accent-teal"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={questionBusy || questionDraft.trim().length < 4}
+                                        aria-label="Enviar pregunta"
+                                        className="w-9 h-9 rounded-xl bg-accent-teal text-surface-950 flex items-center justify-center disabled:opacity-40 cursor-pointer flex-shrink-0"
+                                    >
+                                        <FontAwesomeIcon icon={faPaperPlane} className="text-xs" aria-hidden="true" />
+                                    </button>
+                                </form>
+                            )}
+
+                            {questionError && (
+                                <p role="alert" className="text-[11px] text-error font-semibold">
+                                    {questionError}
+                                </p>
+                            )}
+
+                            {visibleQuestions.length === 0 ? (
+                                <p className="text-[11px] text-base-content/55">
+                                    Aún no hay preguntas. ¡Sé el primero en participar!
+                                </p>
+                            ) : (
+                                <ul className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                                    {visibleQuestions.slice(0, 12).map((q) => (
+                                        <li
+                                            key={q.id}
+                                            className={`rounded-xl border p-2.5 text-xs space-y-1.5 ${
+                                                q.status === 'highlighted'
+                                                    ? 'border-brand-gold/50 bg-brand-gold/10'
+                                                    : q.status === 'hidden'
+                                                    ? 'border-surface-700/60 bg-base-300/30 opacity-55'
+                                                    : 'border-surface-700 bg-base-200/70'
+                                            }`}
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="font-bold text-accent-teal text-[11px] truncate">
+                                                    {q.authorName}
+                                                </span>
+                                                {q.status === 'highlighted' && (
+                                                    <span className="text-[10px] font-bold text-brand-gold">Destacada</span>
+                                                )}
+                                                {q.status === 'answered' && (
+                                                    <span className="text-[10px] font-bold text-emerald-400">Respondida</span>
+                                                )}
+                                            </div>
+                                            <p className="text-white/90 leading-snug break-words">{q.body}</p>
+                                            {canModerate && onModerateQuestion && (
+                                                <div className="flex items-center gap-1 pt-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onModerateQuestion(q.idBigInt, 'highlighted')}
+                                                        title="Destacar pregunta"
+                                                        className="btn btn-ghost btn-xs h-6 px-1.5 text-[10px] text-brand-gold"
+                                                    >
+                                                        <FontAwesomeIcon icon={faStar} aria-hidden="true" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onModerateQuestion(q.idBigInt, 'answered')}
+                                                        title="Marcar respondida"
+                                                        className="btn btn-ghost btn-xs h-6 px-1.5 text-[10px] text-emerald-400"
+                                                    >
+                                                        <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onModerateQuestion(q.idBigInt, 'hidden')}
+                                                        title="Ocultar pregunta"
+                                                        className="btn btn-ghost btn-xs h-6 px-1.5 text-[10px] text-base-content/55 hover:text-error"
+                                                    >
+                                                        <FontAwesomeIcon icon={faEyeSlash} aria-hidden="true" />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    )}
                 </div>
             ) : (
                 <div className="p-4 space-y-3">
