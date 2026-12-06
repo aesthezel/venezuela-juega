@@ -14,6 +14,7 @@ Bienvenido a la documentación técnica y de usuario del proyecto **Venezuela Ju
 8.  **[Hero Interactivo](hero-mosaic.md)**: Documentación del sistema de mosaico, estadísticas y categorías de la página de inicio.
 9.  **[Enrutamiento SPA (GitHub Pages)](github-pages-spa.md)**: Explicación del workaround para deep-linking y manejo de errores 404.
 10. **[Stack Tecnológico](technical-stack.md)**: Herramientas, librerías y estructura del código fuente.
+11. **[Feature de Streams y Esports](streams-feature.md)**: Reproductor multiplataforma (YouTube, Twitch, Kick), Highlighted Streams, compatibilidad entre secciones y arquitectura SpacetimeDB propuesta.
 
 ---
 

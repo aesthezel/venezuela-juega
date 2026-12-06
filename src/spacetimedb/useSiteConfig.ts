@@ -6,6 +6,7 @@ export const SITE_FEATURE_FLAGS = {
     FIREFLIES: 'feature_fireflies_enabled',
     BLOG: 'feature_blog_enabled',
     XP: 'feature_xp_enabled',
+    STREAMS: 'feature_streams_enabled',
 } as const;
 
 /**
@@ -16,6 +17,7 @@ export const FRONTEND_SITE_CONFIG_KEYS = [
     SITE_FEATURE_FLAGS.FIREFLIES,
     SITE_FEATURE_FLAGS.BLOG,
     SITE_FEATURE_FLAGS.XP,
+    SITE_FEATURE_FLAGS.STREAMS,
     'banner_announcement',
     'maintenance_mode',
     'catalog_sync_meta',

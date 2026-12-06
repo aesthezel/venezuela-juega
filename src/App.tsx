@@ -30,6 +30,7 @@ const BlogEditorPage = lazy(() => import('@/pages/BlogEditorPage'));
 const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage'));
 const AuthSilentCallbackPage = lazy(() => import('@/pages/AuthSilentCallbackPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
+const StreamsPage = lazy(() => import('@/pages/StreamsPage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
 import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
@@ -51,6 +52,7 @@ import {
 interface FeatureRouteProps extends RoutableProps {
     featureKey: string;
     defaultEnabled?: boolean;
+    allowBeforeConfigLoaded?: boolean;
     fallback: ComponentChildren;
     render: (routeProps: RoutableProps) => ComponentChildren;
 }
@@ -58,12 +60,16 @@ interface FeatureRouteProps extends RoutableProps {
 const FeatureRoute = ({
     featureKey,
     defaultEnabled = true,
+    allowBeforeConfigLoaded = false,
     fallback,
     render,
     ...routeProps
 }: FeatureRouteProps) => {
-    const { isFeatureEnabled } = useSiteConfig();
-    return isFeatureEnabled(featureKey, defaultEnabled) ? <>{render(routeProps)}</> : <>{fallback}</>;
+    const { isFeatureEnabled, isSiteConfigLoaded } = useSiteConfig();
+    const enabled =
+        (!isSiteConfigLoaded && allowBeforeConfigLoaded) ||
+        isFeatureEnabled(featureKey, defaultEnabled);
+    return enabled ? <>{render(routeProps)}</> : <>{fallback}</>;
 };
 
 const AppShell = ({ children }: { children: ComponentChildren }) => {
@@ -265,6 +271,25 @@ const App = () => {
                                             featureKey={SITE_FEATURE_FLAGS.BLOG}
                                             fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
                                             render={(routeProps) => <BlogDetailPage {...routeProps} />}
+                                        />
+                                        <FeatureRoute
+                                            path="/streams"
+                                            featureKey={SITE_FEATURE_FLAGS.STREAMS}
+                                            allowBeforeConfigLoaded
+                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => (
+                                                <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
+                                            )}
+                                        />
+                                        <Redirect path="/streams/" to="/streams" />
+                                        <FeatureRoute
+                                            path="/streams/:streamSlug"
+                                            featureKey={SITE_FEATURE_FLAGS.STREAMS}
+                                            allowBeforeConfigLoaded
+                                            fallback={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => (
+                                                <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
+                                            )}
                                         />
                                         <CalendarPage path="/calendar" games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />
                                         <ChartsPage path="/charts" games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />

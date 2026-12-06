@@ -33,6 +33,10 @@ const pageMetadata = {
         title: 'Recursos para Creadores — Venezuela Juega',
         description: 'Documentos, guías y papers sobre propiedad intelectual, negocio, técnica y financiamiento para desarrolladores de videojuegos en Venezuela.'
     },
+    '/streams': {
+        title: 'Streams y Torneos — Venezuela Juega',
+        description: 'Mira transmisiones en vivo de YouTube, Twitch y Kick sobre videojuegos venezolanos, game jams y torneos esports.'
+    },
 };
 
 export const useMetadata = (currentPath: string, games: Game[]) => {
@@ -126,7 +130,8 @@ export const useMetadata = (currentPath: string, games: Game[]) => {
                 scriptEl.textContent = JSON.stringify(gameSchema, null, 2);
             }
         } else {
-            const metadata = pageMetadata[cleanPath as keyof typeof pageMetadata] || pageMetadata['/'];
+            const normalizedMetaPath = cleanPath.startsWith('/streams/') ? '/streams' : cleanPath;
+            const metadata = pageMetadata[normalizedMetaPath as keyof typeof pageMetadata] || pageMetadata['/'];
 
             document.title = metadata.title;
             updateMetadata('meta[name="description"]', 'content', metadata.description);

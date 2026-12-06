@@ -55,6 +55,13 @@ Espacio exclusivo para eventos como la **GameJam+ 25/26**, donde se muestran:
 - **Efectos Orgánicos**: Movimiento suave (lerp) y "revoloteo" aleatorio mediante GSAP para simular vida en los cursores de otros usuarios.
 - **No Obstructivo**: Capa visual de solo lectura que no interfiere con la interacción del usuario.
 
+## 9. Streams, Esports y Highlighted Streams (Vista Previa Frontend)
+- **Soporte Multi-Plataforma**: Resolución y reproducción embebida segura para **YouTube**, **Twitch** y **Kick** (canales en vivo, directos, VODs y clips, con aviso explícito para `@handle` de YouTube).
+- **Escenario Highlighted y Modo Teatro**: Escenario principal 16:9 con riel conmutador de transmisiones destacadas y HUD competitivo para torneos esports.
+- **Probador Rápido de URLs**: Validación en tiempo real, reproducción directa vía `?url=` y guardado en sesión local.
+- **Prototipo Interactivo**: Reacciones flotantes con emojis, medidor de Hype, encuestas de comunidad y contador de presencia real mediante `FireflyContext`.
+- [Ver documentación completa y roadmap SpacetimeDB](streams-feature.md).
+
 ---
 
 ## Mapa Feature → Código
@@ -67,6 +74,7 @@ Cada funcionalidad se implementa como una **feature autocontenida** en `src/feat
 | Detalle de juego (modal + slug) | `src/features/game-detail/` | `GameDetailPage.tsx` |
 | Game Jams (landing, lista, detalle) | `src/features/jam/` | `JamListPage.tsx`, `JamDetailPage.tsx`, `GameJamsPage.tsx` |
 | Galería de Game Jam | `src/features/jam/` | `GameJamGalleryPage.tsx` |
+| Streams, Esports y Highlighted | `src/features/streams/` | `StreamsPage.tsx` |
 | Créditos / About | `src/features/contributors/` | `AboutPage.tsx` |
 | Luciérnagas / Presencia | `src/common/components/firefly/` + `src/common/hooks/` | (global — `App.tsx`) |
 | Header, Footer, navegación | `src/common/components/layout/` | (global — `App.tsx`) |

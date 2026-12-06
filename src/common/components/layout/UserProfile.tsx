@@ -33,6 +33,8 @@ const PERMISSION_LABELS: Record<string, string> = {
     blog_manage_editors: 'Coord. Editores',
     blog_delete_any_post: 'Gestor Blog',
     blog_delete_comments: 'Moderador',
+    streams_publish: 'Streamer',
+    streams_highlight: 'Curador Streams',
 };
 
 const ROLE_LABELS: Record<string, string> = {
@@ -43,6 +45,8 @@ const ROLE_LABELS: Record<string, string> = {
     blog_editor: 'Editor',
     editor: 'Editor',
     moderator: 'Moderador',
+    streamer: 'Streamer',
+    esports_organizer: 'Organizador Esports',
 };
 
 const RING_SIZE = 44;

@@ -1,0 +1,337 @@
+import { useEffect, useState } from 'preact/hooks';
+import { route } from 'preact-router';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+    faArrowUpRightFromSquare,
+    faBolt,
+    faCircleCheck,
+    faComments,
+    faGamepad,
+    faRadio,
+    faUsers,
+} from '@fortawesome/free-solid-svg-icons';
+import { useFireflyOverlay } from '@/common/hooks/FireflyContext';
+import type { Game } from '@/types';
+import type { ParsedStreamUrl, StreamItem, StreamPollOption } from '../types';
+import { getStreamPlatformMeta } from '../urlParser';
+
+interface StreamParticipationPanelProps {
+    stream: StreamItem;
+    parsed: ParsedStreamUrl | null;
+    linkedGame?: Game;
+    onGameClick?: (game: Game) => void;
+    pollOptions: StreamPollOption[];
+    votedOptionId?: string;
+    onVotePoll: (pollId: string, optionId: string) => void;
+}
+
+type PanelTab = 'participation' | 'chat';
+
+const StreamParticipationPanel = ({
+    stream,
+    parsed,
+    linkedGame,
+    onGameClick,
+    pollOptions,
+    votedOptionId,
+    onVotePoll,
+}: StreamParticipationPanelProps) => {
+    const [activeTab, setActiveTab] = useState<PanelTab>('participation');
+    const [chatOptIn, setChatOptIn] = useState(false);
+
+    // Presencia real de SpacetimeDB (Luciérnagas) en la ruta actual
+    const { otherFireflies } = useFireflyOverlay();
+    const activeViewersInSite = otherFireflies.length + 1;
+
+    useEffect(() => {
+        setChatOptIn(false);
+    }, [stream.id, stream.url]);
+
+    const platformMeta = getStreamPlatformMeta(stream.platform);
+    const totalPollVotes = pollOptions.reduce((acc, opt) => acc + opt.votes, 0);
+
+    return (
+        <aside
+            aria-label="Participación y chat del stream"
+            className="rounded-2xl border border-surface-700 bg-base-200/90 flex flex-col overflow-hidden shadow-xl"
+        >
+            {/* Tabs */}
+            <div
+                role="tablist"
+                aria-label="Modos de interacción"
+                className="grid grid-cols-2 border-b border-surface-700 bg-base-300/40 p-1.5 gap-1.5"
+            >
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'participation'}
+                    onClick={() => setActiveTab('participation')}
+                    className={`flex items-center justify-center gap-2 min-h-10 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        activeTab === 'participation'
+                            ? 'bg-accent-teal/15 text-accent-teal border border-accent-teal/40'
+                            : 'text-base-content/70 hover:text-white'
+                    }`}
+                >
+                    <FontAwesomeIcon icon={faBolt} aria-hidden="true" />
+                    <span>Participación</span>
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'chat'}
+                    onClick={() => setActiveTab('chat')}
+                    className={`flex items-center justify-center gap-2 min-h-10 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        activeTab === 'chat'
+                            ? 'bg-accent-teal/15 text-accent-teal border border-accent-teal/40'
+                            : 'text-base-content/70 hover:text-white'
+                    }`}
+                >
+                    <FontAwesomeIcon icon={faComments} aria-hidden="true" />
+                    <span>Chat nativo</span>
+                </button>
+            </div>
+
+            {activeTab === 'participation' ? (
+                <div className="p-4 space-y-4">
+                    {/* Live Site Presence */}
+                    <div className="flex items-center justify-between gap-3 rounded-xl border border-surface-700 bg-base-100/70 px-3.5 py-2.5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="w-8 h-8 rounded-lg bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
+                                <FontAwesomeIcon icon={faUsers} className="text-xs" aria-hidden="true" />
+                            </span>
+                            <div>
+                                <p className="text-xs font-bold text-white">Watch-Party en el sitio</p>
+                                <p className="text-[11px] text-base-content/60">Presencia vía Luciérnagas</p>
+                            </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-base-300 text-xs font-mono font-bold text-accent-teal">
+                            <span className="w-2 h-2 rounded-full bg-accent-teal" aria-hidden="true" />
+                            {activeViewersInSite}
+                        </span>
+                    </div>
+
+                    {/* Interactive Poll */}
+                    {stream.poll && (
+                        <section
+                            aria-label="Encuesta en vivo"
+                            className="rounded-xl border border-surface-700 bg-base-100/60 p-3.5 space-y-3"
+                        >
+                            <div className="flex items-start justify-between gap-2">
+                                <div className="space-y-0.5">
+                                    <span className="text-[11px] font-bold text-brand-gold">
+                                        Encuesta de la comunidad
+                                    </span>
+                                    <h3 className="text-sm font-black text-white leading-snug">
+                                        {stream.poll.question}
+                                    </h3>
+                                </div>
+                                <span className="text-[11px] font-mono text-base-content/60 whitespace-nowrap">
+                                    {totalPollVotes} votos
+                                </span>
+                            </div>
+
+                            <div className="space-y-2">
+                                {pollOptions.map((opt) => {
+                                    const pct =
+                                        totalPollVotes > 0
+                                            ? Math.round((opt.votes / totalPollVotes) * 100)
+                                            : 0;
+                                    const isSelected = votedOptionId === opt.id;
+                                    const hasVoted = Boolean(votedOptionId);
+
+                                    return (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            disabled={hasVoted}
+                                            aria-pressed={isSelected}
+                                            onClick={() => onVotePoll(stream.poll!.id, opt.id)}
+                                            className={`relative w-full text-left rounded-xl border px-3 py-2.5 overflow-hidden transition-colors ${
+                                                isSelected
+                                                    ? 'border-accent-teal bg-accent-teal/10'
+                                                    : hasVoted
+                                                    ? 'border-surface-700 bg-base-200/70'
+                                                    : 'border-surface-700 bg-base-200/70 hover:border-accent-teal/50 cursor-pointer'
+                                            }`}
+                                        >
+                                            {hasVoted && (
+                                                <div
+                                                    className={`absolute inset-y-0 left-0 transition-all duration-500 ${
+                                                        isSelected ? 'bg-accent-teal/20' : 'bg-white/5'
+                                                    }`}
+                                                    style={{ width: `${pct}%` }}
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            <div className="relative flex items-center justify-between gap-2 text-xs">
+                                                <span className="font-bold text-white flex items-center gap-1.5">
+                                                    {isSelected && (
+                                                        <FontAwesomeIcon
+                                                            icon={faCircleCheck}
+                                                            className="text-accent-teal text-[11px]"
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                    {opt.label}
+                                                </span>
+                                                {hasVoted && (
+                                                    <span className="font-mono text-[11px] text-base-content/80">
+                                                        {pct}%
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Cross-links to Catalog Game / Game Jam */}
+                    {(linkedGame || stream.gameSlug || stream.jamSlug) && (
+                        <section
+                            aria-label="Enlaces relacionados"
+                            className="rounded-xl border border-surface-700 bg-base-100/60 p-3.5 space-y-2.5"
+                        >
+                            <p className="text-xs font-bold text-base-content/75">
+                                Enlazado en Venezuela Juega
+                            </p>
+
+                            {linkedGame ? (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        onGameClick
+                                            ? onGameClick(linkedGame)
+                                            : route(`/game/${linkedGame.slug}`)
+                                    }
+                                    className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-surface-700 bg-base-200/80 hover:border-accent-teal/50 transition-colors text-left cursor-pointer group"
+                                >
+                                    <div className="w-11 h-11 rounded-lg overflow-hidden bg-base-300 flex-shrink-0 border border-surface-700 flex items-center justify-center">
+                                        {linkedGame.imageUrl ? (
+                                            <img
+                                                src={linkedGame.imageUrl}
+                                                alt={linkedGame.title}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <FontAwesomeIcon icon={faGamepad} className="text-base-content/60" aria-hidden="true" />
+                                        )}
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-xs font-black text-white group-hover:text-accent-teal truncate transition-colors">
+                                            {linkedGame.title}
+                                        </p>
+                                        <p className="text-[11px] text-base-content/60 truncate">
+                                            {linkedGame.developers.join(', ') || 'Catálogo nacional'}
+                                        </p>
+                                    </div>
+                                </button>
+                            ) : stream.gameSlug ? (
+                                <button
+                                    type="button"
+                                    onClick={() => route(`/game/${stream.gameSlug}`)}
+                                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-surface-700 bg-base-200/80 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer"
+                                >
+                                    <span>Ver juego: {stream.gameTitle || stream.gameSlug}</span>
+                                    <FontAwesomeIcon icon={faGamepad} className="text-accent-teal" aria-hidden="true" />
+                                </button>
+                            ) : null}
+
+                            {stream.jamSlug && (
+                                <button
+                                    type="button"
+                                    onClick={() => route(`/jam/${stream.jamSlug}`)}
+                                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-brand-gold/35 bg-brand-gold/10 hover:bg-brand-gold/15 text-xs font-bold text-brand-gold transition-colors cursor-pointer"
+                                >
+                                    <span>Explorar Game Jam asociada</span>
+                                    <FontAwesomeIcon icon={faRadio} aria-hidden="true" />
+                                </button>
+                            )}
+                        </section>
+                    )}
+
+                    {/* SpacetimeDB Interactive Note */}
+                    <div className="rounded-xl border border-dashed border-surface-700 bg-base-300/30 p-3 space-y-1">
+                        <p className="text-xs font-bold text-white">Próximamente con SpacetimeDB</p>
+                        <p className="text-[11px] text-base-content/65 leading-relaxed">
+                            Ráfagas de emojis sincronizadas entre espectadores, preguntas Q&amp;A votadas para el streamer, XP por watch-party y overlay OBS en vivo.
+                        </p>
+                    </div>
+                </div>
+            ) : (
+                <div className="p-4 space-y-3">
+                    {parsed?.chatEmbedUrl ? (
+                        chatOptIn ? (
+                            <div className="space-y-2.5">
+                                <iframe
+                                    src={parsed.chatEmbedUrl}
+                                    title={`Chat en vivo de ${stream.title}`}
+                                    className="w-full h-[380px] rounded-xl border border-surface-700 bg-base-100"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setChatOptIn(false)}
+                                    className="btn btn-ghost btn-xs w-full text-base-content/70"
+                                >
+                                    Ocultar chat embebido
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
+                                <FontAwesomeIcon icon={faComments} className="text-2xl text-accent-teal" aria-hidden="true" />
+                                <div className="space-y-1">
+                                    <h3 className="text-sm font-black text-white">
+                                        Chat oficial de {platformMeta.label}
+                                    </h3>
+                                    <p className="text-xs text-base-content/65 leading-relaxed">
+                                        El chat externo se carga bajo demanda para proteger el rendimiento inicial de la página.
+                                    </p>
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setChatOptIn(true)}
+                                        className="btn btn-primary btn-sm rounded-xl font-bold"
+                                    >
+                                        Cargar chat de {platformMeta.label}
+                                    </button>
+                                    <a
+                                        href={parsed.canonicalUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-accent-teal hover:underline py-1"
+                                    >
+                                        <span>Abrir chat en {platformMeta.label}</span>
+                                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
+                                    </a>
+                                </div>
+                            </div>
+                        )
+                    ) : (
+                        <div className="rounded-xl border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
+                            <FontAwesomeIcon icon={faComments} className="text-2xl text-base-content/45" aria-hidden="true" />
+                            <div className="space-y-1">
+                                <h3 className="text-sm font-black text-white">Chat nativo no disponible aquí</h3>
+                                <p className="text-xs text-base-content/65 leading-relaxed">
+                                    Este tipo de enlace (VOD, clip o canal sin video ID activo) no expone chat embebible en iframe.
+                                </p>
+                            </div>
+                            <a
+                                href={parsed?.canonicalUrl ?? stream.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-outline border-surface-700 btn-sm rounded-xl font-bold gap-2"
+                            >
+                                <span>Ir a {platformMeta.label}</span>
+                                <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
+                            </a>
+                        </div>
+                    )}
+                </div>
+            )}
+        </aside>
+    );
+};
+
+export default StreamParticipationPanel;

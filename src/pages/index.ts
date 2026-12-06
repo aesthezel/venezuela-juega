@@ -13,3 +13,4 @@ export { default as DocsListPage } from './DocsListPage';
 export { default as DocDetailPage } from './DocDetailPage';
 export { default as NotFoundPage } from './NotFoundPage';
 export { default as Redirect } from './Redirect';
+export { default as StreamsPage } from './StreamsPage';

@@ -129,4 +129,25 @@ describe('Frontend feature flags (site_config)', () => {
         rerender(<HookProbe flagKey={SITE_FEATURE_FLAGS.BLOG} />);
         expect(getByTestId('flag-value').textContent).toBe('true');
     });
+
+    it('hides Streams in Header when feature_streams_enabled is false, but keeps it visible before site_config loads', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {},
+            isSiteConfigLoaded: false,
+        });
+
+        const firstRender = render(<Header currentPath="/" />);
+        expect(firstRender.queryAllByText('Streams').length).toBeGreaterThan(0);
+        cleanup();
+
+        mockUseSpacetimeDB.mockReturnValue({
+            siteConfigMap: {
+                [SITE_FEATURE_FLAGS.STREAMS]: 'false',
+            },
+            isSiteConfigLoaded: true,
+        });
+
+        const secondRender = render(<Header currentPath="/" />);
+        expect(secondRender.queryAllByText('Streams')).toHaveLength(0);
+    });
 });

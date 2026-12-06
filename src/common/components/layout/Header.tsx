@@ -1,7 +1,7 @@
 import { memo } from 'preact/compat';
 import { useRef, useEffect, useState, useMemo, useCallback } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartBar, faInfoCircle, faCalendarAlt, faBars, faXmark, faGamepad, faBookOpen, faNewspaper } from '@fortawesome/free-solid-svg-icons';
+import { faChartBar, faInfoCircle, faCalendarAlt, faBars, faXmark, faGamepad, faBookOpen, faNewspaper, faTowerBroadcast } from '@fortawesome/free-solid-svg-icons';
 import { Game } from '@/types';
 import { route } from 'preact-router';
 import { trackNav } from '@/utils/analytics';
@@ -73,8 +73,9 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
         return () => { document.body.style.overflow = overflow; };
     }, [isMenuOpen]);
 
-    const { isFeatureEnabled, canBypassFeatures } = useSiteConfig();
+    const { isFeatureEnabled, canBypassFeatures, isSiteConfigLoaded } = useSiteConfig();
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
+    const streamsEnabled = !isSiteConfigLoaded || isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
 
     const activeJamCount = useMemo(
         () =>
@@ -87,6 +88,7 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
     // Prefetch lazy route chunks on hover for instant navigation
     const prefetchMap: Record<string, () => void> = {
         '/jams': () => import('@/pages/JamListPage'),
+        '/streams': () => import('@/pages/StreamsPage'),
         '/blog': () => import('@/pages/BlogListPage'),
         '/calendar': () => import('@/pages/CalendarPage'),
         '/charts': () => import('@/pages/ChartsPage'),
@@ -98,6 +100,9 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
         () =>
             [
                 { path: '/jams', label: 'Game Jams', icon: faGamepad, tooltip: null, badge: activeJamCount > 0 ? activeJamCount : null },
+                ...(streamsEnabled
+                    ? [{ path: '/streams', label: 'Streams', icon: faTowerBroadcast, tooltip: null, badge: null }]
+                    : []),
                 ...(blogEnabled
                     ? [{ path: '/blog', label: 'Blog', icon: faNewspaper, tooltip: null, badge: null }]
                     : []),
@@ -106,7 +111,7 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                 { path: '/charts', label: 'Métricas', icon: faChartBar, tooltip: null, badge: null },
                 { path: '/about', label: 'Créditos', icon: faInfoCircle, tooltip: null, badge: null },
             ],
-        [activeJamCount, blogEnabled]
+        [activeJamCount, blogEnabled, streamsEnabled]
     );
 
     return (
@@ -230,7 +235,9 @@ const Header = ({ currentPath = '/', games = [], jamGames = [], isRefreshing = f
                     {/* Sidebar Nav */}
                     <nav className="p-4 flex flex-col gap-2" aria-label="Navegación móvil">
                         {navItems.map((item) => {
-                            const active = currentPath === item.path;
+                            const active =
+                                currentPath === item.path ||
+                                (item.path !== '/' && currentPath.startsWith(`${item.path}/`));
                             return (
                                 <button
                                     key={item.path}

@@ -20,6 +20,7 @@ import {
     faLink,
     faFloppyDisk,
     faArrowUpRightFromSquare,
+    faTowerBroadcast,
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
@@ -32,6 +33,11 @@ import {
     parseSocialsJson,
     useBlogFeed,
 } from '@/features/blog';
+import {
+    detectStreamUrlsInSocials,
+    getStreamKindLabel,
+    getStreamPlatformMeta,
+} from '@/features/streams';
 
 interface ProfilePageProps extends RoutableProps {
     games?: Game[];
@@ -52,9 +58,13 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     blog_delete_any_post: { label: 'Gestor del Blog', desc: 'Eliminar artículos publicados o borradores.' },
     blog_manage_editors: { label: 'Coordinación de Editores', desc: 'Asignar coautores y editores en artículos.' },
     blog_delete_comments: { label: 'Moderador de Comentarios', desc: 'Moderar comentarios de la comunidad.' },
+    streams_publish: { label: 'Streamer Verificado', desc: 'Publicar y transmitir canales propios en la sección Streams.' },
+    streams_manage_any: { label: 'Gestor de Streams', desc: 'Administrar transmisiones y torneos en la plataforma.' },
+    streams_highlight: { label: 'Curador de Streams', desc: 'Destacar streams y torneos en el escenario principal.' },
+    streams_moderate_interactions: { label: 'Moderador de Streams', desc: 'Moderar encuestas, preguntas y reacciones en vivo.' },
 };
 
-const QUICK_PLATFORMS = ['Itch.io', 'GitHub', 'X', 'Instagram', 'YouTube', 'Web'] as const;
+const QUICK_PLATFORMS = ['Itch.io', 'GitHub', 'Twitch', 'Kick', 'YouTube', 'X', 'Instagram', 'Web'] as const;
 
 const FIELD_INPUT_CLASS =
     'w-full h-11 px-3.5 rounded-xl bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 transition-colors focus:outline-none focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25 hover:border-surface-400/60';
@@ -194,6 +204,11 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const myPosts = useMemo(
         () => (identity ? posts.filter((p) => p.authorId === identity) : []),
         [posts, identity]
+    );
+
+    const detectedStreamChannels = useMemo(
+        () => detectStreamUrlsInSocials(socials),
+        [socials]
     );
 
     const { isFeatureEnabled } = useSiteConfig();
@@ -850,6 +865,54 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                     <p role="alert" className="text-[11px] text-error font-medium">
                                         {socialErr}
                                     </p>
+                                )}
+
+                                {detectedStreamChannels.length > 0 && (
+                                    <div className="rounded-2xl border border-accent-teal/35 bg-accent-teal/10 p-4 space-y-3">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="space-y-0.5">
+                                                <h4 className="text-xs font-black text-white flex items-center gap-2">
+                                                    <FontAwesomeIcon icon={faTowerBroadcast} className="text-accent-teal" aria-hidden="true" />
+                                                    Canales de streaming detectados
+                                                </h4>
+                                                <p className="text-[11px] text-base-content/70">
+                                                    Estos enlaces son compatibles con la futura asignación de rol Streamer y el reproductor integrado.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <ul className="space-y-2">
+                                            {detectedStreamChannels.map((item) => {
+                                                const platformMeta = getStreamPlatformMeta(item.parsed.platform);
+                                                return (
+                                                    <li
+                                                        key={item.parsed.canonicalUrl}
+                                                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-base-100/75 border border-surface-700 px-3 py-2 text-xs"
+                                                    >
+                                                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                                            <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${platformMeta.badgeClasses}`}>
+                                                                {platformMeta.label}
+                                                            </span>
+                                                            <span className="font-mono text-white truncate">
+                                                                {item.parsed.displayIdentifier}
+                                                            </span>
+                                                            <span className="text-[11px] text-base-content/55">
+                                                                ({getStreamKindLabel(item.parsed.kind)})
+                                                            </span>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                route(`/streams?url=${encodeURIComponent(item.parsed.canonicalUrl)}`)
+                                                            }
+                                                            className="btn btn-xs rounded-lg bg-accent-teal text-surface-950 font-bold hover:brightness-110 border-none"
+                                                        >
+                                                            Probar en Streams
+                                                        </button>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
                                 )}
                             </section>
                         </div>
