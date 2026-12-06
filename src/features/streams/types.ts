@@ -208,6 +208,22 @@ export interface AddLocalStreamInput {
     gameTitle?: string;
 }
 
+export type CoStreamLayoutMode = 'side-by-side' | 'focus';
+
+export type CoStreamInviteStatus = 'pending' | 'accepted' | 'declined';
+
+export interface StreamCoStreamPreset {
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+    gameSlug?: string;
+    gameTitle?: string;
+    primaryStreamId: string;
+    secondaryStreamId: string;
+    consentStatus: 'accepted';
+}
+
 export function getStreamCategoryMeta(category: StreamCategory): StreamCategoryMeta {
     return (
         STREAM_CATEGORIES.find((c) => c.value === category) ?? STREAM_CATEGORIES[STREAM_CATEGORIES.length - 1]

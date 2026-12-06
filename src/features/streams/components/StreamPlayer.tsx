@@ -9,11 +9,11 @@ import {
     faPlay,
     faSliders,
     faTriangleExclamation,
+    faVolumeXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import type { FloatingReactionEvent, ParsedStreamUrl, StreamItem } from '../types';
+import type { ParsedStreamUrl, StreamItem } from '../types';
 import { getStreamKindLabel, getStreamPlatformMeta } from '../urlParser';
 import StreamPlatformBadge from './StreamPlatformBadge';
-import { FloatingReactionsLayer } from './StreamReactionsOverlay';
 
 interface StreamPlayerProps {
     stream: StreamItem;
@@ -21,8 +21,12 @@ interface StreamPlayerProps {
     isTheater: boolean;
     onToggleTheater: () => void;
     autoEmbed?: boolean;
-    floatingReactions: FloatingReactionEvent[];
     onOpenUrlTester?: () => void;
+    slotLabel?: string;
+    isMutedByDefault?: boolean;
+    minFrameClass?: string;
+    shareUrlOverride?: string;
+    hideTheaterButton?: boolean;
 }
 
 const STATUS_BADGE_MAP: Record<StreamItem['status'], { label: string; classes: string; pulse?: boolean }> = {
@@ -51,8 +55,12 @@ const StreamPlayer = ({
     isTheater,
     onToggleTheater,
     autoEmbed = false,
-    floatingReactions,
     onOpenUrlTester,
+    slotLabel,
+    isMutedByDefault = false,
+    minFrameClass = '',
+    shareUrlOverride,
+    hideTheaterButton = false,
 }: StreamPlayerProps) => {
     const [isEmbedMounted, setIsEmbedMounted] = useState<boolean>(() =>
         Boolean(autoEmbed || (!stream.isDemoStub && parsed?.embeddable))
@@ -69,7 +77,9 @@ const StreamPlayer = ({
 
     const handleCopyShareLink = async () => {
         if (typeof window === 'undefined') return;
-        const shareUrl = `${window.location.origin}/streams?url=${encodeURIComponent(externalUrl)}`;
+        const shareUrl =
+            shareUrlOverride ||
+            `${window.location.origin}/streams?url=${encodeURIComponent(externalUrl)}`;
         try {
             if (navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(shareUrl);
@@ -83,9 +93,14 @@ const StreamPlayer = ({
 
     return (
         <div className="space-y-3">
-            {/* Control Strip */}
+            {/* Control Strip (always outside the iframe) */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="flex flex-wrap items-center gap-2">
+                    {slotLabel && (
+                        <span className="px-2.5 py-0.5 rounded-full border border-accent-teal/40 bg-accent-teal/15 text-accent-teal text-[11px] font-black">
+                            {slotLabel}
+                        </span>
+                    )}
                     <StreamPlatformBadge platform={stream.platform} size="sm" />
                     <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${statusInfo.classes}`}
@@ -98,6 +113,15 @@ const StreamPlayer = ({
                         )}
                         {statusInfo.label}
                     </span>
+                    {isMutedByDefault && (
+                        <span
+                            title="Silenciado inicialmente para evitar eco entre streams"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-surface-700 bg-base-200 text-[11px] font-semibold text-base-content/75"
+                        >
+                            <FontAwesomeIcon icon={faVolumeXmark} className="text-[10px] text-brand-gold" aria-hidden="true" />
+                            <span>Silenciado</span>
+                        </span>
+                    )}
                     {parsed && (
                         <span className="text-xs text-base-content/60 font-medium">
                             {getStreamKindLabel(parsed.kind)} · <span className="font-mono text-base-content/80">{parsed.displayIdentifier}</span>
@@ -125,24 +149,29 @@ const StreamPlayer = ({
                         <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
                     </a>
 
-                    <button
-                        type="button"
-                        onClick={onToggleTheater}
-                        aria-pressed={isTheater}
-                        className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-                            isTheater
-                                ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
-                                : 'border-surface-700 bg-base-200/80 hover:bg-base-300 text-base-content/85 hover:text-white'
-                        }`}
-                    >
-                        <FontAwesomeIcon icon={isTheater ? faCompress : faExpand} aria-hidden="true" />
-                        <span className="hidden sm:inline">{isTheater ? 'Salir de teatro' : 'Modo teatro'}</span>
-                    </button>
+                    {!hideTheaterButton && (
+                        <button
+                            type="button"
+                            onClick={onToggleTheater}
+                            aria-pressed={isTheater}
+                            className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                                isTheater
+                                    ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
+                                    : 'border-surface-700 bg-base-200/80 hover:bg-base-300 text-base-content/85 hover:text-white'
+                            }`}
+                        >
+                            <FontAwesomeIcon icon={isTheater ? faCompress : faExpand} aria-hidden="true" />
+                            <span className="hidden sm:inline">{isTheater ? 'Salir de teatro' : 'Modo teatro'}</span>
+                        </button>
+                    )}
                 </div>
             </div>
 
-            {/* 16:9 Stage Frame */}
-            <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-100 shadow-2xl">
+            {/* 16:9 Stage Frame (zero overlays on top of embedded iframes) */}
+            <div
+                data-testid="stream-player-frame"
+                className={`relative aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-100 shadow-2xl ${minFrameClass}`}
+            >
                 {!parsed ? (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 gap-4 bg-base-200">
                         <FontAwesomeIcon icon={faTriangleExclamation} className="text-3xl text-brand-gold" aria-hidden="true" />
@@ -264,9 +293,6 @@ const StreamPlayer = ({
                         </div>
                     </div>
                 )}
-
-                {/* Real-time Floating Emoji Reactions Overlay */}
-                <FloatingReactionsLayer reactions={floatingReactions} />
             </div>
         </div>
     );

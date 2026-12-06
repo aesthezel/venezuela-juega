@@ -16,6 +16,7 @@ import { PageLayout } from '@/components';
 import type { Game } from '@/types';
 import {
     HighlightedStage,
+    PREVIEW_COSTREAMS,
     STREAM_CATEGORIES,
     StreamCard,
     StreamUrlTester,
@@ -26,6 +27,7 @@ import {
     type AddLocalStreamInput,
     type ParsedStreamUrl,
     type StreamCategory,
+    type StreamCoStreamPreset,
     type StreamItem,
     type StreamPlatform,
     type StreamStatus,
@@ -38,19 +40,55 @@ interface StreamsPageProps extends RoutableProps {
     url?: string;
 }
 
-function readQueryStreamUrl(routeUrl?: string): string {
+function readQueryStreamParams(routeUrl?: string): { url: string; coUrl: string } {
+    let search = '';
     if (routeUrl) {
         const idx = routeUrl.indexOf('?');
-        if (idx >= 0) {
-            const val = new URLSearchParams(routeUrl.slice(idx)).get('url');
-            if (val) return val.trim();
-        }
+        if (idx >= 0) search = routeUrl.slice(idx);
     }
-    if (typeof window !== 'undefined' && window.location.search) {
-        const val = new URLSearchParams(window.location.search).get('url');
-        if (val) return val.trim();
+    if (!search && typeof window !== 'undefined' && window.location.search) {
+        search = window.location.search;
     }
-    return '';
+    if (!search) return { url: '', coUrl: '' };
+    const params = new URLSearchParams(search);
+    return {
+        url: (params.get('url') ?? '').trim(),
+        coUrl: (params.get('coUrl') ?? '').trim(),
+    };
+}
+
+function buildInstantStream(
+    id: string,
+    slug: string,
+    parsed: ParsedStreamUrl,
+    input: AddLocalStreamInput,
+    badge: string
+): StreamItem {
+    const streamTitle = input.title?.trim() || `Stream en vivo · ${parsed.displayIdentifier}`;
+    const streamerLabel = input.streamerName?.trim() || parsed.displayIdentifier;
+    const platformLabel = getStreamPlatformMeta(parsed.platform).label;
+
+    return {
+        id,
+        slug,
+        title: streamTitle,
+        description: `Reproductor cargado directamente desde ${parsed.canonicalUrl}.`,
+        url: parsed.canonicalUrl,
+        platform: parsed.platform,
+        category: input.category ?? 'variety',
+        status: parsed.kind === 'vod' || parsed.kind === 'clip' ? 'vod' : 'live',
+        isHighlighted: Boolean(input.isHighlighted),
+        highlightPriority: 98,
+        highlightBadge: badge,
+        streamer: {
+            handle: parsed.displayIdentifier,
+            displayName: streamerLabel,
+            roleLabel: platformLabel,
+        },
+        tags: [badge, platformLabel],
+        isDemoStub: false,
+        createdAt: Date.now(),
+    };
 }
 
 const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPageProps) => {
@@ -73,11 +111,16 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         getPollOptions,
     } = useStreamReactions();
 
-    const queryStreamUrl = useMemo(() => readQueryStreamUrl(url), [url]);
+    const queryParams = useMemo(() => readQueryStreamParams(url), [url]);
 
     const [selectedStreamId, setSelectedStreamId] = useState<string | null>(null);
     const [ephemeralStream, setEphemeralStream] = useState<StreamItem | null>(null);
     const [autoEmbedActive, setAutoEmbedActive] = useState(false);
+
+    const [coStreamId, setCoStreamId] = useState<string | null>(null);
+    const [ephemeralCoStream, setEphemeralCoStream] = useState<StreamItem | null>(null);
+    const [coAutoEmbedActive, setCoAutoEmbedActive] = useState(false);
+
     const [isTheater, setIsTheater] = useState(false);
     const [isTesterOpen, setIsTesterOpen] = useState(false);
 
@@ -87,38 +130,42 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
     const [activePlatform, setActivePlatform] = useState<'all' | StreamPlatform>('all');
     const [activeStatus, setActiveStatus] = useState<'all' | StreamStatus>('all');
 
-    // Sincronizar deep-link ?url=...
+    // Sincronizar deep-link ?url=... y opcional &coUrl=...
     useEffect(() => {
-        if (!queryStreamUrl) return;
-        const parsedQuery = parseStreamUrl(queryStreamUrl);
-        if (!parsedQuery) {
-            setIsTesterOpen(true);
-            return;
+        if (queryParams.url) {
+            const parsedQuery = parseStreamUrl(queryParams.url);
+            if (!parsedQuery) {
+                setIsTesterOpen(true);
+            } else {
+                const instantPrimary = buildInstantStream(
+                    'query-preview',
+                    'preview-url',
+                    parsedQuery,
+                    { url: queryParams.url },
+                    'Enlace directo'
+                );
+                setEphemeralStream(instantPrimary);
+                setSelectedStreamId(instantPrimary.id);
+                setAutoEmbedActive(true);
+            }
         }
-        setEphemeralStream({
-            id: 'query-preview',
-            slug: 'preview-url',
-            title: `Stream en vivo · ${parsedQuery.displayIdentifier}`,
-            description: `Reproducción directa desde enlace compartido (${parsedQuery.canonicalUrl}).`,
-            url: parsedQuery.canonicalUrl,
-            platform: parsedQuery.platform,
-            category: 'variety',
-            status: parsedQuery.kind === 'vod' || parsedQuery.kind === 'clip' ? 'vod' : 'live',
-            isHighlighted: true,
-            highlightPriority: 100,
-            highlightBadge: 'Enlace directo',
-            streamer: {
-                handle: parsedQuery.displayIdentifier,
-                displayName: parsedQuery.displayIdentifier,
-                roleLabel: getStreamPlatformMeta(parsedQuery.platform).label,
-            },
-            tags: ['Enlace directo', getStreamPlatformMeta(parsedQuery.platform).label],
-            isDemoStub: false,
-            createdAt: Date.now(),
-        });
-        setSelectedStreamId('query-preview');
-        setAutoEmbedActive(true);
-    }, [queryStreamUrl]);
+
+        if (queryParams.coUrl) {
+            const parsedCo = parseStreamUrl(queryParams.coUrl);
+            if (parsedCo) {
+                const instantCo = buildInstantStream(
+                    'query-preview-co',
+                    'preview-costream-url',
+                    parsedCo,
+                    { url: queryParams.coUrl },
+                    'Co-Stream'
+                );
+                setEphemeralCoStream(instantCo);
+                setCoStreamId(instantCo.id);
+                setCoAutoEmbedActive(true);
+            }
+        }
+    }, [queryParams.url, queryParams.coUrl]);
 
     // Sincronizar ruta /streams/:streamSlug
     useEffect(() => {
@@ -150,56 +197,145 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
         return highlightedStreams[0] ?? streams[0];
     }, [ephemeralStream, selectedStreamId, streams, highlightedStreams]);
 
+    const activeCoStream = useMemo<StreamItem | null>(() => {
+        let candidate: StreamItem | null = null;
+        if (ephemeralCoStream && coStreamId === ephemeralCoStream.id) {
+            candidate = ephemeralCoStream;
+        } else if (coStreamId) {
+            candidate = streams.find((s) => s.id === coStreamId) ?? null;
+        }
+        if (!candidate || candidate.id === activeStream.id) return null;
+        return candidate;
+    }, [ephemeralCoStream, coStreamId, streams, activeStream.id]);
+
     const activeParsed = useMemo(
         () => parseStreamUrl(activeStream.url, { autoplay: autoEmbedActive }),
         [activeStream.url, autoEmbedActive]
+    );
+
+    // El 2.º reproductor en Co-Stream siempre inicia silenciado para evitar eco entre streams
+    const activeCoParsed = useMemo(
+        () =>
+            activeCoStream
+                ? parseStreamUrl(activeCoStream.url, { autoplay: coAutoEmbedActive, muted: true })
+                : null,
+        [activeCoStream, coAutoEmbedActive]
     );
 
     const activeLinkedGame = activeStream.gameSlug
         ? gamesBySlug.get(activeStream.gameSlug.toLowerCase())
         : undefined;
 
+    const coStreamPresets = useMemo(() => {
+        const out: Array<{ preset: StreamCoStreamPreset; primary: StreamItem; secondary: StreamItem }> = [];
+        for (const preset of PREVIEW_COSTREAMS) {
+            const primary = streams.find((s) => s.id === preset.primaryStreamId);
+            const secondary = streams.find((s) => s.id === preset.secondaryStreamId);
+            if (primary && secondary && primary.id !== secondary.id) {
+                out.push({ preset, primary, secondary });
+            }
+        }
+        return out;
+    }, [streams]);
+
+    const scrollToStage = () => {
+        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
     const handleSelectStream = useCallback((stream: StreamItem) => {
         setEphemeralStream(null);
         setSelectedStreamId(stream.id);
         setAutoEmbedActive(!stream.isDemoStub);
-        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (coStreamId === stream.id) {
+            setEphemeralCoStream(null);
+            setCoStreamId(null);
+            setCoAutoEmbedActive(false);
         }
+        scrollToStage();
+    }, [coStreamId]);
+
+    const handleAddToCoStream = useCallback(
+        (stream: StreamItem) => {
+            if (stream.id === activeStream.id) return;
+            setEphemeralCoStream(null);
+            setCoStreamId(stream.id);
+            setCoAutoEmbedActive(!stream.isDemoStub);
+            scrollToStage();
+        },
+        [activeStream.id]
+    );
+
+    const handleSwapCoStream = useCallback(() => {
+        if (!activeCoStream) return;
+        const currentPrimary = activeStream;
+        const currentSecondary = activeCoStream;
+        const primaryWasEphemeral = Boolean(ephemeralStream && currentPrimary.id === ephemeralStream.id);
+        const secondaryWasEphemeral = Boolean(
+            ephemeralCoStream && currentSecondary.id === ephemeralCoStream.id
+        );
+
+        const nextPrimaryAuto = coAutoEmbedActive;
+        const nextSecondaryAuto = autoEmbedActive;
+
+        setEphemeralStream(secondaryWasEphemeral ? currentSecondary : null);
+        setSelectedStreamId(currentSecondary.id);
+        setAutoEmbedActive(nextPrimaryAuto);
+
+        setEphemeralCoStream(primaryWasEphemeral ? currentPrimary : null);
+        setCoStreamId(currentPrimary.id);
+        setCoAutoEmbedActive(nextSecondaryAuto);
+    }, [activeStream, activeCoStream, ephemeralStream, ephemeralCoStream, autoEmbedActive, coAutoEmbedActive]);
+
+    const handleClearCoStream = useCallback(() => {
+        setEphemeralCoStream(null);
+        setCoStreamId(null);
+        setCoAutoEmbedActive(false);
+    }, []);
+
+    const handleActivateCoStreamPreset = useCallback((primary: StreamItem, secondary: StreamItem) => {
+        setEphemeralStream(null);
+        setEphemeralCoStream(null);
+        setSelectedStreamId(primary.id);
+        setCoStreamId(secondary.id);
+        setAutoEmbedActive(!primary.isDemoStub);
+        setCoAutoEmbedActive(!secondary.isDemoStub);
+        scrollToStage();
     }, []);
 
     const handlePlayTestedUrl = useCallback(
         (parsed: ParsedStreamUrl, input: AddLocalStreamInput) => {
             const now = Date.now();
-            const streamTitle =
-                input.title?.trim() || `Stream en vivo · ${parsed.displayIdentifier}`;
-            const streamerLabel = input.streamerName?.trim() || parsed.displayIdentifier;
-
-            const instantStream: StreamItem = {
-                id: `instant-${now}`,
-                slug: 'vista-previa-url',
-                title: streamTitle,
-                description: `Reproductor cargado directamente desde ${parsed.canonicalUrl}.`,
-                url: parsed.canonicalUrl,
-                platform: parsed.platform,
-                category: input.category ?? 'variety',
-                status: parsed.kind === 'vod' || parsed.kind === 'clip' ? 'vod' : 'live',
-                isHighlighted: Boolean(input.isHighlighted),
-                highlightPriority: 98,
-                highlightBadge: 'Prueba en vivo',
-                streamer: {
-                    handle: parsed.displayIdentifier,
-                    displayName: streamerLabel,
-                    roleLabel: getStreamPlatformMeta(parsed.platform).label,
-                },
-                tags: ['URL probada', getStreamPlatformMeta(parsed.platform).label],
-                isDemoStub: false,
-                createdAt: now,
-            };
+            const instantStream = buildInstantStream(
+                `instant-${now}`,
+                'vista-previa-url',
+                parsed,
+                input,
+                'Prueba en vivo'
+            );
 
             setEphemeralStream(instantStream);
             setSelectedStreamId(instantStream.id);
             setAutoEmbedActive(true);
+        },
+        []
+    );
+
+    const handlePlayTestedAsCoStream = useCallback(
+        (parsed: ParsedStreamUrl, input: AddLocalStreamInput) => {
+            const now = Date.now();
+            const instantCo = buildInstantStream(
+                `instant-co-${now}`,
+                'vista-previa-costream',
+                parsed,
+                input,
+                'Co-Stream'
+            );
+
+            setEphemeralCoStream(instantCo);
+            setCoStreamId(instantCo.id);
+            setCoAutoEmbedActive(true);
         },
         []
     );
@@ -215,6 +351,21 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
             return created;
         },
         [addLocalStream]
+    );
+
+    const handleRemoveLocalStream = useCallback(
+        (id: string) => {
+            removeLocalStream(id);
+            if (selectedStreamId === id) {
+                setSelectedStreamId(null);
+                setAutoEmbedActive(false);
+            }
+            if (coStreamId === id) {
+                setCoStreamId(null);
+                setCoAutoEmbedActive(false);
+            }
+        },
+        [removeLocalStream, selectedStreamId, coStreamId]
     );
 
     const filteredStreams = useMemo(() => {
@@ -281,7 +432,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                         Streams y Torneos
                     </h1>
                     <p className="text-sm sm:text-base text-base-content/75 leading-relaxed text-pretty">
-                        Escenario central para transmisiones destacadas, torneos esports venezolanos, game jams y gameplays de la comunidad con participación en tiempo real.
+                        Escenario central para transmisiones destacadas, co-streams de la comunidad, torneos esports venezolanos y game jams con participación en tiempo real.
                     </p>
                 </div>
 
@@ -302,12 +453,13 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
             <StreamUrlTester
                 isOpen={isTesterOpen}
                 onClose={() => setIsTesterOpen(false)}
-                initialUrl={queryStreamUrl}
+                initialUrl={queryParams.url}
                 onPlayNow={handlePlayTestedUrl}
+                onPlayAsCoStream={handlePlayTestedAsCoStream}
                 onSaveLocal={handleSaveLocal}
             />
 
-            {/* Main Highlighted Stage */}
+            {/* Main Highlighted / Co-Stream Stage */}
             <HighlightedStage
                 stream={activeStream}
                 highlightedStreams={highlightedStreams}
@@ -315,6 +467,13 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                 isTheater={isTheater}
                 onToggleTheater={() => setIsTheater((prev) => !prev)}
                 autoEmbed={autoEmbedActive}
+                coStream={activeCoStream}
+                coParsed={activeCoParsed}
+                coAutoEmbed={coAutoEmbedActive}
+                coStreamPresets={coStreamPresets}
+                onSwapCoStream={handleSwapCoStream}
+                onClearCoStream={handleClearCoStream}
+                onActivateCoStreamPreset={handleActivateCoStreamPreset}
                 linkedGame={activeLinkedGame}
                 onGameClick={onGameClick}
                 onSelectStream={handleSelectStream}
@@ -336,7 +495,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                             Explorar transmisiones
                         </h2>
                         <p className="text-xs sm:text-sm text-base-content/65">
-                            Filtra por categoría, plataforma o estado para descubrir streams variados y eventos esports.
+                            Filtra por categoría, plataforma o estado para descubrir streams variados, co-streams y eventos esports.
                         </p>
                     </div>
                     <span className="text-xs font-bold text-base-content/55">
@@ -504,15 +663,17 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                                 key={stream.id}
                                 stream={stream}
                                 isActive={stream.id === activeStream.id}
+                                isCoStreamActive={Boolean(activeCoStream && stream.id === activeCoStream.id)}
                                 linkedGame={
                                     stream.gameSlug
                                         ? gamesBySlug.get(stream.gameSlug.toLowerCase())
                                         : undefined
                                 }
                                 onSelect={handleSelectStream}
+                                onAddToCoStream={handleAddToCoStream}
                                 onGameClick={onGameClick}
                                 onToggleHighlight={toggleLocalHighlight}
-                                onRemoveLocal={removeLocalStream}
+                                onRemoveLocal={handleRemoveLocalStream}
                             />
                         ))}
                     </div>
@@ -533,7 +694,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug, url }: StreamsPagePr
                             ¿Haces streams o transmites torneos?
                         </h2>
                         <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
-                            Agrega desde ahora tus enlaces de Twitch, YouTube o Kick en tu perfil de Venezuela Juega. Cuando activemos el rol de Streamer en SpacetimeDB, tus canales aparecerán conectados automáticamente aquí.
+                            Agrega desde ahora tus enlaces de Twitch, YouTube o Kick en tu perfil de Venezuela Juega. Cuando activemos el rol de Streamer en SpacetimeDB, tus canales aparecerán conectados automáticamente aquí y podrán enlazarse en Co-Stream.
                         </p>
                     </div>
                 </div>

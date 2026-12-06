@@ -1,4 +1,4 @@
-import type { StreamItem } from './types';
+import type { StreamCoStreamPreset, StreamItem } from './types';
 
 export const LOCAL_STREAMS_STORAGE_KEY = 'vj_streams_local_preview_v1';
 
@@ -247,6 +247,35 @@ export const PREVIEW_STREAMS: StreamItem[] = [
         },
         isDemoStub: true,
         createdAt: 1796450000000,
+    },
+];
+
+/**
+ * Salas Co-Stream de vista previa que enlazan dos creadores jugando/comentando
+ * el mismo proyecto o evento con consentimiento mutuo simulado.
+ */
+export const PREVIEW_COSTREAMS: StreamCoStreamPreset[] = [
+    {
+        id: 'costream-indie-ve',
+        slug: 'costream-indie-ve-showcase',
+        title: 'Co-Stream Indie VE: YouTube + Kick',
+        description:
+            'Dos perspectivas simultáneas probando demos y títulos venezolanos en YouTube y Kick.',
+        gameSlug: 'false-oath',
+        gameTitle: 'Indie VE Showcase',
+        primaryStreamId: 'demo-showcase-jam',
+        secondaryStreamId: 'demo-maraton-indie-kick',
+        consentStatus: 'accepted',
+    },
+    {
+        id: 'costream-twitch-dual',
+        slug: 'costream-twitch-torneo-devlog',
+        title: 'Co-Stream Dual Twitch: Torneo + Devlog',
+        description:
+            'Vista paralela de transmisión competitiva y sesión de desarrollo en vivo en Twitch.',
+        primaryStreamId: 'demo-copa-vzla-esports',
+        secondaryStreamId: 'demo-gamedev-godot',
+        consentStatus: 'accepted',
     },
 ];
 

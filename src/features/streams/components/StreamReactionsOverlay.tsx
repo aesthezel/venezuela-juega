@@ -7,33 +7,43 @@ import {
     type StreamItem,
 } from '../types';
 
+/**
+ * Carril externo de burbujas flotantes para reacciones en tiempo real.
+ * Vive siempre fuera de cualquier `<iframe>` para cumplir estrictamente con
+ * las políticas de Twitch y YouTube (sin overlays sobre el reproductor).
+ */
 export const FloatingReactionsLayer = ({
     reactions,
 }: {
     reactions: FloatingReactionEvent[];
 }) => {
-    if (reactions.length === 0) return null;
-
     return (
         <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-2 w-32 sm:w-44 overflow-hidden z-20"
+            data-testid="external-reactions-stage"
+            aria-hidden={reactions.length === 0 ? undefined : 'true'}
+            className="relative h-11 w-full overflow-hidden rounded-xl border border-surface-700/70 bg-base-100/65 flex items-center justify-center px-3"
         >
-            {reactions.map((rx) => (
-                <span
-                    key={rx.id}
-                    className="vj-reaction-bubble absolute bottom-4 text-2xl sm:text-3xl select-none drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]"
-                    style={
-                        {
-                            left: `${rx.xOffsetPercent}%`,
-                            '--rx-drift-mid': `${rx.driftMidPx}px`,
-                            '--rx-drift-end': `${rx.driftEndPx}px`,
-                        } as Record<string, string>
-                    }
-                >
-                    {rx.emoji}
-                </span>
-            ))}
+            {reactions.length === 0 ? (
+                <p className="text-[11px] text-base-content/50 text-center truncate">
+                    Envía una reacción — se muestra en este carril externo para respetar las políticas de Twitch y YouTube
+                </p>
+            ) : (
+                reactions.map((rx) => (
+                    <span
+                        key={rx.id}
+                        className="vj-reaction-bubble absolute bottom-1.5 text-xl sm:text-2xl select-none drop-shadow-[0_3px_8px_rgba(0,0,0,0.6)]"
+                        style={
+                            {
+                                left: `${rx.xOffsetPercent}%`,
+                                '--rx-drift-mid': `${rx.driftMidPx}px`,
+                                '--rx-drift-end': `${rx.driftEndPx}px`,
+                            } as Record<string, string>
+                        }
+                    >
+                        {rx.emoji}
+                    </span>
+                ))
+            )}
         </div>
     );
 };
@@ -41,23 +51,27 @@ export const FloatingReactionsLayer = ({
 interface StreamReactionBarProps {
     stream: StreamItem;
     counts: Record<ReactionEmojiKey, number>;
+    floatingReactions: FloatingReactionEvent[];
     hypeLevel: number;
     onReact: (key: ReactionEmojiKey) => void;
+    roomLabel?: string;
 }
 
 export const StreamReactionBar = ({
     stream,
     counts,
+    floatingReactions,
     hypeLevel,
     onReact,
+    roomLabel,
 }: StreamReactionBarProps) => {
     return (
         <div className="rounded-2xl border border-surface-700 bg-base-200/80 p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
                         <FontAwesomeIcon icon={faFire} className="text-brand-gold" aria-hidden="true" />
-                        Reacciones en vivo
+                        {roomLabel || 'Reacciones en vivo'}
                     </span>
                     <span className="text-[11px] text-base-content/55">
                         Vista previa interactiva · próximo sync en SpacetimeDB
@@ -84,6 +98,9 @@ export const StreamReactionBar = ({
                     </div>
                 </div>
             </div>
+
+            {/* External Floating Reactions Lane (strictly outside iframes) */}
+            <FloatingReactionsLayer reactions={floatingReactions} />
 
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Reaccionar a ${stream.title}`}>
                 {STREAM_REACTIONS.map((item) => {

@@ -18,6 +18,8 @@ import { getStreamPlatformMeta } from '../urlParser';
 interface StreamParticipationPanelProps {
     stream: StreamItem;
     parsed: ParsedStreamUrl | null;
+    coStream?: StreamItem | null;
+    coParsed?: ParsedStreamUrl | null;
     linkedGame?: Game;
     onGameClick?: (game: Game) => void;
     pollOptions: StreamPollOption[];
@@ -30,6 +32,8 @@ type PanelTab = 'participation' | 'chat';
 const StreamParticipationPanel = ({
     stream,
     parsed,
+    coStream = null,
+    coParsed = null,
     linkedGame,
     onGameClick,
     pollOptions,
@@ -37,6 +41,7 @@ const StreamParticipationPanel = ({
     onVotePoll,
 }: StreamParticipationPanelProps) => {
     const [activeTab, setActiveTab] = useState<PanelTab>('participation');
+    const [chatSlot, setChatSlot] = useState<'primary' | 'secondary'>('primary');
     const [chatOptIn, setChatOptIn] = useState(false);
 
     // Presencia real de SpacetimeDB (Luciérnagas) en la ruta actual
@@ -44,10 +49,18 @@ const StreamParticipationPanel = ({
     const activeViewersInSite = otherFireflies.length + 1;
 
     useEffect(() => {
-        setChatOptIn(false);
-    }, [stream.id, stream.url]);
+        if (!coStream) {
+            setChatSlot('primary');
+        }
+    }, [coStream]);
 
-    const platformMeta = getStreamPlatformMeta(stream.platform);
+    useEffect(() => {
+        setChatOptIn(false);
+    }, [stream.id, stream.url, coStream?.id, coStream?.url, chatSlot]);
+
+    const activeChatStream = chatSlot === 'secondary' && coStream ? coStream : stream;
+    const activeChatParsed = chatSlot === 'secondary' && coStream ? coParsed : parsed;
+    const activeChatPlatformMeta = getStreamPlatformMeta(activeChatStream.platform);
     const totalPollVotes = pollOptions.reduce((acc, opt) => acc + opt.votes, 0);
 
     return (
@@ -100,7 +113,9 @@ const StreamParticipationPanel = ({
                                 <FontAwesomeIcon icon={faUsers} className="text-xs" aria-hidden="true" />
                             </span>
                             <div>
-                                <p className="text-xs font-bold text-white">Watch-Party en el sitio</p>
+                                <p className="text-xs font-bold text-white">
+                                    {coStream ? 'Sala Co-Stream en el sitio' : 'Watch-Party en el sitio'}
+                                </p>
                                 <p className="text-[11px] text-base-content/60">Presencia vía Luciérnagas</p>
                             </div>
                         </div>
@@ -255,18 +270,53 @@ const StreamParticipationPanel = ({
                     <div className="rounded-xl border border-dashed border-surface-700 bg-base-300/30 p-3 space-y-1">
                         <p className="text-xs font-bold text-white">Próximamente con SpacetimeDB</p>
                         <p className="text-[11px] text-base-content/65 leading-relaxed">
-                            Ráfagas de emojis sincronizadas entre espectadores, preguntas Q&amp;A votadas para el streamer, XP por watch-party y overlay OBS en vivo.
+                            Salas Co-Stream con invitación y aceptación mutua, ráfagas de emojis sincronizadas, preguntas Q&amp;A votadas y overlay OBS.
                         </p>
                     </div>
                 </div>
             ) : (
                 <div className="p-4 space-y-3">
-                    {parsed?.chatEmbedUrl ? (
+                    {coStream && (
+                        <div className="space-y-1.5">
+                            <p className="text-[11px] font-bold text-base-content/65">
+                                Selecciona el chat oficial que deseas abrir:
+                            </p>
+                            <div className="grid grid-cols-2 gap-1.5">
+                                <button
+                                    type="button"
+                                    aria-pressed={chatSlot === 'primary'}
+                                    onClick={() => setChatSlot('primary')}
+                                    className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold truncate transition-colors cursor-pointer ${
+                                        chatSlot === 'primary'
+                                            ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
+                                            : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
+                                    }`}
+                                >
+                                    POV 1: {stream.streamer.displayName}
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-pressed={chatSlot === 'secondary'}
+                                    onClick={() => setChatSlot('secondary')}
+                                    className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold truncate transition-colors cursor-pointer ${
+                                        chatSlot === 'secondary'
+                                            ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
+                                            : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
+                                    }`}
+                                >
+                                    POV 2: {coStream.streamer.displayName}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeChatParsed?.chatEmbedUrl ? (
                         chatOptIn ? (
                             <div className="space-y-2.5">
                                 <iframe
-                                    src={parsed.chatEmbedUrl}
-                                    title={`Chat en vivo de ${stream.title}`}
+                                    key={activeChatParsed.chatEmbedUrl}
+                                    src={activeChatParsed.chatEmbedUrl}
+                                    title={`Chat en vivo de ${activeChatStream.title}`}
                                     className="w-full h-[380px] rounded-xl border border-surface-700 bg-base-100"
                                 />
                                 <button
@@ -282,10 +332,10 @@ const StreamParticipationPanel = ({
                                 <FontAwesomeIcon icon={faComments} className="text-2xl text-accent-teal" aria-hidden="true" />
                                 <div className="space-y-1">
                                     <h3 className="text-sm font-black text-white">
-                                        Chat oficial de {platformMeta.label}
+                                        Chat oficial de {activeChatPlatformMeta.label}
                                     </h3>
                                     <p className="text-xs text-base-content/65 leading-relaxed">
-                                        El chat externo se carga bajo demanda para proteger el rendimiento inicial de la página.
+                                        El chat de <strong className="text-white">{activeChatStream.streamer.displayName}</strong> se carga bajo demanda para respetar tu privacidad y el rendimiento.
                                     </p>
                                 </div>
                                 <div className="flex flex-col gap-2">
@@ -294,15 +344,15 @@ const StreamParticipationPanel = ({
                                         onClick={() => setChatOptIn(true)}
                                         className="btn btn-primary btn-sm rounded-xl font-bold"
                                     >
-                                        Cargar chat de {platformMeta.label}
+                                        Cargar chat de {activeChatPlatformMeta.label}
                                     </button>
                                     <a
-                                        href={parsed.canonicalUrl}
+                                        href={activeChatParsed.canonicalUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-accent-teal hover:underline py-1"
                                     >
-                                        <span>Abrir chat en {platformMeta.label}</span>
+                                        <span>Abrir chat en {activeChatPlatformMeta.label}</span>
                                         <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
                                     </a>
                                 </div>
@@ -318,12 +368,12 @@ const StreamParticipationPanel = ({
                                 </p>
                             </div>
                             <a
-                                href={parsed?.canonicalUrl ?? stream.url}
+                                href={activeChatParsed?.canonicalUrl ?? activeChatStream.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="btn btn-outline border-surface-700 btn-sm rounded-xl font-bold gap-2"
                             >
-                                <span>Ir a {platformMeta.label}</span>
+                                <span>Ir a {activeChatPlatformMeta.label}</span>
                                 <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
                             </a>
                         </div>

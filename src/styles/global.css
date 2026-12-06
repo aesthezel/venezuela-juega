@@ -405,22 +405,22 @@ dialog::backdrop {
     overscroll-behavior: contain;
 }
 
-/* ─── Stream Real-Time Floating Reactions ─── */
+/* ─── Stream Real-Time Floating Reactions (External Lane) ─── */
 @keyframes vj-reaction-float {
     0% {
         opacity: 0;
-        transform: translate3d(0, 12px, 0) scale(0.75);
+        transform: translate3d(0, 14px, 0) scale(0.75);
     }
-    15% {
+    20% {
         opacity: 1;
-        transform: translate3d(var(--rx-drift-mid, -8px), -28px, 0) scale(1.1);
+        transform: translate3d(var(--rx-drift-mid, -8px), -4px, 0) scale(1.1);
     }
     80% {
         opacity: 0.9;
     }
     100% {
         opacity: 0;
-        transform: translate3d(var(--rx-drift-end, 14px), -210px, 0) scale(0.95);
+        transform: translate3d(var(--rx-drift-end, 14px), -34px, 0) scale(0.92);
     }
 }
 

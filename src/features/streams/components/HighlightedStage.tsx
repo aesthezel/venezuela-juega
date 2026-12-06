@@ -1,17 +1,26 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
+    faArrowRightArrowLeft,
     faArrowUpRightFromSquare,
+    faCheck,
     faCircleCheck,
+    faCopy,
     faEye,
+    faLayerGroup,
+    faShieldHalved,
     faStar,
     faTrophy,
+    faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
 import {
     getStreamCategoryMeta,
+    type CoStreamLayoutMode,
     type FloatingReactionEvent,
     type ParsedStreamUrl,
     type ReactionEmojiKey,
+    type StreamCoStreamPreset,
     type StreamItem,
     type StreamPollOption,
 } from '../types';
@@ -27,6 +36,13 @@ interface HighlightedStageProps {
     isTheater: boolean;
     onToggleTheater: () => void;
     autoEmbed?: boolean;
+    coStream?: StreamItem | null;
+    coParsed?: ParsedStreamUrl | null;
+    coAutoEmbed?: boolean;
+    coStreamPresets?: Array<{ preset: StreamCoStreamPreset; primary: StreamItem; secondary: StreamItem }>;
+    onSwapCoStream?: () => void;
+    onClearCoStream?: () => void;
+    onActivateCoStreamPreset?: (primary: StreamItem, secondary: StreamItem) => void;
     linkedGame?: Game;
     onGameClick?: (game: Game) => void;
     onSelectStream: (stream: StreamItem) => void;
@@ -47,6 +63,13 @@ const HighlightedStage = ({
     isTheater,
     onToggleTheater,
     autoEmbed,
+    coStream = null,
+    coParsed = null,
+    coAutoEmbed = false,
+    coStreamPresets = [],
+    onSwapCoStream,
+    onClearCoStream,
+    onActivateCoStreamPreset,
     linkedGame,
     onGameClick,
     onSelectStream,
@@ -59,7 +82,61 @@ const HighlightedStage = ({
     onVotePoll,
     onOpenUrlTester,
 }: HighlightedStageProps) => {
+    const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+            ? window.matchMedia('(min-width: 1024px)').matches
+            : true
+    );
+    const [desktopLayout, setDesktopLayout] = useState<CoStreamLayoutMode>('side-by-side');
+    const [mobileCoMode, setMobileCoMode] = useState<'tabs' | 'stack'>('tabs');
+    const [mobileActivePov, setMobileActivePov] = useState<'primary' | 'secondary'>('primary');
+    const [coShareCopied, setCoShareCopied] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+        const mq = window.matchMedia('(min-width: 1024px)');
+        setIsDesktopViewport(mq.matches);
+        const handleChange = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
+        if (typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', handleChange);
+            return () => mq.removeEventListener('change', handleChange);
+        }
+        return undefined;
+    }, []);
+
+    useEffect(() => {
+        if (!coStream) {
+            setMobileActivePov('primary');
+        }
+    }, [coStream]);
+
+    const coShareUrl = useMemo(() => {
+        if (!coStream || typeof window === 'undefined') return undefined;
+        const primaryUrl = parsed?.canonicalUrl ?? stream.url;
+        const secondaryUrl = coParsed?.canonicalUrl ?? coStream.url;
+        return `${window.location.origin}/streams?url=${encodeURIComponent(primaryUrl)}&coUrl=${encodeURIComponent(secondaryUrl)}`;
+    }, [coStream, parsed?.canonicalUrl, coParsed?.canonicalUrl, stream.url]);
+
+    const handleCopyCoShareLink = async () => {
+        if (!coShareUrl) return;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(coShareUrl);
+                setCoShareCopied(true);
+                setTimeout(() => setCoShareCopied(false), 2000);
+            }
+        } catch {
+            /* ignore clipboard restrictions */
+        }
+    };
+
     const categoryMeta = getStreamCategoryMeta(stream.category);
+    const isCoStreamMode = Boolean(coStream);
+
+    const coGridClasses =
+        isDesktopViewport && desktopLayout === 'focus'
+            ? 'grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.45fr)_minmax(420px,1fr)] gap-4 items-start'
+            : 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start';
 
     return (
         <section aria-label="Escenario destacado de streams" className="space-y-5">
@@ -109,114 +186,376 @@ const HighlightedStage = ({
                 </div>
             )}
 
-            {/* Main 12-column Stage Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className={`${isTheater ? 'lg:col-span-12' : 'lg:col-span-8'} space-y-4`}>
-                    <StreamPlayer
-                        stream={stream}
-                        parsed={parsed}
-                        isTheater={isTheater}
-                        onToggleTheater={onToggleTheater}
-                        autoEmbed={autoEmbed}
-                        floatingReactions={floatingReactions}
-                        onOpenUrlTester={onOpenUrlTester}
-                    />
-
-                    <StreamReactionBar
-                        stream={stream}
-                        counts={reactionCounts}
-                        hypeLevel={hypeLevel}
-                        onReact={onReact}
-                    />
-
-                    {/* Streamer & Broadcast Details */}
-                    <div className="rounded-2xl border border-surface-700 bg-base-200/85 p-5 space-y-4">
-                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                            <div className="flex items-start gap-3.5 min-w-0">
-                                <div className="w-12 h-12 rounded-2xl bg-base-300 border border-accent-teal/35 flex items-center justify-center text-lg font-black text-accent-teal flex-shrink-0">
-                                    {stream.streamer.avatarUrl ? (
-                                        <img
-                                            src={stream.streamer.avatarUrl}
-                                            alt={stream.streamer.displayName}
-                                            className="w-full h-full object-cover rounded-2xl"
-                                        />
-                                    ) : (
-                                        stream.streamer.displayName.charAt(0).toUpperCase()
-                                    )}
-                                </div>
-                                <div className="min-w-0 space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h2 className="text-xl sm:text-2xl font-black text-white leading-tight text-balance">
-                                            {stream.title}
-                                        </h2>
-                                        {stream.isHighlighted && (
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-gold/15 border border-brand-gold/40 text-brand-gold text-[11px] font-bold">
-                                                <FontAwesomeIcon icon={faStar} className="text-[10px]" aria-hidden="true" />
-                                                {stream.highlightBadge || 'Destacado'}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/75">
-                                        <span className="font-bold text-white inline-flex items-center gap-1">
-                                            {stream.streamer.displayName}
-                                            {stream.streamer.isVerified && (
-                                                <FontAwesomeIcon icon={faCircleCheck} className="text-accent-teal text-[11px]" aria-label="Verificado" />
-                                            )}
-                                        </span>
-                                        <span className="font-mono text-accent-teal">@{stream.streamer.handle}</span>
-                                        {stream.streamer.roleLabel && (
-                                            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-surface-700 text-[11px]">
-                                                {stream.streamer.roleLabel}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
+            {isCoStreamMode && coStream ? (
+                /* ─── Co-Stream Dual Stage (2 POVs) ─── */
+                <div className="space-y-5" data-testid="costream-stage">
+                    {/* Co-Stream Control & Compliance Bar */}
+                    <div className="rounded-2xl border border-accent-teal/40 bg-gradient-to-r from-accent-teal-dark/15 via-base-200 to-base-200 p-4 space-y-3 shadow-lg">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-teal/15 border border-accent-teal/45 text-accent-teal text-xs font-black">
+                                    <FontAwesomeIcon icon={faLayerGroup} aria-hidden="true" />
+                                    Co-Stream activo · 2 POVs
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded-full bg-base-100/80 border border-surface-700 text-[11px] font-semibold text-base-content/75">
+                                    Consentimiento mutuo (vista previa)
+                                </span>
                             </div>
 
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                                <span className="px-3 py-1 rounded-xl bg-base-300/70 border border-surface-700 text-xs font-bold text-base-content/85">
-                                    {categoryMeta.label}
-                                </span>
-                                {stream.status === 'live' && typeof stream.viewerCount === 'number' && (
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-red/15 border border-brand-red/35 text-xs font-mono font-bold text-brand-red">
-                                        <FontAwesomeIcon icon={faEye} className="text-[11px]" aria-hidden="true" />
-                                        {stream.viewerCount}
-                                    </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                                {onSwapCoStream && (
+                                    <button
+                                        type="button"
+                                        onClick={onSwapCoStream}
+                                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-surface-700 bg-base-100/80 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon icon={faArrowRightArrowLeft} className="text-accent-teal" aria-hidden="true" />
+                                        <span>Intercambiar principal</span>
+                                    </button>
+                                )}
+
+                                {isDesktopViewport ? (
+                                    <div className="inline-flex rounded-xl border border-surface-700 bg-base-100/70 p-0.5" role="group" aria-label="Disposición Co-Stream">
+                                        <button
+                                            type="button"
+                                            aria-pressed={desktopLayout === 'side-by-side'}
+                                            onClick={() => setDesktopLayout('side-by-side')}
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                                desktopLayout === 'side-by-side'
+                                                    ? 'bg-accent-teal text-surface-950'
+                                                    : 'text-base-content/75 hover:text-white'
+                                            }`}
+                                        >
+                                            50 / 50
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-pressed={desktopLayout === 'focus'}
+                                            onClick={() => setDesktopLayout('focus')}
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                                desktopLayout === 'focus'
+                                                    ? 'bg-accent-teal text-surface-950'
+                                                    : 'text-base-content/75 hover:text-white'
+                                            }`}
+                                        >
+                                            Enfoque
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="inline-flex rounded-xl border border-surface-700 bg-base-100/70 p-0.5" role="group" aria-label="Vista móvil Co-Stream">
+                                        <button
+                                            type="button"
+                                            aria-pressed={mobileCoMode === 'tabs'}
+                                            onClick={() => setMobileCoMode('tabs')}
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                                mobileCoMode === 'tabs'
+                                                    ? 'bg-accent-teal text-surface-950'
+                                                    : 'text-base-content/75 hover:text-white'
+                                            }`}
+                                        >
+                                            1 POV por vez
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-pressed={mobileCoMode === 'stack'}
+                                            onClick={() => setMobileCoMode('stack')}
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                                mobileCoMode === 'stack'
+                                                    ? 'bg-accent-teal text-surface-950'
+                                                    : 'text-base-content/75 hover:text-white'
+                                            }`}
+                                        >
+                                            Apilar ambos
+                                        </button>
+                                    </div>
+                                )}
+
+                                {coShareUrl && (
+                                    <button
+                                        type="button"
+                                        onClick={handleCopyCoShareLink}
+                                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-surface-700 bg-base-100/80 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={coShareCopied ? faCheck : faCopy}
+                                            className={coShareCopied ? 'text-accent-teal' : ''}
+                                            aria-hidden="true"
+                                        />
+                                        <span>{coShareCopied ? 'Enlace copiado' : 'Copiar enlace Co-Stream'}</span>
+                                    </button>
+                                )}
+
+                                {onClearCoStream && (
+                                    <button
+                                        type="button"
+                                        onClick={onClearCoStream}
+                                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-brand-red/40 bg-brand-red/15 hover:bg-brand-red/25 text-xs font-bold text-brand-red transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                                        <span>Salir de Co-Stream</span>
+                                    </button>
                                 )}
                             </div>
                         </div>
 
-                        <p className="text-sm text-base-content/75 leading-relaxed text-pretty">
-                            {stream.description}
+                        <p className="text-[11px] text-base-content/70 flex items-start gap-2 leading-relaxed">
+                            <FontAwesomeIcon icon={faShieldHalved} className="text-accent-teal mt-0.5 flex-shrink-0" aria-hidden="true" />
+                            <span>
+                                El 2.º stream inicia silenciado para evitar eco. Si transmites en Twitch, comparte este enlace fuera de tu chat/overlay de Twitch (guías de simulcasting).
+                            </span>
                         </p>
+                    </div>
 
-                        {stream.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
-                                {stream.tags.map((tag) => (
-                                    <span
-                                        key={tag}
-                                        className="px-2.5 py-0.5 rounded-lg bg-base-100/70 border border-surface-700 text-[11px] font-semibold text-base-content/70"
+                    {/* Mobile POV Switcher (unmounts inactive iframe to comply with Twitch/YouTube rules) */}
+                    {!isDesktopViewport && mobileCoMode === 'tabs' && (
+                        <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Cambiar perspectiva de stream">
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={mobileActivePov === 'primary'}
+                                onClick={() => setMobileActivePov('primary')}
+                                className={`px-3 py-2.5 rounded-xl border text-xs font-bold truncate transition-colors cursor-pointer ${
+                                    mobileActivePov === 'primary'
+                                        ? 'border-accent-teal bg-accent-teal/15 text-accent-teal'
+                                        : 'border-surface-700 bg-base-200 text-base-content/75'
+                                }`}
+                            >
+                                POV 1 · {stream.streamer.displayName}
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={mobileActivePov === 'secondary'}
+                                onClick={() => setMobileActivePov('secondary')}
+                                className={`px-3 py-2.5 rounded-xl border text-xs font-bold truncate transition-colors cursor-pointer ${
+                                    mobileActivePov === 'secondary'
+                                        ? 'border-accent-teal bg-accent-teal/15 text-accent-teal'
+                                        : 'border-surface-700 bg-base-200 text-base-content/75'
+                                }`}
+                            >
+                                POV 2 · {coStream.streamer.displayName}
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Players */}
+                    {isDesktopViewport || mobileCoMode === 'stack' ? (
+                        <div className={coGridClasses}>
+                            <StreamPlayer
+                                stream={stream}
+                                parsed={parsed}
+                                isTheater={false}
+                                onToggleTheater={onToggleTheater}
+                                autoEmbed={autoEmbed}
+                                onOpenUrlTester={onOpenUrlTester}
+                                slotLabel="POV 1 · Principal"
+                                minFrameClass="lg:min-h-[300px]"
+                                shareUrlOverride={coShareUrl}
+                                hideTheaterButton
+                            />
+                            <StreamPlayer
+                                stream={coStream}
+                                parsed={coParsed}
+                                isTheater={false}
+                                onToggleTheater={onToggleTheater}
+                                autoEmbed={coAutoEmbed}
+                                onOpenUrlTester={onOpenUrlTester}
+                                slotLabel="POV 2 · Secundario"
+                                isMutedByDefault
+                                minFrameClass="lg:min-h-[300px]"
+                                shareUrlOverride={coShareUrl}
+                                hideTheaterButton
+                            />
+                        </div>
+                    ) : mobileActivePov === 'primary' ? (
+                        <StreamPlayer
+                            stream={stream}
+                            parsed={parsed}
+                            isTheater={false}
+                            onToggleTheater={onToggleTheater}
+                            autoEmbed={autoEmbed}
+                            onOpenUrlTester={onOpenUrlTester}
+                            slotLabel="POV 1 · Principal"
+                            shareUrlOverride={coShareUrl}
+                            hideTheaterButton
+                        />
+                    ) : (
+                        <StreamPlayer
+                            stream={coStream}
+                            parsed={coParsed}
+                            isTheater={false}
+                            onToggleTheater={onToggleTheater}
+                            autoEmbed={coAutoEmbed}
+                            onOpenUrlTester={onOpenUrlTester}
+                            slotLabel="POV 2 · Secundario"
+                            isMutedByDefault
+                            shareUrlOverride={coShareUrl}
+                            hideTheaterButton
+                        />
+                    )}
+
+                    {/* Unified Co-Stream Reactions + Participation */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div className="lg:col-span-8 space-y-4">
+                            <StreamReactionBar
+                                stream={stream}
+                                counts={reactionCounts}
+                                floatingReactions={floatingReactions}
+                                hypeLevel={hypeLevel}
+                                onReact={onReact}
+                                roomLabel="Sala Co-Stream · Reacciones en vivo"
+                            />
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {[
+                                    { label: 'POV 1 · Principal', item: stream },
+                                    { label: 'POV 2 · Secundario', item: coStream },
+                                ].map(({ label, item }) => (
+                                    <div
+                                        key={`${label}-${item.id}`}
+                                        className="rounded-2xl border border-surface-700 bg-base-200/85 p-4 space-y-2"
                                     >
-                                        #{tag}
-                                    </span>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-[11px] font-bold text-accent-teal">{label}</span>
+                                            <StreamPlatformBadge platform={item.platform} size="sm" />
+                                        </div>
+                                        <h3 className="text-sm font-black text-white line-clamp-1">
+                                            {item.title}
+                                        </h3>
+                                        <p className="text-xs text-base-content/70">
+                                            {item.streamer.displayName}{' '}
+                                            <span className="font-mono text-accent-teal">@{item.streamer.handle}</span>
+                                        </p>
+                                    </div>
                                 ))}
                             </div>
-                        )}
+                        </div>
+
+                        <div className="lg:col-span-4">
+                            <StreamParticipationPanel
+                                stream={stream}
+                                parsed={parsed}
+                                coStream={coStream}
+                                coParsed={coParsed}
+                                linkedGame={linkedGame}
+                                onGameClick={onGameClick}
+                                pollOptions={pollOptions}
+                                votedOptionId={votedOptionId}
+                                onVotePoll={onVotePoll}
+                            />
+                        </div>
                     </div>
                 </div>
+            ) : (
+                /* ─── Single Stream 12-column Stage Grid ─── */
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div className={`${isTheater ? 'lg:col-span-12' : 'lg:col-span-8'} space-y-4`}>
+                        <StreamPlayer
+                            stream={stream}
+                            parsed={parsed}
+                            isTheater={isTheater}
+                            onToggleTheater={onToggleTheater}
+                            autoEmbed={autoEmbed}
+                            onOpenUrlTester={onOpenUrlTester}
+                        />
 
-                <div className={isTheater ? 'lg:col-span-12' : 'lg:col-span-4'}>
-                    <StreamParticipationPanel
-                        stream={stream}
-                        parsed={parsed}
-                        linkedGame={linkedGame}
-                        onGameClick={onGameClick}
-                        pollOptions={pollOptions}
-                        votedOptionId={votedOptionId}
-                        onVotePoll={onVotePoll}
-                    />
+                        <StreamReactionBar
+                            stream={stream}
+                            counts={reactionCounts}
+                            floatingReactions={floatingReactions}
+                            hypeLevel={hypeLevel}
+                            onReact={onReact}
+                        />
+
+                        {/* Streamer & Broadcast Details */}
+                        <div className="rounded-2xl border border-surface-700 bg-base-200/85 p-5 space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                                <div className="flex items-start gap-3.5 min-w-0">
+                                    <div className="w-12 h-12 rounded-2xl bg-base-300 border border-accent-teal/35 flex items-center justify-center text-lg font-black text-accent-teal flex-shrink-0">
+                                        {stream.streamer.avatarUrl ? (
+                                            <img
+                                                src={stream.streamer.avatarUrl}
+                                                alt={stream.streamer.displayName}
+                                                className="w-full h-full object-cover rounded-2xl"
+                                            />
+                                        ) : (
+                                            stream.streamer.displayName.charAt(0).toUpperCase()
+                                        )}
+                                    </div>
+                                    <div className="min-w-0 space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h2 className="text-xl sm:text-2xl font-black text-white leading-tight text-balance">
+                                                {stream.title}
+                                            </h2>
+                                            {stream.isHighlighted && (
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-gold/15 border border-brand-gold/40 text-brand-gold text-[11px] font-bold">
+                                                    <FontAwesomeIcon icon={faStar} className="text-[10px]" aria-hidden="true" />
+                                                    {stream.highlightBadge || 'Destacado'}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/75">
+                                            <span className="font-bold text-white inline-flex items-center gap-1">
+                                                {stream.streamer.displayName}
+                                                {stream.streamer.isVerified && (
+                                                    <FontAwesomeIcon icon={faCircleCheck} className="text-accent-teal text-[11px]" aria-label="Verificado" />
+                                                )}
+                                            </span>
+                                            <span className="font-mono text-accent-teal">@{stream.streamer.handle}</span>
+                                            {stream.streamer.roleLabel && (
+                                                <span className="px-2 py-0.5 rounded-md bg-white/5 border border-surface-700 text-[11px]">
+                                                    {stream.streamer.roleLabel}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 flex-shrink-0">
+                                    <span className="px-3 py-1 rounded-xl bg-base-300/70 border border-surface-700 text-xs font-bold text-base-content/85">
+                                        {categoryMeta.label}
+                                    </span>
+                                    {stream.status === 'live' && typeof stream.viewerCount === 'number' && (
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-red/15 border border-brand-red/35 text-xs font-mono font-bold text-brand-red">
+                                            <FontAwesomeIcon icon={faEye} className="text-[11px]" aria-hidden="true" />
+                                            {stream.viewerCount}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <p className="text-sm text-base-content/75 leading-relaxed text-pretty">
+                                {stream.description}
+                            </p>
+
+                            {stream.tags.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                    {stream.tags.map((tag) => (
+                                        <span
+                                            key={tag}
+                                            className="px-2.5 py-0.5 rounded-lg bg-base-100/70 border border-surface-700 text-[11px] font-semibold text-base-content/70"
+                                        >
+                                            #{tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className={isTheater ? 'lg:col-span-12' : 'lg:col-span-4'}>
+                        <StreamParticipationPanel
+                            stream={stream}
+                            parsed={parsed}
+                            linkedGame={linkedGame}
+                            onGameClick={onGameClick}
+                            pollOptions={pollOptions}
+                            votedOptionId={votedOptionId}
+                            onVotePoll={onVotePoll}
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Highlighted Streams Switcher Rail */}
             {highlightedStreams.length > 0 && (
@@ -271,6 +610,45 @@ const HighlightedStage = ({
                                 </button>
                             );
                         })}
+                    </div>
+                </div>
+            )}
+
+            {/* 1-Click Co-Stream Presets Strip */}
+            {!isCoStreamMode && coStreamPresets.length > 0 && onActivateCoStreamPreset && (
+                <div className="rounded-2xl border border-surface-700 bg-base-200/60 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-black text-white flex items-center gap-2">
+                            <FontAwesomeIcon icon={faLayerGroup} className="text-accent-teal text-xs" aria-hidden="true" />
+                            Probar Co-Stream (2 POVs)
+                        </h3>
+                        <span className="text-xs text-base-content/60">
+                            Visualiza dos creadores en paralelo o combina streams con el botón + Co-Stream
+                        </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {coStreamPresets.map(({ preset, primary, secondary }) => (
+                            <button
+                                key={preset.id}
+                                type="button"
+                                onClick={() => onActivateCoStreamPreset(primary, secondary)}
+                                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-surface-700 bg-base-100/65 hover:border-accent-teal/55 hover:bg-base-100 transition-all text-left cursor-pointer"
+                            >
+                                <div className="min-w-0 space-y-1">
+                                    <p className="text-xs font-black text-white truncate">
+                                        {preset.title}
+                                    </p>
+                                    <p className="text-[11px] text-base-content/65 truncate">
+                                        {primary.streamer.displayName} + {secondary.streamer.displayName}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-1.5 flex-shrink-0">
+                                    <StreamPlatformBadge platform={primary.platform} variant="icon" size="sm" />
+                                    <StreamPlatformBadge platform={secondary.platform} variant="icon" size="sm" />
+                                </div>
+                            </button>
+                        ))}
                     </div>
                 </div>
             )}

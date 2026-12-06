@@ -4,6 +4,7 @@ import {
     faCalendarDays,
     faEye,
     faGamepad,
+    faLayerGroup,
     faPlay,
     faStar,
     faTrash,
@@ -16,8 +17,10 @@ import StreamPlatformBadge from './StreamPlatformBadge';
 interface StreamCardProps {
     stream: StreamItem;
     isActive: boolean;
+    isCoStreamActive?: boolean;
     linkedGame?: Game;
     onSelect: (stream: StreamItem) => void;
+    onAddToCoStream?: (stream: StreamItem) => void;
     onGameClick?: (game: Game) => void;
     onToggleHighlight?: (id: string) => void;
     onRemoveLocal?: (id: string) => void;
@@ -33,8 +36,10 @@ const STATUS_LABELS: Record<StreamItem['status'], { label: string; classes: stri
 const StreamCard = ({
     stream,
     isActive,
+    isCoStreamActive = false,
     linkedGame,
     onSelect,
+    onAddToCoStream,
     onGameClick,
     onToggleHighlight,
     onRemoveLocal,
@@ -139,7 +144,7 @@ const StreamCard = ({
                     </div>
                 )}
 
-                <div className="mt-auto pt-3 border-t border-surface-700/70 flex items-center justify-between gap-2">
+                <div className="mt-auto pt-3 border-t border-surface-700/70 flex flex-wrap items-center justify-between gap-2">
                     <button
                         type="button"
                         onClick={() => onSelect(stream)}
@@ -152,6 +157,22 @@ const StreamCard = ({
                         <FontAwesomeIcon icon={faPlay} className="text-[10px]" aria-hidden="true" />
                         <span>{isActive ? 'En escenario' : 'Ver en escenario'}</span>
                     </button>
+
+                    {!isActive && onAddToCoStream && (
+                        <button
+                            type="button"
+                            aria-pressed={isCoStreamActive}
+                            onClick={() => onAddToCoStream(stream)}
+                            className={`inline-flex items-center justify-center gap-1.5 min-h-9 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                                isCoStreamActive
+                                    ? 'border-accent-teal/55 bg-accent-teal/15 text-accent-teal'
+                                    : 'border-surface-700 bg-base-100/70 hover:border-accent-teal/50 text-base-content/85 hover:text-white'
+                            }`}
+                        >
+                            <FontAwesomeIcon icon={faLayerGroup} className="text-[10px]" aria-hidden="true" />
+                            <span>{isCoStreamActive ? 'En Co-Stream' : '+ Co-Stream'}</span>
+                        </button>
+                    )}
 
                     {stream.isLocalCustom && onToggleHighlight && (
                         <button

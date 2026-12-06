@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faCircleCheck,
+    faLayerGroup,
     faLink,
     faPlay,
     faPlus,
@@ -27,6 +28,7 @@ interface StreamUrlTesterProps {
     onClose: () => void;
     initialUrl?: string;
     onPlayNow: (parsed: ParsedStreamUrl, input: AddLocalStreamInput) => void;
+    onPlayAsCoStream?: (parsed: ParsedStreamUrl, input: AddLocalStreamInput) => void;
     onSaveLocal: (input: AddLocalStreamInput) => StreamItem | null;
 }
 
@@ -45,6 +47,7 @@ const StreamUrlTester = ({
     onClose,
     initialUrl = '',
     onPlayNow,
+    onPlayAsCoStream,
     onSaveLocal,
 }: StreamUrlTesterProps) => {
     const [urlInput, setUrlInput] = useState(initialUrl);
@@ -85,6 +88,12 @@ const StreamUrlTester = ({
         if (created) {
             setSavedMsg(`"${created.title}" se guardó en tu sesión local.`);
         }
+    };
+
+    const handlePlayAsCoStream = () => {
+        if (!parsed || !onPlayAsCoStream) return;
+        setSavedMsg(null);
+        onPlayAsCoStream(parsed, buildInput());
     };
 
     const hasInput = urlInput.trim().length > 0;
@@ -278,6 +287,17 @@ const StreamUrlTester = ({
                             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
                             <span>Guardar en sesión local</span>
                         </button>
+                        {onPlayAsCoStream && (
+                            <button
+                                type="button"
+                                disabled={!parsed}
+                                onClick={handlePlayAsCoStream}
+                                className="btn btn-outline border-accent-teal/50 text-accent-teal hover:bg-accent-teal hover:text-surface-950 btn-sm h-10 px-4 rounded-xl font-bold gap-2"
+                            >
+                                <FontAwesomeIcon icon={faLayerGroup} aria-hidden="true" />
+                                <span>Añadir como Co-Stream</span>
+                            </button>
+                        )}
                         <button
                             type="submit"
                             disabled={!parsed}

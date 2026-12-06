@@ -58,8 +58,9 @@ Espacio exclusivo para eventos como la **GameJam+ 25/26**, donde se muestran:
 ## 9. Streams, Esports y Highlighted Streams (Vista Previa Frontend)
 - **Soporte Multi-Plataforma**: Resolución y reproducción embebida segura para **YouTube**, **Twitch** y **Kick** (canales en vivo, directos, VODs y clips, con aviso explícito para `@handle` de YouTube).
 - **Escenario Highlighted y Modo Teatro**: Escenario principal 16:9 con riel conmutador de transmisiones destacadas y HUD competitivo para torneos esports.
-- **Probador Rápido de URLs**: Validación en tiempo real, reproducción directa vía `?url=` y guardado en sesión local.
-- **Prototipo Interactivo**: Reacciones flotantes con emojis, medidor de Hype, encuestas de comunidad y contador de presencia real mediante `FireflyContext`.
+- **Modo Co-Stream (Multi-POV)**: Reproducción paralela de 2 streams (`50/50` o `Enfoque` en desktop y pestañas `POV 1 / POV 2` con desmontaje limpio en móvil), auto-mute en el secundario, intercambio rápido y cumplimiento estricto de políticas de Twitch/YouTube/Kick.
+- **Probador Rápido de URLs**: Validación en tiempo real, reproducción directa vía `?url=&coUrl=` y guardado en sesión local.
+- **Prototipo Interactivo**: Carril externo de reacciones con emojis (sin overlays sobre iframes), medidor de Hype, encuestas de comunidad y contador de presencia real mediante `FireflyContext`.
 - [Ver documentación completa y roadmap SpacetimeDB](streams-feature.md).
 
 ---

@@ -11,8 +11,9 @@ La feature de Streams centraliza transmisiones en vivo, grabaciones (VODs) y cli
 1. **Streams variados de la comunidad**: Gameplays de videojuegos venezolanos, sesiones de desarrollo (*GameDev / Devlogs*), transmisiones de *Game Jams*, podcasts y variedad.
 2. **Torneos Esports en vivo**: Escenario preparado con HUD competitivo (nombre del torneo, juego, fase, enfrentamiento actual, bolsa de premios y enlace a bracket).
 3. **Sistema de Highlighted Streams**: Un escenario principal arriba del pliegue acompañado por un riel conmutador (*Highlighted Streams*) que permite priorizar transmisiones oficiales o destacadas por curaduría.
-4. **Integración futura con Perfiles y Rol Streamer**: Capacidad de asignar el rol `streamer` o `esports_organizer` a usuarios de Venezuela Juega para que registren la URL de su canal y aparezcan automáticamente en el directorio cuando estén en vivo.
-5. **Interactividad Streamer ↔ Comunidad vía SpacetimeDB**: Reacciones flotantes con emojis en tiempo real sobre el reproductor, medidor cooperativo de *Hype*, encuestas en vivo, preguntas Q&A votadas y watch-party con presencia real.
+4. **Co-Streams Multi-POV (2 streamers simultáneos)**: Sala compartida donde dos creadores que juegan el mismo título o evento se enlazan para que el espectador vea ambas perspectivas en paralelo cumpliendo las políticas de Twitch, YouTube y Kick.
+5. **Integración futura con Perfiles y Rol Streamer**: Capacidad de asignar el rol `streamer` o `esports_organizer` a usuarios de Venezuela Juega para que registren la URL de su canal y aparezcan automáticamente en el directorio cuando estén en vivo.
+6. **Interactividad Streamer ↔ Comunidad vía SpacetimeDB**: Reacciones flotantes con emojis en tiempo real (en carril externo seguro), medidor cooperativo de *Hype*, encuestas en vivo, preguntas Q&A votadas y watch-party con presencia real.
 
 ---
 
@@ -24,21 +25,21 @@ El frontend opera actualmente en **modo vista previa autocontenido** (sin requer
 
 ```text
 src/features/streams/
-├── types.ts                        # Modelos, categorías, reacciones, permisos y roles
+├── types.ts                        # Modelos, categorías, reacciones, Co-Stream, permisos y roles
 ├── urlParser.ts                    # Parser/validador multi-plataforma (YouTube, Twitch, Kick)
-├── mockStreams.ts                  # Dataset de vista previa + persistencia en localStorage
+├── mockStreams.ts                  # Dataset + presets Co-Stream (PREVIEW_COSTREAMS) + localStorage
 ├── hooks/
 │   ├── useStreamsFeed.ts           # Estado del feed, destacados y CRUD en sesión local
 │   ├── useStreamReactions.ts       # Reacciones flotantes, Hype Meter y votación en encuestas
 │   └── index.ts
 ├── components/
 │   ├── StreamPlatformBadge.tsx     # Badges con tokens stream-youtube / stream-twitch / stream-kick
-│   ├── StreamReactionsOverlay.tsx  # Capa GPU flotante (.vj-reaction-bubble) + barra de emojis
-│   ├── StreamPlayer.tsx            # Reproductor 16:9, fachada bajo demanda, Modo Teatro y fallbacks
-│   ├── StreamParticipationPanel.tsx# Presencia real (FireflyContext), encuestas, enlaces y chat opt-in
-│   ├── HighlightedStage.tsx        # HUD Esports + escenario 12-col + riel de Highlighted Streams
-│   ├── StreamUrlTester.tsx         # Probador en vivo de URLs con guardado local
-│   ├── StreamCard.tsx              # Tarjeta de directorio con estado, torneo y juego vinculado
+│   ├── StreamReactionsOverlay.tsx  # Carril externo de burbujas (.vj-reaction-bubble) + barra de emojis
+│   ├── StreamPlayer.tsx            # Reproductor 16:9 limpio (sin overlays), Modo Teatro y auto-mute
+│   ├── StreamParticipationPanel.tsx# Presencia real (FireflyContext), encuestas, enlaces y chat selector
+│   ├── HighlightedStage.tsx        # HUD Esports + escenario individual / dual Co-Stream + presets
+│   ├── StreamUrlTester.tsx         # Probador en vivo de URLs + "Añadir como Co-Stream"
+│   ├── StreamCard.tsx              # Tarjeta de directorio con "+ Co-Stream", estado y juego vinculado
 │   └── index.ts
 └── index.ts                        # Barrel público de la feature
 ```
@@ -47,7 +48,7 @@ src/features/streams/
 
 | Archivo | Integración implementada |
 |---|---|
-| [src/pages/StreamsPage.tsx](../../src/pages/StreamsPage.tsx) | Página orquestadora: soporta `/streams`, `/streams/:streamSlug` y deep-link `/streams?url=<url>` |
+| [src/pages/StreamsPage.tsx](../../src/pages/StreamsPage.tsx) | Página orquestadora: soporta `/streams`, `/streams/:streamSlug` y deep-links `?url=<url>&coUrl=<url2>` |
 | [src/App.tsx](../../src/App.tsx) | Rutas lazy `/streams`, `/streams/` y `/streams/:streamSlug` protegidas por `FeatureRoute` con `allowBeforeConfigLoaded` |
 | [src/spacetimedb/useSiteConfig.ts](../../src/spacetimedb/useSiteConfig.ts) | Flag `SITE_FEATURE_FLAGS.STREAMS` (`feature_streams_enabled`) en `FRONTEND_SITE_CONFIG_KEYS` |
 | [src/common/components/layout/Header.tsx](../../src/common/components/layout/Header.tsx) | Enlace **Streams** en navegación desktop/móvil y prefetch del chunk de página |
@@ -74,15 +75,99 @@ El módulo `parseStreamUrl(rawInput, options)` sanitiza la entrada (bloquea `jav
 
 ### 2.4 Funcionalidades Interactivas en Vista Previa
 
-- **Escenario Highlighted y Modo Teatro**: Layout 12 columnas (`8 + 4`) que cambia a ancho completo (`12`) en Modo Teatro; riel inferior para alternar entre transmisiones destacadas.
-- **Carga diferida de embeds (`isDemoStub`)**: Los ítems de demostración pintan una fachada ligera primero y solo montan el `<iframe>` al pulsar **"Cargar reproductor embed"** (evita bloquear LCP o mostrar players offline de terceros sin acción del usuario). Las URLs probadas por el usuario o abiertas vía `?url=` sí se montan de inmediato.
-- **Probador rápido de URLs (`StreamUrlTester`)**: Validación instantánea mientras se escribe, botones de ejemplo, reproducción inmediata en el escenario o persistencia local en `localStorage` (`vj_streams_local_preview_v1`).
-- **Reacciones con emojis (`useStreamReactions`)**: 7 reacciones (`🔥 Hype`, `👏 GG`, `🏆 MVP`, `🇻🇪 VE`, `😂 LOL`, `❤️ Apoyo`, `⚡ Clutch`), burbujas flotantes animadas en GPU (respetando `prefers-reduced-motion`), medidor de *Hype* con decaimiento gradual y rate-limit de ráfagas en cliente.
-- **Presencia real (`FireflyContext`)**: `StreamParticipationPanel` ya consume `useFireflyOverlay()` para mostrar cuántos visitantes reales de Venezuela Juega están conectados en la misma vista.
+- **Escenario Highlighted, Modo Teatro y Co-Stream**: Layout 12 columnas (`8 + 4`) para un stream o barra dedicada **Co-Stream (2 POVs)** con layouts `50 / 50` y `Enfoque` en desktop, además de pestañas `POV 1 / POV 2` en móvil.
+- **Carga diferida de embeds (`isDemoStub`)**: Los ítems de demostración pintan una fachada ligera primero y solo montan el `<iframe>` al pulsar **"Cargar reproductor embed"** (evita bloquear LCP o mostrar players offline de terceros sin acción del usuario). Las URLs probadas por el usuario o abiertas vía `?url=` / `?coUrl=` sí se montan de inmediato.
+- **Probador rápido de URLs (`StreamUrlTester`)**: Validación instantánea mientras se escribe, botones de ejemplo, reproducción inmediata en el escenario o como 2.º POV (**"Añadir como Co-Stream"**) y persistencia local en `localStorage` (`vj_streams_local_preview_v1`).
+- **Reacciones con emojis (`useStreamReactions`)**: 7 reacciones (`🔥 Hype`, `👏 GG`, `🏆 MVP`, `🇻🇪 VE`, `😂 LOL`, `❤️ Apoyo`, `⚡ Clutch`), burbujas flotantes animadas en GPU dentro de un **carril externo dedicado** (`external-reactions-stage`, fuera del `<iframe>`), medidor de *Hype* con decaimiento gradual y rate-limit de ráfagas en cliente.
+- **Presencia real (`FireflyContext`)**: `StreamParticipationPanel` ya consume `useFireflyOverlay()` para mostrar cuántos visitantes reales de Venezuela Juega están conectados en la misma vista, además de ofrecer un selector de chat oficial aislado para POV 1 o POV 2 en Co-Streams.
 
 ---
 
-## 3. Compatibilidad e Integración con Otras Secciones
+## 3. Cumplimiento con Proveedores de Streaming (Twitch, YouTube y Kick)
+
+Para habilitar reproducción individual o **Co-Stream (múltiples iframes simultáneos)** sin infringir las políticas de desarrolladores ni arriesgar revocación de API keys o bloqueo de embeds, el frontend aplica las siguientes reglas verificadas:
+
+| Regla / Política | Requisito por proveedor | Implementación en Venezuela Juega |
+|---|---|---|
+| **Tamaño mínimo del player** | **Twitch**: mínimo estricto `400×300 px`.<br>**YouTube**: mínimo absoluto `200×200 px` (recomendado `480×270 px` en 16:9).<br>**Kick**: sin API formal multi-embed, mantener tamaño legible. | En desktop (`>= 1024 px`), Co-Stream usa `50 / 50` (`lg:grid-cols-2`) o `Enfoque` (`xl:grid-cols-[minmax(0,1.45fr)_minmax(420px,1fr)]`) con `lg:min-h-[300px]` en ambos players. |
+| **Prohibido cubrir u obstruir iframes** | **Twitch** (*Developer Services Agreement*) y **YouTube** (*API Services Developer Policies*) prohíben colocar overlays DOM sobre el reproductor, controles, anuncios o branding nativo. | `StreamPlayer.tsx` (`data-testid="stream-player-frame"`) mantiene el `<iframe>` 100% libre de overlays; las burbujas de reacciones se reubicaron al carril externo `data-testid="external-reactions-stage"` debajo del reproductor. |
+| **Prohibido embeds ocultos / View-botting** | **Twitch**, **YouTube** y **Kick** prohíben mantener iframes ocultos (`display: none` o fuera de pantalla) reproduciendo en segundo plano o inflando métricas. | En móvil (`< 1024 px`), el selector `1 POV por vez` **desmonta** del DOM el `<iframe>` inactivo mediante renderizado condicional (nunca lo oculta por CSS). |
+| **Identificación de origen y branding** | **Twitch**: exige parámetro `parent=<hostname>` limpio sobre HTTPS.<br>**YouTube**: exige `Referer` íntegro y conservar logos/controles/anuncios. | `urlParser.ts` inyecta `resolveParentHostname()` en cada iframe de Twitch y `StreamPlayer.tsx` usa `referrerPolicy="strict-origin-when-cross-origin"` sin ocultar controles nativos. |
+| **Anti-Steering (*Simulcasting Guidelines*)** | **Twitch** permite streams paralelos o aparecer en agregadores de terceros, pero prohíbe que el streamer promueva en su chat/título/overlay de Twitch enlaces para desviar audiencia fuera de Twitch. | La barra de Co-Stream incluye un recordatorio breve para que el creador comparta el enlace de sala Co-Stream desde redes sociales, Discord o su perfil en Venezuela Juega, nunca como CTA dentro de Twitch. |
+
+---
+
+## 4. Sistema de Co-Stream (Multi-POV y Consentimiento Mutuo)
+
+### 4.1 Capacidades Actuales en Frontend
+
+1. **Presets de Co-Stream en 1 clic**: `PREVIEW_COSTREAMS` en `mockStreams.ts` ofrece salas combinadas listas para probar (ej. *YouTube + Kick* y *Twitch + Twitch*).
+2. **Emparejamiento desde el directorio y probador**: cualquier tarjeta en `StreamCard.tsx` expone **`+ Co-Stream`**, y `StreamUrlTester.tsx` permite pegar una URL real y pulsar **"Añadir como Co-Stream"**.
+3. **Auto-mute del reproductor secundario e intercambio**: el 2.º stream se parsea con `{ muted: true }` para evitar eco de llamadas de voz y desfase entre plataformas; el botón **"Intercambiar principal"** permuta instantáneamente POV 1 y POV 2.
+4. **Enlace compartible de sala**: formato `/streams?url=<canonicalUrl1>&coUrl=<canonicalUrl2>` leído al cargar `StreamsPage.tsx`.
+5. **Chat nativo aislado por creador**: en `StreamParticipationPanel.tsx`, el espectador elige abrir el chat oficial (opt-in) de POV 1 o POV 2 sin mezclar mensajes ni hacer scraping.
+
+### 4.2 Diseño Backend Propuesto en SpacetimeDB para Co-Streams
+
+Para llevar el Co-Stream a producción garantizando **consentimiento mutuo** (evitando que un usuario enlace canales sin permiso y mitigando reclamos de derechos/DMCA), se añaden dos tablas ligeras sobre el esquema de la sección 6:
+
+```typescript
+// Sala de Co-Stream vinculada a un juego o torneo
+export const StreamCostreamRoom = table(
+  {
+    name: 'stream_costream_room',
+    public: true,
+    indexes: [
+      { name: 'costream_room_host_idx', algorithm: 'btree', columns: ['hostOwnerId'] },
+      { name: 'costream_room_status_idx', algorithm: 'btree', columns: ['status'] },
+      { name: 'costream_room_game_idx', algorithm: 'btree', columns: ['gameSlug'] },
+    ],
+  },
+  {
+    id: t.u64().primaryKey().autoInc(),
+    slug: t.string().unique(),
+    hostOwnerId: t.identity(),
+    title: t.string(),
+    gameSlug: t.string(),
+    status: t.string(),            // 'active' | 'ended'
+    maxMembers: t.u8(),            // 2 por defecto, máx. 4 en Squad/Torneo
+    createdAt: t.timestamp(),
+    updatedAt: t.timestamp(),
+  }
+);
+
+// Miembros e invitaciones con consentimiento mutuo
+export const StreamCostreamMember = table(
+  {
+    name: 'stream_costream_member',
+    public: true,
+    indexes: [
+      { name: 'costream_member_room_idx', algorithm: 'btree', columns: ['roomId'] },
+      { name: 'costream_member_owner_idx', algorithm: 'btree', columns: ['ownerId'] },
+    ],
+  },
+  {
+    memberKey: t.string().primaryKey(), // `${roomId}:${ownerId.toHexString()}`
+    roomId: t.u64(),
+    streamSessionId: t.u64(),
+    ownerId: t.identity(),
+    inviteStatus: t.string(),           // 'pending' | 'accepted' | 'declined'
+    slotOrder: t.u8(),                  // 0 = POV 1, 1 = POV 2...
+    updatedAt: t.timestamp(),
+  }
+);
+```
+
+- **Flujo transaccional (Reducers)**:
+  - `create_costream_room({ slug, title, gameSlug, hostStreamSessionId })`: verifica que `ctx.sender` tenga `streams_publish` y sea dueño de `hostStreamSessionId`; inserta la sala y auto-acepta al anfitrión (`slotOrder = 0`).
+  - `invite_to_costream({ roomId, targetOwnerId, targetStreamSessionId })`: solo `hostOwnerId` puede invitar; crea fila en `stream_costream_member` con `inviteStatus = 'pending'` (máximo `maxMembers`).
+  - `respond_costream_invite({ roomId, accept })`: valida estrictamente que `ctx.sender === ownerId` del registro invitado; actualiza `inviteStatus` a `'accepted'` o `'declined'`. **Solo miembros `'accepted'` se renderizan públicamente en la sala**.
+  - `leave_costream_room({ roomId })`: permite a cualquiera de los dos streamers desvincularse al instante (o al anfitrión cerrar la sala).
+- **Interactividad unificada por sala**: las suscripciones de `stream_reaction_event`, `stream_poll` y la presencia por ruta (`/streams/:roomSlug`) convergen en el `roomId` para que las comunidades de ambos streamers reaccionen juntas sin romper los iframes de origen.
+
+---
+
+## 5. Compatibilidad e Integración con Otras Secciones
 
 | Sección del sitio | Puntos de sinergia y compatibilidad |
 |---|---|
@@ -97,11 +182,11 @@ El módulo `parseStreamUrl(rawInput, options)` sanitiza la entrada (bloquea `jav
 
 ---
 
-## 4. Arquitectura Backend Propuesta en SpacetimeDB
+## 6. Arquitectura Backend Propuesta en SpacetimeDB
 
 > Esta sección define la lógica a implementar en el módulo servidor de SpacetimeDB (TypeScript SDK) y las reglas obligatorias de `.agents/rules/spacetimedb.md` y `.agents/rules/spacetimedb-typescript.md`.
 
-### 4.1 Reglas Obligatorias de Diseño en SpacetimeDB
+### 6.1 Reglas Obligatorias de Diseño en SpacetimeDB
 
 - Los **indexes** van en el **primer argumento** de `table({ name, public, indexes }, { ... })`, nunca dentro de la definición de columnas.
 - Todos los **nombres de índice** deben ser únicos en todo el módulo.
@@ -110,7 +195,7 @@ El módulo `parseStreamUrl(rawInput, options)` sanitiza la entrada (bloquea `jav
 - Los timestamps se generan en servidor con `ctx.timestamp`.
 - Las llamadas HTTP externas a APIs de Twitch/YouTube/Kick deben hacerse en **Procedures** usando `ctx.withTx(tx => tx.db...)` (los Reducers deben ser estrictamente deterministas).
 
-### 4.2 Tablas Propuestas
+### 6.2 Tablas Propuestas
 
 ```typescript
 import { schema, table, t } from 'spacetimedb/server';
@@ -257,7 +342,7 @@ export const StreamQuestion = table(
 );
 ```
 
-### 4.3 Roles y Permisos RBAC
+### 6.3 Roles y Permisos RBAC
 
 Aprovechando el sistema existente de `rbac_role`, `my_roles` y `my_permissions`:
 
@@ -270,7 +355,7 @@ Aprovechando el sistema existente de `rbac_role`, `my_roles` y `my_permissions`:
   - `streams_highlight`
   - `streams_moderate_interactions`
 
-### 4.4 Reducers y Procedures Necesarios
+### 6.4 Reducers y Procedures Necesarios
 
 1. **Reducers (transaccionales y deterministas)**:
    - `upsert_streamer_channel({ platform, rawUrl, canonicalUrl, resolvedChannelId, displayName, defaultCategory })`: verifica `streams_publish`, valida que la URL pertenezca a YouTube/Twitch/Kick y guarda por `ownerId`.
@@ -287,7 +372,7 @@ Aprovechando el sistema existente de `rbac_role`, `my_roles` y `my_permissions`:
      - **Kick API pública / endpoint de canal** para detectar estado en vivo (siempre acompañado del botón manual del streamer en caso de bloqueo Cloudflare en el endpoint externo).
      - **YouTube**: detección de stream activo o uso de `embed/live_stream?channel=UC...`.
 
-### 4.5 Estrategia de Suscripciones en Cliente (Sin Full-Table Scans)
+### 6.5 Estrategia de Suscripciones en Cliente (Sin Full-Table Scans)
 
 Siguiendo el patrón de optimización de [src/features/blog/hooks/useBlogFeed.ts](../../src/features/blog/hooks/useBlogFeed.ts) y [src/spacetimedb/SpacetimeDBProvider.tsx](../../src/spacetimedb/SpacetimeDBProvider.tsx):
 
@@ -302,7 +387,7 @@ Siguiendo el patrón de optimización de [src/features/blog/hooks/useBlogFeed.ts
   - `tables.streamPoll.where((r) => r.streamId.eq(activeStreamId))`
   - `tables.streamQuestion.where((r) => r.streamId.eq(activeStreamId))`
 
-### 4.6 Seguridad y Moderación
+### 6.6 Seguridad y Moderación
 
 - **Whitelist estricta de dominios y esquemas**: replicar la validación de `urlParser.ts` en el backend antes de almacenar `rawUrl` / `streamUrl`.
 - **CSP (`frame-src`)**: si en el futuro se añade Content-Security-Policy en headers HTTP/meta, incluir `https://www.youtube.com`, `https://www.youtube-nocookie.com`, `https://player.twitch.tv`, `https://clips.twitch.tv`, `https://www.twitch.tv`, `https://player.kick.com` y `https://kick.com`.
@@ -310,12 +395,12 @@ Siguiendo el patrón de optimización de [src/features/blog/hooks/useBlogFeed.ts
 
 ---
 
-## 5. Hoja de Ruta Recomendada (Fases 1 a 5)
+## 7. Hoja de Ruta Recomendada (Fases 1 a 5)
 
 | Fase | Alcance principal | Entregable clave |
 |---|---|---|
-| **Fase 1 (Completada en Frontend)** | Arquitectura de UI, parser YouTube/Twitch/Kick, escenario Highlighted, HUD Esports, probador de URLs (`?url=` + `localStorage`), prototipo de reacciones/encuestas, integración de enlaces en `ProfilePage`. | `/streams`, `src/features/streams/`, documentación |
-| **Fase 2 — Canales y RBAC en SpacetimeDB** | Tablas `streamer_channel` y `stream_session`, rol `streamer` / `esports_organizer`, pestaña de gestión en `ProfilePage` y botón manual "Estoy en vivo". | Conexión real de `useStreamsFeed` con `SpacetimeDB` |
+| **Fase 1 (Completada en Frontend)** | Arquitectura de UI, parser YouTube/Twitch/Kick, escenario Highlighted, HUD Esports, **modo Co-Stream (2 POVs con auto-mute y cumplimiento Twitch/YouTube)**, probador de URLs (`?url=&coUrl=` + `localStorage`), prototipo de reacciones externas/encuestas e integración en `ProfilePage`. | `/streams`, `src/features/streams/`, documentación |
+| **Fase 2 — Canales, Co-Stream y RBAC en SpacetimeDB** | Tablas `streamer_channel`, `stream_session`, `stream_costream_room` y `stream_costream_member` (consentimiento mutuo), rol `streamer` / `esports_organizer`, pestaña de gestión en `ProfilePage` y botón manual "Estoy en vivo". | Conexión real de `useStreamsFeed` y salas Co-Stream con `SpacetimeDB` |
 | **Fase 3 — Detección Automática + Esports** | Procedures para resolver YouTube `@handle → UC...`, polling batch a Twitch Helix / Kick, y proyección de torneos programados en `/calendar`. | Live status automático y brackets |
-| **Fase 4 — Participación en Tiempo Real** | Conectar `useStreamReactions` a `stream_reaction_event`, `stream_poll` y `stream_question`; otorgar XP por participación en *watch-parties* oficiales. | Reacciones multi-usuario sincronizadas y Q&A |
-| **Fase 5 — OBS Browser Source & Sinergias** | Ruta minimalista transparente `/streams/:slug/overlay` para que el streamer añada las reacciones y encuestas de Venezuela Juega directamente en OBS, además de badges *"En vivo"* dentro de `GameDetailPage` y `JamDetailPage`. | Overlay OBS y cruce completo con el catálogo |
+| **Fase 4 — Participación en Tiempo Real** | Conectar `useStreamReactions` a `stream_reaction_event`, `stream_poll` y `stream_question`; otorgar XP por participación en *watch-parties* y salas Co-Stream oficiales. | Reacciones multi-usuario sincronizadas y Q&A |
+| **Fase 5 — OBS Browser Source & Sinergias** | Ruta minimalista transparente `/streams/:slug/overlay` para que el streamer muestre reacciones flotantes y encuestas de Venezuela Juega directamente dentro de su transmisión en OBS (sin superponer overlays sobre los iframes del sitio), además de badges *"En vivo"* en `GameDetailPage` y `JamDetailPage`. | Overlay OBS y cruce completo con el catálogo |
