@@ -8,6 +8,19 @@ export const SITE_FEATURE_FLAGS = {
     XP: 'feature_xp_enabled',
 } as const;
 
+/**
+ * Claves exactas de `site_config` consumidas por el frontend público.
+ * Se usan para suscripciones puntuales por PK (`key`) evitando escaneos secuenciales.
+ */
+export const FRONTEND_SITE_CONFIG_KEYS = [
+    SITE_FEATURE_FLAGS.FIREFLIES,
+    SITE_FEATURE_FLAGS.BLOG,
+    SITE_FEATURE_FLAGS.XP,
+    'banner_announcement',
+    'maintenance_mode',
+    'catalog_sync_meta',
+] as const;
+
 export interface AnnouncementBannerConfig {
     enabled: boolean;
     title: string;

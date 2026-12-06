@@ -2,13 +2,14 @@ import { createContext } from 'preact';
 import { ComponentChildren } from 'preact';
 import { useContext, useEffect, useState, useMemo, useCallback, useRef } from 'preact/hooks';
 import type { User } from 'oidc-client-ts';
-import type { DbConnection } from './module_bindings';
+import type { DbConnection, SubscriptionHandle } from './module_bindings';
 import {
     SPACETIMEDB_URI,
     MODULE_NAME,
     AUTH_TOKEN_KEY,
     isSpacetimeAuthConfigured,
 } from './config';
+import { FRONTEND_SITE_CONFIG_KEYS } from './useSiteConfig';
 import {
     AuthUserInfo,
     clearLocalAuthSession,
@@ -100,11 +101,51 @@ const SpacetimeDBContext = createContext<SpacetimeDBContextType>({
 let connInst: DbConnection | null = null;
 /** Token used by the active `connInst` (`null` means anonymous/guest session). */
 let connAuthToken: string | null | undefined = undefined;
+type TablesModule = typeof import('./module_bindings').tables;
+
+/**
+ * Construye las consultas iniciales del frontend usando vistas e índices/PKs:
+ * - `my_activity` es una vista ya acotada por `ctx.sender` (sin `.where(playerId)` redundante).
+ * - `site_config` se suscribe por PK (`key`) para las claves exactas consumidas en el frontend.
+ * - `rbac_role` se suscribe aparte solo para los slugs presentes en `myRoles`.
+ */
+export function buildCoreSubscriptionQueries(
+    tables: TablesModule,
+    currentIdentity: NonNullable<DbConnection['identity']>,
+    hasAuthToken: boolean
+) {
+    return [
+        tables.game_stats,
+        tables.my_activity,
+        tables.profile.where((row) => row.id.eq(currentIdentity)),
+        tables.userPublicProfile.where((row) => row.id.eq(currentIdentity)),
+        tables.firefly,
+        tables.myPermissions,
+        tables.myRoles,
+        ...FRONTEND_SITE_CONFIG_KEYS.map((key) => tables.siteConfig.where((row) => row.key.eq(key))),
+        ...(hasAuthToken ? [tables.myAccount] : []),
+    ];
+}
+
+/**
+ * Construye consultas puntuales por PK (`slug`) para los roles asignados al usuario actual.
+ * Retorna vacío para invitados/usuarios sin roles (evitando escaneos secuenciales sobre `rbac_role`).
+ */
+export function buildRbacRoleSubscriptionQueries(
+    tables: TablesModule,
+    roleSlugs: Iterable<string>
+) {
+    const uniqueSorted = Array.from(
+        new Set(Array.from(roleSlugs, (s) => s.trim()).filter(Boolean))
+    ).sort();
+    return uniqueSorted.map((slug) => tables.rbacRole.where((row) => row.slug.eq(slug)));
+}
+
 /**
  * Generated table definitions. They are imported lazily together with the
  * SpacetimeDB SDK so the ~40 KB SDK bundle does not compete with LCP.
  */
-let tablesRef: typeof import('./module_bindings').tables | null = null;
+let tablesRef: TablesModule | null = null;
 /** Timestamp (performance.now) of the last builder attempt, used by the trace. */
 let connectionRequestedAt = 0;
 
@@ -469,18 +510,11 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         // This is the single safe moment to do the first bulk state sync,
         // replacing the blind setTimeout(500) that could race with the snapshot arrival.
         const requestedAt = performance.now();
-        const queries = [
-            tablesRef.game_stats,
-            tablesRef.my_activity.where((row) => row.playerId.eq(currentIdentity)),
-            tablesRef.profile.where((row) => row.id.eq(currentIdentity)),
-            tablesRef.userPublicProfile.where((row) => row.id.eq(currentIdentity)),
-            tablesRef.firefly,
-            tablesRef.myPermissions,
-            tablesRef.myRoles,
-            tablesRef.rbacRole,
-            tablesRef.siteConfig,
-            ...(authTokenRef.current ? [tablesRef.myAccount] : []),
-        ];
+        const queries = buildCoreSubscriptionQueries(
+            tablesRef,
+            currentIdentity,
+            Boolean(authTokenRef.current)
+        );
 
         c.subscriptionBuilder()
             .onApplied(() => {
@@ -518,14 +552,64 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             identity: currentIdentity.toHexString().slice(0, 12),
             queries: [
                 'game_stats',
-                'my_activity WHERE player_id = identity',
+                'my_activity',
                 'profile WHERE id = identity',
+                'user_public_profile WHERE id = identity',
                 'firefly',
                 'my_permissions',
+                'my_roles',
+                `site_config (${FRONTEND_SITE_CONFIG_KEYS.length} PK keys)`,
                 ...(authTokenRef.current ? ['my_account'] : []),
             ],
         });
     }, [onStatEvt, onActivityEvt, onPermEvt, syncStats, syncActivity, syncPermissions, syncSiteConfig, syncPublicProfile]);
+
+    const myRolesKey = useMemo(
+        () => Array.from(myRoles).sort().join('\0'),
+        [myRoles]
+    );
+
+    // Suscripción reactiva y puntual a `rbac_role` por PK (`slug`) solo para los roles
+    // asignados en `myRoles` (0 consultas para invitados/usuarios sin roles).
+    useEffect(() => {
+        if (!isConnected || !connInst || !tablesRef || myRoles.size === 0) return;
+
+        const activeConn = connInst;
+        const roleQueries = buildRbacRoleSubscriptionQueries(tablesRef, myRoles);
+        if (roleQueries.length === 0) return;
+
+        let disposed = false;
+        let subHandle: SubscriptionHandle | null = null;
+        try {
+            subHandle = activeConn
+                .subscriptionBuilder()
+                .onApplied(() => {
+                    if (disposed || connInst !== activeConn) return;
+                    syncPermissions(activeConn);
+                })
+                .onError((ctx) => {
+                    if (disposed) return;
+                    const error = ctx.event;
+                    trace('subscription:rbac-role-error', {
+                        error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+                    });
+                })
+                .subscribe(roleQueries);
+        } catch {
+            /* ignore if connection closed before subscribing */
+        }
+
+        return () => {
+            disposed = true;
+            if (subHandle && !subHandle.isEnded()) {
+                try {
+                    subHandle.unsubscribe();
+                } catch {
+                    /* ignore if socket already closed */
+                }
+            }
+        };
+    }, [isConnected, myRolesKey, syncPermissions]);
 
     useEffect(() => {
         if (previousConnectionAuthTokenRef.current !== authToken) {
@@ -558,6 +642,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             setMyActivityMap({});
             setMyPublicProfile(null);
             setMyPermissions(EMPTY_PERMISSIONS);
+            setMyRoles(EMPTY_ROLES);
         }
 
         trace('provider:effect', {
@@ -666,6 +751,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         setMyActivityMap({});
                         setMyPublicProfile(null);
                         setMyPermissions(EMPTY_PERMISSIONS);
+                        setMyRoles(EMPTY_ROLES);
 
                         scheduleRetry();
                     })

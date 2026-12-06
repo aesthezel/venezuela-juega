@@ -3,6 +3,7 @@ import { useSpacetimeDB } from '@/spacetimedb/SpacetimeDBProvider';
 import { tables } from '@/spacetimedb/module_bindings';
 import type { DbConnection, SubscriptionHandle } from '@/spacetimedb/module_bindings';
 import {
+    BLOG_PERMISSIONS,
     BlogActivityView,
     BlogContentDocument,
     BlogPostStatsView,
@@ -168,6 +169,34 @@ export interface UpsertProfileInput {
     metadataJson: string;
 }
 
+export interface BlogPostQueryOptions {
+    currentIdentity: DbConnection['identity'] | null;
+    isAuthenticated: boolean;
+    canEditAny: boolean;
+}
+
+/**
+ * Construye suscripciones indexadas para `blog_post` usando `blog_post_status_idx` y `blog_post_author_idx`:
+ * - Todos los visitantes: artículos `published`.
+ * - Editores globales (`blog_edit_any_post`): además `draft` y `archived`.
+ * - Usuarios autenticados sin permiso global: sus propios artículos por `author_id` (incluye borradores propios).
+ */
+export function buildBlogPostSubscriptionQueries(
+    blogPostTable: typeof tables.blogPost,
+    { currentIdentity, isAuthenticated, canEditAny }: BlogPostQueryOptions
+) {
+    const queries = [blogPostTable.where((row) => row.status.eq('published'))];
+    if (canEditAny) {
+        queries.push(
+            blogPostTable.where((row) => row.status.eq('draft')),
+            blogPostTable.where((row) => row.status.eq('archived'))
+        );
+    } else if (isAuthenticated && currentIdentity) {
+        queries.push(blogPostTable.where((row) => row.authorId.eq(currentIdentity)));
+    }
+    return queries;
+}
+
 /**
  * Hook reactivo principal para el sistema de Blog + Perfiles Públicos + Permisos.
  *
@@ -176,7 +205,8 @@ export interface UpsertProfileInput {
  * - Limpieza determinista de listeners, RAF y suscripción al desmontar.
  */
 export function useBlogFeed() {
-    const { connection, identity, isConnected, myPermissions } = useSpacetimeDB();
+    const { connection, identity, isConnected, isAuthenticated, myPermissions } = useSpacetimeDB();
+    const canEditAny = myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
     const [snapshot, setSnapshot] = useState<FeedSnapshot>(EMPTY_SNAPSHOT);
     const [isLoading, setIsLoading] = useState(true);
     const [subError, setSubError] = useState<string | null>(null);
@@ -246,11 +276,14 @@ export function useBlogFeed() {
                     setIsLoading(false);
                 })
                 .subscribe([
-                    tables.blogPost,
+                    ...buildBlogPostSubscriptionQueries(tables.blogPost, {
+                        currentIdentity: connection.identity ?? null,
+                        isAuthenticated,
+                        canEditAny,
+                    }),
                     tables.blogPostStats,
                     tables.userPublicProfile,
                     tables.myBlogActivity,
-                    tables.myPermissions,
                 ]);
         } catch (err) {
             setSubError(err instanceof Error ? err.message : String(err));
@@ -292,7 +325,7 @@ export function useBlogFeed() {
                 }
             }
         };
-    }, [connection, isConnected]);
+    }, [connection, isConnected, isAuthenticated, canEditAny]);
 
     const postsById = useMemo(() => {
         const map: Record<string, BlogPostView> = {};
