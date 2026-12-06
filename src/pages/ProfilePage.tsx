@@ -932,15 +932,15 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                                                 ({getStreamKindLabel(item.parsed.kind)})
                                                             </span>
                                                         </div>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                route(`/streams?url=${encodeURIComponent(item.parsed.canonicalUrl)}`)
-                                                            }
-                                                            className="btn btn-xs rounded-lg bg-accent-teal text-surface-950 font-bold hover:brightness-110 border-none"
-                                                        >
-                                                            Probar en Streams
-                                                        </button>
+                                                        {hasStreamerAccess && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setActiveTab('streamer')}
+                                                                className="btn btn-xs rounded-lg bg-accent-teal text-surface-950 font-bold hover:brightness-110 border-none"
+                                                            >
+                                                                Gestionar canal
+                                                            </button>
+                                                        )}
                                                     </li>
                                                 );
                                             })}

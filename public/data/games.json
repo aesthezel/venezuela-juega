@@ -10114,5 +10114,46 @@
     "highlightReason": "",
     "screenshots": [],
     "origin": "Desde casa"
+  },
+  {
+    "id": 203,
+    "uid": "vj_m94w7f426mxajeez",
+    "slug": "travesia-por-venezuela",
+    "title": "Travesía por Venezuela",
+    "platform": [
+      "Navegador web"
+    ],
+    "genre": [
+      "Trivia",
+      "Educativo"
+    ],
+    "developers": [
+      "vixtrom"
+    ],
+    "publishers": [
+      "vixtrom"
+    ],
+    "releaseDate": "No especificada",
+    "status": "En desarrollo",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://vixtrom.itch.io/travesia-por-venezuela"
+      }
+    ],
+    "links": [],
+    "pitch": "¿Hasta dónde llegarías con siete respuestas? Intenta recorrer 700 km en el reto diario o descubre las rutas de Canaima, Morrocoy, los Andes y los Llanos en el Atlas de práctica.",
+    "funding": "No aplica",
+    "engine": "HTML5 y JavaScript",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "https://img.itch.zone/aW1nLzMzMzUwODEyLmpwZw==/original/5jPn0i.jpg",
+    "imageCover": "https://img.itch.zone/aW1nLzMzMzUwODEyLmpwZw==/original/5jPn0i.jpg",
+    "imageHero": "https://img.itch.zone/aW1nLzMzMzUwODEyLmpwZw==/original/5jPn0i.jpg",
+    "description": "Un reto diario de siete preguntas sobre la geografía y la cultura de Venezuela. Las respuestas correctas menos frecuentes suman más kilómetros.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": []
   }
 ]

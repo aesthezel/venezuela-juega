@@ -51,11 +51,14 @@ import DeleteBlogPostReducer from "./delete_blog_post_reducer";
 import DeleteJamCollectionSourceReducer from "./delete_jam_collection_source_reducer";
 import DeleteRbacRoleReducer from "./delete_rbac_role_reducer";
 import DeleteSiteConfigReducer from "./delete_site_config_reducer";
+import DeleteStreamChatMessageReducer from "./delete_stream_chat_message_reducer";
 import DeleteStreamSessionReducer from "./delete_stream_session_reducer";
 import DeleteStreamerChannelReducer from "./delete_streamer_channel_reducer";
 import DiscardCatalogGameDraftReducer from "./discard_catalog_game_draft_reducer";
 import InviteToCostreamReducer from "./invite_to_costream_reducer";
+import JoinStreamPresenceReducer from "./join_stream_presence_reducer";
 import LeaveCostreamRoomReducer from "./leave_costream_room_reducer";
+import LeaveStreamPresenceReducer from "./leave_stream_presence_reducer";
 import ModerateStreamQuestionReducer from "./moderate_stream_question_reducer";
 import PrepareGuestMigrationReducer from "./prepare_guest_migration_reducer";
 import RecordBlogViewReducer from "./record_blog_view_reducer";
@@ -64,6 +67,7 @@ import RemoveBlogEditorReducer from "./remove_blog_editor_reducer";
 import RemoveUserRoleReducer from "./remove_user_role_reducer";
 import RespondCostreamInviteReducer from "./respond_costream_invite_reducer";
 import SaveCatalogGameDraftReducer from "./save_catalog_game_draft_reducer";
+import SendStreamChatMessageReducer from "./send_stream_chat_message_reducer";
 import SendStreamReactionReducer from "./send_stream_reaction_reducer";
 import SetStreamHighlightReducer from "./set_stream_highlight_reducer";
 import SetUserPermissionReducer from "./set_user_permission_reducer";
@@ -124,6 +128,7 @@ import MyRolesRow from "./my_roles_table";
 import ProfileRow from "./profile_table";
 import RbacRoleRow from "./rbac_role_table";
 import SiteConfigRow from "./site_config_table";
+import StreamChatMessageRow from "./stream_chat_message_table";
 import StreamCostreamMemberRow from "./stream_costream_member_table";
 import StreamCostreamRoomRow from "./stream_costream_room_table";
 import StreamPollRow from "./stream_poll_table";
@@ -132,6 +137,7 @@ import StreamQuestionRow from "./stream_question_table";
 import StreamReactionEventRow from "./stream_reaction_event_table";
 import StreamReactionStatsRow from "./stream_reaction_stats_table";
 import StreamSessionRow from "./stream_session_table";
+import StreamViewerPresenceRow from "./stream_viewer_presence_table";
 import StreamerChannelRow from "./streamer_channel_table";
 import UserPublicProfileRow from "./user_public_profile_table";
 
@@ -272,6 +278,20 @@ const tablesSchema = __schema({
       { name: 'site_config_key_key', constraint: 'unique', columns: ['key'] },
     ],
   }, SiteConfigRow),
+  streamChatMessage: __table({
+    name: 'stream_chat_message',
+    indexes: [
+      { accessor: 'id', name: 'stream_chat_message_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'stream_chat_room_idx', name: 'stream_chat_message_room_key_idx_btree', algorithm: 'btree', columns: [
+        'roomKey',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_chat_message_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, StreamChatMessageRow),
   streamCostreamMember: __table({
     name: 'stream_costream_member',
     indexes: [
@@ -404,6 +424,20 @@ const tablesSchema = __schema({
       { name: 'stream_session_slug_key', constraint: 'unique', columns: ['slug'] },
     ],
   }, StreamSessionRow),
+  streamViewerPresence: __table({
+    name: 'stream_viewer_presence',
+    indexes: [
+      { accessor: 'stream_viewer_room_idx', name: 'stream_viewer_presence_room_key_idx_btree', algorithm: 'btree', columns: [
+        'roomKey',
+      ] },
+      { accessor: 'viewer_id', name: 'stream_viewer_presence_viewer_id_idx_btree', algorithm: 'btree', columns: [
+        'viewerId',
+      ] },
+    ],
+    constraints: [
+      { name: 'stream_viewer_presence_viewer_id_key', constraint: 'unique', columns: ['viewerId'] },
+    ],
+  }, StreamViewerPresenceRow),
   streamerChannel: __table({
     name: 'streamer_channel',
     indexes: [
@@ -555,11 +589,14 @@ const reducersSchema = __reducers(
   __reducerSchema("delete_jam_collection_source", DeleteJamCollectionSourceReducer),
   __reducerSchema("delete_rbac_role", DeleteRbacRoleReducer),
   __reducerSchema("delete_site_config", DeleteSiteConfigReducer),
+  __reducerSchema("delete_stream_chat_message", DeleteStreamChatMessageReducer),
   __reducerSchema("delete_stream_session", DeleteStreamSessionReducer),
   __reducerSchema("delete_streamer_channel", DeleteStreamerChannelReducer),
   __reducerSchema("discard_catalog_game_draft", DiscardCatalogGameDraftReducer),
   __reducerSchema("invite_to_costream", InviteToCostreamReducer),
+  __reducerSchema("join_stream_presence", JoinStreamPresenceReducer),
   __reducerSchema("leave_costream_room", LeaveCostreamRoomReducer),
+  __reducerSchema("leave_stream_presence", LeaveStreamPresenceReducer),
   __reducerSchema("moderate_stream_question", ModerateStreamQuestionReducer),
   __reducerSchema("prepare_guest_migration", PrepareGuestMigrationReducer),
   __reducerSchema("record_blog_view", RecordBlogViewReducer),
@@ -568,6 +605,7 @@ const reducersSchema = __reducers(
   __reducerSchema("remove_user_role", RemoveUserRoleReducer),
   __reducerSchema("respond_costream_invite", RespondCostreamInviteReducer),
   __reducerSchema("save_catalog_game_draft", SaveCatalogGameDraftReducer),
+  __reducerSchema("send_stream_chat_message", SendStreamChatMessageReducer),
   __reducerSchema("send_stream_reaction", SendStreamReactionReducer),
   __reducerSchema("set_stream_highlight", SetStreamHighlightReducer),
   __reducerSchema("set_user_permission", SetUserPermissionReducer),
@@ -623,6 +661,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "rbac_role": Omit<typeof tablesSchema.schemaType.tables["rbacRole"], "accessorName"> & { readonly accessorName: "rbac_role" };
     /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
     readonly "site_config": Omit<typeof tablesSchema.schemaType.tables["siteConfig"], "accessorName"> & { readonly accessorName: "site_config" };
+    /** @deprecated Use `streamChatMessage` instead. This alias will be removed in the next major version. */
+    readonly "stream_chat_message": Omit<typeof tablesSchema.schemaType.tables["streamChatMessage"], "accessorName"> & { readonly accessorName: "stream_chat_message" };
     /** @deprecated Use `streamCostreamMember` instead. This alias will be removed in the next major version. */
     readonly "stream_costream_member": Omit<typeof tablesSchema.schemaType.tables["streamCostreamMember"], "accessorName"> & { readonly accessorName: "stream_costream_member" };
     /** @deprecated Use `streamCostreamRoom` instead. This alias will be removed in the next major version. */
@@ -639,6 +679,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "stream_reaction_stats": Omit<typeof tablesSchema.schemaType.tables["streamReactionStats"], "accessorName"> & { readonly accessorName: "stream_reaction_stats" };
     /** @deprecated Use `streamSession` instead. This alias will be removed in the next major version. */
     readonly "stream_session": Omit<typeof tablesSchema.schemaType.tables["streamSession"], "accessorName"> & { readonly accessorName: "stream_session" };
+    /** @deprecated Use `streamViewerPresence` instead. This alias will be removed in the next major version. */
+    readonly "stream_viewer_presence": Omit<typeof tablesSchema.schemaType.tables["streamViewerPresence"], "accessorName"> & { readonly accessorName: "stream_viewer_presence" };
     /** @deprecated Use `streamerChannel` instead. This alias will be removed in the next major version. */
     readonly "streamer_channel": Omit<typeof tablesSchema.schemaType.tables["streamerChannel"], "accessorName"> & { readonly accessorName: "streamer_channel" };
     /** @deprecated Use `userPublicProfile` instead. This alias will be removed in the next major version. */
@@ -696,6 +738,7 @@ const tableAccessorAliases = {
   "game_stats": "gameStats",
   "rbac_role": "rbacRole",
   "site_config": "siteConfig",
+  "stream_chat_message": "streamChatMessage",
   "stream_costream_member": "streamCostreamMember",
   "stream_costream_room": "streamCostreamRoom",
   "stream_poll": "streamPoll",
@@ -704,6 +747,7 @@ const tableAccessorAliases = {
   "stream_reaction_event": "streamReactionEvent",
   "stream_reaction_stats": "streamReactionStats",
   "stream_session": "streamSession",
+  "stream_viewer_presence": "streamViewerPresence",
   "streamer_channel": "streamerChannel",
   "user_public_profile": "userPublicProfile",
   "admin_audit_feed": "adminAuditFeed",
@@ -756,6 +800,8 @@ export type Tables = __TablesBase & {
   readonly "rbac_role": __TablesBase["rbacRole"];
   /** @deprecated Use `siteConfig` instead. This alias will be removed in the next major version. */
   readonly "site_config": __TablesBase["siteConfig"];
+  /** @deprecated Use `streamChatMessage` instead. This alias will be removed in the next major version. */
+  readonly "stream_chat_message": __TablesBase["streamChatMessage"];
   /** @deprecated Use `streamCostreamMember` instead. This alias will be removed in the next major version. */
   readonly "stream_costream_member": __TablesBase["streamCostreamMember"];
   /** @deprecated Use `streamCostreamRoom` instead. This alias will be removed in the next major version. */
@@ -772,6 +818,8 @@ export type Tables = __TablesBase & {
   readonly "stream_reaction_stats": __TablesBase["streamReactionStats"];
   /** @deprecated Use `streamSession` instead. This alias will be removed in the next major version. */
   readonly "stream_session": __TablesBase["streamSession"];
+  /** @deprecated Use `streamViewerPresence` instead. This alias will be removed in the next major version. */
+  readonly "stream_viewer_presence": __TablesBase["streamViewerPresence"];
   /** @deprecated Use `streamerChannel` instead. This alias will be removed in the next major version. */
   readonly "streamer_channel": __TablesBase["streamerChannel"];
   /** @deprecated Use `userPublicProfile` instead. This alias will be removed in the next major version. */

@@ -7,7 +7,6 @@ import {
     faCopy,
     faExpand,
     faPlay,
-    faSliders,
     faTriangleExclamation,
     faVolumeXmark,
 } from '@fortawesome/free-solid-svg-icons';
@@ -21,7 +20,6 @@ interface StreamPlayerProps {
     isTheater: boolean;
     onToggleTheater: () => void;
     autoEmbed?: boolean;
-    onOpenUrlTester?: () => void;
     slotLabel?: string;
     isMutedByDefault?: boolean;
     minFrameClass?: string;
@@ -55,7 +53,6 @@ const StreamPlayer = ({
     isTheater,
     onToggleTheater,
     autoEmbed = false,
-    onOpenUrlTester,
     slotLabel,
     isMutedByDefault = false,
     minFrameClass = '',
@@ -79,7 +76,7 @@ const StreamPlayer = ({
         if (typeof window === 'undefined') return;
         const shareUrl =
             shareUrlOverride ||
-            `${window.location.origin}/streams?url=${encodeURIComponent(externalUrl)}`;
+            `${window.location.origin}/streams/${encodeURIComponent(stream.slug)}`;
         try {
             if (navigator.clipboard?.writeText) {
                 await navigator.clipboard.writeText(shareUrl);
@@ -181,16 +178,6 @@ const StreamPlayer = ({
                                 Verifica que el enlace pertenezca a YouTube, Twitch o Kick.
                             </p>
                         </div>
-                        {onOpenUrlTester && (
-                            <button
-                                type="button"
-                                onClick={onOpenUrlTester}
-                                className="btn btn-primary btn-sm rounded-xl font-bold gap-2"
-                            >
-                                <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
-                                Probar otra URL
-                            </button>
-                        )}
                     </div>
                 ) : !parsed.embeddable ? (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-10 gap-4 bg-gradient-to-br from-base-200 via-base-100 to-base-300">
@@ -213,16 +200,6 @@ const StreamPlayer = ({
                                 <span>Abrir en {platformMeta.label}</span>
                                 <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" aria-hidden="true" />
                             </a>
-                            {onOpenUrlTester && (
-                                <button
-                                    type="button"
-                                    onClick={onOpenUrlTester}
-                                    className="btn btn-ghost btn-sm border border-surface-700 rounded-xl font-bold gap-2"
-                                >
-                                    <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
-                                    Probar URL compatible
-                                </button>
-                            )}
                         </div>
                     </div>
                 ) : isEmbedMounted && parsed.embedUrl ? (
@@ -279,16 +256,6 @@ const StreamPlayer = ({
                                     <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
                                     <span>Cargar reproductor embed</span>
                                 </button>
-                                {onOpenUrlTester && (
-                                    <button
-                                        type="button"
-                                        onClick={onOpenUrlTester}
-                                        className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-base-100/80 border border-surface-700 hover:border-accent-teal/50 text-white font-bold text-xs transition-colors cursor-pointer"
-                                    >
-                                        <FontAwesomeIcon icon={faSliders} aria-hidden="true" />
-                                        <span>Probar una URL real</span>
-                                    </button>
-                                )}
                             </div>
                         </div>
                     </div>

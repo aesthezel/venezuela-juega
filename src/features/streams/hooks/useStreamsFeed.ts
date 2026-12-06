@@ -167,6 +167,17 @@ function readStreamsSnapshot(conn: DbConnection): StreamsFeedSnapshot {
         reactionCountsByStreamId.set(streamId, parsed);
     }
 
+    const siteViewersByStreamId = new Map<string, number>();
+    if (conn.db.streamViewerPresence) {
+        for (const row of conn.db.streamViewerPresence.iter()) {
+            const roomKey = String(row.roomKey ?? '');
+            if (!roomKey.startsWith('stream:')) continue;
+            const streamId = roomKey.slice('stream:'.length);
+            if (!streamId) continue;
+            siteViewersByStreamId.set(streamId, (siteViewersByStreamId.get(streamId) ?? 0) + 1);
+        }
+    }
+
     const sessions: StreamItem[] = [];
     for (const row of conn.db.streamSession.iter()) {
         const idBigInt = typeof row.id === 'bigint' ? row.id : BigInt(row.id ?? 0);
@@ -217,6 +228,7 @@ function readStreamsSnapshot(conn: DbConnection): StreamsFeedSnapshot {
             jamSlug: String(row.jamSlug ?? '') || undefined,
             scheduledStartAt: scheduledMs > 0 ? new Date(scheduledMs).toISOString() : undefined,
             viewerCount: Number(row.viewerCount ?? 0) > 0 ? Number(row.viewerCount) : undefined,
+            siteViewerCount: siteViewersByStreamId.get(idStr) ?? 0,
             thumbnailGradient: platformGradient(platform),
             tournament,
             poll: activePollByStreamId.get(idStr),
@@ -375,6 +387,7 @@ export function useStreamsFeed() {
             tables.streamCostreamMember,
             tables.streamPoll,
             tables.streamReactionStats,
+            tables.streamViewerPresence,
         ];
 
         if (isAuthenticated && connection.identity) {
@@ -402,6 +415,7 @@ export function useStreamsFeed() {
             connection.db.streamCostreamMember,
             connection.db.streamPoll,
             connection.db.streamReactionStats,
+            ...(connection.db.streamViewerPresence ? [connection.db.streamViewerPresence] : []),
         ];
 
         for (const tbl of watchedTables) {
@@ -449,7 +463,7 @@ export function useStreamsFeed() {
 
     const highlightedStreams = useMemo(() => {
         const flagged = streams.filter((s) => s.isHighlighted);
-        if (flagged.length === 0) return streams.slice(0, 1);
+        if (flagged.length === 0) return [];
 
         return [...flagged].sort((a, b) => {
             const aLive = a.status === 'live' ? 1 : 0;

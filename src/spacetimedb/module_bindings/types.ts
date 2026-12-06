@@ -301,6 +301,22 @@ export const SiteConfig = __t.object("SiteConfig", {
 });
 export type SiteConfig = __Infer<typeof SiteConfig>;
 
+export const StreamChatCooldown = __t.object("StreamChatCooldown", {
+  cooldownKey: __t.string(),
+  lastSentAt: __t.u64(),
+});
+export type StreamChatCooldown = __Infer<typeof StreamChatCooldown>;
+
+export const StreamChatMessage = __t.object("StreamChatMessage", {
+  id: __t.u64(),
+  roomKey: __t.string(),
+  senderId: __t.identity(),
+  senderName: __t.string(),
+  body: __t.string(),
+  createdAt: __t.u64(),
+});
+export type StreamChatMessage = __Infer<typeof StreamChatMessage>;
+
 export const StreamCostreamMember = __t.object("StreamCostreamMember", {
   memberKey: __t.string(),
   roomId: __t.u64(),
@@ -409,6 +425,13 @@ export const StreamSession = __t.object("StreamSession", {
   updatedAt: __t.u64(),
 });
 export type StreamSession = __Infer<typeof StreamSession>;
+
+export const StreamViewerPresence = __t.object("StreamViewerPresence", {
+  viewerId: __t.identity(),
+  roomKey: __t.string(),
+  lastSeen: __t.u64(),
+});
+export type StreamViewerPresence = __Infer<typeof StreamViewerPresence>;
 
 export const StreamerChannel = __t.object("StreamerChannel", {
   id: __t.u64(),

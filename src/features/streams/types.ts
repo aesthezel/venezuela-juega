@@ -181,6 +181,7 @@ export interface StreamItem {
     jamSlug?: string;
     scheduledStartAt?: string;
     viewerCount?: number;
+    siteViewerCount?: number;
     thumbnailGradient?: string;
     tournament?: StreamTournamentMeta;
     poll?: StreamPoll;
@@ -241,6 +242,16 @@ export interface StreamQuestionItem {
     body: string;
     upvotes: number;
     status: 'pending' | 'highlighted' | 'answered' | 'hidden';
+    createdAt: number;
+}
+
+export interface StreamChatMessageItem {
+    id: string;
+    idBigInt: bigint;
+    roomKey: string;
+    senderId: string;
+    senderName: string;
+    body: string;
     createdAt: number;
 }
 

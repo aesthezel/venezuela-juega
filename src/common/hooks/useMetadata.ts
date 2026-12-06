@@ -10,15 +10,15 @@ const pageMetadata = {
         description: 'Explora, filtra y descubre videojuegos desarrollados en Venezuela. Un catálogo completo de la industria venezolana.'
     },
     '/calendar': {
-        title: 'Calendario de Lanzamientos — Venezuela Juega',
+        title: 'Calendario de lanzamientos — Venezuela Juega',
         description: 'Sigue las fechas de lanzamiento de los próximos videojuegos desarrollados en Venezuela.'
     },
     '/charts': {
-        title: 'Estadísticas de la Industria — Venezuela Juega',
+        title: 'Estadísticas de la industria — Venezuela Juega',
         description: 'Visualiza datos y gráficos sobre el ecosistema de desarrollo de videojuegos en Venezuela.'
     },
     '/about': {
-        title: 'Acerca de la Iniciativa — Venezuela Juega',
+        title: 'Acerca de la iniciativa — Venezuela Juega',
         description: 'Conoce más sobre la iniciativa Venezuela Juega, sus colaboradores y cómo puedes contribuir.'
     },
     '/game-jams': {
@@ -30,11 +30,11 @@ const pageMetadata = {
         description: 'Explora y participa en las Game Jams de la comunidad de desarrollo de videojuegos en Venezuela: crea prototipos en 48 horas, colabora y compite.'
     },
     '/docs': {
-        title: 'Recursos para Creadores — Venezuela Juega',
+        title: 'Recursos para creadores — Venezuela Juega',
         description: 'Documentos, guías y papers sobre propiedad intelectual, negocio, técnica y financiamiento para desarrolladores de videojuegos en Venezuela.'
     },
     '/streams': {
-        title: 'Streams y Torneos — Venezuela Juega',
+        title: 'Transmisiones en vivo — Venezuela Juega',
         description: 'Mira transmisiones en vivo de YouTube, Twitch y Kick sobre videojuegos venezolanos, game jams y torneos esports.'
     },
 };

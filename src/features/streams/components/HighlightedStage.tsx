@@ -20,6 +20,7 @@ import {
     type FloatingReactionEvent,
     type ParsedStreamUrl,
     type ReactionEmojiKey,
+    type StreamChatMessageItem,
     type StreamCoStreamPreset,
     type StreamItem,
     type StreamPollOption,
@@ -28,7 +29,6 @@ import {
 import StreamParticipationPanel from './StreamParticipationPanel';
 import StreamPlatformBadge from './StreamPlatformBadge';
 import StreamPlayer from './StreamPlayer';
-import { StreamReactionBar } from './StreamReactionsOverlay';
 
 interface HighlightedStageProps {
     stream: StreamItem;
@@ -43,7 +43,7 @@ interface HighlightedStageProps {
     coStreamPresets?: Array<{ preset: StreamCoStreamPreset; primary: StreamItem; secondary: StreamItem }>;
     onSwapCoStream?: () => void;
     onClearCoStream?: () => void;
-    onActivateCoStreamPreset?: (primary: StreamItem, secondary: StreamItem) => void;
+    onActivateCoStreamPreset?: (primary: StreamItem, secondary: StreamItem, roomId?: string) => void;
     linkedGame?: Game;
     onGameClick?: (game: Game) => void;
     onSelectStream: (stream: StreamItem) => void;
@@ -55,10 +55,16 @@ interface HighlightedStageProps {
     votedOptionId?: string;
     onVotePoll: (pollId: string, optionId: string) => void;
     questions?: StreamQuestionItem[];
+    chatMessages?: StreamChatMessageItem[];
+    chatCooldownSeconds?: number;
+    activeViewerCount?: number;
+    chatRoomLabel?: string;
+    currentIdentity?: string | null;
     canModerate?: boolean;
+    onSendChatMessage?: (body: string) => Promise<void>;
+    onDeleteChatMessage?: (messageId: bigint) => Promise<void>;
     onSubmitQuestion?: (body: string) => Promise<void>;
     onModerateQuestion?: (questionId: bigint, status: 'pending' | 'highlighted' | 'answered' | 'hidden') => Promise<void>;
-    onOpenUrlTester: () => void;
 }
 
 const HighlightedStage = ({
@@ -86,10 +92,16 @@ const HighlightedStage = ({
     votedOptionId,
     onVotePoll,
     questions = [],
+    chatMessages = [],
+    chatCooldownSeconds = 0,
+    activeViewerCount = 1,
+    chatRoomLabel,
+    currentIdentity = null,
     canModerate = false,
+    onSendChatMessage,
+    onDeleteChatMessage,
     onSubmitQuestion,
     onModerateQuestion,
-    onOpenUrlTester,
 }: HighlightedStageProps) => {
     const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
         typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -356,7 +368,6 @@ const HighlightedStage = ({
                                 isTheater={false}
                                 onToggleTheater={onToggleTheater}
                                 autoEmbed={autoEmbed}
-                                onOpenUrlTester={onOpenUrlTester}
                                 slotLabel="POV 1 · Principal"
                                 minFrameClass="lg:min-h-[300px]"
                                 shareUrlOverride={coShareUrl}
@@ -368,7 +379,6 @@ const HighlightedStage = ({
                                 isTheater={false}
                                 onToggleTheater={onToggleTheater}
                                 autoEmbed={coAutoEmbed}
-                                onOpenUrlTester={onOpenUrlTester}
                                 slotLabel="POV 2 · Secundario"
                                 isMutedByDefault
                                 minFrameClass="lg:min-h-[300px]"
@@ -383,7 +393,6 @@ const HighlightedStage = ({
                             isTheater={false}
                             onToggleTheater={onToggleTheater}
                             autoEmbed={autoEmbed}
-                            onOpenUrlTester={onOpenUrlTester}
                             slotLabel="POV 1 · Principal"
                             shareUrlOverride={coShareUrl}
                             hideTheaterButton
@@ -395,7 +404,6 @@ const HighlightedStage = ({
                             isTheater={false}
                             onToggleTheater={onToggleTheater}
                             autoEmbed={coAutoEmbed}
-                            onOpenUrlTester={onOpenUrlTester}
                             slotLabel="POV 2 · Secundario"
                             isMutedByDefault
                             shareUrlOverride={coShareUrl}
@@ -403,18 +411,9 @@ const HighlightedStage = ({
                         />
                     )}
 
-                    {/* Unified Co-Stream Reactions + Participation */}
+                    {/* Unified Co-Stream Info + Chat/P&R/Participation */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         <div className="lg:col-span-8 space-y-4">
-                            <StreamReactionBar
-                                stream={stream}
-                                counts={reactionCounts}
-                                floatingReactions={floatingReactions}
-                                hypeLevel={hypeLevel}
-                                onReact={onReact}
-                                roomLabel="Sala Co-Stream · Reacciones en vivo"
-                            />
-
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {[
                                     { label: 'POV 1 · Principal', item: stream },
@@ -451,8 +450,18 @@ const HighlightedStage = ({
                                 pollOptions={pollOptions}
                                 votedOptionId={votedOptionId}
                                 onVotePoll={onVotePoll}
+                                reactionCounts={reactionCounts}
+                                floatingReactions={floatingReactions}
+                                onReact={onReact}
                                 questions={questions}
+                                chatMessages={chatMessages}
+                                chatCooldownSeconds={chatCooldownSeconds}
+                                activeViewerCount={activeViewerCount}
+                                chatRoomLabel={chatRoomLabel}
+                                currentIdentity={currentIdentity}
                                 canModerate={canModerate}
+                                onSendChatMessage={onSendChatMessage}
+                                onDeleteChatMessage={onDeleteChatMessage}
                                 onSubmitQuestion={onSubmitQuestion}
                                 onModerateQuestion={onModerateQuestion}
                             />
@@ -469,15 +478,6 @@ const HighlightedStage = ({
                             isTheater={isTheater}
                             onToggleTheater={onToggleTheater}
                             autoEmbed={autoEmbed}
-                            onOpenUrlTester={onOpenUrlTester}
-                        />
-
-                        <StreamReactionBar
-                            stream={stream}
-                            counts={reactionCounts}
-                            floatingReactions={floatingReactions}
-                            hypeLevel={hypeLevel}
-                            onReact={onReact}
                         />
 
                         {/* Streamer & Broadcast Details */}
@@ -565,8 +565,18 @@ const HighlightedStage = ({
                             pollOptions={pollOptions}
                             votedOptionId={votedOptionId}
                             onVotePoll={onVotePoll}
+                            reactionCounts={reactionCounts}
+                            floatingReactions={floatingReactions}
+                            onReact={onReact}
                             questions={questions}
+                            chatMessages={chatMessages}
+                            chatCooldownSeconds={chatCooldownSeconds}
+                            activeViewerCount={activeViewerCount}
+                            chatRoomLabel={chatRoomLabel}
+                            currentIdentity={currentIdentity}
                             canModerate={canModerate}
+                            onSendChatMessage={onSendChatMessage}
+                            onDeleteChatMessage={onDeleteChatMessage}
                             onSubmitQuestion={onSubmitQuestion}
                             onModerateQuestion={onModerateQuestion}
                         />
@@ -649,7 +659,7 @@ const HighlightedStage = ({
                             <button
                                 key={preset.id}
                                 type="button"
-                                onClick={() => onActivateCoStreamPreset(primary, secondary)}
+                                onClick={() => onActivateCoStreamPreset(primary, secondary, preset.id)}
                                 className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-surface-700 bg-base-100/65 hover:border-accent-teal/55 hover:bg-base-100 transition-all text-left cursor-pointer"
                             >
                                 <div className="min-w-0 space-y-1">

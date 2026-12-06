@@ -57,9 +57,19 @@
   }
 }
 
+@font-face {
+  font-family: "Twemoji Country Flags";
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067,
+    U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  src: url("country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* ─── Typography ─── */
-  --font-sans: 'Inter', 'SF Pro', system-ui, sans-serif;
+  --font-sans: "Twemoji Country Flags", 'Inter', 'SF Pro', system-ui, sans-serif;
 
   /* ─── Custom Colors (Legacy Tokens) ─── */
   --color-brand-red: #e34262;
@@ -405,28 +415,56 @@ dialog::backdrop {
     overscroll-behavior: contain;
 }
 
-/* ─── Stream Real-Time Floating Reactions (External Lane) ─── */
+/* ─── Stream Real-Time Floating Reactions (Vertical over Emoji Button) ─── */
 @keyframes vj-reaction-float {
     0% {
         opacity: 0;
-        transform: translate3d(0, 14px, 0) scale(0.75);
+        transform: translate3d(0, 6px, 0) scale(0.7);
     }
-    20% {
+    18% {
         opacity: 1;
-        transform: translate3d(var(--rx-drift-mid, -8px), -4px, 0) scale(1.1);
+        transform: translate3d(var(--rx-drift-mid, 0px), -28px, 0) scale(1.15);
     }
-    80% {
-        opacity: 0.9;
+    78% {
+        opacity: 0.92;
     }
     100% {
         opacity: 0;
-        transform: translate3d(var(--rx-drift-end, 14px), -34px, 0) scale(0.92);
+        transform: translate3d(var(--rx-drift-end, 0px), -145px, 0) scale(0.85);
     }
 }
 
 .vj-reaction-bubble {
-    animation: vj-reaction-float 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: vj-reaction-float 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     will-change: transform, opacity;
+}
+
+/* ─── Country Flag Emoji Polyfill & Discord-style <emoji-picker> Theme ─── */
+html,
+body {
+    font-family: "Twemoji Country Flags", var(--font-sans, system-ui, -apple-system, sans-serif);
+}
+
+emoji-picker.vj-emoji-picker {
+    --emoji-font-family: "Twemoji Country Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    --background: #18131e;
+    --border-color: #2f263b;
+    --border-radius: 0.75rem;
+    --input-border-color: #362c43;
+    --input-border-radius: 0.625rem;
+    --input-font-color: #eae7ec;
+    --input-placeholder-color: #9e93ad;
+    --input-padding: 0.4rem 0.65rem;
+    --button-hover-background: rgba(0, 212, 184, 0.14);
+    --button-active-background: rgba(0, 212, 184, 0.24);
+    --indicator-color: #00d4b8;
+    --category-font-color: #b7adc6;
+    --outline-color: #00d4b8;
+    --num-columns: 8;
+    --emoji-size: 1.35rem;
+    --emoji-padding: 0.35rem;
+    width: 100%;
+    height: 310px;
 }
 
 /* ─── Respect reduced-motion preferences globally ─── */

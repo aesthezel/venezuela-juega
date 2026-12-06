@@ -1,7 +1,9 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faCalendarDays,
+    faCircleCheck,
     faEye,
     faGamepad,
     faLayerGroup,
@@ -12,6 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
 import { getStreamCategoryMeta, type StreamItem } from '../types';
+import { parseStreamUrl } from '../urlParser';
 import StreamPlatformBadge from './StreamPlatformBadge';
 
 interface StreamCardProps {
@@ -27,6 +30,8 @@ interface StreamCardProps {
     canToggleHighlight?: boolean;
     canDelete?: boolean;
 }
+
+const HOVER_PREVIEW_DELAY_MS = 320;
 
 const STATUS_LABELS: Record<StreamItem['status'], { label: string; classes: string }> = {
     live: { label: 'EN VIVO', classes: 'bg-brand-red text-white' },
@@ -48,8 +53,73 @@ const StreamCard = ({
     canToggleHighlight = false,
     canDelete = false,
 }: StreamCardProps) => {
+    const [isHoverPreview, setIsHoverPreview] = useState(false);
+    const [coverImgError, setCoverImgError] = useState(false);
+    const [avatarImgError, setAvatarImgError] = useState(false);
+    const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
     const categoryMeta = getStreamCategoryMeta(stream.category);
     const statusInfo = STATUS_LABELS[stream.status];
+
+    const parsedPreview = useMemo(
+        () => parseStreamUrl(stream.url, { autoplay: true, muted: true }),
+        [stream.url]
+    );
+
+    const coverImageUrl = useMemo(() => {
+        if (linkedGame?.imageUrl) return linkedGame.imageUrl;
+        if (
+            parsedPreview?.platform === 'youtube' &&
+            (parsedPreview.kind === 'live-video' || parsedPreview.kind === 'vod') &&
+            parsedPreview.channelOrId
+        ) {
+            return `https://i.ytimg.com/vi/${parsedPreview.channelOrId}/hqdefault.jpg`;
+        }
+        return '';
+    }, [linkedGame?.imageUrl, parsedPreview]);
+
+    useEffect(() => {
+        setCoverImgError(false);
+    }, [coverImageUrl]);
+
+    useEffect(() => {
+        setAvatarImgError(false);
+    }, [stream.streamer.avatarUrl]);
+
+    useEffect(() => {
+        return () => {
+            if (hoverTimerRef.current !== null) {
+                clearTimeout(hoverTimerRef.current);
+                hoverTimerRef.current = null;
+            }
+        };
+    }, []);
+
+    const canMountHoverPreview = Boolean(
+        !isActive && parsedPreview?.embeddable && parsedPreview.embedUrl
+    );
+
+    const handlePreviewEnter = () => {
+        if (!canMountHoverPreview) return;
+        if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = setTimeout(() => {
+            hoverTimerRef.current = null;
+            setIsHoverPreview(true);
+        }, HOVER_PREVIEW_DELAY_MS);
+    };
+
+    const handlePreviewLeave = () => {
+        if (hoverTimerRef.current !== null) {
+            clearTimeout(hoverTimerRef.current);
+            hoverTimerRef.current = null;
+        }
+        setIsHoverPreview(false);
+    };
+
+    const streamerInitial = (stream.streamer.displayName || stream.streamer.handle || 'S')
+        .trim()
+        .charAt(0)
+        .toUpperCase();
 
     return (
         <article
@@ -59,39 +129,78 @@ const StreamCard = ({
                     : 'border-surface-700 hover:border-surface-400/60'
             }`}
         >
-            {/* 16:9 Card Header */}
+            {/* 16:9 Card Header: Game Cover + Hover Live Preview (unmounts iframe on leave, zero overlays while playing) */}
             <div
-                className={`relative aspect-video w-full p-3.5 flex flex-col justify-between bg-gradient-to-br ${
+                data-testid={`stream-card-media-${stream.id}`}
+                onMouseEnter={handlePreviewEnter}
+                onMouseLeave={handlePreviewLeave}
+                className={`relative aspect-video w-full overflow-hidden bg-gradient-to-br ${
                     stream.thumbnailGradient || 'from-base-300 via-base-200 to-base-100'
                 }`}
             >
-                <div className="flex items-start justify-between gap-2">
-                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide ${statusInfo.classes}`}>
-                        {statusInfo.label}
-                    </span>
-                    <StreamPlatformBadge platform={stream.platform} size="sm" />
-                </div>
-
-                <div className="flex items-end justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                        {stream.isHighlighted && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-[10px] font-bold">
-                                <FontAwesomeIcon icon={faStar} className="text-[9px]" aria-hidden="true" />
-                                Destacado
-                            </span>
+                {isHoverPreview && parsedPreview?.embedUrl ? (
+                    <iframe
+                        key={parsedPreview.embedUrl}
+                        data-testid={`stream-card-preview-iframe-${stream.id}`}
+                        src={parsedPreview.embedUrl}
+                        title={`Vista previa de ${stream.title}`}
+                        className="w-full h-full border-0"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                    />
+                ) : (
+                    <>
+                        {coverImageUrl && !coverImgError && (
+                            <img
+                                src={coverImageUrl}
+                                alt={linkedGame?.title || stream.gameTitle || stream.title}
+                                loading="lazy"
+                                decoding="async"
+                                onError={() => setCoverImgError(true)}
+                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
                         )}
-                        <span className="px-2 py-0.5 rounded-md bg-base-100/75 border border-surface-700 text-[10px] font-bold text-base-content/85">
-                            {categoryMeta.shortLabel}
-                        </span>
-                    </div>
+                        <div
+                            className="absolute inset-0 bg-gradient-to-t from-base-100/90 via-base-100/20 to-base-100/65"
+                            aria-hidden="true"
+                        />
 
-                    {stream.status === 'live' && typeof stream.viewerCount === 'number' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-base-100/80 text-[11px] font-mono font-bold text-white">
-                            <FontAwesomeIcon icon={faEye} className="text-[10px] text-brand-red" aria-hidden="true" />
-                            {stream.viewerCount}
-                        </span>
-                    )}
-                </div>
+                        <div
+                            onClick={() => onSelect(stream)}
+                            className="relative z-10 h-full w-full p-3.5 flex flex-col justify-between cursor-pointer"
+                        >
+                            <div className="flex items-start justify-between gap-2">
+                                <span
+                                    className={`px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide shadow ${statusInfo.classes}`}
+                                >
+                                    {statusInfo.label}
+                                </span>
+                                <StreamPlatformBadge platform={stream.platform} size="sm" />
+                            </div>
+
+                            <div className="flex items-end justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    {stream.isHighlighted && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-gold/25 backdrop-blur-sm border border-brand-gold/45 text-brand-gold text-[10px] font-bold">
+                                            <FontAwesomeIcon icon={faStar} className="text-[9px]" aria-hidden="true" />
+                                            Destacado
+                                        </span>
+                                    )}
+                                    <span className="px-2 py-0.5 rounded-md bg-base-100/80 backdrop-blur-sm border border-surface-700 text-[10px] font-bold text-base-content/90">
+                                        {categoryMeta.shortLabel}
+                                    </span>
+                                </div>
+
+                                {stream.status === 'live' && typeof stream.viewerCount === 'number' && (
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-base-100/85 backdrop-blur-sm text-[11px] font-mono font-bold text-white">
+                                        <FontAwesomeIcon icon={faEye} className="text-[10px] text-brand-red" aria-hidden="true" />
+                                        {stream.viewerCount}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </>
+                )}
             </div>
 
             {/* Card Body */}
@@ -105,14 +214,57 @@ const StreamCard = ({
                     </div>
                 )}
 
-                <div className="space-y-1">
-                    <h3 className="text-base font-black text-white leading-snug line-clamp-2">
-                        {stream.title}
-                    </h3>
-                    <p className="text-xs text-base-content/65">
-                        {stream.streamer.displayName}{' '}
-                        <span className="font-mono text-accent-teal">@{stream.streamer.handle}</span>
-                    </p>
+                {/* Streamer Avatar + Title/Handle */}
+                <div className="flex items-start gap-3">
+                    <div className="relative flex-shrink-0">
+                        <div
+                            data-testid={`stream-card-avatar-${stream.id}`}
+                            className={`w-10 h-10 rounded-full overflow-hidden bg-base-300 flex items-center justify-center text-sm font-black text-accent-teal shadow ${
+                                stream.status === 'live'
+                                    ? 'ring-2 ring-brand-red/80 ring-offset-2 ring-offset-base-200'
+                                    : 'border border-surface-700'
+                            }`}
+                        >
+                            {stream.streamer.avatarUrl && !avatarImgError ? (
+                                <img
+                                    src={stream.streamer.avatarUrl}
+                                    alt={stream.streamer.displayName}
+                                    loading="lazy"
+                                    onError={() => setAvatarImgError(true)}
+                                    className="w-full h-full object-cover"
+                                />
+                            ) : (
+                                <span>{streamerInitial}</span>
+                            )}
+                        </div>
+                        {stream.status === 'live' && (
+                            <span
+                                className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-brand-red border-2 border-base-200"
+                                aria-hidden="true"
+                            />
+                        )}
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                        <h3 className="text-sm sm:text-base font-black text-white leading-snug line-clamp-2">
+                            {stream.title}
+                        </h3>
+                        <p className="text-xs text-base-content/70 flex items-center gap-1 flex-wrap">
+                            <span className="font-semibold text-base-content/90 truncate">
+                                {stream.streamer.displayName}
+                            </span>
+                            {stream.streamer.isVerified && (
+                                <FontAwesomeIcon
+                                    icon={faCircleCheck}
+                                    className="text-accent-teal text-[10px] flex-shrink-0"
+                                    aria-label="Verificado"
+                                />
+                            )}
+                            <span className="font-mono text-accent-teal truncate">
+                                @{stream.streamer.handle}
+                            </span>
+                        </p>
+                    </div>
                 </div>
 
                 <p className="text-xs text-base-content/70 line-clamp-2 leading-relaxed">

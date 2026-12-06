@@ -47,9 +47,15 @@ importers:
       chart.js:
         specifier: ^4.5.1
         version: 4.5.1
+      country-flag-emoji-polyfill:
+        specifier: ^0.1.10
+        version: 0.1.10
       daisyui:
         specifier: ^5.5.19
         version: 5.5.19
+      emoji-picker-element:
+        specifier: ^1.30.0
+        version: 1.30.0
       gsap:
         specifier: ^3.13.0
         version: 3.15.0
@@ -1113,6 +1119,9 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
+  country-flag-emoji-polyfill@0.1.10:
+    resolution: {integrity: sha512-5O50p2mq/d8+4AfHz3monRQaBA4TIQ0XcKqJUhCYR6SMsLqlO4m8f87og6R1D68Z1sNXGkjLkcEccuzC6T9i5g==}
+
   css-select@5.2.2:
     resolution: {integrity: sha512-TizTzUddG/xYLA3NXodFM0fSbNizXjOKhqiQQwvhlspadZokn1KDy0NZFS0wuEubIYAV5/c1/lAr0TaaFXEXzw==}
 
@@ -1178,6 +1187,9 @@ packages:
 
   electron-to-chromium@1.5.357:
     resolution: {integrity: sha512-NHlTIQDK8fmVwHwuIzmXYEJ1Ewq3D9wDNc0cWXxDGysP6Pb21giwGNkxiTifyKy/4SoPuN5l6GLP1W9Sv7zB2g==}
+
+  emoji-picker-element@1.30.0:
+    resolution: {integrity: sha512-np3TpZdaUds3k+mb+uPssnqifDjOSo9ZMzFl/xqLif4qPEZXCgtzuz2AmgP1KBmptOAmxUURJnzK/l14qHuF4A==}
 
   enhanced-resolve@5.21.3:
     resolution: {integrity: sha512-QyL119InA+XXEkNLNTPCXPugSvOfhwv0JOlGNzvxs0hZaiHLNvXSpudUWsOlsXGWJh8G6ckCScEkVHfX3kw/2Q==}
@@ -2699,6 +2711,8 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
+  country-flag-emoji-polyfill@0.1.10: {}
+
   css-select@5.2.2:
     dependencies:
       boolbase: 1.0.0
@@ -2783,6 +2797,8 @@ snapshots:
       gopd: 1.2.0
 
   electron-to-chromium@1.5.357: {}
+
+  emoji-picker-element@1.30.0: {}
 
   enhanced-resolve@5.21.3:
     dependencies:

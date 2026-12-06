@@ -6,6 +6,7 @@ import {
     STREAM_REACTIONS,
     type FloatingReactionEvent,
     type ReactionEmojiKey,
+    type StreamChatMessageItem,
     type StreamItem,
     type StreamPoll,
     type StreamPollOption,
@@ -16,6 +17,7 @@ const REACTION_TTL_MS = 2300;
 const MAX_ACTIVE_BUBBLES = 24;
 const BURST_WINDOW_MS = 2000;
 const MAX_CLICKS_PER_WINDOW = 14;
+export const STREAM_CHAT_RATE_LIMIT_SECONDS = 15;
 
 const REACTION_BY_KEY = new Map(STREAM_REACTIONS.map((item) => [item.key, item]));
 
@@ -36,20 +38,24 @@ function microsToMs(val: unknown): number {
 
 /**
  * Hook de interactividad en tiempo real acoplado a SpacetimeDB:
- * - Suscribe a `stream_reaction_event`, `stream_poll_vote` y `stream_question` para el stream activo.
- * - Delega reacciones, votos de encuestas y preguntas Q&A a reducers de SpacetimeDB.
- * - Mantiene fallback efímero local únicamente para URLs probadas al vuelo sin `sessionIdBigInt`.
+ * - Suscribe a `stream_reaction_event`, `stream_poll_vote`, `stream_question` y `stream_chat_message`.
+ * - Delega reacciones, votos de encuestas, preguntas Q&A y chat temporal (rate-limit 15s) a reducers de SpacetimeDB.
  */
-export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
+export function useStreamReactions(
+    activeStreamIdBigInt: bigint | null = null,
+    chatRoomKey: string | null = null,
+    isChatPrivileged = false
+) {
     const { connection, identity, isConnected } = useSpacetimeDB();
 
-    const [localCountsByStream, setLocalCountsByStream] = useState<
-        Record<string, Partial<Record<ReactionEmojiKey, number>>>
-    >({});
     const [floatingReactions, setFloatingReactions] = useState<FloatingReactionEvent[]>([]);
     const [hypeByStream, setHypeByStream] = useState<Record<string, number>>({});
     const [votedOptionByPollId, setVotedOptionByPollId] = useState<Record<string, string>>({});
     const [questions, setQuestions] = useState<StreamQuestionItem[]>([]);
+    const [chatMessages, setChatMessages] = useState<StreamChatMessageItem[]>([]);
+    const [activeViewerCount, setActiveViewerCount] = useState<number>(1);
+    const [chatCooldownUntilMs, setChatCooldownUntilMs] = useState<number>(0);
+    const [chatCooldownSeconds, setChatCooldownSeconds] = useState<number>(0);
 
     const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
     const recentClicksRef = useRef<number[]>([]);
@@ -97,6 +103,26 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
         };
     }, []);
 
+    // Contador regresivo visual del modo lento (15s) en chat temporal
+    useEffect(() => {
+        if (chatCooldownUntilMs <= Date.now()) {
+            setChatCooldownSeconds(0);
+            return;
+        }
+        const tick = () => {
+            const remaining = Math.ceil((chatCooldownUntilMs - Date.now()) / 1000);
+            if (remaining <= 0) {
+                setChatCooldownSeconds(0);
+                setChatCooldownUntilMs(0);
+            } else {
+                setChatCooldownSeconds(remaining);
+            }
+        };
+        tick();
+        const interval = setInterval(tick, 500);
+        return () => clearInterval(interval);
+    }, [chatCooldownUntilMs]);
+
     // Decaimiento suave del medidor de Hype
     useEffect(() => {
         const interval = setInterval(() => {
@@ -119,17 +145,20 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
         return () => clearInterval(interval);
     }, []);
 
-    // Suscripción acotada al stream activo (eventos de reacción, votos y preguntas Q&A)
+    // Suscripción acotada al stream activo y sala de chat temporal
     useEffect(() => {
         if (!connection || !isConnected || activeStreamIdBigInt === null) {
             setQuestions([]);
+            setChatMessages([]);
+            setActiveViewerCount(1);
             return;
         }
 
         let cancelled = false;
         const activeStreamStr = activeStreamIdBigInt.toString();
+        const resolvedRoomKey = chatRoomKey || `stream:${activeStreamStr}`;
 
-        const syncVotesAndQuestions = () => {
+        const syncInteractiveState = () => {
             if (cancelled) return;
 
             const profilesById = new Map<string, string>();
@@ -178,6 +207,35 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
                 return b.createdAt - a.createdAt;
             });
             setQuestions(qList);
+
+            const msgList: StreamChatMessageItem[] = [];
+            if (connection.db.streamChatMessage) {
+                for (const m of connection.db.streamChatMessage.iter()) {
+                    if (String(m.roomKey ?? '') !== resolvedRoomKey) continue;
+                    const mIdBigInt = typeof m.id === 'bigint' ? m.id : BigInt(m.id ?? 0);
+                    msgList.push({
+                        id: mIdBigInt.toString(),
+                        idBigInt: mIdBigInt,
+                        roomKey: String(m.roomKey ?? ''),
+                        senderId: identityHex(m.senderId),
+                        senderName: String(m.senderName ?? 'Visitante'),
+                        body: String(m.body ?? ''),
+                        createdAt: microsToMs(m.createdAt),
+                    });
+                }
+                msgList.sort((a, b) => a.createdAt - b.createdAt);
+            }
+            setChatMessages(msgList);
+
+            let viewers = 0;
+            if (connection.db.streamViewerPresence) {
+                for (const v of connection.db.streamViewerPresence.iter()) {
+                    if (String(v.roomKey ?? '') === resolvedRoomKey) {
+                        viewers += 1;
+                    }
+                }
+            }
+            setActiveViewerCount(Math.max(1, viewers));
         };
 
         const handleReactionEvent = (_ctx: unknown, row: any) => {
@@ -191,6 +249,8 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
         const queries: any[] = [
             tables.streamReactionEvent,
             tables.streamQuestion.where((r) => r.streamId.eq(activeStreamIdBigInt)),
+            tables.streamChatMessage.where((r) => r.roomKey.eq(resolvedRoomKey)),
+            tables.streamViewerPresence.where((r) => r.roomKey.eq(resolvedRoomKey)),
         ];
         if (connection.identity) {
             const currentId = connection.identity;
@@ -200,39 +260,63 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
         const sub: SubscriptionHandle = connection
             .subscriptionBuilder()
             .onApplied(() => {
-                if (!cancelled) syncVotesAndQuestions();
+                if (!cancelled) syncInteractiveState();
             })
             .subscribe(queries);
 
         connection.db.streamReactionEvent.onInsert(handleReactionEvent);
-        connection.db.streamPollVote.onInsert(syncVotesAndQuestions);
-        connection.db.streamPollVote.onDelete(syncVotesAndQuestions);
-        connection.db.streamQuestion.onInsert(syncVotesAndQuestions);
-        connection.db.streamQuestion.onUpdate(syncVotesAndQuestions);
-        connection.db.streamQuestion.onDelete(syncVotesAndQuestions);
+        connection.db.streamPollVote.onInsert(syncInteractiveState);
+        connection.db.streamPollVote.onDelete(syncInteractiveState);
+        connection.db.streamQuestion.onInsert(syncInteractiveState);
+        connection.db.streamQuestion.onUpdate(syncInteractiveState);
+        connection.db.streamQuestion.onDelete(syncInteractiveState);
+        connection.db.streamChatMessage?.onInsert(syncInteractiveState);
+        connection.db.streamChatMessage?.onDelete(syncInteractiveState);
+        connection.db.streamViewerPresence?.onInsert(syncInteractiveState);
+        connection.db.streamViewerPresence?.onUpdate(syncInteractiveState);
+        connection.db.streamViewerPresence?.onDelete(syncInteractiveState);
 
-        syncVotesAndQuestions();
+        // Registrar presencia independiente de Luciérnagas + heartbeat periódico
+        const sendPresence = () => {
+            if (cancelled) return;
+            void connection.reducers.joinStreamPresence?.({ roomKey: resolvedRoomKey }).catch(() => {
+                /* ignore transient presence errors */
+            });
+        };
+        sendPresence();
+        const presenceInterval = setInterval(sendPresence, 45_000);
+
+        syncInteractiveState();
 
         return () => {
             cancelled = true;
+            clearInterval(presenceInterval);
+            void connection.reducers.leaveStreamPresence?.({}).catch(() => {
+                /* ignore disconnect cleanup */
+            });
             connection.db.streamReactionEvent.removeOnInsert(handleReactionEvent);
-            connection.db.streamPollVote.removeOnInsert(syncVotesAndQuestions);
-            connection.db.streamPollVote.removeOnDelete(syncVotesAndQuestions);
-            connection.db.streamQuestion.removeOnInsert(syncVotesAndQuestions);
-            connection.db.streamQuestion.removeOnUpdate(syncVotesAndQuestions);
-            connection.db.streamQuestion.removeOnDelete(syncVotesAndQuestions);
+            connection.db.streamPollVote.removeOnInsert(syncInteractiveState);
+            connection.db.streamPollVote.removeOnDelete(syncInteractiveState);
+            connection.db.streamQuestion.removeOnInsert(syncInteractiveState);
+            connection.db.streamQuestion.removeOnUpdate(syncInteractiveState);
+            connection.db.streamQuestion.removeOnDelete(syncInteractiveState);
+            connection.db.streamChatMessage?.removeOnInsert(syncInteractiveState);
+            connection.db.streamChatMessage?.removeOnDelete(syncInteractiveState);
+            connection.db.streamViewerPresence?.removeOnInsert(syncInteractiveState);
+            connection.db.streamViewerPresence?.removeOnUpdate(syncInteractiveState);
+            connection.db.streamViewerPresence?.removeOnDelete(syncInteractiveState);
             try {
                 if (!sub.isEnded()) sub.unsubscribe();
             } catch {
                 /* ignore */
             }
         };
-    }, [connection, isConnected, activeStreamIdBigInt, identity, spawnBubble]);
+    }, [connection, isConnected, activeStreamIdBigInt, chatRoomKey, identity, spawnBubble]);
 
     const sendReaction = useCallback(
         (stream: StreamItem, key: ReactionEmojiKey): boolean => {
             const meta = REACTION_BY_KEY.get(key);
-            if (!meta || !stream.id) return false;
+            if (!meta || !stream.id || stream.sessionIdBigInt === undefined) return false;
 
             const now = Date.now();
             recentClicksRef.current = recentClicksRef.current.filter(
@@ -243,7 +327,7 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
             }
             recentClicksRef.current.push(now);
 
-            if (connection && isConnected && stream.sessionIdBigInt !== undefined) {
+            if (connection && isConnected) {
                 void connection.reducers
                     .sendStreamReaction({
                         streamId: stream.sessionIdBigInt,
@@ -254,35 +338,21 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
                     });
                 return true;
             }
-
-            // Fallback efímero para streams cargados vía probador de URLs
-            setLocalCountsByStream((prev) => {
-                const currentStreamCounts = prev[stream.id] ?? {};
-                return {
-                    ...prev,
-                    [stream.id]: {
-                        ...currentStreamCounts,
-                        [key]: (currentStreamCounts[key] ?? 0) + 1,
-                    },
-                };
-            });
-            spawnBubble(stream.id, key);
-            return true;
+            return false;
         },
-        [connection, isConnected, spawnBubble]
+        [connection, isConnected]
     );
 
     const getReactionCounts = useCallback(
         (stream: StreamItem): Record<ReactionEmojiKey, number> => {
-            const extra = localCountsByStream[stream.id] ?? {};
             const persisted = stream.initialReactions ?? {};
             const out = {} as Record<ReactionEmojiKey, number>;
             for (const item of STREAM_REACTIONS) {
-                out[item.key] = (persisted[item.key] ?? 0) + (extra[item.key] ?? 0);
+                out[item.key] = persisted[item.key] ?? 0;
             }
             return out;
         },
-        [localCountsByStream]
+        []
     );
 
     const getFloatingForStream = useCallback(
@@ -357,6 +427,28 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
         [connection, isConnected]
     );
 
+    const sendChatMessage = useCallback(
+        async (roomKey: string, body: string) => {
+            if (!connection || !isConnected) throw new Error('No hay conexión activa con SpacetimeDB.');
+            await connection.reducers.sendStreamChatMessage({
+                roomKey,
+                body: body.trim(),
+            });
+            if (!isChatPrivileged) {
+                setChatCooldownUntilMs(Date.now() + STREAM_CHAT_RATE_LIMIT_SECONDS * 1000);
+            }
+        },
+        [connection, isConnected, isChatPrivileged]
+    );
+
+    const deleteChatMessage = useCallback(
+        async (messageId: bigint) => {
+            if (!connection || !isConnected) return;
+            await connection.reducers.deleteStreamChatMessage({ messageId });
+        },
+        [connection, isConnected]
+    );
+
     const getPollOptions = useCallback(
         (poll: StreamPoll): StreamPollOption[] => poll.options,
         []
@@ -375,5 +467,10 @@ export function useStreamReactions(activeStreamIdBigInt: bigint | null = null) {
         questions,
         submitQuestion,
         moderateQuestion,
+        chatMessages,
+        chatCooldownSeconds,
+        activeViewerCount,
+        sendChatMessage,
+        deleteChatMessage,
     };
 }
