@@ -257,7 +257,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
             return;
         }
 
-        route('/');
+        route('/games');
     };
 
     // Lightbox helpers

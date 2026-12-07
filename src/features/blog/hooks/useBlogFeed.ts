@@ -204,9 +204,15 @@ export function buildBlogPostSubscriptionQueries(
  * - RAF Batching + `isInitialSyncDoneRef`: evita tormentas de re-renders durante el snapshot inicial.
  * - Limpieza determinista de listeners, RAF y suscripción al desmontar.
  */
-export function useBlogFeed() {
+export interface UseBlogFeedOptions {
+    /** Suscripción liviana solo a artículos publicados (ideal para HomeHub). */
+    publicPostsOnly?: boolean;
+}
+
+export function useBlogFeed(options?: UseBlogFeedOptions) {
+    const publicPostsOnly = Boolean(options?.publicPostsOnly);
     const { connection, identity, isConnected, isAuthenticated, myPermissions } = useSpacetimeDB();
-    const canEditAny = myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
+    const canEditAny = !publicPostsOnly && myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
     const [snapshot, setSnapshot] = useState<FeedSnapshot>(EMPTY_SNAPSHOT);
     const [isLoading, setIsLoading] = useState(true);
     const [subError, setSubError] = useState<string | null>(null);
@@ -216,7 +222,7 @@ export function useBlogFeed() {
 
     useEffect(() => {
         if (!connection || !isConnected) {
-            setIsLoading(true);
+            // Stale-While-Reconnecting: keep cached posts visible during transient disconnects.
             return;
         }
 
@@ -239,25 +245,28 @@ export function useBlogFeed() {
         };
 
         const db = connection.db;
-        db.blogPost.onInsert(scheduleSync);
-        db.blogPost.onUpdate(scheduleSync);
-        db.blogPost.onDelete(scheduleSync);
+        const watchedTables = publicPostsOnly
+            ? [db.blogPost]
+            : [db.blogPost, db.blogPostStats, db.userPublicProfile, db.myBlogActivity, db.myPermissions];
 
-        db.blogPostStats.onInsert(scheduleSync);
-        db.blogPostStats.onUpdate(scheduleSync);
-        db.blogPostStats.onDelete(scheduleSync);
+        for (const tbl of watchedTables) {
+            tbl.onInsert(scheduleSync);
+            tbl.onUpdate(scheduleSync);
+            tbl.onDelete(scheduleSync);
+        }
 
-        db.userPublicProfile.onInsert(scheduleSync);
-        db.userPublicProfile.onUpdate(scheduleSync);
-        db.userPublicProfile.onDelete(scheduleSync);
-
-        db.myBlogActivity.onInsert(scheduleSync);
-        db.myBlogActivity.onUpdate(scheduleSync);
-        db.myBlogActivity.onDelete(scheduleSync);
-
-        db.myPermissions.onInsert(scheduleSync);
-        db.myPermissions.onUpdate(scheduleSync);
-        db.myPermissions.onDelete(scheduleSync);
+        const subQueries = publicPostsOnly
+            ? [tables.blogPost.where((row) => row.status.eq('published'))]
+            : [
+                  ...buildBlogPostSubscriptionQueries(tables.blogPost, {
+                      currentIdentity: connection.identity ?? null,
+                      isAuthenticated,
+                      canEditAny,
+                  }),
+                  tables.blogPostStats,
+                  tables.userPublicProfile,
+                  tables.myBlogActivity,
+              ];
 
         let subHandle: SubscriptionHandle | null = null;
         try {
@@ -275,16 +284,7 @@ export function useBlogFeed() {
                     setSubError(err instanceof Error ? err.message : String(err));
                     setIsLoading(false);
                 })
-                .subscribe([
-                    ...buildBlogPostSubscriptionQueries(tables.blogPost, {
-                        currentIdentity: connection.identity ?? null,
-                        isAuthenticated,
-                        canEditAny,
-                    }),
-                    tables.blogPostStats,
-                    tables.userPublicProfile,
-                    tables.myBlogActivity,
-                ]);
+                .subscribe(subQueries);
         } catch (err) {
             setSubError(err instanceof Error ? err.message : String(err));
             setIsLoading(false);
@@ -297,25 +297,11 @@ export function useBlogFeed() {
                 window.cancelAnimationFrame(rafRef.current);
                 rafRef.current = null;
             }
-            db.blogPost.removeOnInsert(scheduleSync);
-            db.blogPost.removeOnUpdate(scheduleSync);
-            db.blogPost.removeOnDelete(scheduleSync);
-
-            db.blogPostStats.removeOnInsert(scheduleSync);
-            db.blogPostStats.removeOnUpdate(scheduleSync);
-            db.blogPostStats.removeOnDelete(scheduleSync);
-
-            db.userPublicProfile.removeOnInsert(scheduleSync);
-            db.userPublicProfile.removeOnUpdate(scheduleSync);
-            db.userPublicProfile.removeOnDelete(scheduleSync);
-
-            db.myBlogActivity.removeOnInsert(scheduleSync);
-            db.myBlogActivity.removeOnUpdate(scheduleSync);
-            db.myBlogActivity.removeOnDelete(scheduleSync);
-
-            db.myPermissions.removeOnInsert(scheduleSync);
-            db.myPermissions.removeOnUpdate(scheduleSync);
-            db.myPermissions.removeOnDelete(scheduleSync);
+            for (const tbl of watchedTables) {
+                tbl.removeOnInsert(scheduleSync);
+                tbl.removeOnUpdate(scheduleSync);
+                tbl.removeOnDelete(scheduleSync);
+            }
 
             if (subHandle && !subHandle.isEnded()) {
                 try {
@@ -325,7 +311,7 @@ export function useBlogFeed() {
                 }
             }
         };
-    }, [connection, isConnected, isAuthenticated, canEditAny]);
+    }, [connection, isConnected, isAuthenticated, canEditAny, publicPostsOnly]);
 
     const postsById = useMemo(() => {
         const map: Record<string, BlogPostView> = {};

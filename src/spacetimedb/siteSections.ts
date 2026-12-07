@@ -34,7 +34,7 @@ export const SITE_SECTION_DEFINITIONS: readonly SiteSectionDefinition[] = [
         id: 'catalog',
         key: SITE_SECTIONS.CATALOG,
         label: 'Catálogo',
-        paths: ['/', '/game', '/games'],
+        paths: ['/games', '/game', '/catalog', '/catalogo'],
     },
     {
         id: 'game_detail',

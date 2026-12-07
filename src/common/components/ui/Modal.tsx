@@ -129,7 +129,14 @@ const Modal = ({ game, onClose }: ModalProps) => {
                 sessionStorage.setItem('game_return_to', currentPath);
             } else if (isFromJams) {
                 sessionStorage.setItem('game_return_to', '/jams');
-            } else if (currentPath === '/' || currentPath.startsWith('/game') || currentPath.startsWith('/games')) {
+            } else if (
+                currentPath === '/games' ||
+                currentPath === '/game' ||
+                currentPath === '/catalog' ||
+                currentPath === '/catalogo'
+            ) {
+                sessionStorage.setItem('game_return_to', '/games');
+            } else if (currentPath === '/') {
                 sessionStorage.setItem('game_return_to', '/');
             } else if (currentPath) {
                 sessionStorage.setItem('game_return_to', currentPath);

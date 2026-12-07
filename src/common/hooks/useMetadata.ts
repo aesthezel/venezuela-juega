@@ -6,7 +6,11 @@ import { trackPageView, trackGameView, trackEvent } from '@/utils/analytics';
 // TODO: move to a separate config file
 const pageMetadata = {
     '/': {
-        title: 'Venezuela Juega — Catálogo de la industria de videojuegos',
+        title: 'Venezuela Juega — Hub de videojuegos venezolanos',
+        description: 'Descubre videojuegos desarrollados en Venezuela, Game Jams, blogs de la comunidad, transmisiones en vivo, recursos y métricas de la industria.'
+    },
+    '/games': {
+        title: 'Catálogo de videojuegos — Venezuela Juega',
         description: 'Explora, filtra y descubre videojuegos desarrollados en Venezuela. Un catálogo completo de la industria venezolana.'
     },
     '/calendar': {

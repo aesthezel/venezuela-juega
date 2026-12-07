@@ -98,7 +98,7 @@ describe('GameDetailPage navigation', () => {
         expect(preactRouter.route).toHaveBeenCalledWith('/jams');
     });
 
-    it('navigates to / when "Volver a la lista" is clicked on a catalog game', () => {
+    it('navigates to /games when "Volver a la lista" is clicked on a catalog game', () => {
         const { getByRole } = render(
             <GameDetailPage gameSlug="catalog-game" games={[catalogGame, jamGame]} />
         );
@@ -106,7 +106,7 @@ describe('GameDetailPage navigation', () => {
         const backButton = getByRole('button', { name: /Volver a la lista/i });
         fireEvent.click(backButton);
 
-        expect(preactRouter.route).toHaveBeenCalledWith('/');
+        expect(preactRouter.route).toHaveBeenCalledWith('/games');
     });
 
     it('prioritizes stored return route in sessionStorage when available', () => {
