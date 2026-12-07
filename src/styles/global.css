@@ -1,6 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+@source "../../index.html";
 
-@plugin "daisyui";
+@plugin "daisyui" {
+  exclude: breadcrumbs, calendar, carousel, chat, diff, dock, drawer, dropdown, fab, fieldset, fileinput, hover3d, hovergallery, indicator, kbd, mask, mockup, navbar, radialprogress, radio, range, rating, stack, steps, swap, tab, table, textrotate, timeline, toast, toggle, tooltip, validator;
+}
 @plugin "daisyui/theme" {
   name: "vj-dark";
   default: true;

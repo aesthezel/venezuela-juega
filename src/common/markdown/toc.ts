@@ -57,7 +57,20 @@ export function extractToc(markdown: string, options: ExtractTocOptions = {}): T
     const items: TocItem[] = [];
     const seen = new Map<string, number>();
 
+    let inFence: string | null = null;
     for (const rawLine of body.split(/\r?\n/)) {
+        const fenceMatch = rawLine.trim().match(/^(`{3,}|~{3,})/);
+        if (fenceMatch) {
+            const marker = fenceMatch[1][0];
+            if (!inFence) {
+                inFence = marker;
+            } else if (inFence === marker) {
+                inFence = null;
+            }
+            continue;
+        }
+        if (inFence) continue;
+
         const match = rawLine.match(HEADING_RE);
         if (!match) continue;
 

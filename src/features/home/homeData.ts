@@ -204,20 +204,33 @@ export function countCategoryPresetMatches(
         );
     }
 
-    const withCover = matching
-        .filter((g) => getGameCoverSrc(g) !== '')
-        .sort((a, b) => {
-            const aHighlighted = a.isHighlighted ? 1 : 0;
-            const bHighlighted = b.isHighlighted ? 1 : 0;
-            if (aHighlighted !== bHighlighted) return bHighlighted - aHighlighted;
-            const aDate = parseReleaseDate(a.releaseDate)?.getTime() ?? Number.NEGATIVE_INFINITY;
-            const bDate = parseReleaseDate(b.releaseDate)?.getTime() ?? Number.NEGATIVE_INFINITY;
-            if (aDate !== bDate) return bDate - aDate;
-            return a.title.localeCompare(b.title);
-        });
+    // Single O(N) best-cover scan instead of O(N log N) sort + repeated Date parsing
+    let bestGame: Game | null = null;
+    let bestCover = '';
+    let bestHighlighted = -1;
+    let bestDate = Number.NEGATIVE_INFINITY;
+
+    for (const g of matching) {
+        const cover = getGameCoverSrc(g);
+        if (!cover) continue;
+        const highlighted = g.isHighlighted ? 1 : 0;
+        const date = parseReleaseDate(g.releaseDate)?.getTime() ?? Number.NEGATIVE_INFINITY;
+
+        if (
+            !bestGame ||
+            highlighted > bestHighlighted ||
+            (highlighted === bestHighlighted && date > bestDate) ||
+            (highlighted === bestHighlighted && date === bestDate && g.title.localeCompare(bestGame.title) < 0)
+        ) {
+            bestGame = g;
+            bestCover = cover;
+            bestHighlighted = highlighted;
+            bestDate = date;
+        }
+    }
 
     return {
         count: matching.length,
-        coverSrc: withCover[0] ? getGameCoverSrc(withCover[0]) : undefined,
+        coverSrc: bestGame ? bestCover : undefined,
     };
 }

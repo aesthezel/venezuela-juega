@@ -82,19 +82,15 @@ export default defineConfig({
                         return 'fullcalendar';
                     }
                     // ── Charts library ───────────────────────────────────────
-                    if (id.includes('recharts') || id.includes('victory') ||
-                        id.includes('chart.js') || id.includes('echarts') ||
-                        id.includes('apexcharts') || id.includes('d3')) {
+                    if (id.includes('chart.js')) {
                         return 'charts';
                     }
                     // ── GSAP animation engine ─────────────────────────────────
                     if (id.includes('gsap')) {
                         return 'gsap';
                     }
-                    // ── FontAwesome icon packs ────────────────────────────────
-                    if (id.includes('@fortawesome')) {
-                        return 'fontawesome';
-                    }
+                    // Note: Let Rollup split FontAwesome icons per lazy route chunk
+                    // instead of bundling all 130+ icons eagerly into the critical path.
                     // SpacetimeDB bindings are loaded with a dynamic import,
                     // so let Rollup keep them in their own lazy chunk instead
                     // of forcing a preloaded vendor chunk.

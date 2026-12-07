@@ -94,6 +94,8 @@ const Header = ({
     const isMenuLockedRef = useRef(false);
     isMenuLockedRef.current = openMenu !== null || isMenuOpen;
 
+    const handleCloseMobileMenu = useCallback(() => setIsMenuOpen(false), []);
+
     const clearCloseTimer = useCallback(() => {
         if (closeTimerRef.current !== null) {
             window.clearTimeout(closeTimerRef.current);
@@ -715,7 +717,7 @@ const Header = ({
                 chartsState={chartsState}
                 aboutState={aboutState}
                 addGameState={addGameState}
-                onClose={() => setIsMenuOpen(false)}
+                onClose={handleCloseMobileMenu}
                 onNavigate={navigateTo}
                 onSelectCatalogFilter={handleSelectCatalogFilter}
             />

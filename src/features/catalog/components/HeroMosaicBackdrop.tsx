@@ -1,4 +1,5 @@
 import type { Ref } from 'preact';
+import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { Game } from '@/types';
 import { CoverImage } from '@/components';
@@ -8,14 +9,24 @@ interface HeroMosaicBackdropProps {
     gridRef?: Ref<HTMLDivElement>;
 }
 
+const MAX_MOSAIC_COVERS = 28;
+
 const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
     const mosaicGames = useMemo(() => {
-        const withImages = games.filter((game) => {
+        const pool = games.filter((game) => {
             const src = game.imageCover || game.imageUrl;
             return src && src.length > 5;
         });
 
-        return [...withImages].sort(() => 0.5 - Math.random()).slice(0, 28);
+        // Partial Fisher-Yates shuffle: O(min(N, 28)) unbiased sampling
+        const count = Math.min(pool.length, MAX_MOSAIC_COVERS);
+        for (let i = 0; i < count; i++) {
+            const j = i + Math.floor(Math.random() * (pool.length - i));
+            const tmp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = tmp;
+        }
+        return pool.slice(0, count);
     }, [games]);
 
     return (
@@ -53,4 +64,4 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
     );
 };
 
-export default HeroMosaicBackdrop;
+export default memo(HeroMosaicBackdrop);

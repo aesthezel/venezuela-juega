@@ -13,7 +13,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
-import { SITE_FEATURE_FLAGS, parseSiteConfigValue, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_FEATURE_FLAGS, parseSectionState, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import type { Game } from '@/types';
 import {
     HighlightedStage,
@@ -44,7 +44,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
     const isStreamsDisabledForVisitors =
         canBypassFeatures &&
         !isVisitorPreview &&
-        parseSiteConfigValue<boolean>(siteConfigMap[SITE_FEATURE_FLAGS.STREAMS], true) === false;
+        parseSectionState(siteConfigMap[SITE_FEATURE_FLAGS.STREAMS]).status !== 'enabled';
 
     const {
         streams,
@@ -78,7 +78,12 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
     // Sincronizar ruta /streams/:streamSlug
     useEffect(() => {
         if (!streamSlug) return;
-        const normalized = decodeURIComponent(streamSlug).trim().toLowerCase();
+        let normalized = streamSlug.trim().toLowerCase();
+        try {
+            normalized = decodeURIComponent(streamSlug).trim().toLowerCase();
+        } catch {
+            // Keep raw slug on malformed percent-encoding
+        }
         const found = streams.find((s) => s.slug.toLowerCase() === normalized);
         if (found) {
             setSelectedStreamId(found.id);

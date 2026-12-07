@@ -81,6 +81,7 @@ export function writeCache<T>(key: string, version: string, data: T): void {
 }
 
 export function clearCache(key?: string): void {
+    cacheEpoch++;
     try {
         const storage = getStorage();
         if (key) {
@@ -124,7 +125,10 @@ const JAM_GAMES_SHEET = import.meta.env.VITE_GAMEJAMSHEET_NAME_GAMES;
 const JAM_SETTINGS_SHEET = import.meta.env.VITE_GAMEJAMSHEET_NAME_SETTINGS;
 
 let mainRevalidatingPromise: Promise<Game[]> | null = null;
+let mainRevalidatingBypassPromise: Promise<Game[]> | null = null;
 let jamRevalidatingPromise: Promise<JamCache> | null = null;
+let jamRevalidatingBypassPromise: Promise<JamCache> | null = null;
+let cacheEpoch = 0;
 
 /**
  * Revalidates games from the static snapshot or falls back directly to Google Sheets CSV with lazy PapaParse.
@@ -132,17 +136,23 @@ let jamRevalidatingPromise: Promise<JamCache> | null = null;
  * fetches directly from the controlled Google Sheets CSV (`gviz`) until GitHub Pages finishes rebuilding.
  */
 export async function revalidateCatalogGames(options?: { bypassSnapshot?: boolean }): Promise<Game[]> {
-    if (mainRevalidatingPromise) return mainRevalidatingPromise;
+    const bypass = Boolean(options?.bypassSnapshot);
+    if (bypass) {
+        if (mainRevalidatingBypassPromise) return mainRevalidatingBypassPromise;
+    } else if (mainRevalidatingPromise) {
+        return mainRevalidatingPromise;
+    }
 
-    mainRevalidatingPromise = (async () => {
+    const work = (async () => {
         try {
             // 1. First attempt: Revalidate from GitHub Pages CDN static snapshot (TTFB < 30ms, 0 429 errors)
-            if (!options?.bypassSnapshot) {
+            if (!bypass) {
                 try {
                     const snapRes = await fetchWithTimeout(`${GAMES_SNAPSHOT_URL}?_t=${Date.now()}`);
                     if (snapRes.ok) {
                         const freshGames: Game[] = await snapRes.json();
                         if (Array.isArray(freshGames) && freshGames.length > 0) {
+                            cacheEpoch++;
                             writeCache(MAIN_CACHE_KEY, SPREADSHEET_ID || 'v2', freshGames);
                             return freshGames;
                         }
@@ -157,7 +167,7 @@ export async function revalidateCatalogGames(options?: { bypassSnapshot?: boolea
                 return [];
             }
 
-            const bucket = options?.bypassSnapshot ? Date.now() : Math.floor(Date.now() / (5 * 60 * 1000));
+            const bucket = bypass ? Date.now() : Math.floor(Date.now() / (5 * 60 * 1000));
             const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}&_cb=${bucket}`;
 
             // Lazy dynamic import of PapaParse - not included in initial bundle!
@@ -178,6 +188,7 @@ export async function revalidateCatalogGames(options?: { bypassSnapshot?: boolea
                             (games) => ({ rows: results.data.length, games: games.length }),
                         );
                         if (parsed.length > 0) {
+                            cacheEpoch++;
                             writeCache(MAIN_CACHE_KEY, SPREADSHEET_ID, parsed);
                         }
                         resolve(parsed);
@@ -186,23 +197,38 @@ export async function revalidateCatalogGames(options?: { bypassSnapshot?: boolea
                 });
             });
         } finally {
-            mainRevalidatingPromise = null;
+            if (bypass) {
+                mainRevalidatingBypassPromise = null;
+            } else {
+                mainRevalidatingPromise = null;
+            }
         }
     })();
 
-    return mainRevalidatingPromise;
+    if (bypass) {
+        mainRevalidatingBypassPromise = work;
+    } else {
+        mainRevalidatingPromise = work;
+    }
+
+    return work;
 }
 
 /**
  * Revalidates Game Jams data from GitHub Pages CDN snapshot or falls back to Google Sheets CSV.
  */
 export async function revalidateJamData(options?: { bypassSnapshot?: boolean }): Promise<JamCache> {
-    if (jamRevalidatingPromise) return jamRevalidatingPromise;
+    const bypass = Boolean(options?.bypassSnapshot);
+    if (bypass) {
+        if (jamRevalidatingBypassPromise) return jamRevalidatingBypassPromise;
+    } else if (jamRevalidatingPromise) {
+        return jamRevalidatingPromise;
+    }
 
-    jamRevalidatingPromise = (async () => {
+    const work = (async () => {
         try {
             // 1. First attempt: Revalidate from GitHub Pages CDN static snapshot (TTFB < 30ms)
-            if (!options?.bypassSnapshot) {
+            if (!bypass) {
                 try {
                     const snapRes = await fetchWithTimeout(`${JAMS_SNAPSHOT_URL}?_t=${Date.now()}`);
                     if (snapRes.ok) {
@@ -212,6 +238,7 @@ export async function revalidateJamData(options?: { bypassSnapshot?: boolean }):
                                 jamGames: freshData.jamGames || [],
                                 jamSettings: freshData.jamSettings || [],
                             };
+                            cacheEpoch++;
                             writeCache(JAM_CACHE_KEY, JAM_SPREADSHEET_ID || 'v2', payload);
                             return payload;
                         }
@@ -265,16 +292,27 @@ export async function revalidateJamData(options?: { bypassSnapshot?: boolean }):
 
             const payload: JamCache = { jamGames: loadedJamGames, jamSettings: loadedSettings };
             if (loadedJamGames.length > 0 || loadedSettings.length > 0) {
+                cacheEpoch++;
                 writeCache(JAM_CACHE_KEY, JAM_SPREADSHEET_ID, payload);
             }
             return payload;
 
         } finally {
-            jamRevalidatingPromise = null;
+            if (bypass) {
+                jamRevalidatingBypassPromise = null;
+            } else {
+                jamRevalidatingPromise = null;
+            }
         }
     })();
 
-    return jamRevalidatingPromise;
+    if (bypass) {
+        jamRevalidatingBypassPromise = work;
+    } else {
+        jamRevalidatingPromise = work;
+    }
+
+    return work;
 }
 
 // ─── Public API: Instant Cold-Start + SWR ─────────────────────────────────────
@@ -310,8 +348,13 @@ export async function getCatalogGames(
             const initialGames: Game[] = await res.json();
             if (Array.isArray(initialGames) && initialGames.length > 0) {
                 trace('catalog:snapshot-games', { source: GAMES_SNAPSHOT_URL, rows: initialGames.length });
+                const writeEpoch = cacheEpoch;
                 // Defer cache write so the UI paints before the blocking JSON.stringify + localStorage.setItem
-                setTimeout(() => writeCache(MAIN_CACHE_KEY, version, initialGames), 100);
+                setTimeout(() => {
+                    if (cacheEpoch === writeEpoch) {
+                        writeCache(MAIN_CACHE_KEY, version, initialGames);
+                    }
+                }, 100);
                 // Cold-start loads fresh build-time snapshot; avoid immediate PapaParse / Google Sheets download
                 return initialGames;
             }
@@ -361,7 +404,12 @@ export async function getJamCatalogData(
                     games: payload.jamGames.length,
                     settings: payload.jamSettings.length,
                 });
-                setTimeout(() => writeCache(JAM_CACHE_KEY, version, payload), 100);
+                const writeEpoch = cacheEpoch;
+                setTimeout(() => {
+                    if (cacheEpoch === writeEpoch) {
+                        writeCache(JAM_CACHE_KEY, version, payload);
+                    }
+                }, 100);
                 // Cold-start loads fresh build-time snapshot; avoid immediate PapaParse / Google Sheets download
                 return payload;
             }

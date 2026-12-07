@@ -357,7 +357,11 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
 
     useEffect(() => {
         if (!connection || !isConnected) {
-            // Stale-While-Reconnecting: preserve last known snapshot on transient disconnects.
+            // Stale-While-Reconnecting: preserve last known snapshot on transient disconnects,
+            // while ensuring initial offline/disconnected mounts don't stay stuck loading forever.
+            if (!hasSyncedOnceRef.current) {
+                setIsLoading(false);
+            }
             return;
         }
 
@@ -410,18 +414,23 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
             queries.push(tables.streamSession.where((r) => r.ownerId.eq(currentId)));
         }
 
-        const sub: SubscriptionHandle = connection
-            .subscriptionBuilder()
-            .onApplied(() => {
-                if (cancelled) return;
-                hasSyncedOnceRef.current = true;
-                flush();
-                setIsLoading(false);
-            })
-            .onError(() => {
-                if (!cancelled) setIsLoading(false);
-            })
-            .subscribe(queries);
+        let sub: SubscriptionHandle | null = null;
+        try {
+            sub = connection
+                .subscriptionBuilder()
+                .onApplied(() => {
+                    if (cancelled) return;
+                    hasSyncedOnceRef.current = true;
+                    flush();
+                    setIsLoading(false);
+                })
+                .onError(() => {
+                    if (!cancelled) setIsLoading(false);
+                })
+                .subscribe(queries);
+        } catch {
+            if (!cancelled) setIsLoading(false);
+        }
 
         const watchedTables = liveOnly
             ? [
@@ -462,7 +471,7 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
                 tbl.removeOnDelete(scheduleFlush);
             }
             try {
-                if (!sub.isEnded()) sub.unsubscribe();
+                if (sub && !sub.isEnded()) sub.unsubscribe();
             } catch {
                 /* ignore */
             }
@@ -557,7 +566,11 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
                 gameTitle: input.gameTitle?.trim() ?? '',
                 jamSlug: input.jamSlug?.trim() ?? '',
                 tournamentJson: input.tournament ? JSON.stringify(input.tournament) : '',
-                scheduledStartAtMs: BigInt(Math.max(0, Math.floor(input.scheduledStartAtMs ?? 0))),
+                scheduledStartAtMs: BigInt(
+                    Number.isFinite(input.scheduledStartAtMs)
+                        ? Math.max(0, Math.floor(input.scheduledStartAtMs!))
+                        : 0
+                ),
             });
         },
         [connection]

@@ -25,7 +25,6 @@
     "@fullcalendar/interaction": "^6.1.15",
     "@fullcalendar/react": "^6.1.15",
     "@preact/signals": "^2.11.4",
-    "@tailwindcss/cli": "^4.3.0",
     "chart.js": "^4.5.1",
     "country-flag-emoji-polyfill": "^0.1.10",
     "daisyui": "^5.5.19",

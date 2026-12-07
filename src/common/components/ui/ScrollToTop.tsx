@@ -1,3 +1,4 @@
+import { memo } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronUp } from '@fortawesome/free-solid-svg-icons';
@@ -10,39 +11,57 @@ const ScrollToTop = () => {
     const [isScrollingUp, setIsScrollingUp] = useState(false);
     const [isAtBottom, setIsAtBottom] = useState(false);
     const lastScrollY = useRef(0);
+    const stateRef = useRef({ visible: false, isScrollingUp: false, isAtBottom: false });
 
     useEffect(() => {
-        const handleScroll = () => {
+        let rafId: number | null = null;
+
+        const update = () => {
+            rafId = null;
             const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-
-            // Umbral de visibilidad
             const isVisibleNow = y > SCROLL_SHOW_THRESHOLD;
-            setVisible(isVisibleNow);
 
-            // Dirección del scroll
+            let nextUp = stateRef.current.isScrollingUp;
+            let nextBottom = false;
+
             if (isVisibleNow) {
-                const currentDirection = y < lastScrollY.current ? 'up' : 'down';
-                const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 60;
-
-                setIsAtBottom(atBottom);
-
-                // Solo cambiamos el estado si la diferencia es significativa para evitar jitter
+                nextBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 60;
                 if (Math.abs(y - lastScrollY.current) > 5) {
-                    setIsScrollingUp(currentDirection === 'up');
+                    nextUp = y < lastScrollY.current;
                 }
             } else {
-                setIsScrollingUp(false);
-                setIsAtBottom(false);
+                nextUp = false;
+                nextBottom = false;
             }
 
             lastScrollY.current = y <= 0 ? 0 : y;
+
+            if (stateRef.current.visible !== isVisibleNow) {
+                stateRef.current.visible = isVisibleNow;
+                setVisible(isVisibleNow);
+            }
+            if (stateRef.current.isScrollingUp !== nextUp) {
+                stateRef.current.isScrollingUp = nextUp;
+                setIsScrollingUp(nextUp);
+            }
+            if (stateRef.current.isAtBottom !== nextBottom) {
+                stateRef.current.isAtBottom = nextBottom;
+                setIsAtBottom(nextBottom);
+            }
+        };
+
+        const handleScroll = () => {
+            if (rafId === null) {
+                rafId = window.requestAnimationFrame(update);
+            }
         };
 
         window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
+        update();
 
         return () => {
             window.removeEventListener('scroll', handleScroll);
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
         };
     }, []);
 
@@ -116,4 +135,4 @@ const ScrollToTop = () => {
     );
 };
 
-export default ScrollToTop;
+export default memo(ScrollToTop);

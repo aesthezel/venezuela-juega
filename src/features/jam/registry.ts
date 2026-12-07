@@ -92,11 +92,12 @@ export function getActiveJams(): JamEvent[] {
     return registry.filter((j) => j.status !== 'draft');
 }
 
-/** Devuelve la edición más reciente de un slug dado */
+/** Devuelve la edición más reciente / prioritaria de un slug dado */
 export function getLatestEdition(jamName: string): JamEvent | undefined {
     const editions = registry.filter((j) => j.slug === jamName);
     if (!editions.length) return undefined;
-    return editions[editions.length - 1];
+    // initBaseJams sorts active/highest-priority and newest editions first
+    return editions[0];
 }
 
 /** Devuelve una jam por slug + edición opcional (sincrónico, con metadata completa) */
@@ -137,8 +138,10 @@ export async function loadJamFullContent(jamName: string, edition?: string): Pro
             try {
                 const rawContent = await loader();
                 const parsed = parseJamContent(rawContent, filename);
-                fullContentCache.set(cacheKey, parsed);
-                return parsed;
+                if (!edition || parsed.edition === edition) {
+                    fullContentCache.set(cacheKey, parsed);
+                    return parsed;
+                }
             } catch (err) {
                 console.error(`[Jam CMS] Error loading full content for ${filePath}:`, err);
             }

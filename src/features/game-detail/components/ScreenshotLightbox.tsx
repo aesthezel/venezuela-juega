@@ -37,7 +37,10 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
         if (!isOpen) return;
 
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
+            if (e.key === 'Escape') {
+                e.stopImmediatePropagation();
+                onClose();
+            }
             if (e.key === 'ArrowLeft') showPrev();
             if (e.key === 'ArrowRight') showNext();
         };

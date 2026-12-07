@@ -5,7 +5,7 @@ import { Game } from '@/types';
 import { SearchBar, AlphaFilter, PageLayout } from '@/components';
 import { getActiveJams } from '@/features/jam/registry';
 import type { JamEvent } from '@/features/jam/types';
-import { JamGameCard as GameCard } from '@/features/jam/components';
+import GameCard from '@/features/jam/components/JamGameCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faTrophy, faMapMarkerAlt, faCalendarAlt,
@@ -114,6 +114,20 @@ const parseSocials = (socialsString?: string): VenueSocialLink[] => {
         const links = socialsString.split(',').map((s) => s.trim()).filter(Boolean);
         const parsedLinks: VenueSocialLink[] = [];
         for (const link of links) {
+            if (/^https?:\/\//i.test(link)) {
+                let red = 'web';
+                const lower = link.toLowerCase();
+                if (lower.includes('discord.')) red = 'discord';
+                else if (lower.includes('instagram.')) red = 'instagram';
+                else if (lower.includes('twitter.') || lower.includes('x.com')) red = 'twitter';
+                else if (lower.includes('youtube.') || lower.includes('youtu.be')) red = 'youtube';
+                else if (lower.includes('tiktok.')) red = 'tiktok';
+                else if (lower.includes('facebook.')) red = 'facebook';
+                else if (lower.includes('twitch.')) red = 'twitch';
+                else if (lower.includes('linkedin.')) red = 'linkedin';
+                parsedLinks.push({ red, link });
+                continue;
+            }
             const idx = link.indexOf(':');
             if (idx > -1) {
                 const redTrim = link.substring(0, idx).trim().toLowerCase();
@@ -730,7 +744,10 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                     logoTheme: logoData.theme,
                     socials: parseSocials(setting.Venue_Socials),
                     games: venueGames,
-                    orderPriority: parseInt(setting.Order_Priority || '0', 10),
+                    orderPriority: (() => {
+                        const parsed = parseInt(setting.Order_Priority || '0', 10);
+                        return Number.isFinite(parsed) ? parsed : 0;
+                    })(),
                 });
             });
 

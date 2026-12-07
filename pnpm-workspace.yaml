@@ -4,3 +4,18 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   esbuild: false
+
+permissions:
+  dotenv:
+    skills: [dotenv, dotenvx]
+
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .continue/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills
+    - .junie/skills

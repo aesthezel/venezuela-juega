@@ -59,6 +59,8 @@ export function useStreamReactions(
 
     const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
     const recentClicksRef = useRef<number[]>([]);
+    const lastStreamIdRef = useRef<bigint | null>(activeStreamIdBigInt);
+    const lastIdentityRef = useRef<string | null>(identity);
 
     const spawnBubble = useCallback((streamId: string, key: ReactionEmojiKey) => {
         const meta = REACTION_BY_KEY.get(key);
@@ -147,10 +149,22 @@ export function useStreamReactions(
 
     // Suscripción acotada al stream activo y sala de chat temporal
     useEffect(() => {
+        if (activeStreamIdBigInt !== lastStreamIdRef.current) {
+            lastStreamIdRef.current = activeStreamIdBigInt;
+            setQuestions([]);
+            setChatMessages([]);
+            setActiveViewerCount(1);
+            setVotedOptionByPollId({});
+        }
+        if (identity !== lastIdentityRef.current) {
+            lastIdentityRef.current = identity;
+            setVotedOptionByPollId({});
+        }
         if (activeStreamIdBigInt === null) {
             setQuestions([]);
             setChatMessages([]);
             setActiveViewerCount(1);
+            setVotedOptionByPollId({});
             return;
         }
         if (!connection || !isConnected) {
@@ -250,6 +264,22 @@ export function useStreamReactions(
             spawnBubble(sId, key);
         };
 
+        let initialSyncDone = false;
+        let rafId: number | null = null;
+
+        const scheduleInteractiveSync = () => {
+            if (cancelled || !initialSyncDone) return;
+            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                if (rafId !== null) return;
+                rafId = window.requestAnimationFrame(() => {
+                    rafId = null;
+                    syncInteractiveState();
+                });
+            } else {
+                syncInteractiveState();
+            }
+        };
+
         const queries: any[] = [
             tables.streamReactionEvent,
             tables.streamQuestion.where((r) => r.streamId.eq(activeStreamIdBigInt)),
@@ -261,24 +291,31 @@ export function useStreamReactions(
             queries.push(tables.streamPollVote.where((r) => r.voterId.eq(currentId)));
         }
 
-        const sub: SubscriptionHandle = connection
-            .subscriptionBuilder()
-            .onApplied(() => {
-                if (!cancelled) syncInteractiveState();
-            })
-            .subscribe(queries);
+        let sub: SubscriptionHandle | null = null;
+        try {
+            sub = connection
+                .subscriptionBuilder()
+                .onApplied(() => {
+                    if (cancelled) return;
+                    initialSyncDone = true;
+                    syncInteractiveState();
+                })
+                .subscribe(queries);
+        } catch {
+            /* ignore closed socket during subscribe */
+        }
 
         connection.db.streamReactionEvent.onInsert(handleReactionEvent);
-        connection.db.streamPollVote.onInsert(syncInteractiveState);
-        connection.db.streamPollVote.onDelete(syncInteractiveState);
-        connection.db.streamQuestion.onInsert(syncInteractiveState);
-        connection.db.streamQuestion.onUpdate(syncInteractiveState);
-        connection.db.streamQuestion.onDelete(syncInteractiveState);
-        connection.db.streamChatMessage?.onInsert(syncInteractiveState);
-        connection.db.streamChatMessage?.onDelete(syncInteractiveState);
-        connection.db.streamViewerPresence?.onInsert(syncInteractiveState);
-        connection.db.streamViewerPresence?.onUpdate(syncInteractiveState);
-        connection.db.streamViewerPresence?.onDelete(syncInteractiveState);
+        connection.db.streamPollVote.onInsert(scheduleInteractiveSync);
+        connection.db.streamPollVote.onDelete(scheduleInteractiveSync);
+        connection.db.streamQuestion.onInsert(scheduleInteractiveSync);
+        connection.db.streamQuestion.onUpdate(scheduleInteractiveSync);
+        connection.db.streamQuestion.onDelete(scheduleInteractiveSync);
+        connection.db.streamChatMessage?.onInsert(scheduleInteractiveSync);
+        connection.db.streamChatMessage?.onDelete(scheduleInteractiveSync);
+        connection.db.streamViewerPresence?.onInsert(scheduleInteractiveSync);
+        connection.db.streamViewerPresence?.onUpdate(scheduleInteractiveSync);
+        connection.db.streamViewerPresence?.onDelete(scheduleInteractiveSync);
 
         // Registrar presencia independiente de Luciérnagas + heartbeat periódico
         const sendPresence = () => {
@@ -294,23 +331,27 @@ export function useStreamReactions(
 
         return () => {
             cancelled = true;
+            if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
             clearInterval(presenceInterval);
             void connection.reducers.leaveStreamPresence?.({}).catch(() => {
                 /* ignore disconnect cleanup */
             });
             connection.db.streamReactionEvent.removeOnInsert(handleReactionEvent);
-            connection.db.streamPollVote.removeOnInsert(syncInteractiveState);
-            connection.db.streamPollVote.removeOnDelete(syncInteractiveState);
-            connection.db.streamQuestion.removeOnInsert(syncInteractiveState);
-            connection.db.streamQuestion.removeOnUpdate(syncInteractiveState);
-            connection.db.streamQuestion.removeOnDelete(syncInteractiveState);
-            connection.db.streamChatMessage?.removeOnInsert(syncInteractiveState);
-            connection.db.streamChatMessage?.removeOnDelete(syncInteractiveState);
-            connection.db.streamViewerPresence?.removeOnInsert(syncInteractiveState);
-            connection.db.streamViewerPresence?.removeOnUpdate(syncInteractiveState);
-            connection.db.streamViewerPresence?.removeOnDelete(syncInteractiveState);
+            connection.db.streamPollVote.removeOnInsert(scheduleInteractiveSync);
+            connection.db.streamPollVote.removeOnDelete(scheduleInteractiveSync);
+            connection.db.streamQuestion.removeOnInsert(scheduleInteractiveSync);
+            connection.db.streamQuestion.removeOnUpdate(scheduleInteractiveSync);
+            connection.db.streamQuestion.removeOnDelete(scheduleInteractiveSync);
+            connection.db.streamChatMessage?.removeOnInsert(scheduleInteractiveSync);
+            connection.db.streamChatMessage?.removeOnDelete(scheduleInteractiveSync);
+            connection.db.streamViewerPresence?.removeOnInsert(scheduleInteractiveSync);
+            connection.db.streamViewerPresence?.removeOnUpdate(scheduleInteractiveSync);
+            connection.db.streamViewerPresence?.removeOnDelete(scheduleInteractiveSync);
             try {
-                if (!sub.isEnded()) sub.unsubscribe();
+                if (sub && !sub.isEnded()) sub.unsubscribe();
             } catch {
                 /* ignore */
             }
@@ -377,8 +418,14 @@ export function useStreamReactions(
     const votePoll = useCallback(
         async (pollId: string, optionId: string) => {
             if (!connection || !isConnected) return;
+            let parsedPollId: bigint;
+            try {
+                parsedPollId = BigInt(pollId);
+            } catch {
+                return;
+            }
             await connection.reducers.voteStreamPoll({
-                pollId: BigInt(pollId),
+                pollId: parsedPollId,
                 optionId,
             });
         },

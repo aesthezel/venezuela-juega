@@ -1,7 +1,6 @@
 // ── common/components/ui ─────────────────────────────────────────────────
 // Primitivos de UI reutilizables en cualquier parte del proyecto
 export { default as LoadingSpinner } from './LoadingSpinner';
-export { default as LoadingOverlay } from './LoadingOverlay';
 export { default as Modal } from './Modal';
 export { default as StatusBadge } from './StatusBadge';
 export { default as BackButton } from './BackButton';

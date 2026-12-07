@@ -12,20 +12,22 @@ import {
 
 // ─── Reactive Signals ────────────────────────────────────────────────────────
 
-export const gamesSignal = signal<Game[]>([]);
+// Seed gamesSignal directly from localStorage cache once at boot to avoid
+// double-parsing 400KB+ JSON and enable instant 0ms first render.
+const _initialCachedGames: Game[] = (() => {
+    try {
+        const cached = readCache<Game[]>(MAIN_CACHE_KEY, import.meta.env.VITE_SPREADSHEET_ID || 'v2');
+        return cached && cached.data.length > 0 ? cached.data : [];
+    } catch {
+        return [];
+    }
+})();
+
+export const gamesSignal = signal<Game[]>(_initialCachedGames);
 export const jamGamesSignal = signal<JamGame[]>([]);
 export const jamSettingsSignal = signal<JamSettingRow[]>([]);
 
-// If the user has cached games, start with loading=false so the page renders instantly.
-// Otherwise start true so the spinner shows while the cold-start snapshot downloads.
-const _hasCachedGames = (() => {
-    try {
-        const cached = readCache<Game[]>(MAIN_CACHE_KEY, import.meta.env.VITE_SPREADSHEET_ID || 'v2');
-        return !!(cached && cached.data.length > 0);
-    } catch { return false; }
-})();
-
-export const catalogLoadingSignal = signal<boolean>(!_hasCachedGames);
+export const catalogLoadingSignal = signal<boolean>(_initialCachedGames.length === 0);
 export const jamLoadingSignal = signal<boolean>(false);
 export const isRefreshingSignal = signal<boolean>(false);
 export const catalogErrorSignal = signal<string | null>(null);
@@ -62,10 +64,14 @@ export async function loadCatalogGames(force = false): Promise<Game[]> {
         if (games && games.length > 0) {
             gamesSignal.value = games;
             catalogErrorSignal.value = null;
+        } else {
+            // Allow retry on subsequent calls if empty due to transient network error
+            initialGamesPromise = null;
         }
         catalogLoadingSignal.value = false;
         return games;
     }).catch((err) => {
+        initialGamesPromise = null;
         catalogErrorSignal.value = 'Ha habido un error al cargar la lista de juegos';
         catalogLoadingSignal.value = false;
         console.error('[catalogSignals] Error loading games:', err);
@@ -90,13 +96,16 @@ export async function loadJamCatalogData(force = false): Promise<{ jamGames: Jam
             jamLoadingSignal.value = false;
         }
     }).then((data) => {
-        if (data) {
+        if (data && (data.jamGames?.length > 0 || data.jamSettings?.length > 0)) {
             jamGamesSignal.value = data.jamGames || [];
             jamSettingsSignal.value = data.jamSettings || [];
+        } else {
+            initialJamPromise = null;
         }
         jamLoadingSignal.value = false;
         return data;
     }).catch((err) => {
+        initialJamPromise = null;
         jamLoadingSignal.value = false;
         console.error('[catalogSignals] Error loading jams:', err);
         return { jamGames: [], jamSettings: [] };
@@ -125,7 +134,7 @@ export async function refreshAllCatalog(force = false): Promise<void> {
             gamesSignal.value = freshGames;
             catalogErrorSignal.value = null;
         }
-        if (freshJams) {
+        if (freshJams && (freshJams.jamGames.length > 0 || freshJams.jamSettings.length > 0)) {
             jamGamesSignal.value = freshJams.jamGames || [];
             jamSettingsSignal.value = freshJams.jamSettings || [];
         }

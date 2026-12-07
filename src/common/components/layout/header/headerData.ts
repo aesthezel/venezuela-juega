@@ -8,8 +8,13 @@ export function getGameCoverSrc(game: Game): string {
     return (game.imageHero || game.imageCover || game.imageUrl || '').trim();
 }
 
+const MAX_ALLOWED_YEAR = new Date().getFullYear() + 20;
+const releaseTimestampCache = new WeakMap<Game, number>();
+const jamEditionScoreCache = new WeakMap<Game, number>();
+
 /**
- * Parses a game's release date string into a valid Date within reasonable bounds.
+ * Parses a game's release date string into a valid local Date within reasonable bounds.
+ * Handles YYYY-MM-DD, YYYY-MM, and YYYY without UTC-midnight off-by-one shifts in negative timezones.
  */
 export function parseReleaseDate(dateString?: string): Date | null {
     if (!dateString) return null;
@@ -17,7 +22,10 @@ export function parseReleaseDate(dateString?: string): Date | null {
     if (!trimmed) return null;
 
     let date: Date;
-    const isoDateMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const isoDateMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    const isoYearMonthMatch = !isoDateMatch ? trimmed.match(/^(\d{4})-(\d{1,2})$/) : null;
+    const isoYearOnlyMatch = !isoDateMatch && !isoYearMonthMatch ? trimmed.match(/^(\d{4})$/) : null;
+
     if (isoDateMatch) {
         const year = Number(isoDateMatch[1]);
         const month = Number(isoDateMatch[2]);
@@ -30,6 +38,16 @@ export function parseReleaseDate(dateString?: string): Date | null {
         ) {
             return null;
         }
+    } else if (isoYearMonthMatch) {
+        const year = Number(isoYearMonthMatch[1]);
+        const month = Number(isoYearMonthMatch[2]);
+        date = new Date(year, month - 1, 1);
+        if (date.getFullYear() !== year || date.getMonth() !== month - 1) {
+            return null;
+        }
+    } else if (isoYearOnlyMatch) {
+        const year = Number(isoYearOnlyMatch[1]);
+        date = new Date(year, 0, 1);
     } else {
         date = new Date(trimmed);
     }
@@ -37,8 +55,7 @@ export function parseReleaseDate(dateString?: string): Date | null {
     if (Number.isNaN(date.getTime())) return null;
 
     const year = date.getFullYear();
-    const maxAllowedYear = new Date().getFullYear() + 20;
-    if (year < 1980 || year > maxAllowedYear) {
+    if (year < 1980 || year > MAX_ALLOWED_YEAR) {
         return null;
     }
 
@@ -57,8 +74,12 @@ export function formatShortReleaseDate(date: Date): string {
 }
 
 function getReleaseTimestamp(game: Game): number {
+    const cached = releaseTimestampCache.get(game);
+    if (cached !== undefined) return cached;
     const parsed = parseReleaseDate(game.releaseDate);
-    return parsed ? parsed.getTime() : Number.NEGATIVE_INFINITY;
+    const ts = parsed ? parsed.getTime() : Number.NEGATIVE_INFINITY;
+    releaseTimestampCache.set(game, ts);
+    return ts;
 }
 
 function compareByCoverHighlightAndNewest(a: Game, b: Game): number {
@@ -77,12 +98,22 @@ function compareByCoverHighlightAndNewest(a: Game, b: Game): number {
     return a.title.localeCompare(b.title);
 }
 
-function extractJamEditionScore(edition?: string): number {
-    if (!edition) return 0;
-    const yearMatch = edition.match(/\b(19|20)\d{2}\b/);
-    if (yearMatch) return Number(yearMatch[0]);
-    const numeric = parseInt(edition.replace(/\D/g, ''), 10);
-    return Number.isNaN(numeric) ? 0 : numeric;
+function extractJamEditionScore(game: Game): number {
+    const cached = jamEditionScoreCache.get(game);
+    if (cached !== undefined) return cached;
+    const edition = game.Jam_Edition;
+    let score = 0;
+    if (edition) {
+        const yearMatch = edition.match(/\b(19|20)\d{2}\b/);
+        if (yearMatch) {
+            score = Number(yearMatch[0]);
+        } else {
+            const numeric = parseInt(edition.replace(/\D/g, ''), 10);
+            score = Number.isNaN(numeric) ? 0 : numeric;
+        }
+    }
+    jamEditionScoreCache.set(game, score);
+    return score;
 }
 
 function getStartOfTodayMs(now: Date): number {
@@ -108,8 +139,8 @@ export function selectJamShowcaseGames(jamGames: Game[], limit = 6): Game[] {
             const bHasCover = getGameCoverSrc(b) !== '' ? 1 : 0;
             if (aHasCover !== bHasCover) return bHasCover - aHasCover;
 
-            const aEdition = extractJamEditionScore(a.Jam_Edition);
-            const bEdition = extractJamEditionScore(b.Jam_Edition);
+            const aEdition = extractJamEditionScore(a);
+            const bEdition = extractJamEditionScore(b);
             if (aEdition !== bEdition) return bEdition - aEdition;
 
             const aHighlighted = a.isHighlighted ? 1 : 0;

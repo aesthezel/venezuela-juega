@@ -36,7 +36,14 @@ const DetailSection = ({ title, children, icon }: DetailSectionProps) => (
 );
 
 const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
-    const normalizedSlug = useMemo(() => gameSlug ? decodeURIComponent(gameSlug).trim().toLowerCase() : '', [gameSlug]);
+    const normalizedSlug = useMemo(() => {
+        if (!gameSlug) return '';
+        try {
+            return decodeURIComponent(gameSlug).trim().toLowerCase();
+        } catch {
+            return gameSlug.trim().toLowerCase();
+        }
+    }, [gameSlug]);
     const { connection, isConnected } = useSpacetimeDB();
 
     const {
@@ -49,7 +56,10 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
         isReady
     } = useGameStats(normalizedSlug);
 
-    const [game, setGame] = useState<Game | null>(null);
+    const game = useMemo(
+        () => (normalizedSlug ? games.find((g) => g.slug.toLowerCase() === normalizedSlug) || null : null),
+        [normalizedSlug, games]
+    );
 
     useEffect(() => {
         if (isConnected && normalizedSlug && connection) {
@@ -98,16 +108,6 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
     // Lightbox state
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [currentShotIndex, setCurrentShotIndex] = useState(0);
-
-    useEffect(() => {
-        if (gameSlug) {
-            const normalizedSlug = decodeURIComponent(gameSlug).trim().toLowerCase();
-            const foundGame = games.find(g => g.slug.toLowerCase() === normalizedSlug);
-            setGame(foundGame || null);
-        } else {
-            setGame(null);
-        }
-    }, [gameSlug, games]);
 
     // ─── Sync SEO metadata dynamically for SPA navigation ────────────────────
     useEffect(() => {

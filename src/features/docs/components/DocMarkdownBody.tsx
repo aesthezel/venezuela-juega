@@ -4,7 +4,7 @@ import { useMemo } from 'preact/hooks';
 import type { DocArticle, DocSection } from '../types';
 import { getCalloutKind } from '../parser';
 import DocInfoBox from './DocInfoBox';
-import { buildContentBlocks, renderRichText, slugifyHeading } from '@/common/markdown';
+import { buildContentBlocks, cleanHeadingText, renderRichText, sanitizeSafeUrl, slugifyHeading } from '@/common/markdown';
 import type { ContentBlock, ListItem, TocItem } from '@/common/markdown';
 
 interface DocMarkdownBodyProps {
@@ -18,8 +18,9 @@ function resolveHeadingIds(blocks: ContentBlock[], toc: TocItem[]): Map<number, 
 
     blocks.forEach((block, index) => {
         if (block.kind !== 'header') return;
+        const cleaned = cleanHeadingText(block.text);
         for (let i = cursor; i < toc.length; i++) {
-            if (toc[i].text === block.text && toc[i].level === block.level) {
+            if (toc[i].text === cleaned && toc[i].level === block.level) {
                 ids.set(index, toc[i].id);
                 cursor = i + 1;
                 return;
@@ -33,10 +34,12 @@ function resolveHeadingIds(blocks: ContentBlock[], toc: TocItem[]): Map<number, 
 
 function renderSectionBlock(section: DocSection): VNode {
     if (section.type === 'embed' && section.embedUrl) {
+        const safeEmbedUrl = sanitizeSafeUrl(section.embedUrl, false);
+        if (!safeEmbedUrl) return <></>;
         return (
             <div className="aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-300 my-6">
                 <iframe
-                    src={section.embedUrl}
+                    src={safeEmbedUrl}
                     title={section.title || 'Contenido embebido'}
                     className="w-full h-full border-0"
                     allowFullScreen

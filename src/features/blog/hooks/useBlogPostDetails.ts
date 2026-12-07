@@ -84,16 +84,31 @@ function readDetailsFromCache(conn: DbConnection, postId: bigint): {
     return { comments, editors };
 }
 
-function buildCommentTree(comments: BlogCommentView[]): BlogCommentNode[] {
+export function buildCommentTree(comments: BlogCommentView[]): BlogCommentNode[] {
     const byId = new Map<string, BlogCommentNode>();
     for (const comment of comments) {
         byId.set(comment.id, { comment, replies: [] });
     }
 
+    const createsCycle = (childId: string, parentId: string): boolean => {
+        let cursor: string | undefined = parentId;
+        const visited = new Set<string>([childId]);
+        while (cursor && cursor !== '0') {
+            if (visited.has(cursor)) return true;
+            visited.add(cursor);
+            cursor = byId.get(cursor)?.comment.parentCommentId;
+        }
+        return false;
+    };
+
     const roots: BlogCommentNode[] = [];
     for (const comment of comments) {
         const node = byId.get(comment.id)!;
-        if (comment.parentCommentId !== '0' && byId.has(comment.parentCommentId)) {
+        if (
+            comment.parentCommentId !== '0' &&
+            byId.has(comment.parentCommentId) &&
+            !createsCycle(comment.id, comment.parentCommentId)
+        ) {
             byId.get(comment.parentCommentId)!.replies.push(node);
         } else {
             roots.push(node);
@@ -115,8 +130,14 @@ export function useBlogPostDetails(postId: bigint | null) {
     const isInitialSyncDoneRef = useRef(false);
     const rafRef = useRef<number | null>(null);
     const viewedPostIdRef = useRef<string | null>(null);
+    const lastPostIdRef = useRef<bigint | null>(postId);
 
     useEffect(() => {
+        if (postId !== lastPostIdRef.current) {
+            lastPostIdRef.current = postId;
+            setComments([]);
+            setEditors([]);
+        }
         if (postId === null) {
             setComments([]);
             setEditors([]);

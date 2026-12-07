@@ -22,6 +22,7 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
 
     const searchRef = useRef<HTMLInputElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const skipNextDebounceRef = useRef(false);
 
     const debouncedLocalTerm = useDebounce(localSearchTerm, 150);
     const debouncedGlobalTerm = useDebounce(localSearchTerm, 300);
@@ -34,10 +35,16 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
     }, [searchTerm]);
 
     useEffect(() => {
+        if (skipNextDebounceRef.current) {
+            if (debouncedGlobalTerm === '') {
+                skipNextDebounceRef.current = false;
+            }
+            return;
+        }
         if (debouncedGlobalTerm !== searchTerm) {
             onSearchChange(debouncedGlobalTerm);
         }
-    }, [debouncedGlobalTerm, onSearchChange, searchTerm]);
+    }, [debouncedGlobalTerm, onSearchChange]);
 
     const searchIndex = useMemo(() => {
         return games.map(game => ({
@@ -97,7 +104,10 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
         const value = target.value;
         setLocalSearchTerm(value);
         if (value === '') {
+            skipNextDebounceRef.current = true;
             onSearchChange('');
+        } else {
+            skipNextDebounceRef.current = false;
         }
     }, [onSearchChange]);
 
@@ -111,6 +121,7 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
 
     const selectSuggestion = useCallback((game: Game) => {
         navigateToGame(game);
+        skipNextDebounceRef.current = true;
         setLocalSearchTerm('');
         onSearchChange('');
         setShowSuggestions(false);
@@ -119,6 +130,7 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
 
     const clearSearch = useCallback((e?: MouseEvent) => {
         e?.preventDefault();
+        skipNextDebounceRef.current = true;
         setLocalSearchTerm('');
         onSearchChange('');
         setShowSuggestions(false);

@@ -1,7 +1,6 @@
+import { memo } from 'preact/compat';
 import { useState, useMemo } from 'preact/hooks';
 import { Game } from '@/types';
-import { useMeasure } from '@/hooks/useMeasure';
-import { useTextLayout } from '@/hooks/useTextLayout';
 import { CoverImage } from '@/components';
 import { getTrailerInfo } from '@/utils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -21,24 +20,10 @@ interface JamGameCardProps {
 const JamGameCard = ({ game, onGameClick, accentColor = '#f97316' }: JamGameCardProps) => {
     const [hovered, setHovered] = useState(false);
     const trailerInfo = useMemo(() => getTrailerInfo(game.trailerUrl), [game.trailerUrl]);
-    const { ref: containerRef, width: containerWidth } = useMeasure<HTMLElement>();
-
-    // Title measurement (14px, tight line height)
-    const { lineCount: titleLineCount } = useTextLayout(game.title, containerWidth - 32, {
-        fontSize: 14,
-        lineHeight: 18
-    });
-
-    // Description measurement (12px, tight line height)
     const descriptionText = game.pitch || game.description;
-    const { lineCount: descLineCount } = useTextLayout(descriptionText, containerWidth - 32, {
-        fontSize: 12,
-        lineHeight: 16
-    });
 
     return (
         <article
-            ref={containerRef}
             onClick={() => onGameClick?.(game)}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
@@ -98,7 +83,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#f97316' }: JamGameCard
             {/* Content */}
             <div className="p-4 flex flex-col gap-2 flex-1">
                 <h3
-                    className={`text-sm font-bold leading-tight transition-colors duration-200 ${titleLineCount > 2 ? 'line-clamp-2' : ''}`}
+                    className="text-sm font-bold leading-tight transition-colors duration-200 line-clamp-2"
                     style={{ color: hovered ? accentColor : '#ffffff' }}
                 >
                     {game.title}
@@ -114,7 +99,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#f97316' }: JamGameCard
                 )}
 
                 {descriptionText ? (
-                    <p className={`text-xs text-base-content/70 leading-relaxed flex-1 ${descLineCount > 2 ? 'line-clamp-2' : ''}`}>
+                    <p className="text-xs text-base-content/70 leading-relaxed flex-1 line-clamp-2">
                         {descriptionText}
                     </p>
                 ) : <div className="flex-1" />}
@@ -142,4 +127,4 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#f97316' }: JamGameCard
     );
 };
 
-export default JamGameCard;
+export default memo(JamGameCard);

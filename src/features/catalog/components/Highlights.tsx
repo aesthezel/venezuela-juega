@@ -16,23 +16,33 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const hasMultipleGames = highlightedGames.length > 1;
+    const safeIndex =
+        highlightedGames.length > 0
+            ? Math.min(currentIndex, highlightedGames.length - 1)
+            : 0;
+
+    useEffect(() => {
+        if (currentIndex !== safeIndex) {
+            setCurrentIndex(safeIndex);
+        }
+    }, [currentIndex, safeIndex]);
 
     const goToNext = useCallback(() => {
         if (!hasMultipleGames) return;
-        setCurrentIndex(prevIndex => (prevIndex === highlightedGames.length - 1 ? 0 : prevIndex + 1));
+        setCurrentIndex(prevIndex => (prevIndex >= highlightedGames.length - 1 ? 0 : prevIndex + 1));
     }, [highlightedGames.length, hasMultipleGames]);
 
-    const goToPrevious = () => {
+    const goToPrevious = useCallback(() => {
         if (!hasMultipleGames) return;
-        setCurrentIndex(prevIndex => (prevIndex === 0 ? highlightedGames.length - 1 : prevIndex - 1));
-    };
+        setCurrentIndex(prevIndex => (prevIndex <= 0 ? highlightedGames.length - 1 : prevIndex - 1));
+    }, [highlightedGames.length, hasMultipleGames]);
 
     useEffect(() => {
         if (!hasMultipleGames) return;
         if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
         const timer = setTimeout(goToNext, 5000); // Auto-slide every 5 seconds
         return () => clearTimeout(timer);
-    }, [currentIndex, hasMultipleGames, goToNext]);
+    }, [safeIndex, hasMultipleGames, goToNext]);
 
     if (highlightedGames.length === 0) {
         return null;
@@ -45,11 +55,11 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
                 <div className="w-full h-56 overflow-hidden rounded-lg">
                     <div
                         className="flex h-full transition-transform duration-700 ease-in-out"
-                        style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+                        style={{ transform: `translateX(-${safeIndex * 100}%)` }}
                     >
                         {highlightedGames.map(game => (
                             <div key={game.id} className="w-full h-full flex-shrink-0">
-                                <HighlightCard game={game} onClick={() => onGameClick(game)} fullWidth />
+                                <HighlightCard game={game} onClick={onGameClick} fullWidth />
                             </div>
                         ))}
                     </div>
@@ -80,10 +90,10 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
                                     type="button"
                                     onClick={() => setCurrentIndex(index)}
                                     className="w-11 h-11 flex items-center justify-center"
-                                    aria-current={currentIndex === index ? 'true' : undefined}
+                                    aria-current={safeIndex === index ? 'true' : undefined}
                                     aria-label={`Ir al juego ${index + 1}`}
                                 >
-                                    <span className={`block w-2.5 h-2.5 rounded-full transition-all duration-300 ${currentIndex === index ? 'bg-accent-teal' : 'bg-base-300/80'}`} />
+                                    <span className={`block w-2.5 h-2.5 rounded-full transition-all duration-300 ${safeIndex === index ? 'bg-accent-teal' : 'bg-base-300/80'}`} />
                                 </button>
                             ))}
                         </div>

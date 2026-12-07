@@ -15,7 +15,11 @@ interface TimeLeft {
 }
 
 function calcTimeLeft(target: Date): TimeLeft {
-    const diff = Math.max(0, target.getTime() - Date.now());
+    const targetMs = target instanceof Date ? target.getTime() : NaN;
+    if (!Number.isFinite(targetMs)) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+    }
+    const diff = Math.max(0, targetMs - Date.now());
     return {
         days: Math.floor(diff / 86400000),
         hours: Math.floor((diff % 86400000) / 3600000),
@@ -28,6 +32,7 @@ const JamCountdown = ({ targetDate, label = 'restantes' }: JamCountdownProps) =>
     const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calcTimeLeft(targetDate));
 
     useEffect(() => {
+        setTimeLeft(calcTimeLeft(targetDate));
         const id = setInterval(() => setTimeLeft(calcTimeLeft(targetDate)), 1000);
         return () => clearInterval(id);
     }, [targetDate]);

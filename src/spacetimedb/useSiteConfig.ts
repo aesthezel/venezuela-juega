@@ -1,4 +1,4 @@
-import { useMemo } from 'preact/hooks';
+import { useCallback, useMemo } from 'preact/hooks';
 import { useSpacetimeDB } from './connection';
 import {
     hasFeatureBypassAccess,
@@ -106,26 +106,40 @@ export function useSiteConfig() {
     const isVisitorPreview = canBypassFeatures && Boolean(visitorPreviewMode);
     const bypassDisabledFeatures = canBypassFeatures && !isVisitorPreview;
 
-    const isFeatureEnabled = (key: string, defaultValue = true): boolean => {
-        if (!isSiteConfigLoaded) return false;
-        if (bypassDisabledFeatures) return true;
-        const raw = siteConfigMap[key];
-        if (raw === undefined) return defaultValue;
-        const parsed = parseSiteConfigValue<unknown>(raw, defaultValue);
-        if (typeof parsed === 'boolean') return parsed;
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-            const status = (parsed as Record<string, unknown>).status;
-            if (typeof status === 'string') {
-                return status === 'enabled';
-            }
+    const parsedSectionStates = useMemo(() => {
+        const cache = new Map<string, SectionState>();
+        for (const [key, raw] of Object.entries(siteConfigMap)) {
+            cache.set(key, parseSectionState(raw));
         }
-        return defaultValue;
-    };
+        return cache;
+    }, [siteConfigMap]);
 
-    const getSectionState = (key: string): SectionState => {
-        if (bypassDisabledFeatures) return DEFAULT_SECTION_STATE;
-        return parseSectionState(siteConfigMap[key]);
-    };
+    const isFeatureEnabled = useCallback(
+        (key: string, defaultValue = true): boolean => {
+            if (!isSiteConfigLoaded) return false;
+            if (bypassDisabledFeatures) return true;
+            const raw = siteConfigMap[key];
+            if (raw === undefined) return defaultValue;
+            const parsed = parseSiteConfigValue<unknown>(raw, defaultValue);
+            if (typeof parsed === 'boolean') return parsed;
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                const status = (parsed as Record<string, unknown>).status;
+                if (typeof status === 'string') {
+                    return status === 'enabled';
+                }
+            }
+            return defaultValue;
+        },
+        [isSiteConfigLoaded, bypassDisabledFeatures, siteConfigMap]
+    );
+
+    const getSectionState = useCallback(
+        (key: string): SectionState => {
+            if (bypassDisabledFeatures) return DEFAULT_SECTION_STATE;
+            return parsedSectionStates.get(key) ?? DEFAULT_SECTION_STATE;
+        },
+        [bypassDisabledFeatures, parsedSectionStates]
+    );
 
     const announcementBanner = useMemo<AnnouncementBannerConfig>(
         () =>

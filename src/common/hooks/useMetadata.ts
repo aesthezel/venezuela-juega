@@ -47,18 +47,22 @@ export const useMetadata = (currentPath: string, games: Game[]) => {
     const cleanPath = currentPath.split('?')[0];
 
     useEffect(() => {
-        // GA4 page view
-        trackPageView(currentPath, document.title);
-
         // Jam & doc detail routes manage their own rich metadata and JSON-LD
         if (cleanPath.startsWith('/jam/') || cleanPath.startsWith('/docs/')) {
+            trackPageView(currentPath, document.title);
             return;
         }
 
         const gameSlugMatch = cleanPath.match(/^\/games?\/([^/]+)/);
+        let canonicalUrl = window.location.href;
 
         if (gameSlugMatch && gameSlugMatch[1]) {
-            const gameSlug = decodeURIComponent(gameSlugMatch[1]);
+            let gameSlug = gameSlugMatch[1];
+            try {
+                gameSlug = decodeURIComponent(gameSlugMatch[1]);
+            } catch {
+                // Keep raw slug on malformed percent-encoding
+            }
             const foundGame = games.find(g => g.slug.toLowerCase() === gameSlug.toLowerCase());
 
             if (foundGame) {
@@ -67,6 +71,7 @@ export const useMetadata = (currentPath: string, games: Game[]) => {
                 const description = foundGame.description ? foundGame.description.substring(0, 155).trim() + '...' : `${foundGame.title} en Venezuela Juega.`;
                 const imageUrl = foundGame.imageCover || foundGame.imageHero || foundGame.imageUrl || 'https://venezuela-juega.s3.us-east-005.dream.io/brand/VenezuelaJuega_LogoColor.png';
                 const pageUrl = `${window.location.origin}/game/${foundGame.slug}`;
+                canonicalUrl = pageUrl;
 
                 updateMetadata('meta[name="description"]', 'content', description);
                 updateMetadata('meta[property="og:title"]', 'content', title);
@@ -153,9 +158,11 @@ export const useMetadata = (currentPath: string, games: Game[]) => {
             }
         }
 
-        const pageUrl = window.location.href;
-        updateMetadata('link[rel="canonical"]', 'href', pageUrl);
-        updateMetadata('meta[property="og:url"]', 'content', pageUrl);
+        updateMetadata('link[rel="canonical"]', 'href', canonicalUrl);
+        updateMetadata('meta[property="og:url"]', 'content', canonicalUrl);
+
+        // GA4 page view (tracked after document.title is updated)
+        trackPageView(currentPath, document.title);
 
         return () => {
             const existingGameSchema = document.getElementById('game-schema');

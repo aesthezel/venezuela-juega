@@ -42,10 +42,11 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
       moveRafRef.current = null;
       const scrollWidth = document.documentElement.scrollWidth || document.body.scrollWidth;
       const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
-      mousePos.current = {
-        x: (e.pageX / scrollWidth) * 100,
-        y: (e.pageY / scrollHeight) * 100,
-      };
+      if (scrollWidth <= 0 || scrollHeight <= 0) return;
+      const x = (e.pageX / scrollWidth) * 100;
+      const y = (e.pageY / scrollHeight) * 100;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      mousePos.current = { x, y };
     });
   }, []);
 
@@ -53,8 +54,10 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
     if (e.touches && e.touches.length > 0) {
       const scrollWidth = document.documentElement.scrollWidth || document.body.scrollWidth;
       const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+      if (scrollWidth <= 0 || scrollHeight <= 0) return;
       const x = (e.touches[0].pageX / scrollWidth) * 100;
       const y = (e.touches[0].pageY / scrollHeight) * 100;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       mousePos.current = { x, y };
     }
   }, []);
@@ -79,9 +82,12 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
 
   const sendUpdate = useCallback(() => {
     if (!isConnected || !connection) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const { x, y } = mousePos.current;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     connection.reducers.updateFirefly({
-      x: mousePos.current.x,
-      y: mousePos.current.y,
+      x,
+      y,
       location: currentPathRef.current,
     });
   }, [isConnected, connection]);

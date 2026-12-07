@@ -1,3 +1,4 @@
+import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -16,8 +17,6 @@ import type { SectionState } from '@/spacetimedb/useSiteConfig';
 import {
     getTopGenres,
     getUpcomingReleasesCount,
-    selectDemoGames,
-    selectHighlightedGames,
 } from './headerData';
 import type { CatalogFilterPreset, CommunityMenuItem } from './types';
 
@@ -44,7 +43,7 @@ const MAINTENANCE_STRIPE_STYLE = {
         'repeating-linear-gradient(135deg, rgba(242,182,61,0.10) 0 6px, transparent 6px 12px)',
 };
 
-export const MobileNavDrawer = ({
+export const MobileNavDrawer = memo(({
     isOpen,
     logoUrl,
     currentPath,
@@ -71,12 +70,18 @@ export const MobileNavDrawer = ({
     const hasPlatformGroup = chartsEnabled || aboutEnabled;
 
     const hasHighlights = useMemo(
-        () => selectHighlightedGames(games, 1).length > 0,
+        () => games.some((g) => Boolean(g.isHighlighted)),
         [games]
     );
-    const hasDemos = useMemo(() => selectDemoGames(games, 1).length > 0, [games]);
-    const topGenres = useMemo(() => getTopGenres(games, 3), [games]);
-    const upcomingCount = useMemo(() => getUpcomingReleasesCount(games), [games]);
+    const hasDemos = useMemo(
+        () => games.some((g) => g.status === GameStatus.RELEASED_DEMO),
+        [games]
+    );
+    const topGenres = useMemo(() => (isOpen ? getTopGenres(games, 3) : []), [games, isOpen]);
+    const upcomingCount = useMemo(
+        () => (isOpen ? getUpcomingReleasesCount(games) : 0),
+        [games, isOpen]
+    );
 
     const tabIdx = isOpen ? undefined : -1;
 
@@ -613,6 +618,6 @@ export const MobileNavDrawer = ({
             </div>
         </div>
     );
-};
+});
 
 export default MobileNavDrawer;

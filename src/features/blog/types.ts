@@ -118,10 +118,77 @@ export function parseBlogContent(rawJson: string): BlogContentDocument {
     try {
         const parsed = JSON.parse(rawJson) as { version?: unknown; blocks?: unknown };
         if (parsed && Array.isArray(parsed.blocks)) {
-            const validBlocks = parsed.blocks.filter(
-                (b): b is BlogParagraphBlock =>
-                    Boolean(b && typeof b === 'object' && typeof (b as any).id === 'string' && typeof (b as any).type === 'string')
-            );
+            const validBlocks: BlogParagraphBlock[] = [];
+            for (const raw of parsed.blocks) {
+                if (!raw || typeof raw !== 'object') continue;
+                const b = raw as Record<string, unknown>;
+                if (typeof b.id !== 'string' || typeof b.type !== 'string') continue;
+
+                switch (b.type) {
+                    case 'heading': {
+                        const level = b.level === 2 || b.level === 3 || b.level === 4 ? b.level : 2;
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'heading',
+                            level,
+                            md: typeof b.md === 'string' ? b.md : '',
+                        });
+                        break;
+                    }
+                    case 'quote':
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'quote',
+                            md: typeof b.md === 'string' ? b.md : '',
+                        });
+                        break;
+                    case 'list':
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'list',
+                            ordered: Boolean(b.ordered),
+                            items: Array.isArray(b.items) ? b.items.map((item) => String(item ?? '')) : [],
+                        });
+                        break;
+                    case 'code':
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'code',
+                            lang: typeof b.lang === 'string' ? b.lang : undefined,
+                            code: typeof b.code === 'string' ? b.code : '',
+                        });
+                        break;
+                    case 'image':
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'image',
+                            url: typeof b.url === 'string' ? b.url : '',
+                            alt: typeof b.alt === 'string' ? b.alt : '',
+                            caption: typeof b.caption === 'string' ? b.caption : undefined,
+                            align:
+                                b.align === 'left' || b.align === 'center' || b.align === 'right'
+                                    ? b.align
+                                    : undefined,
+                        });
+                        break;
+                    case 'embed':
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'embed',
+                            url: typeof b.url === 'string' ? b.url : '',
+                            title: typeof b.title === 'string' ? b.title : undefined,
+                        });
+                        break;
+                    case 'paragraph':
+                    default:
+                        validBlocks.push({
+                            id: b.id,
+                            type: 'paragraph',
+                            md: typeof b.md === 'string' ? b.md : '',
+                        });
+                        break;
+                }
+            }
             return { version: 1, blocks: validBlocks };
         }
     } catch {
@@ -186,9 +253,9 @@ export function estimateBlogReadingTime(doc: BlogContentDocument): number {
     for (const block of doc.blocks) {
         let text = '';
         if ('md' in block && typeof block.md === 'string') text = block.md;
-        else if (block.type === 'list') text = block.items.join(' ');
-        else if (block.type === 'code') text = block.code;
-        else if (block.type === 'image') text = `${block.alt} ${block.caption ?? ''}`;
+        else if (block.type === 'list' && Array.isArray(block.items)) text = block.items.join(' ');
+        else if (block.type === 'code' && typeof block.code === 'string') text = block.code;
+        else if (block.type === 'image') text = `${block.alt ?? ''} ${block.caption ?? ''}`;
         if (text) {
             words += text.trim().split(/\s+/).filter(Boolean).length;
         }

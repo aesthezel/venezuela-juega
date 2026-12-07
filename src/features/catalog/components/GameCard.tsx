@@ -1,23 +1,10 @@
-import { useState, useRef, useMemo } from 'preact/hooks';
+import { memo } from 'preact/compat';
+import { useState, useMemo } from 'preact/hooks';
 import { Game } from '@/types';
 import { useMeasure, useTextLayout, useGameStats } from '@/hooks';
 import { useFireflyPresence } from '@/hooks/FireflyContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-    faWindows,
-    faLinux,
-    faAndroid,
-    faApple,
-    faPlaystation,
-    faXbox
-} from '@fortawesome/free-brands-svg-icons';
-import {
-    faDesktop,
-    faGamepad,
-    faMobile,
-    faGlobe,
-    faHeart as faHeartSolid
-} from '@fortawesome/free-solid-svg-icons';
+import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartReg } from '@fortawesome/free-regular-svg-icons';
 import { CoverImage, StatusBadge } from '@/components';
 import { getTrailerInfo } from '@/utils';
@@ -27,55 +14,6 @@ interface GameCardProps {
     onClick: () => void;
     layout?: 'grid' | 'masonry';
 }
-
-const platformIconMap: Record<string, any> = {
-    'Windows': faWindows,
-    'PC': faWindows,
-    'Linux': faLinux,
-    'Android': faAndroid,
-    'iOS': faApple,
-    'iPhone': faApple,
-    'iPad': faApple,
-    'Apple': faApple,
-    'Mac': faApple,
-    'macOS': faApple,
-    'PlayStation': faPlaystation,
-    'PS4': faPlaystation,
-    'PS5': faPlaystation,
-    'PlayStation 4': faPlaystation,
-    'PlayStation 5': faPlaystation,
-    'Xbox': faXbox,
-    'Xbox One': faXbox,
-    'Xbox Series': faXbox,
-    'Nintendo Switch': faGamepad,
-    'Switch': faGamepad,
-    'Nintendo': faGamepad,
-    'Meta Quest': faDesktop,
-    'Meta': faDesktop,
-    'VR': faDesktop,
-    'Web': faGlobe,
-    'Browser': faGlobe,
-    'Navegador': faGlobe,
-    'Steam': faDesktop,
-    'Epic Games': faDesktop,
-    'Itch.io': faDesktop,
-    'GOG': faDesktop,
-    'Mobile': faMobile,
-    'Móvil': faMobile,
-};
-
-const getPlatformIcon = (platform: string) => {
-    if (platformIconMap[platform]) {
-        return platformIconMap[platform];
-    }
-    const platformLower = platform.toLowerCase();
-    for (const [key, icon] of Object.entries(platformIconMap)) {
-        if (key.toLowerCase().includes(platformLower) || platformLower.includes(key.toLowerCase())) {
-            return icon;
-        }
-    }
-    return faDesktop;
-};
 
 const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
     // Real-time stats and activity via custom hook (prevents memory leaks and handles sync)
@@ -289,4 +227,4 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
     );
 };
 
-export default GameCard;
+export default memo(GameCard);
