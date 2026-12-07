@@ -256,19 +256,20 @@ const Header = ({
 
     const { getSectionState, isSiteConfigLoaded, canBypassFeatures } = useSiteConfig();
 
-    const catalogState = getSectionState(SITE_SECTIONS.CATALOG);
-    const jamsState = getSectionState(SITE_SECTIONS.JAMS);
-    const calendarState = getSectionState(SITE_SECTIONS.CALENDAR);
-    const streamsState = isSiteConfigLoaded
-        ? getSectionState(SITE_SECTIONS.STREAMS)
-        : { status: 'disabled' as const, message: '' };
-    const blogState = isSiteConfigLoaded
-        ? getSectionState(SITE_SECTIONS.BLOG)
-        : { status: 'disabled' as const, message: '' };
-    const docsState = getSectionState(SITE_SECTIONS.DOCS);
-    const chartsState = getSectionState(SITE_SECTIONS.CHARTS);
-    const aboutState = getSectionState(SITE_SECTIONS.ABOUT);
-    const addGameState = getSectionState(SITE_SECTIONS.ADD_GAME);
+    const resolveSectionState = (key: string) =>
+        isSiteConfigLoaded
+            ? getSectionState(key)
+            : { status: 'disabled' as const, message: '' };
+
+    const catalogState = resolveSectionState(SITE_SECTIONS.CATALOG);
+    const jamsState = resolveSectionState(SITE_SECTIONS.JAMS);
+    const calendarState = resolveSectionState(SITE_SECTIONS.CALENDAR);
+    const streamsState = resolveSectionState(SITE_SECTIONS.STREAMS);
+    const blogState = resolveSectionState(SITE_SECTIONS.BLOG);
+    const docsState = resolveSectionState(SITE_SECTIONS.DOCS);
+    const chartsState = resolveSectionState(SITE_SECTIONS.CHARTS);
+    const aboutState = resolveSectionState(SITE_SECTIONS.ABOUT);
+    const addGameState = resolveSectionState(SITE_SECTIONS.ADD_GAME);
 
     const activeJams = useMemo(
         () =>
@@ -428,6 +429,18 @@ const Header = ({
                             className="hidden md:flex items-center gap-1"
                             aria-label="Navegación principal"
                         >
+                            {!isSiteConfigLoaded && (
+                                <div
+                                    className="flex items-center gap-1.5"
+                                    aria-label="Cargando navegación"
+                                >
+                                    <div className="skeleton h-9 w-28 rounded-xl opacity-35" />
+                                    <div className="skeleton h-9 w-28 rounded-xl opacity-35" />
+                                    <div className="skeleton h-9 w-24 rounded-xl opacity-35" />
+                                    <div className="skeleton h-9 w-24 rounded-xl opacity-35" />
+                                </div>
+                            )}
+
                             {showVideojuegosTrigger && (
                                 <div
                                     onMouseEnter={() => {

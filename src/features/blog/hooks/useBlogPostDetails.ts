@@ -117,10 +117,14 @@ export function useBlogPostDetails(postId: bigint | null) {
     const viewedPostIdRef = useRef<string | null>(null);
 
     useEffect(() => {
-        if (!connection || !isConnected || postId === null) {
+        if (postId === null) {
             setComments([]);
             setEditors([]);
             setIsLoadingDetails(false);
+            return;
+        }
+        if (!connection || !isConnected) {
+            // Stale-While-Reconnecting: preserve cached comments & editors during transient disconnects.
             return;
         }
 

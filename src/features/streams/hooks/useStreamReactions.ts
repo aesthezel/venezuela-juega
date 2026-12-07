@@ -147,10 +147,14 @@ export function useStreamReactions(
 
     // Suscripción acotada al stream activo y sala de chat temporal
     useEffect(() => {
-        if (!connection || !isConnected || activeStreamIdBigInt === null) {
+        if (activeStreamIdBigInt === null) {
             setQuestions([]);
             setChatMessages([]);
             setActiveViewerCount(1);
+            return;
+        }
+        if (!connection || !isConnected) {
+            // Stale-While-Reconnecting: preserve live chat & Q&A during transient disconnects.
             return;
         }
 

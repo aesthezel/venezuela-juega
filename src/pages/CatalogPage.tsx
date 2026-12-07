@@ -46,8 +46,9 @@ const CatalogPage = ({
     // so navigating to "/games" paints the header immediately without a synchronous freeze.
     const [catalogReady, setCatalogReady] = useState(false);
 
-    const { getSectionState } = useSiteConfig();
-    const addGameEnabled = getSectionState(SITE_SECTIONS.ADD_GAME).status === 'enabled';
+    const { getSectionState, isSiteConfigLoaded } = useSiteConfig();
+    const addGameEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.ADD_GAME).status === 'enabled';
 
     useEffect(() => {
         const raf = window.requestAnimationFrame(() => setCatalogReady(true));
