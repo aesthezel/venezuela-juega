@@ -57,6 +57,22 @@ function parseImageAttrs(raw: string | undefined): ImageAttrs {
     return attrs;
 }
 
+const SAFE_ABSOLUTE_URL_RE = /^https?:\/\//i;
+const SAFE_LINK_URL_RE = /^(https?:\/\/|mailto:|\/(?!\/)|#)/i;
+
+/**
+ * Validates that a URL uses a safe scheme (blocks `javascript:`, `data:`, `vbscript:`, protocol-relative `//`).
+ */
+export function sanitizeSafeUrl(rawUrl: string | undefined | null, allowRelativeAndMailto = true): string | null {
+    if (!rawUrl) return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return null;
+    // Strip ASCII control characters & whitespace that browsers ignore inside schemes
+    const normalized = trimmed.replace(/[\u0000-\u001f\u007f]+/g, '');
+    const regex = allowRelativeAndMailto ? SAFE_LINK_URL_RE : SAFE_ABSOLUTE_URL_RE;
+    return regex.test(normalized) ? trimmed : null;
+}
+
 export function renderRichText(text: string, options?: RenderRichTextOptions): (string | VNode)[] {
     if (!text) return [];
     const parts: (string | VNode)[] = [];
@@ -99,36 +115,46 @@ export function renderRichText(text: string, options?: RenderRichTextOptions): (
                 );
             }
         } else if (imgUrl) {
-            const attrs = parseImageAttrs(imgAttrs);
-            const centered = attrs.align === 'center';
-            parts.push(
-                <img
-                    key={`img-${match.index}`}
-                    src={imgUrl}
-                    alt={imgAlt}
-                    loading="lazy"
-                    className={`rounded-2xl border border-base-300 shadow-lg max-w-full h-auto my-4 ${
-                        centered ? 'block mx-auto' : ''
-                    }`}
-                    style={
-                        attrs.width || attrs.height
-                            ? { width: attrs.width, height: attrs.height }
-                            : undefined
-                    }
-                />
-            );
+            const safeImgUrl = sanitizeSafeUrl(imgUrl, true);
+            if (!safeImgUrl || safeImgUrl.startsWith('mailto:') || safeImgUrl.startsWith('#')) {
+                parts.push(imgAlt);
+            } else {
+                const attrs = parseImageAttrs(imgAttrs);
+                const centered = attrs.align === 'center';
+                parts.push(
+                    <img
+                        key={`img-${match.index}`}
+                        src={safeImgUrl}
+                        alt={imgAlt}
+                        loading="lazy"
+                        className={`rounded-2xl border border-base-300 shadow-lg max-w-full h-auto my-4 ${
+                            centered ? 'block mx-auto' : ''
+                        }`}
+                        style={
+                            attrs.width || attrs.height
+                                ? { width: attrs.width, height: attrs.height }
+                                : undefined
+                        }
+                    />
+                );
+            }
         } else if (linkUrl) {
-            parts.push(
-                <a
-                    key={`link-${match.index}`}
-                    href={linkUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link link-primary font-semibold hover:underline"
-                >
-                    {linkLabel}
-                </a>
-            );
+            const safeLinkUrl = sanitizeSafeUrl(linkUrl, true);
+            if (!safeLinkUrl) {
+                parts.push(linkLabel);
+            } else {
+                parts.push(
+                    <a
+                        key={`link-${match.index}`}
+                        href={safeLinkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link link-primary font-semibold hover:underline"
+                    >
+                        {linkLabel}
+                    </a>
+                );
+            }
         } else if (boldText) {
             parts.push(<strong key={`bold-${match.index}`}>{boldText}</strong>);
         } else if (italicText) {

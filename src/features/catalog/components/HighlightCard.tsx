@@ -1,8 +1,6 @@
-import { useMemo } from 'preact/hooks';
+import { memo } from 'preact/compat';
 import { Game } from '@/types';
-import { StatusBadge } from "@/components/index.ts";
-import { useMeasure } from '@/hooks/useMeasure';
-import { useTextLayout } from '@/hooks/useTextLayout';
+import { StatusBadge } from '@/components';
 
 interface HighlightCardProps {
     game: Game;
@@ -11,17 +9,8 @@ interface HighlightCardProps {
 }
 
 const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps) => {
-    const { ref: containerRef, width: containerWidth } = useMeasure<HTMLDivElement>();
-
-    // Measure highlightReason if it exists
-    const { lineCount } = useTextLayout(game.highlightReason, containerWidth * 0.92, {
-        fontSize: 16, // Approx text-base
-        lineHeight: 24
-    });
-
     return (
         <div
-            ref={containerRef}
             onClick={() => onClick(game)}
             className={`card shadow-xl cursor-pointer group h-full flex-shrink-0 snap-start overflow-hidden rounded-lg relative ${fullWidth ? 'w-full' : 'w-80'}`}
             role="button"
@@ -83,4 +72,4 @@ const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps)
     );
 };
 
-export default HighlightCard;
+export default memo(HighlightCard);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import type { PatchNoteCategory, PatchNoteItem } from './types';
 
@@ -86,28 +86,67 @@ export function usePatchNotes() {
             setServerLastSeenId(maxId);
         };
 
+        let disposed = false;
+        let rafId: number | null = null;
+        let dirtyPatches = false;
+        let dirtySeen = false;
+
+        const flushDirty = () => {
+            rafId = null;
+            if (disposed) return;
+            if (dirtyPatches) {
+                dirtyPatches = false;
+                readPatches();
+            }
+            if (dirtySeen) {
+                dirtySeen = false;
+                readSeenState();
+            }
+        };
+
+        const scheduleFlush = (which: 'patches' | 'seen') => {
+            if (disposed) return;
+            if (which === 'patches') dirtyPatches = true;
+            else dirtySeen = true;
+            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                if (rafId === null) {
+                    rafId = window.requestAnimationFrame(flushDirty);
+                }
+            } else {
+                flushDirty();
+            }
+        };
+
+        const onPatchesEvt = () => scheduleFlush('patches');
+        const onSeenEvt = () => scheduleFlush('seen');
+
         readPatches();
         readSeenState();
 
-        db.patchNote.onInsert(readPatches);
-        db.patchNote.onUpdate(readPatches);
-        db.patchNote.onDelete(readPatches);
+        db.patchNote.onInsert(onPatchesEvt);
+        db.patchNote.onUpdate(onPatchesEvt);
+        db.patchNote.onDelete(onPatchesEvt);
 
         if (db.myPatchNoteRead) {
-            db.myPatchNoteRead.onInsert(readSeenState);
-            db.myPatchNoteRead.onUpdate(readSeenState);
-            db.myPatchNoteRead.onDelete(readSeenState);
+            db.myPatchNoteRead.onInsert(onSeenEvt);
+            db.myPatchNoteRead.onUpdate(onSeenEvt);
+            db.myPatchNoteRead.onDelete(onSeenEvt);
         }
 
         return () => {
+            disposed = true;
+            if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
             try {
-                db.patchNote.removeOnInsert(readPatches);
-                db.patchNote.removeOnUpdate(readPatches);
-                db.patchNote.removeOnDelete(readPatches);
+                db.patchNote.removeOnInsert(onPatchesEvt);
+                db.patchNote.removeOnUpdate(onPatchesEvt);
+                db.patchNote.removeOnDelete(onPatchesEvt);
                 if (db.myPatchNoteRead) {
-                    db.myPatchNoteRead.removeOnInsert(readSeenState);
-                    db.myPatchNoteRead.removeOnUpdate(readSeenState);
-                    db.myPatchNoteRead.removeOnDelete(readSeenState);
+                    db.myPatchNoteRead.removeOnInsert(onSeenEvt);
+                    db.myPatchNoteRead.removeOnUpdate(onSeenEvt);
+                    db.myPatchNoteRead.removeOnDelete(onSeenEvt);
                 }
             } catch {
                 /* ignore cleanup on closed connection */
@@ -143,9 +182,13 @@ export function usePatchNotes() {
         const reducers = (connection as any)?.reducers;
         if (reducers?.markPatchNotesSeen) {
             try {
-                void reducers.markPatchNotesSeen({ lastSeenPatchId: highestPatchId });
+                Promise.resolve(
+                    reducers.markPatchNotesSeen({ lastSeenPatchId: highestPatchId })
+                ).catch(() => {
+                    /* ignore async network failure; localStorage already updated */
+                });
             } catch {
-                /* ignore network failure; localStorage already updated */
+                /* ignore sync failure; localStorage already updated */
             }
         }
     }, [connection, highestPatchId]);

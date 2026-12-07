@@ -14,7 +14,7 @@ export const mapStatus = (statusStr: string | undefined): GameStatus => {
         'publicado (demo)': GameStatus.RELEASED_DEMO,
         'recuperado': GameStatus.RECOVERED,
     };
-    return statusMap[statusStr?.toLowerCase() || ''] || GameStatus.IN_DEVELOPMENT;
+    return statusMap[statusStr?.trim().toLowerCase() || ''] || GameStatus.IN_DEVELOPMENT;
 };
 
 export const generateSlug = (title: string): string => {
@@ -34,11 +34,12 @@ export const generateSlug = (title: string): string => {
 };
 
 export const ensureUniqueSlug = (baseSlug: string, existingSlugs: Set<string>): string => {
-    let slug = baseSlug;
+    const normalizedBase = baseSlug.trim() || 'juego';
+    let slug = normalizedBase;
     let counter = 1;
     
     while (existingSlugs.has(slug)) {
-        slug = `${baseSlug}-${counter}`;
+        slug = `${normalizedBase}-${counter}`;
         counter++;
     }
     

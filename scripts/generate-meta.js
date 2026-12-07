@@ -637,6 +637,7 @@ async function main() {
     console.log('🗺️ Generating dynamic sitemap.xml...');
     const staticRoutes = [
         { path: '/', changefreq: 'daily', priority: '1.0' },
+        { path: '/games', changefreq: 'daily', priority: '0.95' },
         { path: '/jams', changefreq: 'weekly', priority: '0.9' },
         { path: '/docs', changefreq: 'weekly', priority: '0.8' },
         { path: '/calendar', changefreq: 'weekly', priority: '0.8' },

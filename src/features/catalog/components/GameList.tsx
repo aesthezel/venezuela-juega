@@ -1,3 +1,4 @@
+import { memo } from 'preact/compat';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'preact/hooks';
 import { Game } from '@/types';
 import { useGameStats } from '@/hooks';
@@ -16,6 +17,138 @@ interface GameListProps {
 
 const INITIAL_GAMES_TO_SHOW = 12;
 const GAMES_TO_LOAD_ON_SCROLL = 10;
+
+interface GameRowItemProps {
+  game: Game;
+  idx: number;
+  onGameClick: (game: Game) => void;
+}
+
+const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
+  const { totalHearts, hasLiked, toggleLike, isReady } = useGameStats(game.slug);
+  const fireflyCount = useFireflyPresence(game.slug);
+
+  const [isHovered, setIsHovered] = useState(false);
+  const trailerInfo = useMemo(() => getTrailerInfo(game.trailerUrl), [game.trailerUrl]);
+
+  const handleMouseEnter = () => setIsHovered(true);
+  const handleMouseLeave = () => setIsHovered(false);
+
+  const handleToggleLike = (e: MouseEvent) => {
+    e.stopPropagation();
+    toggleLike();
+  };
+
+  return (
+    <div
+      onClick={() => { trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'list'); onGameClick(game); }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onGameClick(game);
+        }
+      }}
+      className={`game-list-row animate-fade-in-up [content-visibility:auto] [contain-intrinsic-size:0_80px] w-full text-left transition-colors rounded-lg p-3 flex gap-3 items-center group/row cursor-pointer relative ${fireflyCount > 0
+        ? 'bg-base-300 hover:bg-base-300 border-l-2 border-l-accent-teal/60'
+        : 'bg-base-300 hover:bg-base-300'
+        }`}
+      style={fireflyCount > 0 ? {
+        boxShadow: `inset 4px 0 ${Math.min(fireflyCount * 6, 20)}px rgba(34, 211, 238, ${Math.min(fireflyCount * 0.06, 0.15)})`,
+      } : undefined}
+    >
+      <div className="relative h-16 w-28 flex-shrink-0 overflow-hidden rounded-md bg-base-200 border border-surface-700">
+        <CoverImage
+          src={game.imageUrl}
+          alt={game.title}
+          className="w-full h-full object-cover"
+          imgClassName="w-full h-full object-cover"
+        />
+        {isHovered && trailerInfo && (
+          trailerInfo.type === 'youtube' ? (
+            <iframe
+              src={`https://www.youtube.com/embed/${trailerInfo.id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&loop=1&playlist=${trailerInfo.id}&rel=0`}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] pointer-events-none opacity-0 transition-opacity duration-700 max-w-none"
+              allow="autoplay; encrypted-media"
+              title={`${game.title} trailer`}
+              onLoad={(e) => {
+                if (e.target instanceof HTMLIFrameElement) {
+                  e.target.classList.remove('opacity-0');
+                  e.target.classList.add('opacity-100');
+                }
+              }}
+            />
+          ) : (
+            <video
+              src={trailerInfo.url}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-0 transition-opacity duration-700"
+              onCanPlay={(e) => {
+                if (e.target instanceof HTMLVideoElement) {
+                  e.target.classList.remove('opacity-0');
+                  e.target.classList.add('opacity-100');
+                }
+              }}
+            />
+          )
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h3 id={`game-list-title-${game.id}`} className="text-base md:text-lg font-semibold text-white truncate">{game.title}</h3>
+          {game.isHighlighted && (
+            <span className="badge badge-warning badge-sm badge-outline border-amber-500/30 text-amber-300">
+              Destacado
+            </span>
+          )}
+        </div>
+        <div className="mt-1 text-sm text-base-content/70 truncate">
+          {game.genre?.join(' • ') || 'Género no especificado'}
+        </div>
+        <div className="mt-0.5 text-xs text-base-content/70 truncate">
+          {(game.platform?.length ? game.platform : ['Plataforma no especificada']).join(' • ')}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 ml-auto mr-1">
+        {/* Firefly presence badge */}
+        {fireflyCount > 0 && (
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-accent-teal-dark/10 border border-accent-teal/20">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-accent-teal opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent-teal shadow-[0_0_4px_#22d3ee]" />
+            </span>
+            <span className="text-[10px] font-bold text-accent-teal">{fireflyCount}</span>
+          </div>
+        )}
+        <StatusBadge status={game.status} size="xs" variant="solid" className="rounded-md px-2 py-1 shadow-sm" />
+        <button
+          type="button"
+          onClick={isReady ? handleToggleLike : undefined}
+          disabled={!isReady}
+          className={`btn btn-ghost btn-sm flex items-center gap-1.5 transition-all duration-300 group/like px-2 py-1 rounded-md ${hasLiked ? 'text-rose-400 hover:bg-rose-400/10' : 'text-base-content/70 hover:text-base-content'
+            } ${!isReady ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          title={!isReady ? "Iniciando conexión..." : (hasLiked ? "Quitar me gusta" : "Me gusta")}
+        >
+          <span className="sr-only">
+            {!isReady ? 'Iniciando conexión…' : (hasLiked ? `Quitar me gusta a ${game.title}` : `Me gusta ${game.title}`)}
+          </span>
+          <span className="text-xs font-bold" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
+          <FontAwesomeIcon
+            icon={hasLiked ? faHeartSolid : faHeartReg}
+            className={`text-base transition-transform duration-300 ${hasLiked ? "scale-110 drop-shadow-[0_0_8px_rgba(244,63,94,0.4)]" : "group-hover/like:scale-110"}`}
+          />
+        </button>
+      </div>
+    </div>
+  );
+});
 
 const GameList = ({ games, onGameClick }: GameListProps) => {
   const [displayedCount, setDisplayedCount] = useState(INITIAL_GAMES_TO_SHOW);
@@ -74,137 +207,11 @@ const GameList = ({ games, onGameClick }: GameListProps) => {
 
   const hasMoreGames = displayedCount < games.length;
 
-  const GameRowItem = ({ game, idx }: { game: Game; idx: number }) => {
-    const { totalHearts, hasLiked, toggleLike, isReady } = useGameStats(game.slug);
-    const fireflyCount = useFireflyPresence(game.slug);
-
-    const [isHovered, setIsHovered] = useState(false);
-    const trailerInfo = useMemo(() => getTrailerInfo(game.trailerUrl), [game.trailerUrl]);
-
-    const handleMouseEnter = () => setIsHovered(true);
-    const handleMouseLeave = () => setIsHovered(false);
-
-    const handleToggleLike = (e: MouseEvent) => {
-      e.stopPropagation();
-      toggleLike();
-    };
-
-    return (
-      <div
-        onClick={() => { trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'list'); onGameClick(game); }}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        role="link"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onGameClick(game);
-          }
-        }}
-        className={`game-list-row animate-fade-in-up [content-visibility:auto] [contain-intrinsic-size:0_80px] w-full text-left transition-colors rounded-lg p-3 flex gap-3 items-center group/row cursor-pointer relative ${fireflyCount > 0
-          ? 'bg-base-300 hover:bg-base-300 border-l-2 border-l-accent-teal/60'
-          : 'bg-base-300 hover:bg-base-300'
-          }`}
-        style={fireflyCount > 0 ? {
-          boxShadow: `inset 4px 0 ${Math.min(fireflyCount * 6, 20)}px rgba(34, 211, 238, ${Math.min(fireflyCount * 0.06, 0.15)})`,
-        } : undefined}
-      >
-        <div className="relative h-16 w-28 flex-shrink-0 overflow-hidden rounded-md bg-base-200 border border-surface-700">
-          <CoverImage
-            src={game.imageUrl}
-            alt={game.title}
-            className="w-full h-full object-cover"
-            imgClassName="w-full h-full object-cover"
-          />
-          {isHovered && trailerInfo && (
-            trailerInfo.type === 'youtube' ? (
-              <iframe
-                src={`https://www.youtube.com/embed/${trailerInfo.id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&loop=1&playlist=${trailerInfo.id}&rel=0`}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] pointer-events-none opacity-0 transition-opacity duration-700 max-w-none"
-                allow="autoplay; encrypted-media"
-                title={`${game.title} trailer`}
-                onLoad={(e) => {
-                  if (e.target instanceof HTMLIFrameElement) {
-                    e.target.classList.remove('opacity-0');
-                    e.target.classList.add('opacity-100');
-                  }
-                }}
-              />
-            ) : (
-              <video
-                src={trailerInfo.url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-0 transition-opacity duration-700"
-                onCanPlay={(e) => {
-                  if (e.target instanceof HTMLVideoElement) {
-                    e.target.classList.remove('opacity-0');
-                    e.target.classList.add('opacity-100');
-                  }
-                }}
-              />
-            )
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 id={`game-list-title-${game.id}`} className="text-base md:text-lg font-semibold text-white truncate">{game.title}</h3>
-            {game.isHighlighted && (
-              <span className="badge badge-warning badge-sm badge-outline border-amber-500/30 text-amber-300">
-                Destacado
-              </span>
-            )}
-          </div>
-          <div className="mt-1 text-sm text-base-content/70 truncate">
-            {game.genre?.join(' • ') || 'Género no especificado'}
-          </div>
-          <div className="mt-0.5 text-xs text-base-content/70 truncate">
-            {(game.platform?.length ? game.platform : ['Plataforma no especificada']).join(' • ')}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 ml-auto mr-1">
-          {/* Firefly presence badge */}
-          {fireflyCount > 0 && (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-accent-teal-dark/10 border border-accent-teal/20">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-teal opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent-teal shadow-[0_0_4px_#22d3ee]" />
-              </span>
-              <span className="text-[10px] font-bold text-accent-teal">{fireflyCount}</span>
-            </div>
-          )}
-          <StatusBadge status={game.status} size="xs" variant="solid" className="rounded-md px-2 py-1 shadow-sm" />
-          <button
-            type="button"
-            onClick={isReady ? handleToggleLike : undefined}
-            disabled={!isReady}
-            className={`btn btn-ghost btn-sm flex items-center gap-1.5 transition-all duration-300 group/like px-2 py-1 rounded-md ${hasLiked ? 'text-rose-400 hover:bg-rose-400/10' : 'text-base-content/70 hover:text-base-content'
-              } ${!isReady ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-            title={!isReady ? "Iniciando conexión..." : (hasLiked ? "Quitar me gusta" : "Me gusta")}
-          >
-            <span className="sr-only">
-              {!isReady ? 'Iniciando conexión…' : (hasLiked ? `Quitar me gusta a ${game.title}` : `Me gusta ${game.title}`)}
-            </span>
-            <span className="text-xs font-bold" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
-            <FontAwesomeIcon
-              icon={hasLiked ? faHeartSolid : faHeartReg}
-              className={`text-base transition-transform duration-300 ${hasLiked ? "scale-110 drop-shadow-[0_0_8px_rgba(244,63,94,0.4)]" : "group-hover/like:scale-110"}`}
-            />
-          </button>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <>
       <div ref={listRef} className="space-y-3">
         {gamesToShow.map((game, idx) => (
-          <GameRowItem key={game.id} game={game} idx={idx} />
+          <GameRowItem key={game.id} game={game} idx={idx} onGameClick={onGameClick} />
         ))}
       </div>
 

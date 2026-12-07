@@ -32,7 +32,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
         return postsBySlug[blogSlug] ?? postsById[blogSlug] ?? null;
     }, [blogSlug, postsBySlug, postsById]);
 
-    const { editors, addEditor, removeEditor } = useBlogPostDetails(
+    const { editors, isLoadingDetails, addEditor, removeEditor } = useBlogPostDetails(
         existingPost ? existingPost.idBigInt : null
     );
 
@@ -70,7 +70,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
         route(existingPost ? `/blog/${existingPost.slug}` : '/blog');
     }, [existingPost]);
 
-    if (isLoading && isEditing && !existingPost) {
+    if ((isLoading && isEditing && !existingPost) || (isEditing && existingPost && !canEditThis && isLoadingDetails)) {
         return (
             <div className="min-h-screen bg-base-100">
                 <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse">

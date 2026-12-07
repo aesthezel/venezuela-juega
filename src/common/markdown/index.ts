@@ -8,5 +8,5 @@ export * from './blockParser';
 export * from './contentBlocks';
 export * from './toc';
 export * from './readingTime';
-export { renderRichText, extractReferencedPostRefs } from './renderRichText';
+export { renderRichText, extractReferencedPostRefs, sanitizeSafeUrl } from './renderRichText';
 export type { RenderRichTextOptions } from './renderRichText';

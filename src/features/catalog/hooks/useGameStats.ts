@@ -33,9 +33,9 @@ export const useGameStats = (gameSlugRaw: string) => {
     const [optHasLiked, setOptHasLiked] = useState<boolean | null>(null);
     const [optIsFavorite, setOptIsFavorite] = useState<boolean | null>(null);
 
-    // Sync optimistic state with server state when server state changes (granularly)
-    useEffect(() => { setOptHasLiked(null); }, [serverHasLiked]);
-    useEffect(() => { setOptIsFavorite(null); }, [serverIsFavorite]);
+    // Sync optimistic state with server state or when switching to a different game
+    useEffect(() => { setOptHasLiked(null); }, [serverHasLiked, gameSlug]);
+    useEffect(() => { setOptIsFavorite(null); }, [serverIsFavorite, gameSlug]);
 
     // Effective values (optimistic > server)
     const hasLiked = optHasLiked !== null ? optHasLiked : serverHasLiked;
@@ -55,9 +55,12 @@ export const useGameStats = (gameSlugRaw: string) => {
         if (isConnected && connection && identity) {
             const nextLiked = !hasLiked;
             
-            // Apply optimistic update
+            // Apply optimistic update and roll back if reducer rejects
             setOptHasLiked(nextLiked);
-            connection.reducers.toggleLike({ gameSlug });
+            Promise.resolve(connection.reducers.toggleLike({ gameSlug })).catch((err) => {
+                console.warn(`[useGameStats] toggleLike failed for "${gameSlug}":`, err);
+                setOptHasLiked(null);
+            });
         } else if (!identity) {
             console.warn(`[useGameStats] Cannot toggle like for "${gameSlug}" without identity (Guest mode)`);
         }
@@ -67,7 +70,10 @@ export const useGameStats = (gameSlugRaw: string) => {
         if (isConnected && connection && identity) {
             const nextFav = !isFavorite;
             setOptIsFavorite(nextFav);
-            connection.reducers.toggleFavorite({ gameSlug });
+            Promise.resolve(connection.reducers.toggleFavorite({ gameSlug })).catch((err) => {
+                console.warn(`[useGameStats] toggleFavorite failed for "${gameSlug}":`, err);
+                setOptIsFavorite(null);
+            });
         } else if (!identity) {
             console.warn(`[useGameStats] Cannot toggle favorite for "${gameSlug}" without identity`);
         }

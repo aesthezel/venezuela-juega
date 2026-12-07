@@ -812,7 +812,13 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
             if (cancelled || connInst) return;
 
-            const effectiveToken = targetAuthToken ?? (localStorage.getItem(AUTH_TOKEN_KEY) || undefined);
+            let storedGuestToken: string | undefined;
+            try {
+                storedGuestToken = localStorage.getItem(AUTH_TOKEN_KEY) || undefined;
+            } catch {
+                storedGuestToken = undefined;
+            }
+            const effectiveToken = targetAuthToken ?? storedGuestToken;
 
             trace('conn:builder-start', {
                 uri: SPACETIMEDB_URI,
@@ -845,7 +851,11 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         setIsConnected(true);
                         // Only persist SpacetimeDB's anonymous guest token; OIDC id_tokens live in oidc-client-ts store
                         if (!targetAuthToken) {
-                            localStorage.setItem(AUTH_TOKEN_KEY, t);
+                            try {
+                                localStorage.setItem(AUTH_TOKEN_KEY, t);
+                            } catch {
+                                /* ignore restricted/full localStorage so setup(c) always runs */
+                            }
                         }
                         setup(c);
                     })
@@ -939,6 +949,13 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         if (connectionRetryTimerRef.current !== null) {
             clearTimeout(connectionRetryTimerRef.current);
             connectionRetryTimerRef.current = null;
+        }
+        if (typeof cancelAnimationFrame === 'function') {
+            if (statRafRef.current !== null) { cancelAnimationFrame(statRafRef.current); statRafRef.current = null; }
+            if (activityRafRef.current !== null) { cancelAnimationFrame(activityRafRef.current); activityRafRef.current = null; }
+            if (permRafRef.current !== null) { cancelAnimationFrame(permRafRef.current); permRafRef.current = null; }
+            if (siteConfigRafRef.current !== null) { cancelAnimationFrame(siteConfigRafRef.current); siteConfigRafRef.current = null; }
+            if (profileRafRef.current !== null) { cancelAnimationFrame(profileRafRef.current); profileRafRef.current = null; }
         }
     }, []);
 

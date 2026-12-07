@@ -95,6 +95,13 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
     const [linkUrl, setLinkUrl] = useState('');
     const [storeName, setStoreName] = useState('');
     const [storeUrl, setStoreUrl] = useState('');
+    const [rawArrays, setRawArrays] = useState<Record<string, string>>({
+        developers: '',
+        publishers: '',
+        genre: '',
+        platform: '',
+        languages: '',
+    });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitMessage, setSubmitMessage] = useState<string | null>(null);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -106,6 +113,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
 
     const handleArrayChange = (e: JSX.TargetedEvent<HTMLInputElement>) => {
         const { name, value } = e.currentTarget;
+        setRawArrays(prev => ({ ...prev, [name]: value }));
         setGame(prev => ({ ...prev, [name]: value.split(',').map(s => s.trim()).filter(Boolean) }));
     };
 
@@ -135,7 +143,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
 
     const handleSubmit = async (e: JSX.TargetedEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!game.title || !game.description) {
+        if (!game.title.trim() || !game.description.trim()) {
             setSubmitMessage('Por favor, completa al menos el Título y la Descripción.');
             setSubmitStatus('error');
             return;
@@ -263,12 +271,12 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
 
                 <FormCard title="Detalles de Desarrollo">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormInput label="Desarrolladores (separados por coma)" name="developers" value={game.developers.join(', ')} onInput={handleArrayChange} />
-                        <FormInput label="Distribuidores (separados por coma)" name="publishers" value={game.publishers.join(', ')} onInput={handleArrayChange} />
-                        <FormInput label="Géneros (separados por coma)" name="genre" value={game.genre.join(', ')} onInput={handleArrayChange} />
-                        <FormInput label="Plataformas (separadas por coma)" name="platform" value={game.platform.join(', ')} onInput={handleArrayChange} />
+                        <FormInput label="Desarrolladores (separados por coma)" name="developers" value={rawArrays.developers} onInput={handleArrayChange} />
+                        <FormInput label="Distribuidores (separados por coma)" name="publishers" value={rawArrays.publishers} onInput={handleArrayChange} />
+                        <FormInput label="Géneros (separados por coma)" name="genre" value={rawArrays.genre} onInput={handleArrayChange} />
+                        <FormInput label="Plataformas (separadas por coma)" name="platform" value={rawArrays.platform} onInput={handleArrayChange} />
                         <FormInput label="Motor de Juego" name="engine" value={game.engine} onInput={handleChange} />
-                        <FormInput label="Idiomas (separados por coma)" name="languages" value={game.languages.join(', ')} onInput={handleArrayChange} />
+                        <FormInput label="Idiomas (separados por coma)" name="languages" value={rawArrays.languages} onInput={handleArrayChange} />
                         <FormInput label="Fecha de Lanzamiento (texto)" name="releaseDate" value={game.releaseDate} onInput={handleChange} />
                         <FormInput label="Financiamiento" name="funding" value={game.funding || ''} onInput={handleChange} />
                     </div>
@@ -276,7 +284,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
 
                 <FormCard title="Enlaces y Multimedia">
                     <FormInput label="URL de la Imagen Principal" name="imageUrl" value={game.imageUrl} onInput={handleChange} required />
-                    <FormInput label="URL del Presskit" name="presskitUrl" value={game.pressKitUrl || ''} onInput={handleChange} />
+                    <FormInput label="URL del Presskit" name="pressKitUrl" value={game.pressKitUrl || ''} onInput={handleChange} />
 
                     <div>
                         <h4 className="text-lg font-semibold text-base-content mb-2 mt-4">Tiendas</h4>

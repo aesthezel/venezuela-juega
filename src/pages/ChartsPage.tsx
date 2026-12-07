@@ -1,10 +1,29 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { memo } from 'preact/compat';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ComponentChildren } from 'preact';
-import { Game, GameStatus, GameOrigin } from "@/types";
+import { Game, GameStatus } from "@/types";
 import { PageLayout } from "@/components";
 import { ChartsPageProps } from "@/types";
-import { Chart, registerables } from 'chart.js/auto';
+import {
+    Chart,
+    BarController,
+    BarElement,
+    LineController,
+    LineElement,
+    PointElement,
+    PieController,
+    DoughnutController,
+    PolarAreaController,
+    ArcElement,
+    CategoryScale,
+    LinearScale,
+    RadialLinearScale,
+    Tooltip,
+    Legend,
+    Filler,
+} from 'chart.js';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { parseReleaseDate } from '@/common/components/layout/header/headerData';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faGamepad,
@@ -13,7 +32,31 @@ import {
     faCodeBranch
 } from '@fortawesome/free-solid-svg-icons';
 
-// Chart.register is moved to useEffect inside the component
+let chartsRegistered = false;
+function ensureChartsRegistered() {
+    if (chartsRegistered) return;
+    chartsRegistered = true;
+    Chart.register(
+        BarController,
+        BarElement,
+        LineController,
+        LineElement,
+        PointElement,
+        PieController,
+        DoughnutController,
+        PolarAreaController,
+        ArcElement,
+        CategoryScale,
+        LinearScale,
+        RadialLinearScale,
+        Tooltip,
+        Legend,
+        Filler
+    );
+}
+
+const STATUS_ORDER = Object.values(GameStatus);
+const MAX_CHART_YEAR = new Date().getFullYear() + 5;
 
 const countItems = (data: Game[], key: 'platform' | 'genre' | 'engine' | 'origin') => {
     const counts = new Map<string, number>();
@@ -50,18 +93,18 @@ const countStatuses = (data: Game[]) => {
     return Object.fromEntries(counts);
 }
 
-const countByYear = (data: Game[]) => {
+export const countByYear = (data: Game[]) => {
     const counts = new Map<string, number>();
-    data.forEach(game => {
-        if (game.releaseDate) {
-            const y = new Date(game.releaseDate).getFullYear();
-            if (!isNaN(y) && y >= 1980 && y <= new Date().getFullYear() + 5) {
-                const ys = y.toString();
-                counts.set(ys, (counts.get(ys) || 0) + 1);
-            }
+    for (const game of data) {
+        if (!game.releaseDate) continue;
+        const parsed = parseReleaseDate(game.releaseDate);
+        const y = parsed ? parsed.getFullYear() : NaN;
+        if (!isNaN(y) && y >= 1980 && y <= MAX_CHART_YEAR) {
+            const ys = y.toString();
+            counts.set(ys, (counts.get(ys) || 0) + 1);
         }
-    });
-    return Object.fromEntries([...counts.entries()].sort(([a], [b]) => parseInt(a) - parseInt(b)));
+    }
+    return Object.fromEntries([...counts.entries()].sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10)));
 };
 
 interface ChartCardProps {
@@ -80,28 +123,38 @@ const ChartCard = ({ title, children }: ChartCardProps) => (
     </div>
 );
 
-const ChartsStats = ({ games }: { games: Game[] }) => {
-    const totalGames = games.length;
+export const ChartsStats = memo(({ games }: { games: Game[] }) => {
+    const statItems = useMemo(() => {
+        const totalGames = games.length;
 
-    const platforms = countItems(games, 'platform');
-    const platformEntries = Object.entries(platforms);
-    const topPlatform = platformEntries.length > 0 ? platformEntries.sort((a, b) => b[1] - a[1])[0] : ['N/A', 0];
+        const platforms = countItems(games, 'platform');
+        const platformEntries = Object.entries(platforms);
+        const topPlatform = platformEntries.length > 0 ? platformEntries.sort((a, b) => b[1] - a[1])[0] : ['N/A', 0];
 
-    const genres = countItems(games, 'genre');
-    const genreEntries = Object.entries(genres);
-    const topGenre = genreEntries.length > 0 ? genreEntries.sort((a, b) => b[1] - a[1])[0] : ['N/A', 0];
+        const genres = countItems(games, 'genre');
+        const genreEntries = Object.entries(genres);
+        const topGenre = genreEntries.length > 0 ? genreEntries.sort((a, b) => b[1] - a[1])[0] : ['N/A', 0];
 
-    const engines = countItems(games, 'engine');
-    const engineEntries = Object.entries(engines);
-    const validEngines = engineEntries.filter(([k]) => !k.includes('Desconocido') && k.trim() !== '');
-    const topEngine = validEngines.length > 0 ? validEngines.sort((a, b) => b[1] - a[1])[0] : ['N/A', 0];
+        const engines = countItems(games, 'engine');
+        const engineEntries = Object.entries(engines);
+        const validEngines = engineEntries.filter(([k]) => {
+            const lower = k.trim().toLowerCase();
+            return (
+                lower !== '' &&
+                !lower.includes('desconocido') &&
+                lower !== 'no especificado' &&
+                lower !== 'n/a'
+            );
+        });
+        const topEngine = validEngines.length > 0 ? validEngines.sort((a, b) => b[1] - a[1])[0] : ['N/A', 0];
 
-    const statItems = [
-        { icon: faGamepad, value: totalGames, label: 'Juegos Indexados', color: '#06b6d4' },
-        { icon: faDesktop, value: topPlatform[0], label: 'Plataforma Frecuente', color: '#a855f7', subValue: `(${topPlatform[1]})` },
-        { icon: faLayerGroup, value: topGenre[0], label: 'Género Popular', color: '#10b981', subValue: `(${topGenre[1]})` },
-        { icon: faCodeBranch, value: topEngine[0], label: 'Motor Preferido', color: '#f97316', subValue: `(${topEngine[1]})` },
-    ];
+        return [
+            { icon: faGamepad, value: totalGames, label: 'Juegos Indexados', color: '#06b6d4' },
+            { icon: faDesktop, value: topPlatform[0], label: 'Plataforma Frecuente', color: '#a855f7', subValue: `(${topPlatform[1]})` },
+            { icon: faLayerGroup, value: topGenre[0], label: 'Género Popular', color: '#10b981', subValue: `(${topGenre[1]})` },
+            { icon: faCodeBranch, value: topEngine[0], label: 'Motor Preferido', color: '#f97316', subValue: `(${topEngine[1]})` },
+        ];
+    }, [games]);
 
     return (
         <div className="flex flex-wrap gap-3 mb-8">
@@ -127,15 +180,24 @@ const ChartsStats = ({ games }: { games: Game[] }) => {
             ))}
         </div>
     );
-};
+});
 
-const RealtimeTopVisitsChart = ({ games, onSelectGame }: { games: Game[], onSelectGame: (game: Game) => void }) => {
+const RealtimeTopVisitsChart = memo(({ games, onSelectGame }: { games: Game[], onSelectGame: (game: Game) => void }) => {
     const { gameStatsMap } = useSpacetimeDB();
     const chartRef = useRef<HTMLCanvasElement>(null);
     const chartInstanceRef = useRef<any>(null);
     const gamesDataRef = useRef<Game[]>([]);
 
+    const gamesBySlug = useMemo(() => {
+        const map = new Map<string, Game>();
+        for (const g of games) {
+            if (g.slug) map.set(g.slug, g);
+        }
+        return map;
+    }, [games]);
+
     useEffect(() => {
+        ensureChartsRegistered();
         const statsArray = Object.values(gameStatsMap).sort((a, b) => b.totalVisits - a.totalVisits).slice(0, 10);
 
         const labelsData: string[] = [];
@@ -144,7 +206,7 @@ const RealtimeTopVisitsChart = ({ games, onSelectGame }: { games: Game[], onSele
         const currentGamesData: Game[] = [];
 
         statsArray.forEach(stat => {
-            const game = games.find(g => g.slug === stat.gameSlug);
+            const game = gamesBySlug.get(stat.gameSlug);
             if (game || stat.gameSlug) {
                 const title = game ? game.title : stat.gameSlug;
                 labelsData.push(title.length > 20 ? title.substring(0, 20) + '...' : title);
@@ -230,14 +292,14 @@ const RealtimeTopVisitsChart = ({ games, onSelectGame }: { games: Game[], onSele
             </div>
             <div className="mt-4 flex items-center justify-center gap-2 text-base-content/70 text-sm font-medium">
                 <div class="inline-grid *:[grid-area:1/1]">
-                    <div class="status status-primary animate-ping"></div>
+                    <div class="status status-primary animate-ping motion-reduce:animate-none"></div>
                     <div class="status status-primary"></div>
                 </div>
                 Esta información está siendo tomada en tiempo real
             </div>
         </ChartCard>
     );
-};
+});
 
 const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps) => {
     const platformChartRef = useRef<HTMLCanvasElement>(null);
@@ -256,7 +318,7 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
         if (cancelled) return;
 
         // Defer Chart.js registration to avoid heavy global init
-        Chart.register(...registerables);
+        ensureChartsRegistered();
 
         Chart.defaults.color = '#9c8a9d';
         Chart.defaults.font.family = "'Inter', 'SF Pro', system-ui, sans-serif";
@@ -385,7 +447,7 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
         // 4. Status Chart (Pie)
         if (statusChartRef.current) {
             const ctx = statusChartRef.current.getContext('2d');
-            const sortedStatusLabels = Object.keys(statusData).sort((a, b) => Object.values(GameStatus).indexOf(a as GameStatus) - Object.values(GameStatus).indexOf(b as GameStatus));
+            const sortedStatusLabels = Object.keys(statusData).sort((a, b) => STATUS_ORDER.indexOf(a as GameStatus) - STATUS_ORDER.indexOf(b as GameStatus));
             if (ctx) {
                 chartInstances.push(new Chart(ctx, {
                     type: 'pie',

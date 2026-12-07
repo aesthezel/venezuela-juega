@@ -32,13 +32,20 @@ const JamDetailPage = ({ jamName, edition, games, onGameClick }: JamDetailPagePr
     const [jam, setJam] = useState<JamEvent | undefined>(() => jamName ? getJamBySlug(jamName, edition) : undefined);
 
     useEffect(() => {
-        if (!jamName) return;
+        if (!jamName) {
+            setJam(undefined);
+            return;
+        }
+        let cancelled = false;
         const base = getJamBySlug(jamName, edition);
-        if (base) setJam(base);
+        setJam(base);
 
         loadJamFullContent(jamName, edition).then((full) => {
-            if (full) setJam(full);
+            if (!cancelled && full) setJam(full);
         });
+        return () => {
+            cancelled = true;
+        };
     }, [jamName, edition]);
 
     useEffect(() => {
@@ -211,7 +218,7 @@ const JamDetailPage = ({ jamName, edition, games, onGameClick }: JamDetailPagePr
                 <p className="text-base-content/60">
                     La jam <code className="text-secondary">{jamName}</code> no existe o aún no está publicada.
                 </p>
-                <a href="/jam" className="btn btn-secondary">Ver todas las jams</a>
+                <a href="/jams" className="btn btn-secondary">Ver todas las jams</a>
             </div>
         );
     }

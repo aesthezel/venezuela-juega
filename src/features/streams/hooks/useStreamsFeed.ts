@@ -331,10 +331,17 @@ export interface CreateCostreamRoomInput {
  * Suscribe bajo demanda usando índices (`status`, `is_highlighted`, `owner_id`)
  * y expone mutaciones transaccionales para canales, sesiones, destacados y Co-Streams.
  */
-export function useStreamsFeed() {
+export interface UseStreamsFeedOptions {
+    /** Suscripción liviana solo a streams en vivo (ideal para HomeHub). */
+    liveOnly?: boolean;
+}
+
+export function useStreamsFeed(options?: UseStreamsFeedOptions) {
+    const liveOnly = Boolean(options?.liveOnly);
     const { connection, identity, isConnected, isAuthenticated, myPermissions } = useSpacetimeDB();
     const [snapshot, setSnapshot] = useState<StreamsFeedSnapshot>(EMPTY_SNAPSHOT);
     const [isLoading, setIsLoading] = useState<boolean>(true);
+    const hasSyncedOnceRef = useRef<boolean>(false);
     const rafRef = useRef<number | null>(null);
 
     const canPublishStream =
@@ -350,13 +357,18 @@ export function useStreamsFeed() {
 
     useEffect(() => {
         if (!connection || !isConnected) {
-            setSnapshot(EMPTY_SNAPSHOT);
-            setIsLoading(false);
+            // Stale-While-Reconnecting: preserve last known snapshot on transient disconnects,
+            // while ensuring initial offline/disconnected mounts don't stay stuck loading forever.
+            if (!hasSyncedOnceRef.current) {
+                setIsLoading(false);
+            }
             return;
         }
 
         let cancelled = false;
-        setIsLoading(true);
+        if (!hasSyncedOnceRef.current) {
+            setIsLoading(true);
+        }
 
         const flush = () => {
             if (cancelled) return;
@@ -376,47 +388,67 @@ export function useStreamsFeed() {
             }
         };
 
-        const queries: any[] = [
-            tables.streamSession.where((r) => r.status.eq('live')),
-            tables.streamSession.where((r) => r.status.eq('scheduled')),
-            tables.streamSession.where((r) => r.status.eq('vod')),
-            tables.streamSession.where((r) => r.isHighlighted.eq(true)),
-            tables.streamerChannel,
-            tables.userPublicProfile,
-            tables.streamCostreamRoom.where((r) => r.status.eq('active')),
-            tables.streamCostreamMember,
-            tables.streamPoll,
-            tables.streamReactionStats,
-            tables.streamViewerPresence,
-        ];
+        const queries: any[] = liveOnly
+            ? [
+                  tables.streamSession.where((r) => r.status.eq('live')),
+                  tables.streamerChannel,
+                  tables.userPublicProfile,
+                  tables.streamViewerPresence,
+              ]
+            : [
+                  tables.streamSession.where((r) => r.status.eq('live')),
+                  tables.streamSession.where((r) => r.status.eq('scheduled')),
+                  tables.streamSession.where((r) => r.status.eq('vod')),
+                  tables.streamSession.where((r) => r.isHighlighted.eq(true)),
+                  tables.streamerChannel,
+                  tables.userPublicProfile,
+                  tables.streamCostreamRoom.where((r) => r.status.eq('active')),
+                  tables.streamCostreamMember,
+                  tables.streamPoll,
+                  tables.streamReactionStats,
+                  tables.streamViewerPresence,
+              ];
 
-        if (isAuthenticated && connection.identity) {
+        if (!liveOnly && isAuthenticated && connection.identity) {
             const currentId = connection.identity;
             queries.push(tables.streamSession.where((r) => r.ownerId.eq(currentId)));
         }
 
-        const sub: SubscriptionHandle = connection
-            .subscriptionBuilder()
-            .onApplied(() => {
-                if (cancelled) return;
-                flush();
-                setIsLoading(false);
-            })
-            .onError(() => {
-                if (!cancelled) setIsLoading(false);
-            })
-            .subscribe(queries);
+        let sub: SubscriptionHandle | null = null;
+        try {
+            sub = connection
+                .subscriptionBuilder()
+                .onApplied(() => {
+                    if (cancelled) return;
+                    hasSyncedOnceRef.current = true;
+                    flush();
+                    setIsLoading(false);
+                })
+                .onError(() => {
+                    if (!cancelled) setIsLoading(false);
+                })
+                .subscribe(queries);
+        } catch {
+            if (!cancelled) setIsLoading(false);
+        }
 
-        const watchedTables = [
-            connection.db.streamSession,
-            connection.db.streamerChannel,
-            connection.db.userPublicProfile,
-            connection.db.streamCostreamRoom,
-            connection.db.streamCostreamMember,
-            connection.db.streamPoll,
-            connection.db.streamReactionStats,
-            ...(connection.db.streamViewerPresence ? [connection.db.streamViewerPresence] : []),
-        ];
+        const watchedTables = liveOnly
+            ? [
+                  connection.db.streamSession,
+                  connection.db.streamerChannel,
+                  connection.db.userPublicProfile,
+                  ...(connection.db.streamViewerPresence ? [connection.db.streamViewerPresence] : []),
+              ]
+            : [
+                  connection.db.streamSession,
+                  connection.db.streamerChannel,
+                  connection.db.userPublicProfile,
+                  connection.db.streamCostreamRoom,
+                  connection.db.streamCostreamMember,
+                  connection.db.streamPoll,
+                  connection.db.streamReactionStats,
+                  ...(connection.db.streamViewerPresence ? [connection.db.streamViewerPresence] : []),
+              ];
 
         for (const tbl of watchedTables) {
             tbl.onInsert(scheduleFlush);
@@ -439,12 +471,12 @@ export function useStreamsFeed() {
                 tbl.removeOnDelete(scheduleFlush);
             }
             try {
-                if (!sub.isEnded()) sub.unsubscribe();
+                if (sub && !sub.isEnded()) sub.unsubscribe();
             } catch {
                 /* ignore */
             }
         };
-    }, [connection, isConnected, isAuthenticated]);
+    }, [connection, isConnected, isAuthenticated, liveOnly]);
 
     const streams = useMemo(
         () => snapshot.sessions.filter((s) => s.status !== 'offline'),
@@ -534,7 +566,11 @@ export function useStreamsFeed() {
                 gameTitle: input.gameTitle?.trim() ?? '',
                 jamSlug: input.jamSlug?.trim() ?? '',
                 tournamentJson: input.tournament ? JSON.stringify(input.tournament) : '',
-                scheduledStartAtMs: BigInt(Math.max(0, Math.floor(input.scheduledStartAtMs ?? 0))),
+                scheduledStartAtMs: BigInt(
+                    Number.isFinite(input.scheduledStartAtMs)
+                        ? Math.max(0, Math.floor(input.scheduledStartAtMs!))
+                        : 0
+                ),
             });
         },
         [connection]

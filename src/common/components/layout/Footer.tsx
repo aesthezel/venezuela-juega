@@ -28,7 +28,7 @@ const Footer = () => {
                     const isAtBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
 
                     const path = window.location.pathname;
-                    const hasHero = path === '/' || path === '/game' || path === '/games';
+                    const hasHero = path === '/';
                     const isAtTop = hasHero && y < window.innerHeight * 0.5;
 
                     let direction = 0;

@@ -47,9 +47,11 @@ function parseSourceLine(rawLine: string): DocSource | null {
     const line = rawLine.trim().replace(/^[-*]\s*/, '');
     if (!line) return null;
 
-    // Markdown link: [label](url)
+    // Markdown link: [label](url) — restrict to http(s) URLs to prevent javascript: XSS
     const link = line.match(/^\[([^\]]+)\]\(([^)]+)\)/);
-    if (link) return { label: link[1].trim(), url: link[2].trim() };
+    if (link && /^https?:\/\//i.test(link[2].trim())) {
+        return { label: link[1].trim(), url: link[2].trim() };
+    }
 
     // Pipe shorthand: label | url
     const pipe = line.match(/^(.+?)\s*\|\s*(\S+)$/);
@@ -241,6 +243,12 @@ export function parseDocContent(
         sourceFile,
         sourcePath,
         featured: Boolean(attributes.featured),
-        order: attributes.order !== undefined ? Number(attributes.order) : undefined,
+        order: (() => {
+            if (attributes.order === undefined || attributes.order === null || attributes.order === '') {
+                return undefined;
+            }
+            const parsed = Number(attributes.order);
+            return Number.isFinite(parsed) ? parsed : undefined;
+        })(),
     };
 }

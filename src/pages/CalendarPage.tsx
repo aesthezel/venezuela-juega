@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { memo } from 'preact/compat';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Game } from "@/types";
 import { CoverImage, PageLayout } from "@/components";
 import { CalendarPageProps } from "@/types";
+import { parseReleaseDate } from '@/common/components/layout/header/headerData';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faGamepad,
     faCalendarDays,
-    faUsers,
-    faClock,
     faCalendarWeek,
     faChartLine,
     faTrophy,
@@ -22,30 +22,34 @@ import interactionPlugin from '@fullcalendar/interaction';
 import esLocale from '@fullcalendar/core/locales/es';
 import '@/styles/fullcalendar-theme.css';
 
-const parseDate = (dateString: string): string | null => {
-    if (!dateString || isNaN(new Date(dateString).getTime())) {
-        return null;
-    }
+const FC_PLUGINS = [dayGridPlugin, interactionPlugin];
+const FC_DAY_HEADER_FORMAT = { weekday: 'short' as const };
+const FC_HEADER_TOOLBAR = {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'dayGridMonth,dayGridWeek,dayGridDay'
+};
+const FC_BUTTON_TEXT = {
+    today: 'Hoy',
+    month: 'Mes',
+    week: 'Semana',
+    day: 'Día'
+};
 
-    const date = new Date(dateString);
-
-    if (isNaN(date.getTime())) {
-        return null;
-    }
+export const parseDate = (dateString: string): string | null => {
+    const date = parseReleaseDate(dateString);
+    if (!date) return null;
 
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
-
-    if (year < 1980 || year > new Date().getFullYear() + 20) {
-        return null;
-    }
 
     return `${year}-${month}-${day}`;
 };
 
 const CalendarTooltip = ({ game, position }: { game: Game; position: { top: number; left: number } }) => {
     if (!game) return null;
+    const parsedRelease = parseReleaseDate(game.releaseDate);
 
     return (
         <div
@@ -63,95 +67,98 @@ const CalendarTooltip = ({ game, position }: { game: Game; position: { top: numb
             </div>
             <h3 className="font-bold text-white text-lg mb-1 leading-tight">{game.title}</h3>
             <p className="text-sm text-accent-teal mb-2">{game.developers.join(', ')}</p>
-            {game.releaseDate && (
+            {parsedRelease && (
                 <p className="text-xs text-base-content/70 flex items-center">
                     <FontAwesomeIcon icon={faCalendarDays} className="w-3 h-3 mr-1" />
-                    {new Date(game.releaseDate).toLocaleDateString('es-ES')}
+                    {parsedRelease.toLocaleDateString('es-ES')}
                 </p>
             )}
         </div>
     );
 };
 
-const CalendarStats = ({ games, viewYear }: { games: Game[], viewYear: number }) => {
-    const now = new Date();
+const CalendarStats = memo(({ games, viewYear }: { games: Game[], viewYear: number }) => {
+    const statItems = useMemo(() => {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const isCurrentYear = viewYear === currentYear;
+        const isPastYear = viewYear < currentYear;
 
-    const isCurrentYear = viewYear === now.getFullYear();
-    const isPastYear = viewYear < now.getFullYear();
+        const currentMonthForStats = isCurrentYear ? now.getMonth() : (isPastYear ? 11 : 0);
+        const currentQuarterForStats = Math.floor(currentMonthForStats / 3) + 1;
 
-    const currentMonthForStats = isCurrentYear ? now.getMonth() : (isPastYear ? 11 : 0);
-    const currentQuarterForStats = Math.floor(currentMonthForStats / 3) + 1;
+        let gamesThisYear = 0;
+        let gamesThisQuarter = 0;
+        let gamesThisMonth = 0;
+        let upcomingThisYear = 0;
+        const monthCounts = new Array<number>(12).fill(0);
+        const yearCounts = new Map<number, number>();
+        const maxAllowedStatsYear = currentYear + 5;
 
-    // Métricas globales
-    const totalGames = games.length;
+        for (const game of games) {
+            const d = parseReleaseDate(game.releaseDate);
+            if (!d) continue;
+            const y = d.getFullYear();
 
-    // Métricas del año en vista
-    const gamesInViewYear = games.filter(game => {
-        if (!game.releaseDate) return false;
-        return new Date(game.releaseDate).getFullYear() === viewYear;
-    });
+            if (y > 1980 && y <= maxAllowedStatsYear) {
+                yearCounts.set(y, (yearCounts.get(y) ?? 0) + 1);
+            }
 
-    const gamesThisYear = gamesInViewYear.length;
-
-    const gamesThisQuarter = gamesInViewYear.filter(game => {
-        const gameQuarter = Math.floor(new Date(game.releaseDate!).getMonth() / 3) + 1;
-        return gameQuarter === currentQuarterForStats;
-    }).length;
-
-    const gamesThisMonth = gamesInViewYear.filter(game => {
-        return new Date(game.releaseDate!).getMonth() === currentMonthForStats;
-    }).length;
-
-    const upcomingThisYear = gamesInViewYear.filter(game => {
-        const gameDate = new Date(game.releaseDate!);
-        return isPastYear ? false : gameDate > now;
-    }).length;
-
-    const monthsElapsed = isCurrentYear ? (now.getMonth() + 1) : (isPastYear ? 12 : 1);
-    const monthlyAverage = monthsElapsed > 0 && gamesThisYear > 0
-        ? Math.round((gamesThisYear / monthsElapsed) * 10) / 10
-        : 0;
-
-    const monthCounts = Array.from({ length: 12 }, (_, i) => {
-        return gamesInViewYear.filter(game => {
-            return new Date(game.releaseDate!).getMonth() === i;
-        }).length;
-    });
-
-    const maxCount = Math.max(...monthCounts);
-    const peakMonth = maxCount > 0 ? monthCounts.indexOf(maxCount) : currentMonthForStats;
-    const peakMonthName = new Date(2024, peakMonth, 1).toLocaleDateString('es-ES', { month: 'long' });
-    const peakMonthCount = maxCount;
-
-    // Años más activos (basado en todos los juegos)
-    const yearCounts = games.reduce((acc, game) => {
-        if (!game.releaseDate) return acc;
-        const gameYear = new Date(game.releaseDate).getFullYear();
-        if (!isNaN(gameYear) && gameYear > 1980 && gameYear <= now.getFullYear() + 5) {
-            acc[gameYear] = (acc[gameYear] || 0) + 1;
+            if (y === viewYear) {
+                gamesThisYear++;
+                const m = d.getMonth();
+                monthCounts[m]++;
+                if (Math.floor(m / 3) + 1 === currentQuarterForStats) {
+                    gamesThisQuarter++;
+                }
+                if (m === currentMonthForStats) {
+                    gamesThisMonth++;
+                }
+                if (!isPastYear && d > now) {
+                    upcomingThisYear++;
+                }
+            }
         }
-        return acc;
-    }, {} as Record<number, number>);
 
-    const yearEntries = Object.entries(yearCounts);
-    const mostActiveYear = yearEntries.length > 0
-        ? yearEntries.sort(([, a], [, b]) => b - a)[0]
-        : [now.getFullYear().toString(), 0];
+        const monthsElapsed = isCurrentYear ? (now.getMonth() + 1) : (isPastYear ? 12 : 1);
+        const monthlyAverage = monthsElapsed > 0 && gamesThisYear > 0
+            ? Math.round((gamesThisYear / monthsElapsed) * 10) / 10
+            : 0;
 
-    const monthLabel = isCurrentYear ? 'Eventos este mes' : isPastYear ? 'Eventos en Dic' : 'Eventos en Ene';
-    const quarterLabel = `Trimestre Q${currentQuarterForStats}`;
-    const upcomingLabel = isCurrentYear ? `Próximos ${viewYear}` : isPastYear ? `Pendientes ${viewYear}` : `Programados ${viewYear}`;
+        let peakMonth = currentMonthForStats;
+        let peakMonthCount = 0;
+        for (let i = 0; i < 12; i++) {
+            if (monthCounts[i] > peakMonthCount) {
+                peakMonthCount = monthCounts[i];
+                peakMonth = i;
+            }
+        }
+        const peakMonthName = new Date(2024, peakMonth, 1).toLocaleDateString('es-ES', { month: 'long' });
 
-    const statItems = [
-        { icon: faGamepad, value: totalGames, label: 'Total Histórico', color: '#06b6d4' },
-        { icon: faCalendarWeek, value: gamesThisYear, label: `Lanzamientos ${viewYear}`, color: '#a855f7' },
-        { icon: faCalendarCheck, value: gamesThisQuarter, label: quarterLabel, color: '#10b981' },
-        { icon: faCalendarDays, value: gamesThisMonth, label: monthLabel, color: '#f97316' },
-        { icon: faRocket, value: upcomingThisYear, label: upcomingLabel, color: '#f43f5e' },
-        { icon: faChartLine, value: monthlyAverage, label: 'Promedio mensual', color: '#6366f1' },
-        { icon: faFire, value: peakMonthCount, label: `Mes pico (${peakMonthName})`, color: '#ec4899' },
-        { icon: faTrophy, value: mostActiveYear[0], label: 'Año más activo', color: '#14b8a6', subValue: `(${mostActiveYear[1]} juegos)` },
-    ];
+        let bestYear = currentYear;
+        let bestYearCount = 0;
+        for (const [y, cnt] of yearCounts) {
+            if (cnt > bestYearCount) {
+                bestYearCount = cnt;
+                bestYear = y;
+            }
+        }
+
+        const monthLabel = isCurrentYear ? 'Eventos este mes' : isPastYear ? 'Eventos en Dic' : 'Eventos en Ene';
+        const quarterLabel = `Trimestre Q${currentQuarterForStats}`;
+        const upcomingLabel = isCurrentYear ? `Próximos ${viewYear}` : isPastYear ? `Pendientes ${viewYear}` : `Programados ${viewYear}`;
+
+        return [
+            { icon: faGamepad, value: games.length, label: 'Total Histórico', color: '#06b6d4' },
+            { icon: faCalendarWeek, value: gamesThisYear, label: `Lanzamientos ${viewYear}`, color: '#a855f7' },
+            { icon: faCalendarCheck, value: gamesThisQuarter, label: quarterLabel, color: '#10b981' },
+            { icon: faCalendarDays, value: gamesThisMonth, label: monthLabel, color: '#f97316' },
+            { icon: faRocket, value: upcomingThisYear, label: upcomingLabel, color: '#f43f5e' },
+            { icon: faChartLine, value: monthlyAverage, label: 'Promedio mensual', color: '#6366f1' },
+            { icon: faFire, value: peakMonthCount, label: `Mes pico (${peakMonthName})`, color: '#ec4899' },
+            { icon: faTrophy, value: String(bestYear), label: 'Año más activo', color: '#14b8a6', subValue: `(${bestYearCount} juegos)` },
+        ];
+    }, [games, viewYear]);
 
     return (
         <div className="flex flex-wrap gap-3 mb-8">
@@ -177,7 +184,7 @@ const CalendarStats = ({ games, viewYear }: { games: Game[], viewYear: number })
             ))}
         </div>
     );
-};
+});
 
 const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPageProps) => {
     const calendarRef = useRef<any>(null);
@@ -194,15 +201,16 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
 
         years.add(currentYear);
 
-        games.forEach(game => {
-            if (game.releaseDate) {
-                const year = new Date(game.releaseDate).getFullYear();
-                if (!isNaN(year) && year > 1980 && year <= currentYear + 20) {
+        for (const game of games) {
+            const parsed = parseReleaseDate(game.releaseDate);
+            if (parsed) {
+                const year = parsed.getFullYear();
+                if (year > 1980 && year <= currentYear + 20) {
                     years.add(year);
                     counts[year] = (counts[year] || 0) + 1;
                 }
             }
-        });
+        }
         return {
             availableYears: Array.from(years).sort((a, b) => b - a),
             yearCountsMap: counts
@@ -236,10 +244,35 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
             .filter((event): event is NonNullable<typeof event> => event !== null);
     }, [games]);
 
+    const handleDatesSet = useCallback((arg: { start: Date; end: Date }) => {
+        const currentMidDate = new Date((arg.start.getTime() + arg.end.getTime()) / 2);
+        setViewYear(currentMidDate.getFullYear());
+    }, []);
+
+    const handleEventClick = useCallback(
+        (info: any) => {
+            info.jsEvent.preventDefault();
+            const game = info.event.extendedProps.game;
+            if (game) onEventClick(game);
+        },
+        [onEventClick]
+    );
+
+    const handleEventMouseEnter = useCallback((info: any) => {
+        const rect = info.el.getBoundingClientRect();
+        let top = rect.bottom + window.scrollY + 15;
+        let left = rect.left + window.scrollX;
+        if (left + 288 > window.innerWidth) left = window.innerWidth - 298;
+        if (top + 200 > window.innerHeight + window.scrollY) top = rect.top + window.scrollY - 210;
+        setPreviewPosition({ top, left });
+        setPreviewGame(info.event.extendedProps.game);
+    }, []);
+
+    const handleEventMouseLeave = useCallback(() => setPreviewGame(null), []);
+
     return (
         <PageLayout backButton={{ onClick: onNavigateToCatalog }} className="relative z-10">
         {previewGame && <CalendarTooltip game={previewGame} position={previewPosition} />}
-
 
             {/* Page header */}
             <header className="mb-10">
@@ -342,51 +375,26 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                         {/* @ts-ignore - Preact compatibility typing issue */}
                         <FullCalendar
                             ref={calendarRef}
-                            plugins={[dayGridPlugin, interactionPlugin]}
+                            plugins={FC_PLUGINS}
                             initialView="dayGridMonth"
                             events={events}
                             locale={esLocale}
                             height="auto"
-                            datesSet={(arg) => {
-                                const currentMidDate = new Date((arg.start.getTime() + arg.end.getTime()) / 2);
-                                setViewYear(currentMidDate.getFullYear());
-                            }}
+                            datesSet={handleDatesSet}
                             aspectRatio={1.8}
-                            dayHeaderFormat={{ weekday: 'short' }}
-                            headerToolbar={{
-                                left: 'prev,next today',
-                                center: 'title',
-                                right: 'dayGridMonth,dayGridWeek,dayGridDay'
-                            }}
-                            buttonText={{
-                                today: 'Hoy',
-                                month: 'Mes',
-                                week: 'Semana',
-                                day: 'Día'
-                            }}
-                            eventClick={(info) => {
-                                info.jsEvent.preventDefault();
-                                const game = info.event.extendedProps.game;
-                                if (game) onEventClick(game);
-                            }}
-                            eventMouseEnter={(info) => {
-                                const rect = info.el.getBoundingClientRect();
-                                let top = rect.bottom + window.scrollY + 15;
-                                let left = rect.left + window.scrollX;
-                                if (left + 288 > window.innerWidth) left = window.innerWidth - 298;
-                                if (top + 200 > window.innerHeight + window.scrollY) top = rect.top + window.scrollY - 210;
-                                setPreviewPosition({ top, left });
-                                setPreviewGame(info.event.extendedProps.game);
-                            }}
-                            eventMouseLeave={() => setPreviewGame(null)}
+                            dayHeaderFormat={FC_DAY_HEADER_FORMAT}
+                            headerToolbar={FC_HEADER_TOOLBAR}
+                            buttonText={FC_BUTTON_TEXT}
+                            eventClick={handleEventClick}
+                            eventMouseEnter={handleEventMouseEnter}
+                            eventMouseLeave={handleEventMouseLeave}
                             dayMaxEvents={3}
                         />
                     </div>
                 </div>
             </div>
 
-
-            </PageLayout>
+        </PageLayout>
     );
 };
 

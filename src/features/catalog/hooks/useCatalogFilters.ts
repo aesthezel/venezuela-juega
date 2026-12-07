@@ -1,5 +1,5 @@
-import { useReducer, useMemo } from 'preact/hooks';
-import { Game, ViewMode } from '@/types';
+import { useCallback, useReducer, useMemo } from 'preact/hooks';
+import { Game } from '@/types';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -49,6 +49,7 @@ export function filterReducer(state: FilterState, action: FilterAction): FilterS
         case 'CLEAR_ALL':
             return {
                 ...state,
+                searchTerm: '',
                 activeFilters: { ...INITIAL_FILTERS },
                 yearRange: null,
                 isYearFilterManuallySet: false,
@@ -66,28 +67,56 @@ export function filterReducer(state: FilterState, action: FilterAction): FilterS
 
 function applyFilters(games: Game[], state: FilterState): Game[] {
     const { searchTerm, activeFilters, yearRange, isYearFilterManuallySet } = state;
+    const s = searchTerm.trim().toLowerCase();
+    const hasSearch = s !== '';
+    const statusSet = activeFilters.status.length > 0 ? new Set(activeFilters.status) : null;
+    const genreSet = activeFilters.genre.length > 0 ? new Set(activeFilters.genre) : null;
+    const platformSet = activeFilters.platform.length > 0 ? new Set(activeFilters.platform) : null;
+    const storeSet = activeFilters.stores.length > 0 ? new Set(activeFilters.stores) : null;
+    const originSet = activeFilters.origin.length > 0 ? new Set(activeFilters.origin) : null;
+    const requireHighlighted = activeFilters.highlighted.length > 0;
+    const highlightedTrue = requireHighlighted && activeFilters.highlighted.includes('true');
+    const filterByYear = isYearFilterManuallySet && yearRange !== null;
+
+    // Fast path: no active filters at all
+    if (
+        !hasSearch &&
+        !statusSet &&
+        !genreSet &&
+        !platformSet &&
+        !storeSet &&
+        !originSet &&
+        !requireHighlighted &&
+        !filterByYear
+    ) {
+        return games;
+    }
 
     return games.filter((game: Game) => {
-        const s = searchTerm.toLowerCase();
-        const searchMatch = s === '' ||
-            game.title.toLowerCase().includes(s) ||
-            game.developers.some((dev: string) => dev.toLowerCase().includes(s)) ||
-            game.description.toLowerCase().includes(s);
+        if (hasSearch) {
+            const matchesSearch =
+                game.title.toLowerCase().includes(s) ||
+                game.developers.some((dev: string) => dev.toLowerCase().includes(s)) ||
+                game.description.toLowerCase().includes(s);
+            if (!matchesSearch) return false;
+        }
 
-        const statusMatch = activeFilters.status.length === 0 || activeFilters.status.includes(game.status);
-        const genreMatch = activeFilters.genre.length === 0 || activeFilters.genre.some((f: string) => game.genre.includes(f));
-        const platformMatch = activeFilters.platform.length === 0 || activeFilters.platform.some((f: string) => game.platform.includes(f));
-        const storeMatch = activeFilters.stores.length === 0 || activeFilters.stores.some((f: string) => game.stores.some((s: any) => s.name === f));
-        const originMatch = activeFilters.origin.length === 0 || (!!game.origin && activeFilters.origin.includes(game.origin));
-        const highlightedMatch = activeFilters.highlighted.length === 0 || (activeFilters.highlighted.includes('true') && !!game.isHighlighted);
+        if (statusSet && !statusSet.has(game.status)) return false;
+        if (genreSet && !game.genre.some((g: string) => genreSet.has(g))) return false;
+        if (platformSet && !game.platform.some((p: string) => platformSet.has(p))) return false;
+        if (storeSet && !game.stores.some((st: any) => storeSet.has(st.name))) return false;
+        if (originSet && (!game.origin || !originSet.has(game.origin))) return false;
+        if (requireHighlighted && !(highlightedTrue && !!game.isHighlighted)) return false;
 
-        const releaseYearMatch = game.releaseDate.match(/\b\d{4}\b/);
-        const releaseYear = releaseYearMatch ? parseInt(releaseYearMatch[0], 10) : null;
-        const yearMatch = !isYearFilterManuallySet || !yearRange || (
-            releaseYear !== null && releaseYear >= yearRange.min && releaseYear <= yearRange.max
-        );
+        if (filterByYear) {
+            const releaseYearMatch = game.releaseDate.match(/\b\d{4}\b/);
+            const releaseYear = releaseYearMatch ? parseInt(releaseYearMatch[0], 10) : null;
+            if (releaseYear === null || releaseYear < yearRange.min || releaseYear > yearRange.max) {
+                return false;
+            }
+        }
 
-        return searchMatch && statusMatch && genreMatch && platformMatch && storeMatch && originMatch && yearMatch && highlightedMatch;
+        return true;
     });
 }
 
@@ -117,40 +146,54 @@ export function useCatalogFilters(games: Game[]): CatalogFiltersResult {
 
     const filteredGames = useMemo(() => applyFilters(games, state), [games, state]);
 
-    const allGenres = useMemo(
-        () => Array.from(new Set(games.flatMap((g: Game) => g.genre))),
-        [games]
-    );
-    const allPlatforms = useMemo(
-        () => Array.from(new Set(games.flatMap((g: Game) => g.platform))),
-        [games]
-    );
-    const allStores = useMemo(
-        () => Array.from(new Set(games.flatMap((g: Game) => g.stores.map((s: any) => s.name)))),
-        [games]
-    );
-    const allOrigins = useMemo(
-        () => Array.from(new Set(games.map((g: Game) => g.origin).filter(Boolean) as string[])),
-        [games]
-    );
+    const { allGenres, allPlatforms, allStores, allOrigins, minYear, maxYear } = useMemo(() => {
+        const currentYear = new Date().getFullYear();
+        if (games.length === 0) {
+            return {
+                allGenres: [] as string[],
+                allPlatforms: [] as string[],
+                allStores: [] as string[],
+                allOrigins: [] as string[],
+                minYear: 1980,
+                maxYear: currentYear,
+            };
+        }
+        const genresSet = new Set<string>();
+        const platformsSet = new Set<string>();
+        const storesSet = new Set<string>();
+        const originsSet = new Set<string>();
+        let minY = Infinity;
+        let maxY = -Infinity;
 
-    const { minYear, maxYear } = useMemo(() => {
-        if (games.length === 0) return { minYear: 1980, maxYear: new Date().getFullYear() };
-        const years = games
-            .map(g => { const m = g.releaseDate.match(/\b\d{4}\b/); return m ? parseInt(m[0], 10) : null; })
-            .filter((y): y is number => y !== null);
+        for (const g of games) {
+            for (const item of g.genre) genresSet.add(item);
+            for (const item of g.platform) platformsSet.add(item);
+            for (const st of g.stores) storesSet.add(st.name);
+            if (g.origin) originsSet.add(g.origin);
+            const m = g.releaseDate.match(/\b\d{4}\b/);
+            if (m) {
+                const y = parseInt(m[0], 10);
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+
         return {
-            minYear: years.length > 0 ? Math.min(...years) : 1980,
-            maxYear: years.length > 0 ? Math.max(...years, new Date().getFullYear()) : new Date().getFullYear(),
+            allGenres: Array.from(genresSet).sort(),
+            allPlatforms: Array.from(platformsSet).sort(),
+            allStores: Array.from(storesSet).sort(),
+            allOrigins: Array.from(originsSet).sort(),
+            minYear: minY !== Infinity ? minY : 1980,
+            maxYear: maxY !== -Infinity ? Math.max(maxY, currentYear) : currentYear,
         };
     }, [games]);
 
     // Stable handler references (dispatch identity is stable)
-    const handleSearchChange = (value: string) => dispatch({ type: 'SET_SEARCH', payload: value });
-    const handleFilterChange = (category: string, value: string) => dispatch({ type: 'TOGGLE_FILTER', category, value });
-    const handleClearCategory = (category: string) => dispatch({ type: 'CLEAR_CATEGORY', category });
-    const handleClearAll = () => dispatch({ type: 'CLEAR_ALL' });
-    const handleYearRangeChange = (range: { min: number; max: number }) => dispatch({ type: 'SET_YEAR_RANGE', range });
+    const handleSearchChange = useCallback((value: string) => dispatch({ type: 'SET_SEARCH', payload: value }), []);
+    const handleFilterChange = useCallback((category: string, value: string) => dispatch({ type: 'TOGGLE_FILTER', category, value }), []);
+    const handleClearCategory = useCallback((category: string) => dispatch({ type: 'CLEAR_CATEGORY', category }), []);
+    const handleClearAll = useCallback(() => dispatch({ type: 'CLEAR_ALL' }), []);
+    const handleYearRangeChange = useCallback((range: { min: number; max: number }) => dispatch({ type: 'SET_YEAR_RANGE', range }), []);
 
     return {
         filteredGames,

@@ -86,8 +86,13 @@ const UserProfile = (_props: UserProfileProps) => {
     const [localAuthError, setLocalAuthError] = useState<string | null>(null);
     const [hasInteracted, setHasInteracted] = useState(() => {
         if (typeof window === 'undefined') return true;
-        return localStorage.getItem('vj_profile_interacted') === 'true';
+        try {
+            return localStorage.getItem('vj_profile_interacted') === 'true';
+        } catch {
+            return true;
+        }
     });
+    const lastIdentityRef = useRef<string | null>(identity);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -109,43 +114,62 @@ const UserProfile = (_props: UserProfileProps) => {
     }, [showMenu]);
 
     useEffect(() => {
-        setProfile(null);
-        setProfileReady(false);
-        setActivityCounts({ favorites: 0, visited: 0 });
+        // Stale-While-Reconnecting: only clear profile state when identity explicitly changes/logs out.
+        if (identity !== lastIdentityRef.current) {
+            lastIdentityRef.current = identity;
+            setProfile(null);
+            setProfileReady(false);
+            setActivityCounts({ favorites: 0, visited: 0 });
+        }
 
         if (!isConnected || !identity || !connection) return;
 
+        let disposed = false;
+        let rafId: number | null = null;
+
         const updateProfile = () => {
+            if (disposed) return;
             const rows = Array.from(connection.db.profile.iter());
             const myProfile = rows.find((r) => r.id.toHexString() === identity);
             if (myProfile) {
-                setProfile({ xp: myProfile.xp, level: Number(myProfile.level) });
+                const nextXp = myProfile.xp;
+                const nextLevel = Number(myProfile.level);
+                setProfile((prev) =>
+                    prev && prev.xp === nextXp && prev.level === nextLevel
+                        ? prev
+                        : { xp: nextXp, level: nextLevel }
+                );
             }
             setProfileReady(true);
         };
 
-        const updateActivity = () => {
-            const rows = Array.from(connection.db.my_activity.iter());
-            const favorites = rows.filter((row) => row.isFavorite === true).length;
-            const visited = rows.filter((row) => Number(row.visitCount ?? 0) > 0).length;
-            setActivityCounts({ favorites, visited });
+        const scheduleProfile = () => {
+            if (disposed) return;
+            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                if (rafId === null) {
+                    rafId = window.requestAnimationFrame(() => {
+                        rafId = null;
+                        updateProfile();
+                    });
+                }
+            } else {
+                updateProfile();
+            }
         };
 
         updateProfile();
-        updateActivity();
 
-        connection.db.profile.onInsert(updateProfile);
-        connection.db.profile.onUpdate(updateProfile);
-        connection.db.my_activity.onInsert(updateActivity);
-        connection.db.my_activity.onUpdate(updateActivity);
-        connection.db.my_activity.onDelete(updateActivity);
+        connection.db.profile.onInsert(scheduleProfile);
+        connection.db.profile.onUpdate(scheduleProfile);
 
         return () => {
-            connection.db.profile.removeOnInsert(updateProfile);
-            connection.db.profile.removeOnUpdate(updateProfile);
-            connection.db.my_activity.removeOnInsert(updateActivity);
-            connection.db.my_activity.removeOnUpdate(updateActivity);
-            connection.db.my_activity.removeOnDelete(updateActivity);
+            disposed = true;
+            if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            connection.db.profile.removeOnInsert(scheduleProfile);
+            connection.db.profile.removeOnUpdate(scheduleProfile);
         };
     }, [isConnected, identity, connection]);
 
@@ -163,7 +187,11 @@ const UserProfile = (_props: UserProfileProps) => {
         setShowMenu((prev) => !prev);
         if (!hasInteracted) {
             setHasInteracted(true);
-            localStorage.setItem('vj_profile_interacted', 'true');
+            try {
+                localStorage.setItem('vj_profile_interacted', 'true');
+            } catch {
+                /* ignore storage restrictions */
+            }
         }
     };
 
@@ -182,6 +210,7 @@ const UserProfile = (_props: UserProfileProps) => {
             setLocalAuthError(
                 err instanceof Error ? err.message : 'No se pudo iniciar sesión con SpacetimeAuth.'
             );
+        } finally {
             setAuthBusy(false);
         }
     };

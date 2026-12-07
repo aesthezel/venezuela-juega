@@ -36,8 +36,8 @@ export function hasFeatureBypassPermission(
     permissions: Iterable<string> | null | undefined
 ): boolean {
     if (!permissions) return false;
-    if (permissions instanceof Set) {
-        return permissions.has(FEATURE_BYPASS_PERMISSION);
+    if (permissions instanceof Set && permissions.has(FEATURE_BYPASS_PERMISSION)) {
+        return true;
     }
     for (const perm of permissions) {
         if (String(perm).trim().toLowerCase() === FEATURE_BYPASS_PERMISSION) {

@@ -30,8 +30,18 @@ function parseScalar(val: string): any {
         return trimmed.slice(1, -1);
     }
 
-    // Date ISO format check (YYYY-MM-DD or full ISO)
-    if (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}.*)?$/.test(trimmed)) {
+    // Date ISO format check (YYYY-MM-DD local-safe, or full ISO timestamp)
+    const dateOnlyMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnlyMatch) {
+        const y = Number(dateOnlyMatch[1]);
+        const m = Number(dateOnlyMatch[2]);
+        const day = Number(dateOnlyMatch[3]);
+        const d = new Date(y, m - 1, day);
+        if (!isNaN(d.getTime()) && d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === day) {
+            return d;
+        }
+    }
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.*$/.test(trimmed)) {
         const d = new Date(trimmed);
         if (!isNaN(d.getTime())) return d;
     }
@@ -73,13 +83,17 @@ export function parseYaml(yamlText: string): Record<string, any> {
 
             if (!currentList) {
                 currentList = [];
+                currentObject = null;
                 if (currentKey) {
                     result[currentKey] = currentList;
                 }
             }
 
-            // Check if list item is key-value pair: "- key: value"
-            const colonIdx = itemVal.indexOf(':');
+            // Check if list item is key-value pair: "- key: value" (skip quoted scalars & URLs)
+            const isQuoted =
+                (itemVal.startsWith('"') && itemVal.endsWith('"')) ||
+                (itemVal.startsWith("'") && itemVal.endsWith("'"));
+            const colonIdx = !isQuoted ? itemVal.indexOf(':') : -1;
             if (colonIdx > 0 && !itemVal.startsWith('http://') && !itemVal.startsWith('https://')) {
                 const subKey = itemVal.slice(0, colonIdx).trim();
                 const subVal = itemVal.slice(colonIdx + 1).trim();
@@ -97,6 +111,14 @@ export function parseYaml(yamlText: string): Record<string, any> {
         if (colonIdx > -1) {
             const key = trimmed.slice(0, colonIdx).trim();
             const val = trimmed.slice(colonIdx + 1).trim();
+
+            if (indent > 0 && currentList && currentList.length > 0) {
+                const lastItem = currentList[currentList.length - 1];
+                if (lastItem && typeof lastItem === 'object' && !Array.isArray(lastItem)) {
+                    lastItem[key] = parseScalar(val);
+                    continue;
+                }
+            }
 
             if (indent > 0 && currentObject && currentKey) {
                 // Sub-property
@@ -126,7 +148,8 @@ export function parseYaml(yamlText: string): Record<string, any> {
  * Extracts frontmatter delimited by `---` and returns attributes + body.
  */
 export function extractFrontmatter(rawContent: string): ParsedFrontmatter {
-    const trimmed = rawContent.trim();
+    const cleaned = rawContent.replace(/^\uFEFF/, '');
+    const trimmed = cleaned.trim();
 
     // Check for JSON directly
     if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
@@ -138,8 +161,14 @@ export function extractFrontmatter(rawContent: string): ParsedFrontmatter {
         }
     }
 
+    // Handle empty frontmatter: ---\n---
+    const emptyMatch = cleaned.match(/^---\s*\r?\n---\s*(?:\r?\n|$)([\s\S]*)$/);
+    if (emptyMatch) {
+        return { attributes: {}, body: (emptyMatch[1] || '').trim() };
+    }
+
     // Frontmatter regex: matches opening --- and closing ---
-    const match = rawContent.match(/^---\s*[\r\n]+([\s\S]*?)[\r\n]+---\s*[\r\n]*([\s\S]*)$/);
+    const match = cleaned.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)([\s\S]*)$/);
 
     if (match) {
         const yamlStr = match[1];
@@ -148,13 +177,28 @@ export function extractFrontmatter(rawContent: string): ParsedFrontmatter {
         return { attributes, body: bodyStr.trim() };
     }
 
-    return { attributes: {}, body: rawContent.trim() };
+    return { attributes: {}, body: trimmed };
 }
 
-/** Normalizes any attribute value (Date, string, number) into a Date or null. */
+/** Normalizes any attribute value (Date, string, number) into a valid Date or null. */
 export function parseDate(val: any): Date | null {
     if (!val) return null;
-    if (val instanceof Date) return val;
+    if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+    if (typeof val === 'string') {
+        const dateOnly = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (dateOnly) {
+            const y = Number(dateOnly[1]);
+            const m = Number(dateOnly[2]);
+            const day = Number(dateOnly[3]);
+            const localDate = new Date(y, m - 1, day);
+            return !isNaN(localDate.getTime()) &&
+                localDate.getFullYear() === y &&
+                localDate.getMonth() === m - 1 &&
+                localDate.getDate() === day
+                ? localDate
+                : null;
+        }
+    }
     const d = new Date(val);
     return isNaN(d.getTime()) ? null : d;
 }

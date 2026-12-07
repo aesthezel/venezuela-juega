@@ -1,0 +1,240 @@
+import { lazy, Suspense } from 'preact/compat';
+import { useCallback, useMemo } from 'preact/hooks';
+import { route, type RoutableProps } from 'preact-router';
+import type { Game } from '@/types';
+import type { CategoryPreset } from '@/features/catalog/components/hero';
+import { getActiveJams } from '@/features/jam/registry';
+import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { trackNav } from '@/utils/analytics';
+import {
+    HomeCategoriesSection,
+    HomeCommunityHubStrip,
+    HomeHero,
+    HomeMetricsSection,
+} from '@/features/home';
+
+const HomeLiveStreamsSection = lazy(
+    () => import('@/features/home/components/HomeLiveStreamsSection')
+);
+const HomeBlogSection = lazy(
+    () => import('@/features/home/components/HomeBlogSection')
+);
+
+const HomeCategoriesSkeleton = () => (
+    <section aria-label="Cargando categorías" className="space-y-6">
+        <div className="flex items-end justify-between gap-4">
+            <div className="space-y-2">
+                <div className="skeleton h-3 w-28 opacity-40" />
+                <div className="skeleton h-8 w-56 opacity-45" />
+            </div>
+            <div className="skeleton h-11 w-40 rounded-xl opacity-40" />
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="skeleton h-36 rounded-2xl border border-white/10 opacity-40" />
+            ))}
+        </div>
+    </section>
+);
+
+const HomeBlogSkeleton = () => (
+    <section aria-label="Cargando artículos del blog" className="space-y-5">
+        <div className="flex items-center justify-between">
+            <div className="skeleton h-8 w-56 opacity-45" />
+            <div className="skeleton h-11 w-36 rounded-xl opacity-40" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-4 flex flex-col gap-4">
+                <div className="skeleton h-48 rounded-2xl opacity-45" />
+                <div className="skeleton h-48 rounded-2xl opacity-45" />
+            </div>
+            <div className="lg:col-span-4 space-y-4">
+                <div className="skeleton h-28 rounded-xl opacity-40" />
+                <div className="skeleton h-28 rounded-xl opacity-40" />
+                <div className="skeleton h-28 rounded-xl opacity-40" />
+            </div>
+            <div className="lg:col-span-4">
+                <div className="skeleton h-full min-h-[360px] rounded-2xl opacity-45" />
+            </div>
+        </div>
+    </section>
+);
+
+const HomeMetricsSkeleton = () => (
+    <section aria-label="Cargando métricas" className="space-y-6">
+        <div className="flex items-end justify-between gap-4">
+            <div className="space-y-2">
+                <div className="skeleton h-3 w-32 opacity-40" />
+                <div className="skeleton h-8 w-52 opacity-45" />
+            </div>
+            <div className="skeleton h-11 w-44 rounded-xl opacity-40" />
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="skeleton h-28 rounded-2xl border border-white/10 opacity-40" />
+            ))}
+        </div>
+    </section>
+);
+
+const HomeCommunityStripSkeleton = () => (
+    <section aria-label="Cargando secciones de comunidad" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {[1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-64 rounded-2xl border border-white/10 opacity-40" />
+        ))}
+    </section>
+);
+
+export interface HomePageProps extends RoutableProps {
+    games: Game[];
+    jamGames: Game[];
+    isLoading?: boolean;
+    onGameClick: (game: Game) => void;
+    onSelectCategoryPreset: (preset: CategoryPreset) => void;
+    onSelectGenre: (genre: string) => void;
+}
+
+const HomePage = ({
+    games,
+    jamGames,
+    isLoading = false,
+    onGameClick,
+    onSelectCategoryPreset,
+    onSelectGenre,
+}: HomePageProps) => {
+    const { getSectionState, isSiteConfigLoaded } = useSiteConfig();
+
+    const isConfigLoading = !isSiteConfigLoaded;
+
+    const catalogEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.CATALOG).status === 'enabled';
+    const gameDetailEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.GAME_DETAIL).status === 'enabled';
+    const jamsEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.JAMS).status === 'enabled';
+    const calendarEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.CALENDAR).status === 'enabled';
+    const chartsEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.CHARTS).status === 'enabled';
+    const docsEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.DOCS).status === 'enabled';
+    const aboutEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.ABOUT).status === 'enabled';
+    const addGameEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.ADD_GAME).status === 'enabled';
+    const blogEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.BLOG).status === 'enabled';
+    const streamsEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.STREAMS).status === 'enabled';
+
+    const activeJams = useMemo(
+        () =>
+            getActiveJams().filter((j) =>
+                ['active', 'open', 'upcoming', 'voting'].includes(j.status)
+            ),
+        []
+    );
+
+    const handleNavigate = useCallback((path: string) => {
+        trackNav(path, 'home_hub');
+        route(path);
+    }, []);
+
+    return (
+        <div className="w-full min-h-screen" data-testid="home-hub-page">
+            <HomeHero
+                games={games}
+                jamGames={jamGames}
+                activeJams={activeJams}
+                isConfigLoading={isConfigLoading}
+                catalogEnabled={catalogEnabled}
+                gameDetailEnabled={gameDetailEnabled}
+                jamsEnabled={jamsEnabled}
+                calendarEnabled={calendarEnabled}
+                blogEnabled={blogEnabled}
+                docsEnabled={docsEnabled}
+                streamsEnabled={streamsEnabled}
+                chartsEnabled={chartsEnabled}
+                addGameEnabled={addGameEnabled}
+                isLoading={isLoading}
+                onGameClick={onGameClick}
+                onNavigate={handleNavigate}
+            />
+
+            <div className="container mx-auto px-4 sm:px-6 py-10 md:py-14 space-y-14 md:space-y-16">
+                {streamsEnabled && (
+                    <Suspense fallback={null}>
+                        <HomeLiveStreamsSection games={games} onNavigate={handleNavigate} />
+                    </Suspense>
+                )}
+
+                {isConfigLoading ? (
+                    <HomeCategoriesSkeleton />
+                ) : (
+                    (catalogEnabled || jamsEnabled) && (
+                        <HomeCategoriesSection
+                            games={games}
+                            jamGames={jamGames}
+                            catalogEnabled={catalogEnabled}
+                            jamsEnabled={jamsEnabled}
+                            isLoading={isLoading}
+                            onSelectCategoryPreset={onSelectCategoryPreset}
+                            onSelectGenre={onSelectGenre}
+                            onNavigate={handleNavigate}
+                        />
+                    )
+                )}
+
+                {isConfigLoading ? (
+                    <HomeBlogSkeleton />
+                ) : (
+                    blogEnabled && (
+                        <Suspense fallback={<HomeBlogSkeleton />}>
+                            <HomeBlogSection
+                                games={games}
+                                activeJams={activeJams}
+                                catalogEnabled={catalogEnabled}
+                                gameDetailEnabled={gameDetailEnabled}
+                                jamsEnabled={jamsEnabled}
+                                docsEnabled={docsEnabled}
+                                aboutEnabled={aboutEnabled}
+                                addGameEnabled={addGameEnabled}
+                                onNavigate={handleNavigate}
+                            />
+                        </Suspense>
+                    )
+                )}
+
+                {isConfigLoading ? (
+                    <HomeMetricsSkeleton />
+                ) : (
+                    chartsEnabled && (
+                        <HomeMetricsSection
+                            games={games}
+                            jamGames={jamGames}
+                            isLoading={isLoading}
+                            onNavigate={handleNavigate}
+                        />
+                    )
+                )}
+
+                {isConfigLoading ? (
+                    <HomeCommunityStripSkeleton />
+                ) : (
+                    <HomeCommunityHubStrip
+                        games={games}
+                        calendarEnabled={calendarEnabled}
+                        catalogEnabled={catalogEnabled}
+                        gameDetailEnabled={gameDetailEnabled}
+                        docsEnabled={docsEnabled}
+                        aboutEnabled={aboutEnabled}
+                        addGameEnabled={addGameEnabled}
+                        onNavigate={handleNavigate}
+                    />
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default HomePage;

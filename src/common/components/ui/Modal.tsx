@@ -35,17 +35,22 @@ const DetailItem = ({ label, children }: DetailItemProps) => (
 const getYoutubeEmbedUrl = (url?: string) => {
     if (!url) return null;
     try {
+        const cleanUrl = url.split('#')[0];
         let videoId = '';
-        if (url.includes('youtu.be/')) {
-            videoId = url.split('youtu.be/')[1]?.split('?')[0];
-        } else if (url.includes('youtube.com/watch')) {
-            const urlObj = new URL(url);
+        if (cleanUrl.includes('youtu.be/')) {
+            videoId = cleanUrl.split('youtu.be/')[1]?.split(/[?&#/]/)[0] || '';
+        } else if (cleanUrl.includes('youtube.com/watch')) {
+            const urlObj = new URL(cleanUrl);
             videoId = urlObj.searchParams.get('v') || '';
-        } else if (url.includes('youtube.com/embed/')) {
-            videoId = url.split('embed/')[1]?.split('?')[0];
+        } else if (cleanUrl.includes('youtube.com/embed/')) {
+            videoId = cleanUrl.split('embed/')[1]?.split(/[?&#/]/)[0] || '';
+        } else if (cleanUrl.includes('youtube.com/shorts/')) {
+            videoId = cleanUrl.split('shorts/')[1]?.split(/[?&#/]/)[0] || '';
+        } else if (cleanUrl.includes('youtube.com/live/')) {
+            videoId = cleanUrl.split('live/')[1]?.split(/[?&#/]/)[0] || '';
         }
         if (videoId) return `https://www.youtube.com/embed/${videoId}`;
-    } catch (e) {
+    } catch {
         // ignore invalid urls
     }
     return null;
@@ -101,20 +106,25 @@ const Modal = ({ game, onClose }: ModalProps) => {
     }, [isConnected, game.slug, connection]);
 
     useEffect(() => {
+        const originalOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = originalOverflow;
+        };
+    }, []);
+
+    useEffect(() => {
         const handleEsc = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' && !isLightboxOpen) {
                 onClose();
             }
         };
-        // Disable body scroll when modal is open
-        document.body.style.overflow = 'hidden';
         window.addEventListener('keydown', handleEsc);
 
         return () => {
-            document.body.style.overflow = 'auto';
             window.removeEventListener('keydown', handleEsc);
         };
-    }, [onClose]);
+    }, [onClose, isLightboxOpen]);
 
     const handleViewFullInfo = () => {
         onClose();
@@ -129,7 +139,14 @@ const Modal = ({ game, onClose }: ModalProps) => {
                 sessionStorage.setItem('game_return_to', currentPath);
             } else if (isFromJams) {
                 sessionStorage.setItem('game_return_to', '/jams');
-            } else if (currentPath === '/' || currentPath.startsWith('/game') || currentPath.startsWith('/games')) {
+            } else if (
+                currentPath === '/games' ||
+                currentPath === '/game' ||
+                currentPath === '/catalog' ||
+                currentPath === '/catalogo'
+            ) {
+                sessionStorage.setItem('game_return_to', '/games');
+            } else if (currentPath === '/') {
                 sessionStorage.setItem('game_return_to', '/');
             } else if (currentPath) {
                 sessionStorage.setItem('game_return_to', currentPath);

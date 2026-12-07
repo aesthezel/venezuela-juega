@@ -1,35 +1,10 @@
-// Must be the first import: installs WebSocket + long-task tracing before any app module loads.
-import '@/spacetimedb/debug/sdbTrace';
+// Install WebSocket + long-task tracing only in dev or explicit debug builds.
+if (import.meta.env.DEV || import.meta.env.VITE_SDB_DEBUG === 'true') {
+    void import('@/spacetimedb/debug/sdbTrace');
+}
 import '@/styles';
 import { render } from 'preact';
 import App from './App';
-
-// Handle SPA deep-link redirects from GitHub Pages (public/404.html adds ?p=<original_path>)
-(function handleSpaRedirectParam() {
-    try {
-        const l = window.location;
-        const params = new URLSearchParams(l.search);
-        const p = params.get('p');
-        if (p) {
-            // Restore original URL from 'p' parameter
-            // p = "/original/path?query=val"
-            const restored = decodeURIComponent(p);
-            // We use a dummy origin to parse the relative path + query
-            const url = new URL(restored, window.location.origin);
-
-            // Merge any OTHER query parameters back into the URL (if any existed besides 'p')
-            params.delete('p');
-            params.forEach((value, key) => {
-                url.searchParams.set(key, value);
-            });
-
-            // Replace the current history entry with the original path
-            window.history.replaceState({}, '', url.pathname + url.search + url.hash);
-        }
-    } catch (e) {
-        console.error("Failed to restore SPA path:", e);
-    }
-})();
 
 // Normalize trailing slash (avoid blank page when route doesn't match '/path/' vs '/path')
 // Keep the site base path intact (works for both User/Org pages and Project pages on GH Pages).

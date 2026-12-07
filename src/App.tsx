@@ -5,19 +5,22 @@ import { Router, route, type RoutableProps } from 'preact-router';
 import { Game } from '@/types';
 import { useMetadata, useCatalogFilters } from '@/hooks';
 import { FireflyProvider } from '@/common/hooks/FireflyContext';
-import { Header, Modal, LoadingSpinner, Footer, ScrollToTop } from '@/components';
+import { Header, LoadingSpinner, Footer, ScrollToTop } from '@/components';
+import type { CatalogFilterPreset } from '@/common/components/layout/Header';
 import { SiteAnnouncementBanner, SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
 import { SiteMaintenanceGate } from '@/common/components/layout/SiteMaintenanceGate';
 import { SectionMaintenancePage } from '@/common/components/layout/SectionMaintenancePage';
-import CatalogPage from '@/pages/CatalogPage';
+import HomePage from '@/pages/HomePage';
+const Modal = lazy(() => import('@/common/components/ui/Modal'));
+const CatalogPage = lazy(() => import('@/pages/CatalogPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 import Redirect from '@/pages/Redirect';
+import type { CategoryPreset } from '@/features/catalog/components/hero';
 
 // Heavy pages — code-split and loaded only when their route is visited
 const GameDetailPage = lazy(() => import('@/pages/GameDetailPage'));
 const ChartsPage = lazy(() => import('@/pages/ChartsPage'));
 const CalendarPage = lazy(() => import('@/pages/CalendarPage'));
-const GameJamsPage = lazy(() => import('@/pages/GameJamsPage'));
 const AddGamePage = lazy(() => import('@/pages/AddGamePage'));
 const AboutPage = lazy(() => import('@/pages/AboutPage'));
 const DeveloperPage = lazy(() => import('@/pages/DeveloperPage'));
@@ -35,7 +38,10 @@ const StreamsPage = lazy(() => import('@/pages/StreamsPage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
-import SdbDebugOverlay from '@/spacetimedb/debug/SdbDebugOverlay';
+const SdbDebugOverlay =
+    import.meta.env.DEV || import.meta.env.VITE_SDB_DEBUG === 'true'
+        ? lazy(() => import('@/spacetimedb/debug/SdbDebugOverlay'))
+        : null;
 import ActiveJamsBanner from '@/features/jam/components/ActiveJamsBanner';
 import {
     gamesSignal,
@@ -121,11 +127,15 @@ const App = () => {
 
         // Non-critical: defer jam data so it doesn't block initial paint
         const ric = (window as any).requestIdleCallback;
+        const cic = (window as any).cancelIdleCallback;
         if (typeof ric === 'function') {
-            ric(() => loadJamCatalogData(), { timeout: 3000 });
-        } else {
-            setTimeout(() => loadJamCatalogData(), 1000);
+            const idleId = ric(() => loadJamCatalogData(), { timeout: 3000 });
+            return () => {
+                if (typeof cic === 'function') cic(idleId);
+            };
         }
+        const timerId = window.setTimeout(() => loadJamCatalogData(), 1000);
+        return () => window.clearTimeout(timerId);
     }, []);
 
     const games = gamesSignal.value;
@@ -136,7 +146,7 @@ const App = () => {
     const isRefreshing = isRefreshingSignal.value;
     const allGames = allGamesSignal.value;
 
-    useMetadata(currentPath, games);
+    useMetadata(currentPath, allGames);
 
     // Catalog filtering
     const {
@@ -169,14 +179,20 @@ const App = () => {
         if (typeof window !== 'undefined') {
             const prev = currentPathRef.current;
             if (url.startsWith('/game/') || url.startsWith('/games/')) {
-                if (prev.startsWith('/jam/')) {
-                    sessionStorage.setItem('game_return_to', prev);
-                } else if (prev.startsWith('/jams') || prev.startsWith('/game-jams')) {
-                    sessionStorage.setItem('game_return_to', '/jams');
-                } else if (prev === '/' || prev.startsWith('/game') || prev.startsWith('/games')) {
-                    sessionStorage.setItem('game_return_to', '/');
-                } else if (prev) {
-                    sessionStorage.setItem('game_return_to', prev);
+                try {
+                    if (prev.startsWith('/jam/')) {
+                        sessionStorage.setItem('game_return_to', prev);
+                    } else if (prev.startsWith('/jams') || prev.startsWith('/game-jams')) {
+                        sessionStorage.setItem('game_return_to', '/jams');
+                    } else if (prev === '/games' || prev === '/game' || prev === '/catalog' || prev === '/catalogo') {
+                        sessionStorage.setItem('game_return_to', '/games');
+                    } else if (prev === '/') {
+                        sessionStorage.setItem('game_return_to', '/');
+                    } else if (prev && !prev.startsWith('/game/') && !prev.startsWith('/games/')) {
+                        sessionStorage.setItem('game_return_to', prev);
+                    }
+                } catch {
+                    // Ignore restricted/full sessionStorage so navigation state never freezes
                 }
             }
         }
@@ -186,8 +202,88 @@ const App = () => {
 
     const handleOpenModal = useCallback((game: Game) => setSelectedGame(game), []);
     const handleCloseModal = useCallback(() => setSelectedGame(null), []);
-    const navigateToCatalog = useCallback(() => route('/'), []);
+    const navigateToHome = useCallback(() => route('/'), []);
     const handleRefreshCatalog = useCallback(() => refreshAllCatalog(true), []);
+    const handleHomeCategoryPreset = useCallback(
+        (preset: CategoryPreset) => {
+            if (preset.dataSource === 'jams') {
+                route('/jams');
+                return;
+            }
+
+            handleClearAll();
+
+            if (preset.filterRecord) {
+                Object.entries(preset.filterRecord).forEach(([category, values]) => {
+                    values.forEach((value) => handleFilterChange(category, value));
+                });
+            } else if (preset.filterFn) {
+                switch (preset.id) {
+                    case 'pc':
+                        allPlatforms
+                            .filter((p) => /windows|linux|mac/i.test(p))
+                            .forEach((p) => handleFilterChange('platform', p));
+                        break;
+                    case 'mobile':
+                        allPlatforms
+                            .filter((p) => /android|ios|móvil|mobile/i.test(p))
+                            .forEach((p) => handleFilterChange('platform', p));
+                        break;
+                    case 'console':
+                        allPlatforms
+                            .filter((p) =>
+                                /playstation|xbox|switch|nintendo|consola|ps[0-9]|wii/i.test(p)
+                            )
+                            .forEach((p) => handleFilterChange('platform', p));
+                        break;
+                }
+            }
+
+            route('/games');
+        },
+        [allPlatforms, handleClearAll, handleFilterChange]
+    );
+    const handleHeaderCatalogFilter = useCallback(
+        (preset?: CatalogFilterPreset) => {
+            handleClearAll();
+            if (preset) {
+                handleFilterChange(preset.category, preset.value);
+            }
+            const path = currentPathRef.current;
+            const onCatalog =
+                path === '/games' ||
+                path === '/game' ||
+                path === '/catalog' ||
+                path === '/catalogo';
+            if (!onCatalog) {
+                route('/games');
+            }
+            if (preset) {
+                window.setTimeout(() => {
+                    document
+                        .getElementById('catalog-content')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                }, onCatalog ? 50 : 180);
+            } else if (onCatalog) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        },
+        [handleClearAll, handleFilterChange]
+    );
+    const handleHomeSelectGenre = useCallback(
+        (genre: string) => {
+            handleHeaderCatalogFilter({
+                category: 'genre',
+                value: genre,
+            });
+        },
+        [handleHeaderCatalogFilter]
+    );
+
+    const notFoundElement = useMemo(
+        () => <NotFoundPage games={games} onGameClick={handleOpenModal} />,
+        [games, handleOpenModal]
+    );
 
     const catalogPageProps = useMemo(() => ({
         games,
@@ -253,6 +349,8 @@ const App = () => {
                                 currentPath={currentPath}
                                 games={games}
                                 jamGames={jamGames}
+                                onSelectCatalogFilter={handleHeaderCatalogFilter}
+                                onEnsureJamData={loadJamCatalogData}
                             />
                             <main id="main-content" className="flex-grow app-content pb-24" tabIndex={-1}>
                                 <SiteAnnouncementBanner />
@@ -263,25 +361,14 @@ const App = () => {
                                 <Suspense fallback={<LoadingSpinner />}>
                                     <Router onChange={handleRouteChange}>
                                         <Redirect path="/admin/login" to="/" />
-                                        <SectionRoute
+                                        <HomePage
                                             path="/"
-                                            sectionKey={SITE_SECTIONS.CATALOG}
-                                            sectionLabel="Catálogo"
-                                            allowBeforeConfigLoaded
-                                            maintenanceOnDisabled
-                                            hideHomeButtonOnMaintenance
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={() => <CatalogPage {...catalogPageProps} />}
-                                        />
-                                        <SectionRoute
-                                            path="/game"
-                                            sectionKey={SITE_SECTIONS.CATALOG}
-                                            sectionLabel="Catálogo"
-                                            allowBeforeConfigLoaded
-                                            maintenanceOnDisabled
-                                            hideHomeButtonOnMaintenance
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={() => <CatalogPage {...catalogPageProps} />}
+                                            games={games}
+                                            jamGames={jamGames}
+                                            isLoading={loading}
+                                            onGameClick={handleOpenModal}
+                                            onSelectCategoryPreset={handleHomeCategoryPreset}
+                                            onSelectGenre={handleHomeSelectGenre}
                                         />
                                         <SectionRoute
                                             path="/games"
@@ -289,16 +376,18 @@ const App = () => {
                                             sectionLabel="Catálogo"
                                             allowBeforeConfigLoaded
                                             maintenanceOnDisabled
-                                            hideHomeButtonOnMaintenance
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={() => <CatalogPage {...catalogPageProps} />}
                                         />
+                                        <Redirect path="/game" to="/games" />
+                                        <Redirect path="/catalog" to="/games" />
+                                        <Redirect path="/catalogo" to="/games" />
                                         <SectionRoute
                                             path="/jams"
                                             sectionKey={SITE_SECTIONS.JAMS}
                                             sectionLabel="Game Jams"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <JamListPage {...routeProps} games={jamGames} settings={jamSettings} onGameClick={handleOpenModal} />}
                                         />
                                         <Redirect path="/game-jams" to="/jams" />
@@ -309,7 +398,7 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.JAMS}
                                             sectionLabel="Game Jams"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <JamDetailPage {...routeProps} games={jamGames} onGameClick={handleOpenModal} />}
                                         />
                                         <SectionRoute
@@ -317,7 +406,7 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.JAMS}
                                             sectionLabel="Game Jams"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <JamDetailPage {...routeProps} games={jamGames} onGameClick={handleOpenModal} />}
                                         />
                                         <SectionRoute
@@ -325,7 +414,7 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.DOCS}
                                             sectionLabel="Recursos"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <DocsListPage {...routeProps} />}
                                         />
                                         <SectionRoute
@@ -333,7 +422,7 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.DOCS}
                                             sectionLabel="Recursos"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <DocDetailPage {...routeProps} />}
                                         />
                                         <Redirect path="/recursos" to="/docs" />
@@ -342,7 +431,7 @@ const App = () => {
                                             path="/blog"
                                             sectionKey={SITE_SECTIONS.BLOG}
                                             sectionLabel="Blog"
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <BlogListPage {...routeProps} />}
                                         />
                                         <Redirect path="/blog/" to="/blog" />
@@ -350,28 +439,28 @@ const App = () => {
                                             path="/blog/new"
                                             sectionKey={SITE_SECTIONS.BLOG}
                                             sectionLabel="Blog"
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <BlogEditorPage {...routeProps} />}
                                         />
                                         <SectionRoute
                                             path="/blog/edit/:blogSlug"
                                             sectionKey={SITE_SECTIONS.BLOG}
                                             sectionLabel="Blog"
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <BlogEditorPage {...routeProps} />}
                                         />
                                         <SectionRoute
                                             path="/blog/:blogSlug"
                                             sectionKey={SITE_SECTIONS.BLOG}
                                             sectionLabel="Blog"
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <BlogDetailPage {...routeProps} />}
                                         />
                                         <SectionRoute
                                             path="/streams"
                                             sectionKey={SITE_SECTIONS.STREAMS}
                                             sectionLabel="Streams"
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => (
                                                 <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
                                             )}
@@ -381,7 +470,7 @@ const App = () => {
                                             path="/streams/:streamSlug"
                                             sectionKey={SITE_SECTIONS.STREAMS}
                                             sectionLabel="Streams"
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => (
                                                 <StreamsPage {...routeProps} games={allGames} onGameClick={handleOpenModal} />
                                             )}
@@ -391,23 +480,23 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.CALENDAR}
                                             sectionLabel="Calendario"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={(routeProps) => <CalendarPage {...routeProps} games={games} onNavigateToCatalog={navigateToCatalog} onEventClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <CalendarPage {...routeProps} games={games} onNavigateToCatalog={navigateToHome} onEventClick={handleOpenModal} />}
                                         />
                                         <SectionRoute
                                             path="/charts"
                                             sectionKey={SITE_SECTIONS.CHARTS}
                                             sectionLabel="Métricas"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={(routeProps) => <ChartsPage {...routeProps} games={allGames} onNavigateToCatalog={navigateToCatalog} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <ChartsPage {...routeProps} games={allGames} onNavigateToCatalog={navigateToHome} onGameClick={handleOpenModal} />}
                                         />
                                         <SectionRoute
                                             path="/game/:gameSlug"
                                             sectionKey={SITE_SECTIONS.GAME_DETAIL}
                                             sectionLabel="Detalle de Juego"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <GameDetailPage {...routeProps} games={allGames} />}
                                         />
                                         <SectionRoute
@@ -415,7 +504,7 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.GAME_DETAIL}
                                             sectionLabel="Detalle de Juego"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <GameDetailPage {...routeProps} games={allGames} />}
                                         />
                                         <SectionRoute
@@ -423,7 +512,7 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.DEVELOPER}
                                             sectionLabel="Desarrolladores"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <DeveloperPage {...routeProps} games={games} jamGames={jamGames} onGameClick={handleOpenModal} />}
                                         />
                                         <SectionRoute
@@ -431,39 +520,39 @@ const App = () => {
                                             sectionKey={SITE_SECTIONS.ADD_GAME}
                                             sectionLabel="Enviar Juego"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={(routeProps) => <AddGamePage {...routeProps} onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />}
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <AddGamePage {...routeProps} onAddNewGame={() => { }} onNavigateToCatalog={navigateToHome} />}
                                         />
                                         <SectionRoute
                                             path="/add-game/"
                                             sectionKey={SITE_SECTIONS.ADD_GAME}
                                             sectionLabel="Enviar Juego"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={(routeProps) => <AddGamePage {...routeProps} onAddNewGame={() => { }} onNavigateToCatalog={navigateToCatalog} />}
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <AddGamePage {...routeProps} onAddNewGame={() => { }} onNavigateToCatalog={navigateToHome} />}
                                         />
                                         <SectionRoute
                                             path="/about"
                                             sectionKey={SITE_SECTIONS.ABOUT}
                                             sectionLabel="Créditos"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={(routeProps) => <AboutPage {...routeProps} onNavigateToCatalog={navigateToCatalog} />}
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <AboutPage {...routeProps} onNavigateToCatalog={navigateToHome} />}
                                         />
                                         <SectionRoute
                                             path="/credits"
                                             sectionKey={SITE_SECTIONS.ABOUT}
                                             sectionLabel="Créditos"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
-                                            render={(routeProps) => <AboutPage {...routeProps} onNavigateToCatalog={navigateToCatalog} />}
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <AboutPage {...routeProps} onNavigateToCatalog={navigateToHome} />}
                                         />
                                         <SectionRoute
                                             path="/profile"
                                             sectionKey={SITE_SECTIONS.PROFILE}
                                             sectionLabel="Perfil"
                                             allowBeforeConfigLoaded
-                                            notFound={<NotFoundPage games={games} onGameClick={handleOpenModal} />}
+                                            notFound={notFoundElement}
                                             render={(routeProps) => <ProfilePage {...routeProps} games={allGames} />}
                                         />
                                         <AuthCallbackPage path="/auth/callback" />
@@ -480,10 +569,16 @@ const App = () => {
                         <ScrollToTop />
                         {selectedGame && (
                             <div className="relative z-[100]">
-                                <Modal game={selectedGame} onClose={handleCloseModal} />
+                                <Suspense fallback={null}>
+                                    <Modal game={selectedGame} onClose={handleCloseModal} />
+                                </Suspense>
                             </div>
                         )}
-                        <SdbDebugOverlay />
+                        {SdbDebugOverlay && (
+                            <Suspense fallback={null}>
+                                <SdbDebugOverlay />
+                            </Suspense>
+                        )}
                     </SiteMaintenanceGate>
                 </AppShell>
             </FireflyProvider>

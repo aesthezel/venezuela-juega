@@ -127,7 +127,7 @@ export function parseSchedule(block: DirectiveBlock): JamPhase[] {
             let endDate: Date | null = null;
 
             if (rawDates) {
-                const dateParts = rawDates.split(/->|—|to/).map((d) => d.trim());
+                const dateParts = rawDates.split(/->|—|\bto\b/i).map((d) => d.trim());
                 if (dateParts[0]) {
                     const sd = new Date(dateParts[0]);
                     if (!isNaN(sd.getTime())) startDate = sd;

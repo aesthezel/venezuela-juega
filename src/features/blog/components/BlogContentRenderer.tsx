@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
-import { cleanHeadingText, renderRichText, slugifyHeading } from '@/common/markdown';
+import { cleanHeadingText, renderRichText, sanitizeSafeUrl, slugifyHeading } from '@/common/markdown';
 import type { RenderRichTextOptions, TocItem } from '@/common/markdown';
 import type { BlogCalloutKind, BlogContentDocument, BlogParagraphBlock, BlogPostView } from '../types';
 import { resolveBlogPostLink } from './BlogPostLinkChip';
@@ -55,7 +55,8 @@ function renderBlock(
 ) {
     switch (block.type) {
         case 'heading': {
-            const base = slugifyHeading(block.md);
+            const headingMd = typeof block.md === 'string' ? block.md : '';
+            const base = slugifyHeading(headingMd);
             const count = seenHeadings.get(base) ?? 0;
             seenHeadings.set(base, count + 1);
             const anchorId = count > 0 ? `${base}-${count + 1}` : base;
@@ -72,7 +73,7 @@ function renderBlock(
                             style={{ background: accentColor }}
                             aria-hidden="true"
                         />
-                        <span>{renderRichText(block.md, richOpts)}</span>
+                        <span>{renderRichText(headingMd, richOpts)}</span>
                     </h2>
                 );
             }
@@ -84,13 +85,13 @@ function renderBlock(
                         className="scroll-mt-28 text-xl sm:text-2xl font-black text-white text-balance pt-4 flex items-baseline gap-2"
                     >
                         <span className="text-accent-teal text-sm font-black" aria-hidden="true">›</span>
-                        <span>{renderRichText(block.md, richOpts)}</span>
+                        <span>{renderRichText(headingMd, richOpts)}</span>
                     </h3>
                 );
             }
             return (
                 <h4 key={block.id} id={anchorId} className="scroll-mt-28 text-lg font-bold text-white text-balance pt-2">
-                    {renderRichText(block.md, richOpts)}
+                    {renderRichText(headingMd, richOpts)}
                 </h4>
             );
         }
@@ -101,12 +102,13 @@ function renderBlock(
                     key={block.id}
                     className="border-l-4 border-accent-teal/65 bg-base-200/60 rounded-r-2xl px-6 py-4 italic text-base-content/80 text-pretty leading-relaxed"
                 >
-                    {renderRichText(block.md, richOpts)}
+                    {renderRichText(typeof block.md === 'string' ? block.md : '', richOpts)}
                 </blockquote>
             );
 
         case 'list': {
             const ListTag = block.ordered ? 'ol' : 'ul';
+            const safeItems = Array.isArray(block.items) ? block.items : [];
             return (
                 <ListTag
                     key={block.id}
@@ -114,7 +116,7 @@ function renderBlock(
                         block.ordered ? 'list-decimal marker:font-bold' : 'list-disc'
                     } list-outside pl-6 space-y-2.5 marker:text-accent-teal`}
                 >
-                    {block.items.map((item, idx) => (
+                    {safeItems.map((item, idx) => (
                         <li key={`${block.id}-${idx}`} className="leading-[1.85] text-base-content/85 text-pretty break-words">
                             {renderRichText(item, richOpts)}
                         </li>
@@ -161,15 +163,19 @@ function renderBlock(
             );
         }
 
-        case 'image':
+        case 'image': {
+            const safeImgUrl = sanitizeSafeUrl(block.url, true);
+            if (!safeImgUrl || safeImgUrl.startsWith('mailto:') || safeImgUrl.startsWith('#')) {
+                return null;
+            }
             return (
                 <figure
                     key={block.id}
                     className={`my-2 space-y-2.5 ${block.align === 'center' ? 'text-center' : ''}`}
                 >
                     <img
-                        src={block.url}
-                        alt={block.alt}
+                        src={safeImgUrl}
+                        alt={block.alt || ''}
                         loading="lazy"
                         className={`rounded-2xl border border-surface-700 shadow-xl max-w-full h-auto ${
                             block.align === 'center' ? 'mx-auto' : ''
@@ -182,21 +188,25 @@ function renderBlock(
                     )}
                 </figure>
             );
+        }
 
-        case 'embed':
+        case 'embed': {
+            const safeEmbedUrl = sanitizeSafeUrl(block.url, false);
+            if (!safeEmbedUrl) return null;
             return (
                 <div
                     key={block.id}
                     className="aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-300 shadow-lg"
                 >
                     <iframe
-                        src={block.url}
+                        src={safeEmbedUrl}
                         title={block.title || 'Contenido embebido'}
                         className="w-full h-full border-0"
                         allowFullScreen
                     />
                 </div>
             );
+        }
 
         case 'paragraph':
         default:
@@ -205,7 +215,7 @@ function renderBlock(
                     key={block.id}
                     className="leading-[1.85] text-base-content/85 text-pretty break-words whitespace-pre-line"
                 >
-                    {renderRichText(block.md, richOpts)}
+                    {renderRichText(typeof block.md === 'string' ? block.md : '', richOpts)}
                 </p>
             );
     }

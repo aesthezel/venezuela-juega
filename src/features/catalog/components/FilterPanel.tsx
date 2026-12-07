@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'preact/hooks';
+import { memo } from 'preact/compat';
+import { useMemo, useState, useEffect } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faTrash,
@@ -56,13 +57,29 @@ const AccordionItem = ({ title, icon, isOpen, onClick, children, badgeCount }: {
             </button>
 
             <div className="collapse-content">
-                {children}
+                {isOpen ? children : null}
             </div>
         </div>
     );
 };
 
+const STATUS_COLOR_MAP: Record<string, string> = {
+    "Lanzado": "status-released",
+    "En desarrollo": "status-in-development",
+    "Pausado": "status-on-hold",
+    "Cancelado": "status-canceled",
+    "Demo": "status-demo",
+    "Prototipo": "status-prototype",
+    "Perdido": "status-lost",
+    "Acceso anticipado": "status-early",
+    "Recuperado": "status-recovered",
+    "Desconocido": "status-unknown"
+};
+
 const FilterList = ({ items, selectedItems, onToggleItem, category, onClear }: { items: string[]; selectedItems: string[]; onToggleItem: (category: string, item: string) => void; category: string; onClear: (category: string) => void }) => {
+    const sortedItems = useMemo(() => [...items].sort(), [items]);
+    const selectedSet = useMemo(() => new Set(selectedItems), [selectedItems]);
+
     return (
         <div className="space-y-4">
             {selectedItems.length > 0 && (
@@ -77,8 +94,8 @@ const FilterList = ({ items, selectedItems, onToggleItem, category, onClear }: {
                 </div>
             )}
             <div className="max-h-60 overflow-y-auto pr-2 custom-scrollbar space-y-1">
-                {items.sort().map(item => {
-                    const isSelected = selectedItems.includes(item);
+                {sortedItems.map(item => {
+                    const isSelected = selectedSet.has(item);
                     return (
                         <label
                             key={item}
@@ -153,6 +170,13 @@ const YearRangeInputs = ({ minYear, maxYear, yearRange, onYearRangeChange }: { m
             [newMin, newMax] = [newMax, newMin];
         }
 
+        const currentMin = yearRange?.min ?? minYear;
+        const currentMax = yearRange?.max ?? maxYear;
+        // Avoid setting manual year filter if user blurred without changing values
+        if (newMin === currentMin && newMax === currentMax && !yearRange) {
+            return;
+        }
+
         onYearRangeChange({ min: newMin, max: newMax });
     };
 
@@ -222,21 +246,11 @@ const FilterPanel = ({
     const handleClearAllClick = (e: MouseEvent) => {
         e.preventDefault();
         if (!hasActiveFilters) return;
+        onAlphaChange?.(null);
         onClearAll?.();
     };
 
-    const statusColorMap: Record<string, string> = {
-        "Lanzado": "status-released",
-        "En desarrollo": "status-in-development",
-        "Pausado": "status-on-hold",
-        "Cancelado": "status-canceled",
-        "Demo": "status-demo",
-        "Prototipo": "status-prototype",
-        "Perdido": "status-lost",
-        "Acceso anticipado": "status-early",
-        "Recuperado": "status-recovered",
-        "Desconocido": "status-unknown"
-    };
+    const statusColorMap = STATUS_COLOR_MAP;
 
     return (
         <div className="animate-fade-in flex flex-col">
@@ -347,4 +361,4 @@ const FilterPanel = ({
     );
 };
 
-export default FilterPanel;
+export default memo(FilterPanel);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { RoutableProps, route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -143,9 +143,15 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const [avatarPreviewError, setAvatarPreviewError] = useState(false);
     const [socialErr, setSocialErr] = useState<string | null>(null);
     const [touched, setTouched] = useState<{ handle?: boolean; displayName?: boolean }>({});
+    const hydratedProfileKeyRef = useRef<string | null>(null);
 
-    // Sync form fields from SpacetimeDB `user_public_profile` or SpacetimeAuth OIDC defaults
+    // Sync form fields once per authenticated profile/session without wiping unsaved edits on background refreshes
     useEffect(() => {
+        const profileKey = `${authUser?.sub ?? ''}|${myPublicProfile?.id ?? ''}`;
+        if (hydratedProfileKeyRef.current === profileKey) return;
+        if (!authUser && !myPublicProfile) return;
+        hydratedProfileKeyRef.current = profileKey;
+
         const metaFirst = typeof existingMeta.firstName === 'string' ? existingMeta.firstName : '';
         const metaLast = typeof existingMeta.lastName === 'string' ? existingMeta.lastName : '';
 

@@ -11,4 +11,3 @@ export { default as JamMarkdownSection } from './JamMarkdownSection';
 export { default as JamGames } from './JamGames';
 export { default as JamGameCard } from './JamGameCard';
 export { default as JamSectionRenderer } from './JamSectionRenderer';
-export { default as PromoHeader } from './PromoHeader';
