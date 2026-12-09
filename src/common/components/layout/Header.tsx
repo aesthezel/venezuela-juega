@@ -22,6 +22,7 @@ import UserProfile from './UserProfile';
 import { GamesMegaMenu } from './header/GamesMegaMenu';
 import { CommunityDropdown } from './header/CommunityDropdown';
 import { MobileNavDrawer } from './header/MobileNavDrawer';
+import { HeaderSearch } from './header/HeaderSearch';
 import type {
     CatalogFilterPreset,
     CommunityMenuItem,
@@ -38,6 +39,7 @@ interface HeaderProps {
     isRefreshing?: boolean;
     onRefresh?: (force?: boolean) => void;
     onSelectCatalogFilter?: (preset?: CatalogFilterPreset) => void;
+    onSearch?: (query: string) => void;
     onEnsureJamData?: () => void;
 }
 
@@ -75,6 +77,7 @@ const Header = ({
     games = [],
     jamGames = [],
     onSelectCatalogFilter,
+    onSearch,
     onEnsureJamData,
 }: HeaderProps) => {
     const headerRef = useRef<HTMLElement | null>(null);
@@ -155,6 +158,36 @@ const Header = ({
             route('/games');
         },
         [clearCloseTimer, onSelectCatalogFilter]
+    );
+
+    const handleSearchSubmit = useCallback(
+        (query: string) => {
+            clearCloseTimer();
+            setOpenMenu(null);
+            setIsMenuOpen(false);
+            trackNav(`/games?q=${encodeURIComponent(query)}`, 'header_search');
+            if (onSearch) {
+                onSearch(query);
+                return;
+            }
+            route('/games');
+        },
+        [clearCloseTimer, onSearch]
+    );
+
+    const handleSearchSelectGame = useCallback(
+        (game: Game) => {
+            clearCloseTimer();
+            setOpenMenu(null);
+            setIsMenuOpen(false);
+            if (game.slug) {
+                trackNav(`/game/${game.slug}`, 'header_search_pick');
+                route(`/game/${game.slug}`);
+                return;
+            }
+            handleSearchSubmit(game.title);
+        },
+        [clearCloseTimer, handleSearchSubmit]
     );
 
     // Close open menus on route change
@@ -394,8 +427,8 @@ const Header = ({
                         : '-translate-y-full opacity-0 pointer-events-none'
                 } ${
                     hasGlassSurface
-                        ? 'bg-base-100/88 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_10px_40px_rgba(0,0,0,0.45)]'
-                        : 'bg-gradient-to-b from-surface-950/85 via-surface-950/45 to-transparent border-b border-transparent'
+                        ? 'bg-vj-surface/95 backdrop-blur-xl border-b border-vj-hairline shadow-[0_10px_36px_rgba(0,0,0,0.5)]'
+                        : 'bg-vj-surface/90 backdrop-blur-md border-b border-vj-hairline'
                 }`}
             >
                 <div className="container mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4 relative">
@@ -466,18 +499,18 @@ const Header = ({
                                                 if (jamGames.length === 0) onEnsureJamData?.();
                                             }
                                         }}
-                                        className={`relative flex items-center gap-2 px-3 lg:px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                        className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                             openMenu === 'games' || isVideojuegosActive
-                                                ? 'text-white bg-accent-teal-dark/20 ring-1 ring-accent-teal-dark/40 shadow-[0_0_16px_rgba(0,161,133,0.14)]'
-                                                : 'text-base-content/75 hover:text-white hover:bg-white/[0.06]'
+                                                ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
+                                                : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
                                         }`}
                                     >
                                         <FontAwesomeIcon
                                             icon={faGamepad}
                                             className={`text-xs ${
                                                 openMenu === 'games' || isVideojuegosActive
-                                                    ? 'text-accent-teal'
-                                                    : 'text-base-content/70'
+                                                    ? 'text-vj-yellow'
+                                                    : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
                                         />
@@ -485,13 +518,13 @@ const Header = ({
                                         {activeJamCount > 0 && jamsState.status === 'enabled' && (
                                             <span
                                                 aria-hidden="true"
-                                                className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                                                className="w-1.5 h-1.5 rounded-full bg-vj-lime"
                                             />
                                         )}
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`text-[10px] opacity-70 transition-transform duration-200 ${
-                                                openMenu === 'games' ? 'rotate-180 text-accent-teal' : ''
+                                            className={`text-[10px] opacity-75 transition-transform duration-200 ${
+                                                openMenu === 'games' ? 'rotate-180 text-vj-yellow' : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
                                         />
@@ -519,28 +552,28 @@ const Header = ({
                                                 openDesktopMenu('community');
                                             }
                                         }}
-                                        className={`relative flex items-center gap-2 px-3 lg:px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                        className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                             openMenu === 'community' || isComunidadActive
-                                                ? 'text-white bg-accent-teal-dark/20 ring-1 ring-accent-teal-dark/40 shadow-[0_0_16px_rgba(0,161,133,0.14)]'
-                                                : 'text-base-content/75 hover:text-white hover:bg-white/[0.06]'
+                                                ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
+                                                : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
                                         }`}
                                     >
                                         <FontAwesomeIcon
                                             icon={faNewspaper}
                                             className={`text-xs ${
                                                 openMenu === 'community' || isComunidadActive
-                                                    ? 'text-accent-teal'
-                                                    : 'text-base-content/70'
+                                                    ? 'text-vj-yellow'
+                                                    : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
                                         />
                                         <span>Comunidad</span>
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`text-[10px] opacity-70 transition-transform duration-200 ${
+                                            className={`text-[10px] opacity-75 transition-transform duration-200 ${
                                                 openMenu === 'community'
-                                                    ? 'rotate-180 text-accent-teal'
-                                                    : ''
+                                                    ? 'rotate-180 text-vj-yellow'
+                                                    : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
                                         />
@@ -576,13 +609,13 @@ const Header = ({
                                             ? MAINTENANCE_STRIPE_STYLE
                                             : undefined
                                     }
-                                    className={`relative flex items-center gap-2 px-3 lg:px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                    className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                         isChartsActive
-                                            ? 'text-white bg-accent-teal-dark/20 ring-1 ring-accent-teal-dark/40 shadow-[0_0_16px_rgba(0,161,133,0.14)]'
-                                            : 'text-base-content/75 hover:text-white hover:bg-white/[0.06]'
+                                            ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
+                                            : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
                                     } ${
                                         chartsState.status === 'maintenance'
-                                            ? 'opacity-80 ring-1 ring-brand-gold/25'
+                                            ? 'opacity-80 ring-1 ring-vj-yellow/35'
                                             : ''
                                     }`}
                                 >
@@ -590,8 +623,8 @@ const Header = ({
                                         icon={faChartBar}
                                         className={`text-xs ${
                                             isChartsActive
-                                                ? 'text-accent-teal'
-                                                : 'text-base-content/70'
+                                                ? 'text-vj-yellow'
+                                                : 'text-vj-muted'
                                         }`}
                                         aria-hidden="true"
                                     />
@@ -601,7 +634,7 @@ const Header = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-sm bg-brand-gold px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-surface-950 shadow rotate-6"
+                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
                                             >
                                                 WIP
                                             </span>
@@ -627,13 +660,13 @@ const Header = ({
                                             ? MAINTENANCE_STRIPE_STYLE
                                             : undefined
                                     }
-                                    className={`relative flex items-center gap-2 px-3 lg:px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                    className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                         isAboutActive
-                                            ? 'text-white bg-accent-teal-dark/20 ring-1 ring-accent-teal-dark/40 shadow-[0_0_16px_rgba(0,161,133,0.14)]'
-                                            : 'text-base-content/75 hover:text-white hover:bg-white/[0.06]'
+                                            ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
+                                            : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
                                     } ${
                                         aboutState.status === 'maintenance'
-                                            ? 'opacity-80 ring-1 ring-brand-gold/25'
+                                            ? 'opacity-80 ring-1 ring-vj-yellow/35'
                                             : ''
                                     }`}
                                 >
@@ -641,8 +674,8 @@ const Header = ({
                                         icon={faInfoCircle}
                                         className={`text-xs ${
                                             isAboutActive
-                                                ? 'text-accent-teal'
-                                                : 'text-base-content/70'
+                                                ? 'text-vj-yellow'
+                                                : 'text-vj-muted'
                                         }`}
                                         aria-hidden="true"
                                     />
@@ -652,7 +685,7 @@ const Header = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-sm bg-brand-gold px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-surface-950 shadow rotate-6"
+                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
                                             >
                                                 WIP
                                             </span>
@@ -663,6 +696,17 @@ const Header = ({
                         </nav>
                     </div>
 
+                    {/* Prominent Direct Search Bar (center-right) */}
+                    {catalogState.status !== 'disabled' && (
+                        <HeaderSearch
+                            games={games}
+                            jamGames={jamGames}
+                            onSelectGame={handleSearchSelectGame}
+                            onSubmitSearch={handleSearchSubmit}
+                            onEnsureJamData={onEnsureJamData}
+                        />
+                    )}
+
                     {/* Right Cluster: Profile + Mobile Drawer Trigger */}
                     <div className="flex items-center gap-2.5 shrink-0">
                         <UserProfile />
@@ -671,7 +715,7 @@ const Header = ({
                             ref={mobileBtnRef}
                             type="button"
                             onClick={() => setIsMenuOpen(true)}
-                            className="md:hidden w-11 h-11 flex items-center justify-center text-base-content hover:text-white transition-colors rounded-xl hover:bg-white/5 border border-white/10 cursor-pointer"
+                            className="md:hidden w-10 h-10 flex items-center justify-center text-vj-text hover:text-vj-yellow transition-colors rounded-vj-sm hover:bg-vj-surface-2 border border-vj-border cursor-pointer"
                             aria-label="Abrir menú de navegación"
                             aria-expanded={isMenuOpen}
                             aria-controls="mobile-navigation"

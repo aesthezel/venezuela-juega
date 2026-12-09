@@ -16,6 +16,13 @@ export interface HomeBreakdownItem {
     pct: number;
 }
 
+export interface HomePlatformStatusBreakdown {
+    released: number;
+    demo: number;
+    inDevelopment: number;
+    other: number;
+}
+
 export interface HomeMetricsSummary {
     totalGames: number;
     catalogGames: number;
@@ -24,6 +31,7 @@ export interface HomeMetricsSummary {
     yearsOfHistory: number;
     topGenres: HomeBreakdownItem[];
     topPlatforms: HomeBreakdownItem[];
+    platformStatusBreakdown: Record<string, HomePlatformStatusBreakdown>;
     statusSummary: {
         released: number;
         demo: number;
@@ -85,7 +93,7 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
     const minYear = years.length > 0 ? Math.min(...years) : currentYear;
     const yearsOfHistory = Math.max(1, currentYear - minYear);
 
-    const topGenresRaw = getTopGenres(games, 4);
+    const topGenresRaw = getTopGenres(games, 5);
     const maxGenreCount = Math.max(1, topGenresRaw[0]?.count ?? 1);
     const topGenres: HomeBreakdownItem[] = topGenresRaw.map(({ genre, count }) => ({
         name: genre,
@@ -94,20 +102,45 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
     }));
 
     const topPlatforms = getTopFieldCounts(games, (g) => g.platform, 4);
+    const platformStatusBreakdown: Record<string, HomePlatformStatusBreakdown> = {};
+    for (const p of topPlatforms) {
+        platformStatusBreakdown[p.name] = {
+            released: 0,
+            demo: 0,
+            inDevelopment: 0,
+            other: 0,
+        };
+    }
 
     let released = 0;
     let demo = 0;
     let inDevelopment = 0;
 
     for (const game of games) {
-        if (game.status === GameStatus.RELEASED) released++;
-        else if (game.status === GameStatus.RELEASED_DEMO) demo++;
-        else if (
+        let bucket: keyof HomePlatformStatusBreakdown = 'other';
+        if (game.status === GameStatus.RELEASED) {
+            released++;
+            bucket = 'released';
+        } else if (game.status === GameStatus.RELEASED_DEMO) {
+            demo++;
+            bucket = 'demo';
+        } else if (
             game.status === GameStatus.IN_DEVELOPMENT ||
             game.status === GameStatus.PROTOTYPE ||
             game.status === GameStatus.EARLY_ACCESS
         ) {
             inDevelopment++;
+            bucket = 'inDevelopment';
+        }
+
+        if (Array.isArray(game.platform)) {
+            const seenPlatforms = new Set<string>();
+            for (const raw of game.platform) {
+                const name = raw.trim();
+                if (!name || seenPlatforms.has(name) || !platformStatusBreakdown[name]) continue;
+                seenPlatforms.add(name);
+                platformStatusBreakdown[name][bucket]++;
+            }
         }
     }
 
@@ -119,6 +152,7 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
         yearsOfHistory,
         topGenres,
         topPlatforms,
+        platformStatusBreakdown,
         statusSummary: {
             released,
             demo,

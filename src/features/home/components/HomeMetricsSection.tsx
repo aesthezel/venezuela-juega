@@ -4,12 +4,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faArrowRight,
     faChartBar,
-    faClock,
-    faDatabase,
     faDesktop,
-    faGamepad,
     faLayerGroup,
-    faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
 import { computeHomeMetrics } from '../homeData';
@@ -34,33 +30,25 @@ export const HomeMetricsSection = memo(({
             label: 'Juegos registrados',
             value: metrics.totalGames,
             hint: 'Catálogo + Game Jams',
-            icon: faDatabase,
-            tone: 'text-emerald-400',
-            bg: 'bg-emerald-500/15 border-emerald-400/25',
+            tone: 'text-vj-yellow',
         },
         {
             label: 'Catálogo general',
             value: metrics.catalogGames,
             hint: `${metrics.jamGamesCount} creados en Jams`,
-            icon: faGamepad,
-            tone: 'text-primary',
-            bg: 'bg-primary/15 border-primary/25',
+            tone: 'text-vj-cyan',
         },
         {
             label: 'Estudios y devs',
             value: metrics.uniqueDevelopers,
             hint: 'Equipos y creadores',
-            icon: faUsers,
-            tone: 'text-brand-gold',
-            bg: 'bg-brand-gold/15 border-brand-gold/25',
+            tone: 'text-vj-lime',
         },
         {
             label: 'Años documentados',
             value: `${metrics.yearsOfHistory}+`,
             hint: 'Archivo histórico',
-            icon: faClock,
-            tone: 'text-accent-indigo',
-            bg: 'bg-accent-indigo/15 border-accent-indigo/25',
+            tone: 'text-vj-magenta',
         },
     ];
 
@@ -72,16 +60,16 @@ export const HomeMetricsSection = memo(({
         >
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-brand-gold mb-1">
+                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-brand-gold mb-2">
                         Datos del ecosistema
                     </p>
                     <h2
                         id="home-metrics-heading"
-                        className="text-2xl sm:text-3xl font-black text-white tracking-tight"
+                        className="text-3xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-[-0.03em] leading-[1.05]"
                     >
                         Pulso de la industria
                     </h2>
-                    <p className="text-sm text-base-content/65 mt-1">
+                    <p className="text-sm sm:text-base text-base-content/65 mt-2">
                         Resumen cuantitativo del desarrollo de videojuegos en Venezuela
                     </p>
                 </div>
@@ -89,44 +77,37 @@ export const HomeMetricsSection = memo(({
                 <button
                     type="button"
                     onClick={() => onNavigate('/charts')}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer group"
+                    className="min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-bold text-vj-text flex items-center gap-2 transition-colors cursor-pointer group"
                 >
                     <FontAwesomeIcon
                         icon={faChartBar}
-                        className="text-brand-gold"
+                        className="text-vj-yellow"
                         aria-hidden="true"
                     />
                     <span>Ver métricas completas</span>
                     <FontAwesomeIcon
                         icon={faArrowRight}
-                        className="text-[11px] text-brand-gold group-hover:translate-x-0.5 transition-transform"
+                        className="text-[11px] text-vj-yellow group-hover:translate-x-0.5 transition-transform"
                         aria-hidden="true"
                     />
                 </button>
             </div>
 
             {/* 4 KPI Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {kpis.map((kpi) => (
                     <div
                         key={kpi.label}
-                        className="rounded-2xl border border-white/[0.08] bg-base-200/65 p-4 sm:p-5 flex flex-col justify-between gap-3"
+                        className="rounded-vj border border-vj-border-soft bg-vj-surface p-6 flex flex-col justify-between gap-4"
                     >
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-base-content/60">
+                        <p className={`text-4xl sm:text-5xl font-black tracking-tighter leading-none tabular-nums ${kpi.tone}`}>
+                            {isLoading && metrics.totalGames === 0 ? '…' : kpi.value}
+                        </p>
+                        <div>
+                            <span className="block text-[11px] font-black uppercase tracking-[0.09em] text-vj-muted">
                                 {kpi.label}
                             </span>
-                            <span
-                                className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.tone}`}
-                            >
-                                <FontAwesomeIcon icon={kpi.icon} className="text-xs" aria-hidden="true" />
-                            </span>
-                        </div>
-                        <div>
-                            <p className="text-2xl sm:text-3xl font-black text-white leading-none">
-                                {isLoading && metrics.totalGames === 0 ? '…' : kpi.value}
-                            </p>
-                            <p className="text-[11px] text-base-content/55 mt-1.5">{kpi.hint}</p>
+                            <p className="text-xs text-vj-text-dim mt-1">{kpi.hint}</p>
                         </div>
                     </div>
                 ))}
@@ -136,33 +117,33 @@ export const HomeMetricsSection = memo(({
             {(metrics.topGenres.length > 0 || metrics.topPlatforms.length > 0) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Top Genres */}
-                    <div className="rounded-2xl border border-white/[0.08] bg-base-200/55 p-5 space-y-4">
+                    <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 space-y-4">
                         <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                            <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
                                 <FontAwesomeIcon
                                     icon={faLayerGroup}
-                                    className="text-xs text-accent-teal"
+                                    className="text-xs text-vj-muted"
                                     aria-hidden="true"
                                 />
                                 <span>Géneros más frecuentes</span>
                             </h3>
-                            <span className="text-[11px] text-base-content/55">Top 4</span>
+                            <span className="text-[11px] text-vj-muted">Top 5</span>
                         </div>
 
                         <div className="space-y-3">
                             {metrics.topGenres.map((item) => (
-                                <div key={item.name} className="space-y-1">
+                                <div key={item.name} className="space-y-1.5">
                                     <div className="flex items-center justify-between text-xs">
-                                        <span className="font-semibold text-base-content/90 truncate">
+                                        <span className="font-bold text-vj-text-soft truncate">
                                             {item.name}
                                         </span>
-                                        <span className="font-mono font-bold text-accent-teal shrink-0">
+                                        <span className="font-mono font-bold text-vj-text shrink-0 tabular-nums">
                                             {item.count}
                                         </span>
                                     </div>
-                                    <div className="h-2 rounded-full bg-surface-950/90 overflow-hidden border border-white/[0.05]">
+                                    <div className="h-1.5 rounded-[2px] bg-vj-hairline overflow-hidden">
                                         <div
-                                            className="h-full rounded-full bg-gradient-to-r from-accent-teal to-brand-blue transition-all duration-500"
+                                            className="h-full rounded-[2px] bg-vj-muted/80 transition-all duration-500"
                                             style={{ width: `${item.pct}%` }}
                                         />
                                     </div>
@@ -172,50 +153,97 @@ export const HomeMetricsSection = memo(({
                     </div>
 
                     {/* Catalog Status + Top Platforms */}
-                    <div className="rounded-2xl border border-white/[0.08] bg-base-200/55 p-5 space-y-4">
+                    <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 space-y-4">
                         <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                            <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
                                 <FontAwesomeIcon
                                     icon={faDesktop}
-                                    className="text-xs text-primary"
+                                    className="text-xs text-vj-muted"
                                     aria-hidden="true"
                                 />
                                 <span>Panorama y Plataformas</span>
                             </h3>
-                            <span className="text-[11px] text-base-content/55">Catálogo</span>
+                            <span className="text-[11px] text-vj-muted">Catálogo</span>
                         </div>
 
                         <div className="flex flex-wrap gap-2">
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-300">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-300 tabular-nums">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
                                 Lanzados: {metrics.statusSummary.released}
                             </span>
-                            <span className="px-2.5 py-1 rounded-full bg-brand-gold/15 border border-brand-gold/30 text-[11px] font-bold text-brand-gold">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-[11px] font-bold text-vj-yellow tabular-nums">
+                                <span className="w-2 h-2 rounded-full bg-vj-yellow" aria-hidden="true" />
                                 Demos: {metrics.statusSummary.demo}
                             </span>
-                            <span className="px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-[11px] font-bold text-blue-300">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-blue/15 border border-vj-blue/35 text-[11px] font-bold text-blue-300 tabular-nums">
+                                <span className="w-2 h-2 rounded-full bg-vj-blue" aria-hidden="true" />
                                 En desarrollo: {metrics.statusSummary.inDevelopment}
                             </span>
                         </div>
 
                         <div className="space-y-3 pt-1">
-                            {metrics.topPlatforms.map((item) => (
-                                <div key={item.name} className="space-y-1">
-                                    <div className="flex items-center justify-between text-xs">
-                                        <span className="font-semibold text-base-content/90 truncate">
-                                            {item.name}
-                                        </span>
-                                        <span className="font-mono font-bold text-primary shrink-0">
-                                            {item.count}
-                                        </span>
+                            {metrics.topPlatforms.map((item) => {
+                                const breakdown = metrics.platformStatusBreakdown[item.name] || {
+                                    released: 0,
+                                    demo: 0,
+                                    inDevelopment: 0,
+                                    other: item.count,
+                                };
+                                const total = Math.max(1, item.count);
+                                const releasedPct = (breakdown.released / total) * 100;
+                                const demoPct = (breakdown.demo / total) * 100;
+                                const devPct = (breakdown.inDevelopment / total) * 100;
+                                const otherPct = (breakdown.other / total) * 100;
+
+                                return (
+                                    <div key={item.name} className="space-y-1.5">
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="font-bold text-vj-text-soft truncate">
+                                                {item.name}
+                                            </span>
+                                            <span className="font-mono font-bold text-vj-text shrink-0 tabular-nums">
+                                                {item.count}
+                                            </span>
+                                        </div>
+                                        <div className="h-2 rounded-[2px] bg-vj-hairline overflow-hidden">
+                                            <div
+                                                className="h-full flex items-stretch gap-px transition-all duration-500"
+                                                style={{ width: `${item.pct}%` }}
+                                                aria-label={`${item.name}: ${breakdown.released} lanzados, ${breakdown.demo} demos, ${breakdown.inDevelopment} en desarrollo`}
+                                            >
+                                                {breakdown.released > 0 && (
+                                                    <div
+                                                        className="h-full bg-emerald-400"
+                                                        style={{ width: `${releasedPct}%` }}
+                                                        title={`${item.name} · Lanzados: ${breakdown.released}`}
+                                                    />
+                                                )}
+                                                {breakdown.demo > 0 && (
+                                                    <div
+                                                        className="h-full bg-vj-yellow"
+                                                        style={{ width: `${demoPct}%` }}
+                                                        title={`${item.name} · Demos: ${breakdown.demo}`}
+                                                    />
+                                                )}
+                                                {breakdown.inDevelopment > 0 && (
+                                                    <div
+                                                        className="h-full bg-vj-blue"
+                                                        style={{ width: `${devPct}%` }}
+                                                        title={`${item.name} · En desarrollo: ${breakdown.inDevelopment}`}
+                                                    />
+                                                )}
+                                                {breakdown.other > 0 && (
+                                                    <div
+                                                        className="h-full bg-vj-muted/45"
+                                                        style={{ width: `${otherPct}%` }}
+                                                        title={`${item.name} · Otros: ${breakdown.other}`}
+                                                    />
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="h-2 rounded-full bg-surface-950/90 overflow-hidden border border-white/[0.05]">
-                                        <div
-                                            className="h-full rounded-full bg-gradient-to-r from-primary to-accent-indigo transition-all duration-500"
-                                            style={{ width: `${item.pct}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 </div>

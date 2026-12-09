@@ -9,43 +9,44 @@
   default: true;
   prefersdark: true;
   color-scheme: "dark";
-  /* Mapped to Surface 950, 900, 800 */
-  --color-base-100: #0d0a11;
-  --color-base-200: #18131e;
-  --color-base-300: #221a2a;
-  /* Mapped to Surface 200 */
-  --color-base-content: #eae7ec;
-  
-  /* Brand Colors */
-  --color-primary: #457cd6;
-  --color-primary-content: #ffffff;
-  --color-secondary: #e34262;
-  --color-secondary-content: #ffffff;
-  --color-accent: #f2b63d;
-  --color-accent-content: #0d0a11;
-  
-  /* Status / Accents */
-  --color-info: #00a185;
-  --color-info-content: #ffffff;
-  --color-success: #16a34a;
-  --color-success-content: #ffffff;
-  --color-warning: #f2b63d;
-  --color-warning-content: #0d0a11;
-  --color-error: #e34262;
-  --color-error-content: #ffffff;
-  
-  --radius-selector: 0.25rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.5rem;
+  /* Mapped to Venezuela Juega Design System (vj-bg, vj-surface, vj-surface-2) */
+  --color-base-100: #161228;
+  --color-base-200: #221B36;
+  --color-base-300: #2C2344;
+  /* Mapped to vj-text */
+  --color-base-content: #F7F4FF;
+
+  /* Brand Colors (vj-blue, vj-red, vj-yellow) */
+  --color-primary: #2F6BFF;
+  --color-primary-content: #F7F4FF;
+  --color-secondary: #FF3B4E;
+  --color-secondary-content: #F7F4FF;
+  --color-accent: #FFD02B;
+  --color-accent-content: #140F22;
+
+  /* Status / Accents (vj-cyan, vj-lime, vj-yellow, vj-red) */
+  --color-info: #22D3EE;
+  --color-info-content: #140F22;
+  --color-success: #A3E635;
+  --color-success-content: #140F22;
+  --color-warning: #FFD02B;
+  --color-warning-content: #140F22;
+  --color-error: #FF3B4E;
+  --color-error-content: #F7F4FF;
+
+  /* Design System Radii: 3px controls · 6px surfaces */
+  --radius-selector: 3px;
+  --radius-field: 3px;
+  --radius-box: 6px;
   --size-selector: 0.21875rem;
   --size-field: 0.25rem;
-  --border: 1.5px; /* Reducido de 1.5px para bordes menos bruscos */
+  --border: 1px;
   --depth: 1;
   --noise: 0;
 
   --glass-blur: 16px;
   --glass-opacity: 20%;
-  --glass-border-opacity: 5%;
+  --glass-border-opacity: 8%;
   --glass-reflex-opacity: 0;
   --glass-text-shadow-opacity: 0;
 }
@@ -56,7 +57,7 @@
     background-color: color-mix(in srgb, var(--color-base-100) var(--glass-opacity, 30%), transparent);
     backdrop-filter: blur(var(--glass-blur, 16px));
     -webkit-backdrop-filter: blur(var(--glass-blur, 16px));
-    border-color: var(--color-surface-700);
+    border-color: var(--vj-border);
   }
 }
 
@@ -71,29 +72,55 @@
 }
 
 @theme {
-  /* ─── Typography ─── */
-  --font-sans: "Twemoji Country Flags", 'Inter', 'SF Pro', system-ui, sans-serif;
+  /* ─── Typography (Design System: Lato) ─── */
+  --font-sans: "Twemoji Country Flags", 'Lato', system-ui, -apple-system, sans-serif;
 
-  /* ─── Custom Colors (Legacy Tokens) ─── */
-  --color-brand-red: #e34262;
-  --color-brand-red-dark: #b91c1c;
-  --color-brand-gold: #f2b63d;
-  --color-brand-blue: #457cd6;
-  
+  /* ─── Canonical Design System Tokens (vj-*) ─── */
+  --color-vj-bg: #161228;
+  --color-vj-bg-top: #1C1533;
+  --color-vj-bg-deep: #0D0A19;
+  --color-vj-surface: #221B36;
+  --color-vj-surface-2: #2C2344;
+  --color-vj-border: #42375E;
+  --color-vj-border-soft: #FFFFFF14;
+  --color-vj-hairline: #CDBFFF22;
+  --color-vj-text: #F7F4FF;
+  --color-vj-text-soft: #D8D2EA;
+  --color-vj-muted: #A9A0C4;
+  --color-vj-text-dim: #9A8FB8;
+  --color-vj-ink: #140F22;
+  --color-vj-yellow: #FFD02B;
+  --color-vj-blue: #2F6BFF;
+  --color-vj-red: #FF3B4E;
+  --color-vj-cyan: #22D3EE;
+  --color-vj-lime: #A3E635;
+  --color-vj-magenta: #F245C0;
+
+  /* ─── Design System Radii (3px controls · 6px surfaces) ─── */
+  --radius-vj-sm: 3px;
+  --radius-vj: 6px;
+  --radius-vj-pill: 999px;
+
+  /* ─── Harmonized Legacy Tokens (preserve existing utility classes) ─── */
+  --color-brand-red: #FF3B4E;
+  --color-brand-red-dark: #c92536;
+  --color-brand-gold: #FFD02B;
+  --color-brand-blue: #2F6BFF;
+
   --color-accent-orange: #f97316;
-  --color-accent-teal: #00a185;
-  --color-accent-teal-dark: #0f766e;
-  --color-accent-indigo: #6366f1;
-  --color-accent-indigo-dark: #4338ca;
-  --color-accent-mauve: #d946ef;
+  --color-accent-teal: #22D3EE;
+  --color-accent-teal-dark: #0891b2;
+  --color-accent-indigo: #2F6BFF;
+  --color-accent-indigo-dark: #1d4ed8;
+  --color-accent-mauve: #F245C0;
   --color-accent-mauve-dark: #c026d3;
   --color-accent-mauve-deep: #86198f;
 
-  --color-surface-950: #0a080d;
-  --color-surface-900: #0d0a11;
-  --color-surface-800: #18131e;
-  --color-surface-700: #221a2a;
-  --color-surface-400: #5f4e6d;
+  --color-surface-950: #0D0A19;
+  --color-surface-900: #161228;
+  --color-surface-800: #221B36;
+  --color-surface-700: #2C2344;
+  --color-surface-400: #42375E;
 
   /* ─── Streaming Platform Tokens ─── */
   --color-stream-youtube: #ff0033;
@@ -104,11 +131,48 @@
 
 :root {
     --header-height: 80px;
+
+    /* ─── Raw vj-* CSS Custom Properties (from VenezuelaJuega.pen) ─── */
+    --vj-bg: #161228;
+    --vj-bg-top: #1C1533;
+    --vj-bg-deep: #0D0A19;
+    --vj-surface: #221B36;
+    --vj-surface-2: #2C2344;
+    --vj-border: #42375E;
+    --vj-border-soft: #FFFFFF14;
+    --vj-hairline: #CDBFFF22;
+    --vj-text: #F7F4FF;
+    --vj-text-soft: #D8D2EA;
+    --vj-muted: #A9A0C4;
+    --vj-text-dim: #9A8FB8;
+    --vj-ink: #140F22;
+    --vj-yellow: #FFD02B;
+    --vj-blue: #2F6BFF;
+    --vj-red: #FF3B4E;
+    --vj-cyan: #22D3EE;
+    --vj-lime: #A3E635;
+    --vj-magenta: #F245C0;
+
+    --vj-radius-sm: 3px;
+    --vj-radius: 6px;
+    --vj-radius-pill: 999px;
+
+    --vj-space-xs: 4px;
+    --vj-space-sm: 8px;
+    --vj-space-md: 16px;
+    --vj-space-lg: 24px;
+    --vj-space-xl: 48px;
+
+    --vj-font: 'Lato';
+    --vj-font-label: 12px;
+    --vj-font-body: 14px;
+    --vj-font-title: 24px;
+
     --primary-glow: conic-gradient(
         from 180deg at 50% 50%,
-        var(--color-primary) 0deg,
-        var(--color-secondary) 180deg,
-        var(--color-accent) 360deg
+        var(--vj-blue) 0deg,
+        var(--vj-red) 180deg,
+        var(--vj-yellow) 360deg
     );
 }
 
@@ -118,13 +182,132 @@
     }
 }
 
+/* ─── Design System Reusable Primitives (3px controls · 6px surfaces) ─── */
+@layer components {
+    .vj-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--vj-space-sm);
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: var(--vj-radius-sm);
+        background-color: var(--vj-yellow);
+        color: var(--vj-ink);
+        font-size: var(--vj-font-body);
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+    .vj-btn-primary:hover {
+        background-color: #ffda54;
+        transform: translateY(-1px);
+    }
+
+    .vj-btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--vj-space-sm);
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: var(--vj-radius-sm);
+        background-color: rgba(13, 10, 25, 0.30);
+        border: 1px solid var(--vj-border);
+        color: var(--vj-text);
+        font-size: var(--vj-font-body);
+        font-weight: 700;
+        transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+    .vj-btn-secondary:hover {
+        background-color: var(--vj-surface-2);
+        border-color: var(--vj-yellow);
+        transform: translateY(-1px);
+    }
+
+    .vj-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--vj-space-sm);
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: var(--vj-radius-sm);
+        background-color: transparent;
+        border: 1px solid var(--vj-border);
+        color: var(--vj-text);
+        font-size: var(--vj-font-body);
+        font-weight: 700;
+        transition: background-color 180ms ease, border-color 180ms ease;
+    }
+    .vj-btn-ghost:hover {
+        background-color: var(--vj-surface);
+        border-color: var(--vj-muted);
+    }
+
+    .vj-chip-filled {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--vj-space-sm);
+        min-height: 32px;
+        padding: 0 10px;
+        border-radius: var(--vj-radius-sm);
+        background-color: var(--vj-surface);
+        border: 1px solid var(--vj-border-soft);
+        color: var(--vj-text);
+        font-size: 13px;
+        font-weight: 700;
+        transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .vj-chip-filled:hover {
+        background-color: var(--vj-surface-2);
+        border-color: var(--vj-border);
+    }
+
+    .vj-chip-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--vj-space-sm);
+        min-height: 32px;
+        padding: 0 10px;
+        border-radius: var(--vj-radius-sm);
+        background-color: transparent;
+        border: 1px solid var(--vj-border);
+        color: var(--vj-text-soft);
+        font-size: 13px;
+        font-weight: 700;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    .vj-chip-outline:hover {
+        background-color: var(--vj-surface);
+        border-color: var(--vj-yellow);
+        color: var(--vj-text);
+    }
+
+    .vj-surface-card {
+        background-color: var(--vj-surface);
+        border: 1px solid var(--vj-border-soft);
+        border-radius: var(--vj-radius);
+    }
+
+    .vj-label {
+        font-size: var(--vj-font-label);
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+}
+
 
 button:not(:disabled) {
     cursor: pointer;
 }
 
 body {
-    background-color: var(--color-base-100);
+    background-color: var(--vj-bg);
+    background-image: linear-gradient(180deg, var(--vj-bg-top) 0%, var(--vj-bg) 100%);
+    background-attachment: fixed;
+    color: var(--vj-text);
     overflow-x: hidden;
     width: 100%;
 }
@@ -137,8 +320,8 @@ body::before {
     z-index: -1;
     pointer-events: none;
     background-image: 
-        linear-gradient(to right, color-mix(in srgb, var(--color-base-300) 15%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--color-base-300) 15%, transparent) 1px, transparent 1px);
+        linear-gradient(to right, color-mix(in srgb, var(--vj-hairline) 45%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--vj-hairline) 45%, transparent) 1px, transparent 1px);
     background-size: 40px 40px;
     will-change: transform;
 }
@@ -333,9 +516,9 @@ article, .game-card-item {
     background: linear-gradient(
         115deg,
         transparent 32%,
-        rgba(242, 182, 61, 0.95) 44%,
-        rgba(69, 124, 214, 0.95) 50%,
-        rgba(227, 66, 98, 0.95) 56%,
+        rgba(255, 208, 43, 0.95) 44%,
+        rgba(47, 107, 255, 0.95) 50%,
+        rgba(255, 59, 78, 0.95) 56%,
         transparent 68%
     );
     background-size: 250% 100%;
@@ -464,19 +647,19 @@ body {
 
 emoji-picker.vj-emoji-picker {
     --emoji-font-family: "Twemoji Country Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    --background: #18131e;
-    --border-color: #2f263b;
-    --border-radius: 0.75rem;
-    --input-border-color: #362c43;
-    --input-border-radius: 0.625rem;
-    --input-font-color: #eae7ec;
-    --input-placeholder-color: #9e93ad;
+    --background: #221B36;
+    --border-color: #42375E;
+    --border-radius: 6px;
+    --input-border-color: #42375E;
+    --input-border-radius: 3px;
+    --input-font-color: #F7F4FF;
+    --input-placeholder-color: #A9A0C4;
     --input-padding: 0.4rem 0.65rem;
-    --button-hover-background: rgba(0, 212, 184, 0.14);
-    --button-active-background: rgba(0, 212, 184, 0.24);
-    --indicator-color: #00d4b8;
-    --category-font-color: #b7adc6;
-    --outline-color: #00d4b8;
+    --button-hover-background: rgba(255, 208, 43, 0.14);
+    --button-active-background: rgba(255, 208, 43, 0.24);
+    --indicator-color: #FFD02B;
+    --category-font-color: #A9A0C4;
+    --outline-color: #FFD02B;
     --num-columns: 8;
     --emoji-size: 1.35rem;
     --emoji-padding: 0.35rem;

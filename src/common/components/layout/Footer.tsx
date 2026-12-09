@@ -1,106 +1,258 @@
 import { memo } from 'preact/compat';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
+import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub, faTwitter, faYoutube, faInstagram, faTiktok } from '@fortawesome/free-brands-svg-icons';
+import { trackNav } from '@/utils/analytics';
+
+const LOGO_URL = '/brand/venezuela-juega-white.png';
+
+const SOCIAL_LINKS = [
+    { href: 'https://github.com/aesthezel/venezuela-juega', label: 'Repositorio en GitHub', icon: faGithub },
+    { href: 'https://x.com/venezuelajuega', label: 'Perfil de Twitter/X', icon: faTwitter },
+    { href: 'https://www.youtube.com/@venezuelajuega', label: 'Canal de YouTube', icon: faYoutube },
+    { href: 'https://www.instagram.com/venezuelajuega', label: 'Perfil de Instagram', icon: faInstagram },
+    { href: 'https://www.tiktok.com/@venezuelajuega', label: 'Perfil de TikTok', icon: faTiktok },
+] as const;
+
+const EXPLORE_LINKS = [
+    { label: 'Catálogo', path: '/games' },
+    { label: 'Lanzamientos', path: '/calendar' },
+    { label: 'Game Jams', path: '/jams' },
+    { label: 'Métricas', path: '/charts' },
+] as const;
+
+const COMMUNITY_LINKS = [
+    { label: 'Blog', path: '/blog' },
+    { label: 'Streams', path: '/streams' },
+    { label: 'Recursos', path: '/docs' },
+    { label: 'Añadir juego', path: '/add-game' },
+] as const;
+
+const ABOUT_LINKS = [
+    { label: 'La iniciativa', path: '/about' },
+    { label: 'Créditos', path: '/about' },
+    { label: 'Calendario', path: '/calendar' },
+    { label: 'GitHub', href: 'https://github.com/aesthezel/venezuela-juega' },
+] as const;
 
 const Footer = () => {
-    const [isVisible, setIsVisible] = useState(false);
+    const [email, setEmail] = useState('');
+    const [subscribed, setSubscribed] = useState(false);
 
-    useEffect(() => {
-        const UP_SCROLL_THRESHOLD = window.innerHeight * 0.75;
+    const handleInternalNav = (path: string) => {
+        trackNav(path, 'footer');
+        route(path);
+    };
 
-        let lastScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-        let upScrollAccumulated = 0;
-        let footerVisible = false;
-        let ticking = false;
-
-        const setFooter = (visible: boolean) => {
-            if (footerVisible === visible) return;
-            footerVisible = visible;
-            setIsVisible(visible);
-        };
-
-        const handleScroll = () => {
-            const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
-            
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const isAtBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
-
-                    const path = window.location.pathname;
-                    const hasHero = path === '/';
-                    const isAtTop = hasHero && y < window.innerHeight * 0.5;
-
-                    let direction = 0;
-                    if (y > lastScrollY + 5) {
-                        direction = 1; // Down
-                    } else if (y < lastScrollY - 5) {
-                        direction = -1; // Up
-                    }
-
-                    if (isAtTop) {
-                        upScrollAccumulated = 0;
-                        setFooter(false);
-                    } else if (isAtBottom) {
-                        setFooter(true);
-                    } else if (direction === 1) {
-                        upScrollAccumulated = 0;
-                        setFooter(false);
-                    } else if (direction === -1) {
-                        upScrollAccumulated += lastScrollY - y;
-                        if (upScrollAccumulated >= UP_SCROLL_THRESHOLD) {
-                            setFooter(true);
-                        }
-                    }
-
-                    if (Math.abs(y - lastScrollY) > 5) {
-                        lastScrollY = y <= 0 ? 0 : y;
-                    }
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        };
-
-        window.addEventListener('scroll', handleScroll, { passive: true });
-
-        // Initial check
-        handleScroll();
-
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        };
-    }, []);
+    const handleSubscribe = (event: Event) => {
+        event.preventDefault();
+        const trimmed = email.trim();
+        if (!trimmed || !trimmed.includes('@')) return;
+        setSubscribed(true);
+        setEmail('');
+    };
 
     return (
-        <footer
-            className={`fixed bottom-0 left-0 right-0 bg-base-300 text-base-content/80 py-6 shadow-inner z-40 will-change-transform transition-all duration-300 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'}`}
-        >
-            <div className="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center">
-                <div className="flex items-center gap-2 mb-4 sm:mb-0">
-                    <a href="https://github.com/aesthezel/venezuela-juega" target="_blank" rel="noopener noreferrer" aria-label="Repositorio en GitHub" className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-white/5">
-                        <FontAwesomeIcon icon={faGithub} className="h-6 w-6 text-base-content/80 hover:text-white transition-colors" />
-                    </a>
-                    <a href="https://x.com/venezuelajuega" target="_blank" rel="noopener noreferrer" aria-label="Perfil de Twitter/X" className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-white/5">
-                        <FontAwesomeIcon icon={faTwitter} className="h-6 w-6 text-base-content/80 hover:text-white transition-colors" />
-                    </a>
-                    <a href="https://www.youtube.com/@venezuelajuega" target="_blank" rel="noopener noreferrer" aria-label="Canal de YouTube" className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-white/5">
-                        <FontAwesomeIcon icon={faYoutube} className="h-6 w-6 text-base-content/80 hover:text-white transition-colors" />
-                    </a>
-                    <a href="https://www.instagram.com/venezuelajuega" target="_blank" rel="noopener noreferrer" aria-label="Perfil de Instagram" className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-white/5">
-                        <FontAwesomeIcon icon={faInstagram} className="h-6 w-6 text-base-content/80 hover:text-white transition-colors" />
-                    </a>
-                    <a href="https://www.tiktok.com/@venezuelajuega" target="_blank" rel="noopener noreferrer" aria-label="Perfil de TikTok" className="inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-white/5">
-                        <FontAwesomeIcon icon={faTiktok} className="h-6 w-6 text-base-content/80 hover:text-white transition-colors" />
-                    </a>
+        <footer className="relative w-full bg-vj-bg-deep text-vj-muted mt-auto z-20">
+            {/* Top 3px Venezuela tricolor stripe */}
+            <div className="w-full h-[3px] flex" aria-hidden="true">
+                <div className="flex-1 bg-vj-yellow" />
+                <div className="flex-1 bg-vj-blue" />
+                <div className="flex-1 bg-vj-red" />
+            </div>
+
+            {/* Footer Body */}
+            <div className="container mx-auto px-4 sm:px-6 py-12">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+                    {/* Brand & Socials */}
+                    <div className="lg:col-span-4 space-y-4">
+                        <button
+                            type="button"
+                            onClick={() => handleInternalNav('/')}
+                            className="inline-flex items-center hover:opacity-90 transition-opacity cursor-pointer"
+                            aria-label="Ir al inicio de Venezuela Juega"
+                        >
+                            <img
+                                src={LOGO_URL}
+                                alt="Venezuela Juega"
+                                width="1000"
+                                height="1000"
+                                loading="lazy"
+                                decoding="async"
+                                className="h-8 w-auto object-contain"
+                            />
+                        </button>
+
+                        <p className="text-[13px] leading-relaxed text-vj-muted max-w-xs">
+                            El archivo vivo del desarrollo de videojuegos en Venezuela. Hecho por y para la comunidad.
+                        </p>
+
+                        <div className="flex items-center gap-2 pt-1">
+                            {SOCIAL_LINKS.map((social) => (
+                                <a
+                                    key={social.label}
+                                    href={social.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={social.label}
+                                    className="inline-flex items-center justify-center w-9 h-9 rounded-vj-sm border border-vj-hairline bg-vj-surface/50 hover:bg-vj-surface-2 hover:border-vj-yellow text-vj-muted hover:text-vj-text transition-colors"
+                                >
+                                    <FontAwesomeIcon icon={social.icon} className="h-4 w-4" aria-hidden="true" />
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Navigation Columns */}
+                    <div className="lg:col-span-5 grid grid-cols-3 gap-6">
+                        <div className="space-y-3">
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.12em] text-vj-text">
+                                Explorar
+                            </h3>
+                            <ul className="space-y-2 text-[13px]">
+                                {EXPLORE_LINKS.map((link) => (
+                                    <li key={link.label}>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleInternalNav(link.path)}
+                                            className="text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                        >
+                                            {link.label}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="space-y-3">
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.12em] text-vj-text">
+                                Comunidad
+                            </h3>
+                            <ul className="space-y-2 text-[13px]">
+                                {COMMUNITY_LINKS.map((link) => (
+                                    <li key={link.label}>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleInternalNav(link.path)}
+                                            className="text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                        >
+                                            {link.label}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="space-y-3">
+                            <h3 className="text-[11px] font-black uppercase tracking-[0.12em] text-vj-text">
+                                Acerca de
+                            </h3>
+                            <ul className="space-y-2 text-[13px]">
+                                {ABOUT_LINKS.map((link) => (
+                                    <li key={link.label}>
+                                        {'href' in link ? (
+                                            <a
+                                                href={link.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-vj-muted hover:text-vj-yellow transition-colors"
+                                            >
+                                                {link.label}
+                                            </a>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleInternalNav(link.path)}
+                                                className="text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                            >
+                                                {link.label}
+                                            </button>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+
+                    {/* Newsletter Box */}
+                    <div className="lg:col-span-3 space-y-3">
+                        <h3 className="text-[15px] font-bold text-vj-text leading-snug">
+                            Recibe los nuevos lanzamientos en tu correo
+                        </h3>
+                        <p className="text-xs text-vj-muted">
+                            Un correo al mes. Solo juegos venezolanos.
+                        </p>
+
+                        {subscribed ? (
+                            <p
+                                role="status"
+                                className="px-3 py-2.5 rounded-vj-sm border border-vj-lime/40 bg-vj-lime/10 text-xs font-bold text-vj-lime"
+                            >
+                                ¡Gracias! Te avisaremos con los próximos lanzamientos.
+                            </p>
+                        ) : (
+                            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row lg:flex-col gap-2">
+                                <input
+                                    type="email"
+                                    required
+                                    value={email}
+                                    onInput={(e) => setEmail((e.currentTarget as HTMLInputElement).value)}
+                                    placeholder="tu@correo.com"
+                                    aria-label="Correo electrónico para novedades"
+                                    className="h-9 px-3 rounded-vj-sm bg-vj-surface border border-vj-border focus:border-vj-yellow text-[13px] text-vj-text placeholder:text-vj-muted focus:outline-none w-full"
+                                />
+                                <button
+                                    type="submit"
+                                    className="h-9 px-4 rounded-vj-sm bg-vj-yellow hover:bg-[#ffda54] text-vj-ink text-xs font-black uppercase tracking-[0.06em] transition-colors cursor-pointer shrink-0"
+                                >
+                                    Suscribirme
+                                </button>
+                            </form>
+                        )}
+                    </div>
                 </div>
-                <div className="text-center sm:text-right">
-                    <p className="text-sm">
-                        Desarrollado con ❤️ por <a href="https://github.com/aesthezel" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-teal hover:underline">David Pino</a>
-                    </p>
-                    <p className="text-xs mt-2">
-                        Venezuela Juega, documenta la industria de videojuegos en Venezuela desde el año 2020
-                    </p>
+            </div>
+
+            {/* Hairline Divider */}
+            <div className="w-full h-px bg-vj-hairline" aria-hidden="true" />
+
+            {/* Footer Bottom */}
+            <div className="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-vj-muted">
+                <p>
+                    © 2020–{new Date().getFullYear()} Venezuela Juega · Archivo comunitario sin fines de lucro · Desarrollado por{' '}
+                    <a
+                        href="https://github.com/aesthezel"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-vj-yellow hover:underline"
+                    >
+                        David Pino
+                    </a>
+                </p>
+                <div className="flex flex-wrap items-center gap-4">
+                    <button
+                        type="button"
+                        onClick={() => handleInternalNav('/about')}
+                        className="hover:text-vj-text transition-colors cursor-pointer"
+                    >
+                        Créditos
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => handleInternalNav('/charts')}
+                        className="hover:text-vj-text transition-colors cursor-pointer"
+                    >
+                        Estado del archivo
+                    </button>
+                    <a
+                        href="https://github.com/aesthezel/venezuela-juega"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-vj-text transition-colors"
+                    >
+                        Código abierto
+                    </a>
                 </div>
             </div>
         </footer>

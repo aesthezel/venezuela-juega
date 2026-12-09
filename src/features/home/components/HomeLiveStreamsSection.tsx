@@ -4,7 +4,6 @@ import {
     faArrowRight,
     faEye,
     faGamepad,
-    faRadio,
     faTowerBroadcast,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
@@ -192,39 +191,34 @@ export const HomeLiveStreamsSection = ({
         <section
             aria-labelledby="home-live-streams-heading"
             data-testid="home-live-streams-section"
-            className="rounded-3xl border border-brand-red/30 bg-gradient-to-br from-brand-red/[0.09] via-base-200/80 to-surface-950/90 p-5 sm:p-7 shadow-[0_20px_60px_-24px_rgba(227,66,98,0.35)]"
+            className="rounded-vj border border-vj-red/35 bg-gradient-to-br from-vj-red/[0.09] via-vj-surface to-vj-bg-deep/90 p-5 sm:p-7 shadow-[0_20px_60px_-24px_rgba(255,59,78,0.3)]"
         >
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                <div className="flex items-center gap-3">
-                    <span className="w-10 h-10 rounded-xl bg-brand-red/20 border border-brand-red/35 text-brand-red flex items-center justify-center shrink-0">
-                        <FontAwesomeIcon icon={faRadio} aria-hidden="true" />
-                    </span>
-                    <div>
-                        <div className="flex items-center gap-2.5">
-                            <h2
-                                id="home-live-streams-heading"
-                                className="text-xl sm:text-2xl font-black text-white tracking-tight"
-                            >
-                                En Vivo Ahora
-                            </h2>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-red/20 border border-brand-red/40 text-brand-red text-xs font-black">
-                                <span
-                                    className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse motion-reduce:animate-none"
-                                    aria-hidden="true"
-                                />
-                                {liveStreams.length} en vivo
-                            </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-base-content/65">
-                            Creadores y desarrolladores transmitiendo en tiempo real
-                        </p>
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+                <div>
+                    <div className="flex items-center gap-2.5 mb-2">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-red/20 border border-brand-red/40 text-brand-red text-[11px] font-black uppercase tracking-wider tabular-nums">
+                            <span
+                                className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse motion-reduce:animate-none"
+                                aria-hidden="true"
+                            />
+                            {liveStreams.length} en vivo
+                        </span>
                     </div>
+                    <h2
+                        id="home-live-streams-heading"
+                        className="text-3xl sm:text-4xl font-black text-white tracking-[-0.03em] leading-[1.05]"
+                    >
+                        En Vivo Ahora
+                    </h2>
+                    <p className="text-sm sm:text-base text-base-content/65 mt-2">
+                        Creadores y desarrolladores transmitiendo en tiempo real
+                    </p>
                 </div>
 
                 <button
                     type="button"
                     onClick={() => onNavigate('/streams')}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-brand-red hover:text-white border border-white/10 hover:border-brand-red text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-red hover:text-vj-text border border-vj-border hover:border-vj-red text-xs font-bold text-vj-text flex items-center gap-2 transition-colors cursor-pointer"
                 >
                     <span>Ir a Streams</span>
                     <FontAwesomeIcon icon={faArrowRight} className="text-[11px]" aria-hidden="true" />

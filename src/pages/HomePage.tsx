@@ -7,10 +7,13 @@ import { getActiveJams } from '@/features/jam/registry';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { trackNav } from '@/utils/analytics';
 import {
+    HomeAboutBand,
     HomeCategoriesSection,
-    HomeCommunityHubStrip,
+    HomeFeaturedSection,
     HomeHero,
     HomeMetricsSection,
+    HomeReleaseCalendarSection,
+    HomeSpotlightBanner,
 } from '@/features/home';
 
 const HomeLiveStreamsSection = lazy(
@@ -77,11 +80,9 @@ const HomeMetricsSkeleton = () => (
     </section>
 );
 
-const HomeCommunityStripSkeleton = () => (
-    <section aria-label="Cargando secciones de comunidad" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton h-64 rounded-2xl border border-white/10 opacity-40" />
-        ))}
+const HomeAboutBandSkeleton = () => (
+    <section aria-label="Cargando información de Venezuela Juega">
+        <div className="skeleton h-32 w-full rounded-vj border border-vj-border-soft opacity-40" />
     </section>
 );
 
@@ -185,6 +186,34 @@ const HomePage = ({
                     )
                 )}
 
+                {!isConfigLoading && catalogEnabled && (
+                    <HomeFeaturedSection
+                        games={games}
+                        gameDetailEnabled={gameDetailEnabled}
+                        isLoading={isLoading}
+                        onGameClick={onGameClick}
+                        onNavigate={handleNavigate}
+                    />
+                )}
+
+                {!isConfigLoading && jamsEnabled && (
+                    <HomeSpotlightBanner
+                        jamGames={jamGames}
+                        activeJams={activeJams}
+                        onNavigate={handleNavigate}
+                    />
+                )}
+
+                {!isConfigLoading && calendarEnabled && (
+                    <HomeReleaseCalendarSection
+                        games={games}
+                        catalogEnabled={catalogEnabled}
+                        gameDetailEnabled={gameDetailEnabled}
+                        onGameClick={onGameClick}
+                        onNavigate={handleNavigate}
+                    />
+                )}
+
                 {isConfigLoading ? (
                     <HomeBlogSkeleton />
                 ) : (
@@ -219,14 +248,9 @@ const HomePage = ({
                 )}
 
                 {isConfigLoading ? (
-                    <HomeCommunityStripSkeleton />
+                    <HomeAboutBandSkeleton />
                 ) : (
-                    <HomeCommunityHubStrip
-                        games={games}
-                        calendarEnabled={calendarEnabled}
-                        catalogEnabled={catalogEnabled}
-                        gameDetailEnabled={gameDetailEnabled}
-                        docsEnabled={docsEnabled}
+                    <HomeAboutBand
                         aboutEnabled={aboutEnabled}
                         addGameEnabled={addGameEnabled}
                         onNavigate={handleNavigate}

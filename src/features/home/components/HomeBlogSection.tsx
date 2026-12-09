@@ -295,16 +295,16 @@ export const HomeBlogSection = ({
             {/* Section Header matching P98EZu top bar */}
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-accent-teal mb-1">
+                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-accent-teal mb-2">
                         Comunidad y Crónicas
                     </p>
                     <h2
                         id="home-blog-heading"
-                        className="text-2xl sm:text-3xl font-black text-white tracking-tight"
+                        className="text-3xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-[-0.03em] leading-[1.05]"
                     >
                         Últimos del Blog
                     </h2>
-                    <p className="text-sm text-base-content/65 mt-1">
+                    <p className="text-sm sm:text-base text-base-content/65 mt-2">
                         Noticias, devlogs, entrevistas y análisis de la escena local
                     </p>
                 </div>

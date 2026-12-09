@@ -279,6 +279,27 @@ const App = () => {
         },
         [handleHeaderCatalogFilter]
     );
+    const handleHeaderSearch = useCallback(
+        (query: string) => {
+            handleClearAll();
+            handleSearchChange(query);
+            const path = currentPathRef.current;
+            const onCatalog =
+                path === '/games' ||
+                path === '/game' ||
+                path === '/catalog' ||
+                path === '/catalogo';
+            if (!onCatalog) {
+                route('/games');
+            }
+            window.setTimeout(() => {
+                document
+                    .getElementById('catalog-content')
+                    ?.scrollIntoView({ behavior: 'smooth' });
+            }, onCatalog ? 50 : 180);
+        },
+        [handleClearAll, handleSearchChange]
+    );
 
     const notFoundElement = useMemo(
         () => <NotFoundPage games={games} onGameClick={handleOpenModal} />,
@@ -350,9 +371,10 @@ const App = () => {
                                 games={games}
                                 jamGames={jamGames}
                                 onSelectCatalogFilter={handleHeaderCatalogFilter}
+                                onSearch={handleHeaderSearch}
                                 onEnsureJamData={loadJamCatalogData}
                             />
-                            <main id="main-content" className="flex-grow app-content pb-24" tabIndex={-1}>
+                            <main id="main-content" className="flex-grow app-content pb-12" tabIndex={-1}>
                                 <SiteAnnouncementBanner />
                                 <GatedActiveJamsBanner />
                                 {error ? (

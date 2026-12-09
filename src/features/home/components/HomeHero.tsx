@@ -1,11 +1,13 @@
 import { memo } from 'preact/compat';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faArrowRight,
     faBookOpen,
     faCalendarAlt,
     faChartBar,
+    faChevronLeft,
+    faChevronRight,
     faGamepad,
     faNewspaper,
     faPlus,
@@ -38,85 +40,23 @@ interface HomeHeroProps {
     onNavigate: (path: string) => void;
 }
 
-const HomeHeroTitle = memo(() => (
-    <h1
-        className="text-center text-4xl sm:text-6xl md:text-7xl font-extrabold leading-[1.06] tracking-tight drop-shadow-2xl bg-clip-text text-transparent"
-        style={{
-            backgroundImage: 'linear-gradient(to right, #f2b63d 0%, #457cd6 50%, #e34262 100%)',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-        }}
-    >
-        VENEZUELA <span className="block sm:inline">JUEGA</span>
-    </h1>
-));
+const SLIDE_COUNT = 6;
+const AUTO_ADVANCE_MS = 5000;
 
-const HeroFeaturedCard = ({
-    game,
-    onClick,
-}: {
-    game: Game;
-    onClick: (game: Game) => void;
-}) => {
-    const coverSrc = getGameCoverSrc(game);
-    const [imgError, setImgError] = useState(false);
-
-    useEffect(() => {
-        setImgError(false);
-    }, [coverSrc]);
-
-    return (
-        <button
-            type="button"
-            onClick={() => onClick(game)}
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-900/75 hover:border-accent-teal/45 hover:bg-surface-800/90 transition-all duration-300 text-left cursor-pointer shadow-lg hover:-translate-y-0.5"
-        >
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-950">
-                {coverSrc && !imgError ? (
-                    <img
-                        src={coverSrc}
-                        alt={game.title}
-                        loading="lazy"
-                        decoding="async"
-                        onError={() => setImgError(true)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-surface-800 via-surface-900 to-accent-teal-dark/30">
-                        <FontAwesomeIcon
-                            icon={faGamepad}
-                            className="text-2xl text-accent-teal/60"
-                            aria-hidden="true"
-                        />
-                    </div>
-                )}
-                <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-950/90 via-transparent to-surface-950/20"
-                    aria-hidden="true"
-                />
-                {game.isHighlighted && (
-                    <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-gold/25 border border-brand-gold/45 text-brand-gold text-[10px] font-black uppercase tracking-wider backdrop-blur-md">
-                        <FontAwesomeIcon icon={faStar} className="text-[9px]" aria-hidden="true" />
-                        Destacado
-                    </span>
-                )}
-            </div>
-
-            <div className="p-3 flex flex-col gap-0.5 min-w-0 w-full">
-                <h3 className="text-sm font-bold text-white truncate group-hover:text-accent-teal transition-colors">
-                    {game.title}
-                </h3>
-                <p className="text-[11px] text-base-content/60 truncate">
-                    {game.developers?.[0] || 'Desarrollo venezolano'}
-                </p>
-            </div>
-        </button>
-    );
-};
+/**
+ * Signed circular offset in [-floor(len/2), floor(len/2)] so cards wrap
+ * cleanly around the front of the Apple Music / CoverFlow-style deck.
+ */
+function getDeckOffset(index: number, activeIndex: number, total: number): number {
+    if (total <= 1) return 0;
+    let diff = (index - activeIndex) % total;
+    if (diff < 0) diff += total;
+    if (diff > total / 2) diff -= total;
+    return diff;
+}
 
 export const HomeHero = memo(({
     games,
-    jamGames,
     activeJams,
     isConfigLoading = false,
     catalogEnabled,
@@ -132,215 +72,442 @@ export const HomeHero = memo(({
     onGameClick,
     onNavigate,
 }: HomeHeroProps) => {
-    const featuredGames = useMemo(() => selectHomeFeaturedGames(games, 4), [games]);
-    const totalTitles =
-        (catalogEnabled ? games.length : 0) + (jamsEnabled ? jamGames.length : 0);
+    const gridRef = useRef<HTMLDivElement>(null);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [isPaused, setIsPaused] = useState(false);
+    const [brokenCovers, setBrokenCovers] = useState<Record<string, boolean>>({});
 
-    const quickPills = useMemo(
+    // Lightweight scroll parallax matching venezuelajuega.com HeroMosaic
+    useEffect(() => {
+        const el = gridRef.current;
+        if (!el || typeof window === 'undefined') return;
+        if (window.innerWidth < 768) return;
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+        let ticking = false;
+        const onScroll = () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(() => {
+                const offset = Math.min(window.scrollY * 0.15, 150);
+                el.style.transform = `translate3d(0, ${offset}px, 0) rotate(-3deg)`;
+                ticking = false;
+            });
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            el.style.transform = '';
+        };
+    }, []);
+
+    const heroSlides = useMemo(() => {
+        const candidates = selectHomeFeaturedGames(games, 18);
+        const withWorkingCovers = candidates.filter((g) => {
+            const src = getGameCoverSrc(g);
+            if (!src) return false;
+            const key = String(g.uid || g.slug || g.id);
+            return !brokenCovers[key];
+        });
+        const list = withWorkingCovers.length > 0 ? withWorkingCovers : candidates;
+        return list.slice(0, SLIDE_COUNT);
+    }, [games, brokenCovers]);
+
+    // Clamp activeIndex when slide list changes
+    useEffect(() => {
+        if (heroSlides.length > 0 && activeIndex >= heroSlides.length) {
+            setActiveIndex(0);
+        }
+    }, [heroSlides.length, activeIndex]);
+
+    // Auto-advance stacked deck (respects hover pause & reduced-motion)
+    useEffect(() => {
+        if (heroSlides.length <= 1 || isPaused) return;
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+
+        const timer = window.setInterval(() => {
+            setActiveIndex((prev) => (prev + 1) % heroSlides.length);
+        }, AUTO_ADVANCE_MS);
+
+        return () => window.clearInterval(timer);
+    }, [heroSlides.length, isPaused]);
+
+    const goPrev = useCallback(() => {
+        if (heroSlides.length <= 1) return;
+        setActiveIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+    }, [heroSlides.length]);
+
+    const goNext = useCallback(() => {
+        if (heroSlides.length <= 1) return;
+        setActiveIndex((prev) => (prev + 1) % heroSlides.length);
+    }, [heroSlides.length]);
+
+    const quickLinks = useMemo(
         () => [
             ...(calendarEnabled
-                ? [{ path: '/calendar', label: 'Calendario', icon: faCalendarAlt, tone: 'text-brand-gold' }]
-                : []),
-            ...(blogEnabled
-                ? [{ path: '/blog', label: 'Blog', icon: faNewspaper, tone: 'text-accent-teal' }]
-                : []),
-            ...(docsEnabled
-                ? [{ path: '/docs', label: 'Recursos', icon: faBookOpen, tone: 'text-primary' }]
-                : []),
-            ...(streamsEnabled
-                ? [{ path: '/streams', label: 'Streams', icon: faTowerBroadcast, tone: 'text-brand-red' }]
+                ? [{ path: '/calendar', label: 'Calendario', icon: faCalendarAlt }]
                 : []),
             ...(chartsEnabled
-                ? [{ path: '/charts', label: 'Métricas', icon: faChartBar, tone: 'text-accent-indigo' }]
+                ? [{ path: '/charts', label: 'Métricas', icon: faChartBar }]
                 : []),
             ...(addGameEnabled
-                ? [{ path: '/add-game', label: 'Añadir juego', icon: faPlus, tone: 'text-emerald-400' }]
+                ? [{ path: '/add-game', label: 'Añadir juego', icon: faPlus }]
+                : []),
+            ...(blogEnabled
+                ? [{ path: '/blog', label: 'Blog', icon: faNewspaper }]
+                : []),
+            ...(streamsEnabled
+                ? [{ path: '/streams', label: 'Streams', icon: faTowerBroadcast }]
+                : []),
+            ...(docsEnabled
+                ? [{ path: '/docs', label: 'Recursos', icon: faBookOpen }]
                 : []),
         ],
-        [calendarEnabled, blogEnabled, docsEnabled, streamsEnabled, chartsEnabled, addGameEnabled]
+        [calendarEnabled, chartsEnabled, addGameEnabled, blogEnabled, streamsEnabled, docsEnabled]
     );
+
+    const handleCardClick = (game: Game, index: number) => {
+        if (index !== activeIndex) {
+            setActiveIndex(index);
+            return;
+        }
+        if (gameDetailEnabled && game.slug) {
+            onNavigate(`/game/${game.slug}`);
+            return;
+        }
+        onGameClick(game);
+    };
 
     return (
         <section
             aria-label="Inicio de Venezuela Juega"
-            className="relative w-full overflow-hidden border-b border-white/[0.07] bg-surface-950"
+            className="relative w-full overflow-hidden border-b border-vj-hairline pt-6 md:pt-8 pb-6 md:pb-8"
         >
-            <HeroMosaicBackdrop games={games} />
+            {/* Original venezuelajuega.com tilted portrait mosaic backdrop with parallax */}
+            <HeroMosaicBackdrop games={games} gridRef={gridRef} />
 
-            <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-20 pb-12 md:pt-28 md:pb-16 flex flex-col items-center">
-                {/* Status Badge */}
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-base-content/80 backdrop-blur-md shadow-lg">
-                    <span className="relative flex h-2 w-2" aria-hidden="true">
-                        <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                    </span>
-                    <span>
-                        Hub de la industria venezolana
-                        {!isConfigLoading && totalTitles > 0 ? ` · ${totalTitles} videojuegos` : ''}
-                    </span>
-                </div>
-
-                {/* Title */}
-                <HomeHeroTitle />
-
-                {/* Subtitle */}
-                <p className="mt-4 mb-7 text-center max-w-2xl text-sm sm:text-base md:text-lg font-light leading-relaxed text-base-content/75">
-                    Descubre videojuegos creados en Venezuela, explora maratones Game Jam, sigue la actividad de la comunidad y consulta métricas del ecosistema local.
-                </p>
-
-                {/* Primary CTAs */}
-                {isConfigLoading ? (
+            <div className="relative z-10 container mx-auto px-4 sm:px-6 flex flex-col items-center gap-3">
+                {/* Main Hero Content over the mosaic (no heavy opaque card hiding the mosaic) */}
+                <div
+                    onMouseEnter={() => setIsPaused(true)}
+                    onMouseLeave={() => setIsPaused(false)}
+                    onFocusIn={() => setIsPaused(true)}
+                    onFocusOut={() => setIsPaused(false)}
+                    className="relative w-full min-h-[400px] lg:h-[420px] rounded-vj overflow-hidden flex flex-col lg:flex-row items-stretch"
+                >
+                    {/* Subtle left-side readability gradient behind copy without hiding mosaic */}
                     <div
-                        className="flex flex-wrap items-center justify-center gap-3 mb-6"
-                        aria-label="Cargando accesos principales"
-                    >
-                        <div className="skeleton h-12 w-48 rounded-xl opacity-45" />
-                        <div className="skeleton h-12 w-40 rounded-xl opacity-35" />
-                    </div>
-                ) : (
-                    (catalogEnabled || jamsEnabled) && (
-                        <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
-                            {catalogEnabled && (
-                                <button
-                                    type="button"
-                                    onClick={() => onNavigate('/games')}
-                                    className="min-h-[48px] px-6 py-3 rounded-xl bg-accent-teal hover:bg-accent-teal-dark text-surface-950 hover:text-white font-black text-sm flex items-center gap-2.5 shadow-[0_12px_32px_rgba(0,161,133,0.28)] transition-all duration-200 cursor-pointer group"
-                                >
-                                    <FontAwesomeIcon icon={faGamepad} aria-hidden="true" />
-                                    <span>Explorar catálogo</span>
-                                    {games.length > 0 && (
-                                        <span className="px-2 py-0.5 rounded-full bg-surface-950/20 text-xs font-black">
-                                            {games.length}
-                                        </span>
-                                    )}
-                                    <FontAwesomeIcon
-                                        icon={faArrowRight}
-                                        className="text-xs group-hover:translate-x-0.5 transition-transform"
-                                        aria-hidden="true"
-                                    />
-                                </button>
-                            )}
-
-                            {jamsEnabled && (
-                                <button
-                                    type="button"
-                                    onClick={() => onNavigate('/jams')}
-                                    className="min-h-[48px] px-5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 hover:border-accent-orange/50 text-white font-bold text-sm flex items-center gap-2.5 backdrop-blur-md transition-all duration-200 cursor-pointer group"
-                                >
-                                    <FontAwesomeIcon
-                                        icon={faTrophy}
-                                        className="text-accent-orange"
-                                        aria-hidden="true"
-                                    />
-                                    <span>Ver Game Jams</span>
-                                    {activeJams.length > 0 && (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-black">
-                                            <span
-                                                className="w-1.5 h-1.5 rounded-full bg-emerald-400"
-                                                aria-hidden="true"
-                                            />
-                                            {activeJams.length}
-                                        </span>
-                                    )}
-                                </button>
-                            )}
-                        </div>
-                    )
-                )}
-
-                {/* Quick Jump Section Pills */}
-                {isConfigLoading ? (
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, rgba(22,18,40,0.72) 0%, rgba(22,18,40,0.45) 45%, rgba(22,18,40,0.08) 78%, transparent 100%)',
+                        }}
+                        aria-hidden="true"
+                    />
                     <div
-                        className="flex flex-wrap items-center justify-center gap-2 max-w-3xl"
-                        aria-label="Cargando accesos rápidos"
-                    >
-                        {[1, 2, 3, 4, 5].map((i) => (
-                            <div key={i} className="skeleton h-10 w-24 rounded-full opacity-35" />
-                        ))}
-                    </div>
-                ) : (
-                    quickPills.length > 0 && (
-                        <nav
-                            aria-label="Accesos rápidos a secciones"
-                            className="flex flex-wrap items-center justify-center gap-2 max-w-3xl"
-                        >
-                            {quickPills.map((pill) => (
-                                <button
-                                    key={pill.path}
-                                    type="button"
-                                    onClick={() => onNavigate(pill.path)}
-                                    className="min-h-[44px] px-3.5 py-2 rounded-full bg-surface-900/70 hover:bg-surface-800 border border-white/10 hover:border-white/25 text-xs font-semibold text-base-content/85 hover:text-white flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer"
-                                >
-                                    <FontAwesomeIcon
-                                        icon={pill.icon}
-                                        className={`text-xs ${pill.tone}`}
-                                        aria-hidden="true"
-                                    />
-                                    <span>{pill.label}</span>
-                                </button>
-                            ))}
-                        </nav>
-                    )
-                )}
+                        className="pointer-events-none absolute inset-0 lg:hidden"
+                        style={{
+                            background:
+                                'linear-gradient(180deg, rgba(22,18,40,0.88) 0%, rgba(22,18,40,0.68) 65%, rgba(22,18,40,0.92) 100%)',
+                        }}
+                        aria-hidden="true"
+                    />
 
-                {/* Featured Catalog Strip */}
-                {(isConfigLoading || (catalogEnabled && (featuredGames.length > 0 || isLoading))) && (
-                    <div className="w-full max-w-6xl mt-10 pt-8 border-t border-white/[0.08]">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                            <div className="flex items-center gap-2">
-                                <FontAwesomeIcon
-                                    icon={faStar}
-                                    className="text-xs text-brand-gold"
-                                    aria-hidden="true"
-                                />
-                                <h2 className="text-xs sm:text-sm font-black uppercase tracking-[0.14em] text-white/90">
-                                    Destacados del catálogo
-                                </h2>
-                            </div>
-                            {!isConfigLoading && (
-                                <button
-                                    type="button"
-                                    onClick={() => onNavigate('/games')}
-                                    className="min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold text-accent-teal hover:text-white hover:bg-white/[0.06] flex items-center gap-1.5 transition-colors cursor-pointer"
-                                >
-                                    <span>Ver catálogo completo</span>
-                                    <FontAwesomeIcon icon={faArrowRight} className="text-[10px]" aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
+                    {/* Left Column: Hero Copy (600px max, aligned left like H025zG) */}
+                    <div className="relative z-10 w-full lg:w-[54%] max-w-[600px] px-6 sm:px-10 lg:px-11 py-8 lg:py-0 flex flex-col justify-center gap-[18px]">
+                        <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-yellow">
+                            Archivo vivo · Desde 2020
+                        </p>
 
-                        {isConfigLoading || (isLoading && featuredGames.length === 0) ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                                {[1, 2, 3, 4].map((i) => (
-                                    <div
-                                        key={i}
-                                        className="rounded-2xl border border-white/10 bg-surface-900/60 overflow-hidden"
-                                    >
-                                        <div className="skeleton aspect-[16/9] w-full rounded-none opacity-40" />
-                                        <div className="p-3 space-y-2">
-                                            <div className="skeleton h-4 w-3/4 opacity-40" />
-                                            <div className="skeleton h-3 w-1/2 opacity-30" />
-                                        </div>
-                                    </div>
-                                ))}
+                        <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-black leading-[1.08] tracking-[-0.025em] text-vj-text">
+                            Explora los videojuegos hechos en Venezuela
+                        </h1>
+
+                        <p className="text-[15px] sm:text-[17px] leading-[1.45] text-vj-text-soft max-w-lg">
+                            Archivo vivo, estudios, Game Jams y lanzamientos de la comunidad local en un solo lugar.
+                        </p>
+
+                        {/* Primary & Secondary CTAs */}
+                        {isConfigLoading ? (
+                            <div
+                                className="flex flex-wrap items-center gap-3"
+                                aria-label="Cargando accesos principales"
+                            >
+                                <div className="skeleton h-12 w-52 rounded-vj-sm opacity-45" />
+                                <div className="skeleton h-12 w-40 rounded-vj-sm opacity-35" />
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                                {featuredGames.map((game) => (
-                                    <HeroFeaturedCard
-                                        key={game.uid || game.slug || game.id}
-                                        game={game}
-                                        onClick={
-                                            gameDetailEnabled
-                                                ? onGameClick
-                                                : () => onNavigate('/games')
-                                        }
-                                    />
+                            (catalogEnabled || jamsEnabled) && (
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {catalogEnabled && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onNavigate('/games')}
+                                            className="group h-12 px-5 rounded-vj-sm bg-vj-yellow hover:bg-[#ffda54] text-vj-ink font-black text-[13px] uppercase tracking-[0.06em] flex items-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={faGamepad}
+                                                className="text-sm"
+                                                aria-hidden="true"
+                                            />
+                                            <span>Explorar catálogo</span>
+                                            {games.length > 0 && (
+                                                <span className="px-1.5 py-0.5 rounded-[2px] bg-vj-ink/15 text-vj-ink text-xs font-black tabular-nums">
+                                                    {games.length}
+                                                </span>
+                                            )}
+                                        </button>
+                                    )}
+
+                                    {jamsEnabled && (
+                                        <button
+                                            type="button"
+                                            onClick={() => onNavigate('/jams')}
+                                            className="group h-12 px-5 rounded-vj-sm bg-vj-bg-deep/45 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text font-black text-[13px] uppercase tracking-[0.06em] flex items-center gap-2 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={faTrophy}
+                                                className="text-vj-yellow text-xs"
+                                                aria-hidden="true"
+                                            />
+                                            <span>Ver Game Jams</span>
+                                            {activeJams.length > 0 && (
+                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-vj-lime/15 border border-vj-lime/35 text-vj-lime text-[10px] font-black tabular-nums">
+                                                    {activeJams.length}
+                                                </span>
+                                            )}
+                                        </button>
+                                    )}
+                                </div>
+                            )
+                        )}
+
+                        {/* Quick Links inline row (matching Quick Links in H025zG) */}
+                        {!isConfigLoading && quickLinks.length > 0 && (
+                            <nav
+                                aria-label="Accesos rápidos a secciones"
+                                className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5"
+                            >
+                                {quickLinks.map((link) => (
+                                    <button
+                                        key={link.path}
+                                        type="button"
+                                        onClick={() => onNavigate(link.path)}
+                                        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={link.icon}
+                                            className="text-xs opacity-85"
+                                            aria-hidden="true"
+                                        />
+                                        <span>{link.label}</span>
+                                    </button>
                                 ))}
+                            </nav>
+                        )}
+                    </div>
+
+                    {/* Right Column: Apple Music / CoverFlow Stacked Card Slider */}
+                    <div className="relative z-10 flex-1 min-h-[290px] lg:min-h-0 flex flex-col items-center justify-center gap-4 px-6 pb-7 lg:py-6 lg:pr-10 lg:pl-2">
+                        {isLoading && heroSlides.length === 0 ? (
+                            <div className="skeleton w-full max-w-[340px] h-[250px] rounded-vj opacity-40" />
+                        ) : heroSlides.length > 0 ? (
+                            <div
+                                className="relative w-full max-w-[440px] h-[255px] sm:h-[285px] lg:h-[310px] flex items-center justify-center select-none"
+                                style={{ perspective: '1100px' }}
+                                role="region"
+                                aria-roledescription="carousel"
+                                aria-label="Juegos destacados en portada"
+                                data-testid="hero-stacked-slider"
+                            >
+                                {heroSlides.map((game, index) => {
+                                    const offset = getDeckOffset(index, activeIndex, heroSlides.length);
+                                    const absOffset = Math.abs(offset);
+                                    const isVisible = absOffset <= 2;
+                                    const isActive = offset === 0;
+                                    const key = String(game.uid || game.slug || game.id);
+                                    const coverSrc = getGameCoverSrc(game);
+
+                                    // Apple Music / CoverFlow stacked card geometry
+                                    const translateX =
+                                        offset === 0
+                                            ? 0
+                                            : offset > 0
+                                              ? 26 + (offset - 1) * 20
+                                              : -22 + (offset + 1) * 16;
+                                    const scale = isActive ? 1 : absOffset === 1 ? 0.89 : 0.78;
+                                    const rotateY =
+                                        offset === 0 ? 0 : offset > 0 ? -12 - (offset - 1) * 4 : 12;
+                                    const opacity = !isVisible
+                                        ? 0
+                                        : isActive
+                                          ? 1
+                                          : absOffset === 1
+                                            ? 0.72
+                                            : 0.4;
+                                    const zIndex = 30 - absOffset * 10;
+
+                                    return (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            onClick={() => handleCardClick(game, index)}
+                                            tabIndex={isActive ? 0 : -1}
+                                            aria-label={
+                                                isActive
+                                                    ? `Ver detalles de ${game.title}`
+                                                    : `Mostrar ${game.title} en el slider`
+                                            }
+                                            aria-current={isActive ? 'true' : undefined}
+                                            className={`group absolute w-[76%] sm:w-[74%] h-[235px] sm:h-[265px] lg:h-[285px] rounded-vj overflow-hidden border text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                                                isActive
+                                                    ? 'border-vj-yellow/80 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.85)]'
+                                                    : 'border-vj-border/80 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.7)] hover:border-vj-yellow/40'
+                                            }`}
+                                            style={{
+                                                transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
+                                                opacity,
+                                                zIndex,
+                                                pointerEvents: isVisible ? 'auto' : 'none',
+                                                transformStyle: 'preserve-3d',
+                                            }}
+                                        >
+                                            <div className="relative w-full h-full bg-vj-bg-deep">
+                                                {coverSrc && !brokenCovers[key] ? (
+                                                    <img
+                                                        src={coverSrc}
+                                                        alt={game.title}
+                                                        loading={isActive ? 'eager' : 'lazy'}
+                                                        decoding="async"
+                                                        onError={() =>
+                                                            setBrokenCovers((prev) => ({
+                                                                ...prev,
+                                                                [key]: true,
+                                                            }))
+                                                        }
+                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                    />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
+                                                        <FontAwesomeIcon
+                                                            icon={faGamepad}
+                                                            className="text-3xl text-vj-muted/50"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </div>
+                                                )}
+
+                                                {/* Card bottom gradient for readable title/studio */}
+                                                <div
+                                                    className="pointer-events-none absolute inset-0"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(180deg, rgba(13,10,25,0.12) 0%, rgba(13,10,25,0.28) 50%, rgba(13,10,25,0.95) 100%)',
+                                                    }}
+                                                    aria-hidden="true"
+                                                />
+
+                                                {game.isHighlighted && (
+                                                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-[3px] rounded-[2px] bg-vj-yellow text-vj-ink text-[10px] font-black uppercase tracking-[0.08em]">
+                                                        <FontAwesomeIcon
+                                                            icon={faStar}
+                                                            className="text-[9px]"
+                                                            aria-hidden="true"
+                                                        />
+                                                        Destacado
+                                                    </span>
+                                                )}
+
+                                                <div className="absolute bottom-0 inset-x-0 p-4 flex items-end justify-between gap-3">
+                                                    <div className="min-w-0">
+                                                        <h2 className="text-base sm:text-lg font-black text-vj-text truncate group-hover:text-vj-yellow transition-colors">
+                                                            {game.title}
+                                                        </h2>
+                                                        <p className="text-xs text-vj-muted truncate">
+                                                            {game.developers?.[0] || 'Desarrollo venezolano'}
+                                                        </p>
+                                                    </div>
+                                                    {isActive && (
+                                                        <span className="shrink-0 w-7 h-7 rounded-vj-sm bg-vj-yellow/90 text-vj-ink flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                                                            <FontAwesomeIcon
+                                                                icon={faArrowRight}
+                                                                className="text-[11px]"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+
+                                {/* Subtle Prev / Next Deck Controls */}
+                                {heroSlides.length > 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={goPrev}
+                                            aria-label="Juego anterior en el slider"
+                                            className="absolute left-0 top-1/2 -translate-y-1/2 z-40 w-8 h-8 rounded-vj-sm bg-vj-bg-deep/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={faChevronLeft}
+                                                className="text-xs"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={goNext}
+                                            aria-label="Siguiente juego en el slider"
+                                            className="absolute right-0 top-1/2 -translate-y-1/2 z-40 w-8 h-8 rounded-vj-sm bg-vj-bg-deep/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center backdrop-blur-sm transition-colors cursor-pointer"
+                                        >
+                                            <FontAwesomeIcon
+                                                icon={faChevronRight}
+                                                className="text-xs"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        ) : null}
+
+                        {/* Hero Pagination Dash Bar directly under the stacked cards */}
+                        {heroSlides.length > 1 && (
+                            <div
+                                className="flex items-center justify-center gap-1.5"
+                                role="tablist"
+                                aria-label="Seleccionar diapositiva destacada"
+                            >
+                                {heroSlides.map((game, index) => {
+                                    const isCurrent = index === activeIndex;
+                                    return (
+                                        <button
+                                            key={String(game.uid || game.slug || game.id)}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={isCurrent}
+                                            aria-label={`Ver ${game.title}`}
+                                            onClick={() => setActiveIndex(index)}
+                                            className={`h-1 rounded-[2px] transition-all duration-300 cursor-pointer ${
+                                                isCurrent
+                                                    ? 'w-6 bg-vj-yellow'
+                                                    : 'w-4 bg-vj-border hover:bg-vj-muted'
+                                            }`}
+                                        />
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
-                )}
+                </div>
             </div>
         </section>
     );

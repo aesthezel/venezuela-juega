@@ -346,7 +346,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         );
         const homeNav = homeRender.getByRole('navigation', { name: 'Navegación principal' });
         const homeTrigger = within(homeNav).getByRole('button', { name: /Videojuegos/ });
-        expect(homeTrigger.className).not.toContain('bg-accent-teal-dark/20');
+        expect(homeTrigger.className).not.toContain('text-vj-yellow');
 
         fireEvent.click(homeTrigger);
         const homeMegaMenu = homeRender.getByRole('region', { name: 'Menú de Videojuegos' });
@@ -361,7 +361,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         );
         const gamesNav = gamesRender.getByRole('navigation', { name: 'Navegación principal' });
         const gamesTrigger = within(gamesNav).getByRole('button', { name: /Videojuegos/ });
-        expect(gamesTrigger.className).toContain('bg-accent-teal-dark/20');
+        expect(gamesTrigger.className).toContain('text-vj-yellow');
 
         fireEvent.click(gamesTrigger);
         const gamesMegaMenu = gamesRender.getByRole('region', { name: 'Menú de Videojuegos' });
@@ -370,5 +370,29 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
                 .getByRole('button', { name: /Catálogo general/ })
                 .getAttribute('aria-current')
         ).toBe('page');
+    });
+
+    it('filters games in direct Header search and submits to onSearch', () => {
+        const onSearch = vi.fn();
+        const { getByTestId } = render(
+            <Header
+                currentPath="/"
+                games={SAMPLE_GAMES}
+                jamGames={SAMPLE_JAM_GAMES}
+                onSearch={onSearch}
+            />
+        );
+
+        const searchInput = getByTestId('header-search-input') as HTMLInputElement;
+        fireEvent.input(searchInput, { target: { value: 'Alma' } });
+
+        const results = getByTestId('header-search-results');
+        const option = within(results).getByRole('option', { name: /Alma Criolla/ });
+        fireEvent.click(option);
+        expect(mockRoute).toHaveBeenCalledWith('/game/alma-criolla');
+
+        fireEvent.input(searchInput, { target: { value: 'RPG' } });
+        fireEvent.submit(searchInput.closest('form')!);
+        expect(onSearch).toHaveBeenCalledWith('RPG');
     });
 });

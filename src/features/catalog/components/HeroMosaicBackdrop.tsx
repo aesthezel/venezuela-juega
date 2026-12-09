@@ -9,7 +9,7 @@ interface HeroMosaicBackdropProps {
     gridRef?: Ref<HTMLDivElement>;
 }
 
-const MAX_MOSAIC_COVERS = 28;
+const MAX_MOSAIC_COVERS = 35;
 
 const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
     const mosaicGames = useMemo(() => {
@@ -18,7 +18,7 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
             return src && src.length > 5;
         });
 
-        // Partial Fisher-Yates shuffle: O(min(N, 28)) unbiased sampling
+        // Partial Fisher-Yates shuffle: O(min(N, 35)) unbiased sampling
         const count = Math.min(pool.length, MAX_MOSAIC_COVERS);
         for (let i = 0; i < count; i++) {
             const j = i + Math.floor(Math.random() * (pool.length - i));
@@ -37,18 +37,18 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
         >
             <div
                 ref={gridRef}
-                className="absolute -left-[10vw] -top-[50vh] z-0 hidden h-[200vh] w-[120vw] -rotate-3 grid-cols-7 gap-4 will-change-transform md:grid"
+                className="absolute -left-[10vw] -top-[35vh] z-0 grid h-[170vh] w-[120vw] -rotate-3 grid-cols-4 gap-3 will-change-transform sm:grid-cols-5 md:grid-cols-7 md:gap-4"
             >
                 {mosaicGames.map((game) => (
                     <div
-                        key={game.id}
+                        key={game.uid || game.slug || game.id}
                         data-testid="hero-mosaic-cover"
                         className="relative h-full w-full overflow-hidden rounded-lg border border-surface-700 bg-base-200/50 shadow-xl"
                     >
                         <CoverImage
                             src={game.imageCover || game.imageUrl}
                             alt=""
-                            className="h-full w-full object-cover opacity-35 grayscale transition-all duration-700"
+                            className="h-full w-full object-cover opacity-40 grayscale transition-all duration-700"
                             width={300}
                             height={400}
                             loading="lazy"
@@ -58,8 +58,8 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
                     </div>
                 ))}
             </div>
-            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-surface-950/85 via-surface-950/60 to-surface-950/95" />
-            <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_0%,#0d0a11_100%)] opacity-90" />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-vj-bg/80 via-vj-bg/45 to-vj-bg/95" />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_0%,var(--vj-bg,#161228)_100%)] opacity-85" />
         </div>
     );
 };
