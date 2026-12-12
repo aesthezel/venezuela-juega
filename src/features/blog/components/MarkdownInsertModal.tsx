@@ -179,28 +179,28 @@ const MarkdownInsertModal = ({
             ref={dialogRef}
             aria-labelledby={titleId}
             {...({ closedby: 'any' } as Record<string, string>)}
-            className="vj-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl border border-surface-700 bg-base-200 text-base-content shadow-2xl p-0 backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+            className="vj-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-vj border border-vj-border bg-vj-surface text-vj-text shadow-2xl p-0 backdrop:bg-black/75 backdrop:backdrop-blur-sm"
         >
             <div className="p-6 space-y-5" onKeyDown={handleEnterSubmit}>
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <span
-                            className="w-10 h-10 rounded-2xl bg-accent-teal/15 border border-accent-teal/35 text-accent-teal flex items-center justify-center flex-shrink-0"
+                            className="w-10 h-10 rounded-vj bg-vj-cyan/15 border border-vj-cyan/40 text-vj-cyan flex items-center justify-center flex-shrink-0"
                             aria-hidden="true"
                         >
                             <FontAwesomeIcon icon={meta.icon} className="text-sm" />
                         </span>
                         <div className="min-w-0">
-                            <h1 id={titleId} className="text-lg font-black text-white text-balance leading-tight">
+                            <h2 id={titleId} className="text-lg font-black text-vj-text text-balance leading-tight">
                                 {meta.title}
-                            </h1>
-                            <p className="text-xs text-base-content/65 mt-0.5">{meta.subtitle}</p>
+                            </h2>
+                            <p className="text-xs text-vj-text-soft mt-0.5">{meta.subtitle}</p>
                         </div>
                     </div>
                     <button
                         type="button"
                         onClick={() => dialogRef.current?.close()}
-                        className="inline-flex items-center justify-center min-h-9 min-w-9 rounded-xl border border-surface-700 bg-base-300/60 text-base-content/70 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45 transition-colors cursor-pointer"
                         aria-label="Cerrar diálogo"
                     >
                         <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
@@ -211,7 +211,7 @@ const MarkdownInsertModal = ({
                     <div className="space-y-4">
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor={urlInputId} className={BLOG_LABEL_CLASS}>
-                                URL destino <span className="text-accent-teal">*</span>
+                                URL destino <span className="text-vj-yellow">*</span>
                             </label>
                             <input
                                 id={urlInputId}
@@ -238,7 +238,7 @@ const MarkdownInsertModal = ({
                             />
                         </div>
                         {url.trim() && (
-                            <div className="rounded-xl bg-base-100/70 border border-surface-700 px-3.5 py-2.5 text-xs font-mono text-accent-teal break-all">
+                            <div className="rounded-vj-sm bg-vj-bg-deep border border-vj-border px-3.5 py-2.5 text-xs font-mono text-vj-cyan break-all">
                                 [{label.trim() || url.trim()}]({url.trim()})
                             </div>
                         )}
@@ -246,7 +246,7 @@ const MarkdownInsertModal = ({
                             <button
                                 type="button"
                                 onClick={() => dialogRef.current?.close()}
-                                className="inline-flex items-center justify-center min-h-10 px-4 rounded-xl border border-surface-700 bg-base-300/50 text-sm font-bold text-base-content/80 hover:text-white hover:bg-base-300 transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-sm font-bold text-vj-text-soft hover:text-vj-text transition-colors cursor-pointer"
                             >
                                 Cancelar
                             </button>
@@ -254,7 +254,7 @@ const MarkdownInsertModal = ({
                                 type="button"
                                 onClick={handleConfirmUrl}
                                 disabled={!url.trim()}
-                                className="inline-flex items-center justify-center min-h-10 px-5 rounded-xl bg-accent-teal text-surface-950 text-sm font-black hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
                             >
                                 Insertar enlace
                             </button>
@@ -266,7 +266,7 @@ const MarkdownInsertModal = ({
                     <div className="space-y-4">
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor={urlInputId} className={BLOG_LABEL_CLASS}>
-                                URL de la imagen <span className="text-accent-teal">*</span>
+                                URL de la imagen <span className="text-vj-yellow">*</span>
                             </label>
                             <input
                                 id={urlInputId}
@@ -332,17 +332,17 @@ const MarkdownInsertModal = ({
                         </div>
 
                         {url.trim() && imgPreviewOk && (
-                            <div className="rounded-xl border border-surface-700 bg-base-100/60 p-2.5 flex justify-center">
+                            <div className="rounded-vj-sm border border-vj-border bg-vj-bg-deep p-2.5 flex justify-center">
                                 <img
                                     src={url.trim()}
                                     alt={imgAlt || 'Vista previa de imagen'}
                                     onError={() => setImgPreviewOk(false)}
-                                    className="max-h-40 rounded-lg object-contain"
+                                    className="max-h-40 rounded-vj-sm object-contain"
                                 />
                             </div>
                         )}
                         {url.trim() && !imgPreviewOk && (
-                            <p className="text-[11px] text-warning font-medium">
+                            <p className="text-xs text-vj-yellow font-medium">
                                 No se pudo previsualizar la imagen. Verifica que el enlace sea público.
                             </p>
                         )}
@@ -351,7 +351,7 @@ const MarkdownInsertModal = ({
                             <button
                                 type="button"
                                 onClick={() => dialogRef.current?.close()}
-                                className="inline-flex items-center justify-center min-h-10 px-4 rounded-xl border border-surface-700 bg-base-300/50 text-sm font-bold text-base-content/80 hover:text-white hover:bg-base-300 transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-sm font-bold text-vj-text-soft hover:text-vj-text transition-colors cursor-pointer"
                             >
                                 Cancelar
                             </button>
@@ -359,7 +359,7 @@ const MarkdownInsertModal = ({
                                 type="button"
                                 onClick={handleConfirmImage}
                                 disabled={!url.trim()}
-                                className="inline-flex items-center justify-center min-h-10 px-5 rounded-xl bg-accent-teal text-surface-950 text-sm font-black hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
                             >
                                 Insertar imagen
                             </button>
@@ -390,7 +390,7 @@ const MarkdownInsertModal = ({
                                 <FontAwesomeIcon
                                     icon={faMagnifyingGlass}
                                     aria-hidden="true"
-                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-base-content/45 pointer-events-none"
+                                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-vj-muted pointer-events-none"
                                 />
                                 <input
                                     id={postSearchInputId}
@@ -407,7 +407,7 @@ const MarkdownInsertModal = ({
 
                         <div className="max-h-64 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                             {filteredPosts.length === 0 ? (
-                                <p className="text-xs text-base-content/55 text-center py-6">
+                                <p className="text-xs text-vj-muted text-center py-6">
                                     No se encontraron artículos coincidentes.
                                 </p>
                             ) : (
@@ -416,10 +416,10 @@ const MarkdownInsertModal = ({
                                         key={p.id}
                                         type="button"
                                         onClick={() => onInsertPost(p.slug || p.id, postLabel.trim() || undefined)}
-                                        className="w-full min-h-12 text-left rounded-xl border border-surface-700 bg-base-300/40 hover:bg-accent-teal/15 hover:border-accent-teal/50 px-3.5 py-2.5 transition-colors cursor-pointer"
+                                        className="w-full min-h-[48px] text-left rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:bg-vj-cyan/10 hover:border-vj-cyan/50 px-3.5 py-2.5 transition-colors cursor-pointer"
                                     >
-                                        <div className="text-sm font-bold text-white truncate">{p.title}</div>
-                                        <div className="text-[11px] font-mono text-base-content/55 truncate mt-0.5">
+                                        <div className="text-sm font-bold text-vj-text truncate">{p.title}</div>
+                                        <div className="text-xs font-mono text-vj-muted truncate mt-0.5">
                                             [[post:{p.slug || p.id}]] · {p.category}
                                         </div>
                                     </button>

@@ -212,13 +212,18 @@ const JamDetailPage = ({ jamName, edition, games, onGameClick }: JamDetailPagePr
 
     if (!jam) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 text-center px-6 gap-6 pt-24">
-                <span className="text-6xl">🎮</span>
-                <h1 className="text-3xl font-black text-white">Jam no encontrada</h1>
-                <p className="text-base-content/60">
-                    La jam <code className="text-secondary">{jamName}</code> no existe o aún no está publicada.
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-6 pt-24">
+                <span className="text-6xl" aria-hidden="true">🎮</span>
+                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Jam no encontrada</h1>
+                <p className="text-vj-text-soft">
+                    La jam <code className="text-vj-cyan">{jamName}</code> no existe o aún no está publicada.
                 </p>
-                <a href="/jams" className="btn btn-secondary">Ver todas las jams</a>
+                <a
+                    href="/jams"
+                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center transition-colors"
+                >
+                    Ver todas las jams
+                </a>
             </div>
         );
     }

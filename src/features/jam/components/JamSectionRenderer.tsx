@@ -42,7 +42,7 @@ const JamSectionRenderer = ({ jam, games, onGameClick }: JamSectionRendererProps
           ];
 
     return (
-        <div className="relative min-h-screen bg-base-100 text-base-content">
+        <div className="relative min-h-screen bg-vj-bg text-vj-text">
             {layout.map((sectionName, index) => {
                 switch (sectionName) {
                     case 'hero':
@@ -54,7 +54,7 @@ const JamSectionRenderer = ({ jam, games, onGameClick }: JamSectionRendererProps
 
                     case 'countdown':
                         return jam.startDate ? (
-                            <section key={`section-countdown-${index}`} className="py-12 bg-base-200/50 flex justify-center border-y border-base-300">
+                            <section key={`section-countdown-${index}`} className="py-12 bg-vj-bg-deep flex justify-center border-y border-vj-border">
                                 <JamCountdown targetDate={jam.startDate} label="para el inicio" />
                             </section>
                         ) : null;

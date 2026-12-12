@@ -54,23 +54,23 @@ const CalendarTooltip = ({ game, position }: { game: Game; position: { top: numb
     return (
         <div
             style={{ top: `${position.top}px`, left: `${position.left}px` }}
-            className="absolute z-50 w-72 bg-gradient-to-br from-surface-800 to-surface-900 border border-accent-teal-dark/30 rounded-xl shadow-2xl p-4 pointer-events-none animate-fade-in-fast backdrop-blur-sm"
+            className="absolute z-50 w-72 bg-vj-surface border border-vj-cyan/40 rounded-vj shadow-2xl p-4 pointer-events-none animate-fade-in-fast backdrop-blur-sm"
         >
-            <div className="relative overflow-hidden rounded-lg mb-3">
+            <div className="relative overflow-hidden rounded-vj-sm mb-3">
                 <CoverImage
                     src={game.imageUrl}
                     alt={game.title}
                     className="w-full h-36 object-cover transition-transform duration-300 hover:scale-105"
                     imgClassName="w-full h-36 object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-vj-bg-deep/60 to-transparent" />
             </div>
-            <h3 className="font-bold text-white text-lg mb-1 leading-tight">{game.title}</h3>
-            <p className="text-sm text-accent-teal mb-2">{game.developers.join(', ')}</p>
+            <h3 className="font-bold text-vj-text text-lg mb-1 leading-tight">{game.title}</h3>
+            <p className="text-sm text-vj-cyan font-semibold mb-2">{game.developers.join(', ')}</p>
             {parsedRelease && (
-                <p className="text-xs text-base-content/70 flex items-center">
-                    <FontAwesomeIcon icon={faCalendarDays} className="w-3 h-3 mr-1" />
-                    {parsedRelease.toLocaleDateString('es-ES')}
+                <p className="text-xs text-vj-text-soft flex items-center gap-1.5">
+                    <FontAwesomeIcon icon={faCalendarDays} className="w-3 h-3" aria-hidden="true" />
+                    <span>{parsedRelease.toLocaleDateString('es-ES')}</span>
                 </p>
             )}
         </div>
@@ -149,36 +149,37 @@ const CalendarStats = memo(({ games, viewYear }: { games: Game[], viewYear: numb
         const upcomingLabel = isCurrentYear ? `Próximos ${viewYear}` : isPastYear ? `Pendientes ${viewYear}` : `Programados ${viewYear}`;
 
         return [
-            { icon: faGamepad, value: games.length, label: 'Total Histórico', color: '#06b6d4' },
-            { icon: faCalendarWeek, value: gamesThisYear, label: `Lanzamientos ${viewYear}`, color: '#a855f7' },
-            { icon: faCalendarCheck, value: gamesThisQuarter, label: quarterLabel, color: '#10b981' },
-            { icon: faCalendarDays, value: gamesThisMonth, label: monthLabel, color: '#f97316' },
-            { icon: faRocket, value: upcomingThisYear, label: upcomingLabel, color: '#f43f5e' },
-            { icon: faChartLine, value: monthlyAverage, label: 'Promedio mensual', color: '#6366f1' },
-            { icon: faFire, value: peakMonthCount, label: `Mes pico (${peakMonthName})`, color: '#ec4899' },
-            { icon: faTrophy, value: String(bestYear), label: 'Año más activo', color: '#14b8a6', subValue: `(${bestYearCount} juegos)` },
+            { icon: faGamepad, value: games.length, label: 'Total Histórico', color: 'var(--vj-cyan)' },
+            { icon: faCalendarWeek, value: gamesThisYear, label: `Lanzamientos ${viewYear}`, color: 'var(--vj-magenta)' },
+            { icon: faCalendarCheck, value: gamesThisQuarter, label: quarterLabel, color: 'var(--vj-lime)' },
+            { icon: faCalendarDays, value: gamesThisMonth, label: monthLabel, color: 'var(--vj-yellow)' },
+            { icon: faRocket, value: upcomingThisYear, label: upcomingLabel, color: 'var(--vj-red)' },
+            { icon: faChartLine, value: monthlyAverage, label: 'Promedio mensual', color: 'var(--vj-blue)' },
+            { icon: faFire, value: peakMonthCount, label: `Mes pico (${peakMonthName})`, color: 'var(--vj-magenta)' },
+            { icon: faTrophy, value: String(bestYear), label: 'Año más activo', color: 'var(--vj-cyan)', subValue: `(${bestYearCount} juegos)` },
         ];
     }, [games, viewYear]);
 
     return (
-        <div className="flex flex-wrap gap-3 mb-8">
+        <div className="flex flex-wrap gap-3 mb-8" role="group" aria-label="Resumen estadístico del calendario">
             {statItems.map(({ icon, value, label, color, subValue }) => (
                 <div
                     key={label}
-                    className="flex items-center gap-2.5 bg-base-300/60 border border-surface-700 rounded-xl px-4 py-2.5"
+                    className="flex items-center gap-2.5 bg-vj-surface border border-vj-border/60 rounded-vj px-4 py-2.5"
                 >
                     <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{ background: `${color}1a` }}
+                        className="w-8 h-8 rounded-vj-sm flex items-center justify-center flex-shrink-0"
+                        style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}
+                        aria-hidden="true"
                     >
-                        <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" />
+                        <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" aria-hidden="true" />
                     </div>
                     <div>
                         <div className="flex items-baseline gap-1.5">
-                            <p className="text-white font-black text-lg leading-none">{value}</p>
-                            {subValue && <span className="text-[10px] text-base-content/70 font-medium">{subValue}</span>}
+                            <p className="text-vj-text font-black text-lg leading-none">{value}</p>
+                            {subValue && <span className="text-xs text-vj-text-soft font-medium">{subValue}</span>}
                         </div>
-                        <p className="text-base-content/70 text-[10px] font-medium uppercase tracking-wide">{label}</p>
+                        <p className="text-vj-muted text-xs font-medium uppercase tracking-wide">{label}</p>
                     </div>
                 </div>
             ))}
@@ -217,14 +218,30 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
         };
     }, [games]);
 
+    const releasesForViewYear = useMemo(() => games
+        .flatMap((game) => {
+            const releaseDate = parseReleaseDate(game.releaseDate);
+            return releaseDate && releaseDate.getFullYear() === viewYear ? [{ game, releaseDate }] : [];
+        })
+        .sort((a, b) => a.releaseDate.getTime() - b.releaseDate.getTime()), [games, viewYear]);
+
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 setIsDropdownOpen(false);
             }
         };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setIsDropdownOpen(false);
+            }
+        };
         document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
     }, []);
 
     const events = useMemo(() => {
@@ -275,47 +292,59 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
         {previewGame && <CalendarTooltip game={previewGame} position={previewPosition} />}
 
             {/* Page header */}
-            <header className="mb-10">
+            <section className="mb-10" aria-labelledby="calendar-title">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
                     <div className="flex-1">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-tight mb-3">
+                        <h1
+                            id="calendar-title"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-3 text-balance"
+                        >
                             Calendario de
-                            <span className="bg-gradient-to-r from-accent-teal to-brand-blue bg-clip-text text-transparent"> Eventos</span>
+                            <span className="text-vj-cyan"> Eventos</span>
                         </h1>
-                        <p className="text-base-content/70 text-base md:text-lg max-w-2xl leading-relaxed">
+                        <p className="text-vj-text-soft text-base md:text-lg max-w-2xl leading-relaxed">
                             Explora las fechas de lanzamiento de los juegos venezolanos, eventos importantes de la industria, y todo el historial que ha acontecido sobre videojuegos en el país.
                         </p>
                     </div>
 
-                    {/* Selector de Año Estilo Dropdown Avanzado */}
+                    {/* Selector de Año */}
                     <div className="flex items-center gap-3 self-start md:self-auto relative z-20" ref={dropdownRef}>
-                        <FontAwesomeIcon icon={faCalendarDays} className="text-accent-teal hidden sm:block" />
-                        <span className="text-white font-medium text-sm hidden sm:block">Año:</span>
+                        <FontAwesomeIcon icon={faCalendarDays} className="text-vj-cyan hidden sm:block" aria-hidden="true" />
+                        <span className="text-vj-text font-medium text-sm hidden sm:block">Año:</span>
 
                         <div className="relative">
                             {/* Dropdown Trigger */}
                             <button
+                                type="button"
                                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="flex items-center justify-between min-w-[210px] bg-base-300/80 hover:bg-base-300/90 border border-accent-teal-dark/30 hover:border-accent-teal/50 outline-none rounded-xl px-4 py-2 text-white font-bold transition-all shadow-lg backdrop-blur-md"
+                                aria-expanded={isDropdownOpen}
+                                aria-haspopup="listbox"
+                                aria-label="Seleccionar año del calendario"
+                                className="flex items-center justify-between min-w-[210px] min-h-[44px] bg-vj-surface-2 hover:bg-vj-surface border border-vj-border hover:border-vj-cyan rounded-vj-sm px-4 py-2 text-vj-text font-bold transition-colors shadow-lg cursor-pointer"
                             >
                                 <div className="flex items-center gap-2">
                                     <span className="text-lg">{viewYear}</span>
                                     {yearCountsMap[viewYear] > 0 && (
-                                        <span className="bg-accent-teal-dark/20 text-accent-teal text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border border-accent-teal-dark/30">
+                                        <span className="bg-vj-cyan/15 text-vj-cyan text-xs uppercase font-black tracking-wider px-2 py-0.5 rounded-vj-sm border border-vj-cyan/40">
                                             {yearCountsMap[viewYear]} Juegos
                                         </span>
                                     )}
                                 </div>
                                 <FontAwesomeIcon
                                     icon={faChevronDown}
-                                    className={`text-accent-teal-dark transition-transform duration-300 ml-3 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                                    aria-hidden="true"
+                                    className={`text-vj-cyan transition-transform duration-300 ml-3 ${isDropdownOpen ? 'rotate-180' : ''}`}
                                     strokeWidth={3}
                                 />
                             </button>
 
                             {/* Dropdown Menu List */}
                             {isDropdownOpen && (
-                                <div className="absolute top-full right-0 mt-2 w-full min-w-[220px] max-h-[350px] overflow-y-auto bg-base-300/95 backdrop-blur-xl border border-surface-700 rounded-xl shadow-[0_10px_40px_-5px_rgba(0,0,0,0.6)] z-50 animate-fade-in-fast scrollbar-thin scrollbar-thumb-surface-600 scrollbar-track-transparent">
+                                <div
+                                    role="listbox"
+                                    aria-label="Años disponibles"
+                                    className="absolute top-full right-0 mt-2 w-full min-w-[220px] max-h-[350px] overflow-y-auto bg-vj-surface border border-vj-border rounded-vj shadow-[0_10px_40px_-5px_rgba(0,0,0,0.6)] z-50 animate-fade-in-fast"
+                                >
                                     <div className="p-1.5 flex flex-col gap-1">
                                         {availableYears.map(year => {
                                             const count = yearCountsMap[year] || 0;
@@ -324,6 +353,9 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                             return (
                                                 <button
                                                     key={year}
+                                                    type="button"
+                                                    role="option"
+                                                    aria-selected={isActive}
                                                     onClick={() => {
                                                         setViewYear(year);
                                                         setIsDropdownOpen(false);
@@ -331,24 +363,26 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                             calendarRef.current.getApi().gotoDate(`${year}-01-01`);
                                                         }
                                                     }}
-                                                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all text-left ${isActive
-                                                            ? 'bg-gradient-to-r from-accent-teal-dark/20 to-brand-blue/10 border border-accent-teal-dark/30 text-white'
-                                                            : 'text-base-content/70 hover:bg-base-300/50 hover:text-white border border-transparent'
-                                                        }`}
+                                                    className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-vj-sm transition-colors text-left cursor-pointer border ${
+                                                        isActive
+                                                            ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                                                            : 'text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border-transparent'
+                                                    }`}
                                                 >
-                                                    <span className={`font-semibold ${isActive ? 'text-accent-teal' : ''}`}>
+                                                    <span className="font-bold">
                                                         {year}
                                                     </span>
 
                                                     {count > 0 ? (
-                                                        <span className={`text-[11px] font-bold px-2 py-1 rounded-md ${isActive
-                                                                ? 'bg-accent-teal-dark text-white shadow-md'
-                                                                : 'bg-base-200/80 text-base-content/70 border border-surface-700'
-                                                            }`}>
+                                                        <span className={`text-xs font-bold px-2 py-0.5 rounded-vj-sm ${
+                                                            isActive
+                                                                ? 'bg-vj-ink text-vj-yellow'
+                                                                : 'bg-vj-surface-2 text-vj-text-soft border border-vj-border'
+                                                        }`}>
                                                             {count} {count === 1 ? 'juego' : 'juegos'}
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[11px] text-base-content/70 font-medium px-2 py-1">
+                                                        <span className={`text-xs font-medium px-2 py-0.5 ${isActive ? 'text-vj-ink' : 'text-vj-muted'}`}>
                                                             Sin reg.
                                                         </span>
                                                     )}
@@ -363,12 +397,12 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                 </div>
 
                 <CalendarStats games={games} viewYear={viewYear} />
-            </header>
+            </section>
 
             {/* Divider */}
-            <div className="h-px bg-gradient-to-r from-accent-teal-dark/20 via-surface-700/30 to-transparent mb-12" />
+            <div className="h-px bg-vj-border/50 mb-12" />
 
-            <div className="bg-base-300/30 backdrop-blur-sm border border-surface-700 rounded-2xl shadow-2xl overflow-hidden">
+            <div className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-2xl overflow-hidden">
                 <div className="p-6 sm:p-8">
 
                     <div className="calendar-container">
@@ -391,6 +425,39 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                             dayMaxEvents={3}
                         />
                     </div>
+
+                    <details className="mt-8">
+                        <summary className="cursor-pointer text-vj-cyan font-bold hover:text-vj-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow">
+                            Ver lanzamientos de {viewYear} en una lista
+                        </summary>
+                        <div className="overflow-x-auto mt-4">
+                            <table className="w-full border-collapse text-left text-sm">
+                                <caption className="sr-only">Lanzamientos de videojuegos del año {viewYear}</caption>
+                                <thead>
+                                    <tr className="border-b border-vj-border text-vj-text">
+                                        <th scope="col" className="px-3 py-2">Fecha</th>
+                                        <th scope="col" className="px-3 py-2">Juego</th>
+                                        <th scope="col" className="px-3 py-2">Desarrolladores</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {releasesForViewYear.length > 0 ? releasesForViewYear.map(({ game, releaseDate }) => (
+                                        <tr key={game.uid || game.slug || game.title} className="border-b border-vj-border/60 text-vj-text-soft">
+                                            <td className="px-3 py-2 whitespace-nowrap">{releaseDate.toLocaleDateString('es-ES')}</td>
+                                            <th scope="row" className="px-3 py-2 font-semibold">{game.title}</th>
+                                            <td className="px-3 py-2">{game.developers.join(', ') || 'No especificado'}</td>
+                                        </tr>
+                                    )) : (
+                                        <tr>
+                                            <td colSpan={3} className="px-3 py-4 text-vj-text-soft">
+                                                No hay lanzamientos registrados para {viewYear}.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
                 </div>
             </div>
 

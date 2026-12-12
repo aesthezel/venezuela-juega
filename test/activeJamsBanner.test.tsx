@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/preact';
+import { fireEvent, render, cleanup } from '@testing-library/preact';
 
 vi.mock('gsap', () => ({
     gsap: {
@@ -88,5 +88,27 @@ describe('ActiveJamsBanner Component', () => {
 
         const { container } = render(<ActiveJamsBanner />);
         expect(container.firstChild).toBeNull();
+    });
+
+    it('provides an accessible control to pause and resume the marquee', () => {
+        const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+        mockGetAllJams.mockReturnValue([
+            createJam({
+                slug: 'jam-upcoming',
+                status: 'upcoming',
+                endDate: futureDate,
+                name: 'Jam Futura 2026',
+                shortName: 'Jam Futura',
+            }),
+        ]);
+
+        const { getByRole } = render(<ActiveJamsBanner />);
+        const pauseButton = getByRole('button', { name: 'Pausar barra de jams' });
+
+        expect(pauseButton.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(pauseButton);
+
+        const resumeButton = getByRole('button', { name: 'Reanudar barra de jams' });
+        expect(resumeButton.getAttribute('aria-pressed')).toBe('true');
     });
 });

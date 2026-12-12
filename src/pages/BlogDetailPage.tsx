@@ -126,14 +126,14 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
 
     if (isLoading && !post) {
         return (
-            <div className="min-h-screen bg-base-100">
-                <div className="container mx-auto max-w-screen-xl px-4 sm:px-6 py-16 space-y-6 animate-pulse">
-                    <div className="h-12 w-2/3 rounded-2xl bg-base-200/60" />
-                    <div className="h-72 rounded-3xl bg-base-200/50" />
+            <div className="min-h-screen bg-vj-bg">
+                <div className="container mx-auto max-w-screen-xl px-4 sm:px-6 py-16 space-y-6 animate-pulse motion-reduce:animate-none">
+                    <div className="h-12 w-2/3 rounded-vj bg-vj-surface" />
+                    <div className="h-72 rounded-vj bg-vj-surface" />
                     <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_280px] gap-8">
-                        <div className="hidden lg:block h-64 rounded-2xl bg-base-200/40" />
-                        <div className="h-96 rounded-2xl bg-base-200/40" />
-                        <div className="hidden lg:block h-64 rounded-2xl bg-base-200/40" />
+                        <div className="hidden lg:block h-64 rounded-vj bg-vj-surface" />
+                        <div className="h-96 rounded-vj bg-vj-surface" />
+                        <div className="hidden lg:block h-64 rounded-vj bg-vj-surface" />
                     </div>
                 </div>
             </div>
@@ -142,16 +142,16 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
 
     if (!post) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 text-center px-6 gap-5 pt-20">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-5 pt-20">
                 <span className="text-6xl" aria-hidden="true">📰</span>
-                <h1 className="text-3xl font-black text-white">Artículo no encontrado</h1>
-                <p className="text-base-content/65 text-sm max-w-md">
-                    El artículo <code className="text-accent-teal">{blogSlug}</code> no existe o fue eliminado.
+                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Artículo no encontrado</h1>
+                <p className="text-vj-text-soft text-sm max-w-md">
+                    El artículo <code className="text-vj-cyan">{blogSlug}</code> no existe o fue eliminado.
                 </p>
                 <button
                     type="button"
                     onClick={() => route('/blog')}
-                    className="inline-flex items-center justify-center min-h-11 px-6 rounded-2xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-sm hover:brightness-110 transition-all cursor-pointer"
                 >
                     Volver al Blog
                 </button>
@@ -160,7 +160,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
     }
 
     const cat = getBlogCategoryMeta(post.category);
-    const accent = cat.color || '#00a185';
+    const accent = cat.color || '#22D3EE';
     const stats = statsByPostId[post.id];
     const myActivity = myActivityByPostId[post.id];
     const authorProfile = profilesById[post.authorId];
@@ -168,12 +168,12 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
     const showToc = toc.length > 0;
 
     return (
-        <div className="relative min-h-screen bg-base-100 text-base-content">
+        <div className="relative min-h-screen bg-vj-bg text-vj-text">
             {/* Barra de progreso de lectura (igual a Docs) */}
             <DocReadingProgress accentColor={accent} />
 
             {/* ─── Hero atmosférico full-bleed (inspirado en DocHero) ─── */}
-            <section className="relative overflow-hidden border-b border-surface-700">
+            <section className="relative overflow-hidden border-b border-vj-border">
                 {post.coverImage ? (
                     <>
                         <img
@@ -182,7 +182,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                             aria-hidden="true"
                             className="absolute inset-0 w-full h-full object-cover opacity-20"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-b from-base-100/70 via-base-100/85 to-base-100" />
+                        <div className="absolute inset-0 bg-gradient-to-b from-vj-bg/75 via-vj-bg/90 to-vj-bg" />
                     </>
                 ) : (
                     <div
@@ -196,30 +196,30 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                 <div className="relative container mx-auto max-w-screen-xl px-4 sm:px-6 pt-8 pb-12 lg:pt-12 lg:pb-14">
                     {/* Breadcrumbs + Acciones de autor/editor */}
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-2 text-xs text-base-content/55">
+                        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-2 text-xs text-vj-muted">
                             <a
                                 href="/"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     route('/');
                                 }}
-                                className="hover:text-white transition-colors"
+                                className="hover:text-vj-text transition-colors vj-hit-44 inline-flex items-center"
                             >
                                 Inicio
                             </a>
-                            <FontAwesomeIcon icon={faChevronRight} className="text-[9px] opacity-50" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faChevronRight} className="text-xs text-vj-muted" aria-hidden="true" />
                             <a
                                 href="/blog"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     route('/blog');
                                 }}
-                                className="hover:text-white transition-colors"
+                                className="hover:text-vj-text transition-colors vj-hit-44 inline-flex items-center"
                             >
                                 Blog
                             </a>
-                            <FontAwesomeIcon icon={faChevronRight} className="text-[9px] opacity-50" aria-hidden="true" />
-                            <span className="text-base-content/85 font-semibold truncate max-w-[260px] sm:max-w-md">
+                            <FontAwesomeIcon icon={faChevronRight} className="text-xs text-vj-muted" aria-hidden="true" />
+                            <span className="text-vj-text font-semibold truncate max-w-[260px] sm:max-w-md">
                                 {post.title}
                             </span>
                         </nav>
@@ -230,9 +230,9 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                     <button
                                         type="button"
                                         onClick={() => route(`/blog/edit/${post.slug}`)}
-                                        className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-xl border border-accent-teal/40 bg-accent-teal/15 text-accent-teal text-xs font-bold hover:bg-accent-teal/25 transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-2 min-h-[40px] vj-hit-44 px-3.5 rounded-vj-sm border border-vj-cyan/45 bg-vj-cyan/15 text-vj-cyan text-xs font-bold hover:bg-vj-cyan/25 transition-colors cursor-pointer"
                                     >
-                                        <FontAwesomeIcon icon={faPen} className="text-[11px]" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={faPen} className="text-xs" aria-hidden="true" />
                                         <span>Editar artículo</span>
                                     </button>
                                 )}
@@ -241,9 +241,9 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                         type="button"
                                         onClick={handleDeletePost}
                                         disabled={deleting}
-                                        className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300 text-xs font-bold hover:bg-rose-500/20 disabled:opacity-50 transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-2 min-h-[40px] vj-hit-44 px-3.5 rounded-vj-sm border border-vj-red/55 bg-vj-red/15 text-vj-red text-xs font-bold hover:bg-vj-red/25 disabled:opacity-50 transition-colors cursor-pointer"
                                     >
-                                        <FontAwesomeIcon icon={faTrash} className="text-[11px]" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                                         <span>{deleting ? 'Eliminando...' : 'Eliminar'}</span>
                                     </button>
                                 )}
@@ -254,14 +254,14 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                     <div className="mt-7 flex flex-col gap-5 animate-fade-in-up">
                         <div className="flex flex-wrap items-center gap-2.5">
                             <span
-                                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border"
+                                className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-vj-sm border"
                                 style={{ color: accent, background: `${accent}18`, borderColor: `${accent}45` }}
                             >
                                 <span aria-hidden="true">{cat.icon}</span>
                                 {cat.label}
                             </span>
                             {post.status !== 'published' && (
-                                <span className="inline-flex items-center text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border border-brand-gold/40 bg-brand-gold/10 text-brand-gold">
+                                <span className="inline-flex items-center text-xs font-black uppercase tracking-widest px-3 py-1.5 rounded-vj-sm border border-vj-yellow/50 bg-vj-yellow/15 text-vj-yellow">
                                     {post.status === 'draft' ? 'Borrador' : 'Archivado'}
                                 </span>
                             )}
@@ -269,7 +269,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
 
                         <div className="flex items-start gap-4 sm:gap-6">
                             <div
-                                className="hidden sm:flex w-16 h-16 lg:w-20 lg:h-20 rounded-3xl items-center justify-center text-3xl lg:text-4xl flex-shrink-0 border"
+                                className="hidden sm:flex w-16 h-16 lg:w-20 lg:h-20 rounded-vj items-center justify-center text-3xl lg:text-4xl flex-shrink-0 border"
                                 style={{
                                     background: `${accent}18`,
                                     borderColor: `${accent}40`,
@@ -281,19 +281,19 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                             </div>
 
                             <div className="flex flex-col gap-3 min-w-0">
-                                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-[1.08] tracking-tight text-balance">
+                                <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
                                     {post.title}
                                 </h1>
                                 {post.excerpt && (
-                                    <p className="text-base sm:text-lg text-base-content/70 leading-relaxed max-w-4xl text-pretty">
+                                    <p className="text-base sm:text-lg text-vj-text-soft leading-relaxed max-w-4xl text-pretty">
                                         {post.excerpt}
                                     </p>
                                 )}
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-base-content/60">
-                            <span className="font-semibold text-base-content/85">{authorName}</span>
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-vj-muted">
+                            <span className="font-semibold text-vj-text">{authorName}</span>
                             <span className="flex items-center gap-2">
                                 <FontAwesomeIcon icon={faCalendarAlt} className="text-xs" aria-hidden="true" />
                                 {formatBlogDate(post.publishedAt || post.createdAt)}
@@ -321,7 +321,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                 )}
 
                 {actionError && (
-                    <div role="alert" className="alert alert-error rounded-2xl mb-6 text-sm">
+                    <div role="alert" className="rounded-vj border border-vj-red/60 bg-vj-red/15 text-vj-red p-4 mb-6 text-sm font-bold">
                         <span>{actionError}</span>
                     </div>
                 )}
@@ -346,7 +346,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                     {/* Col 2: Lectura principal amplia */}
                     <div className="min-w-0 space-y-10">
                         {post.coverImage && (
-                            <div className="rounded-3xl overflow-hidden border border-surface-700 shadow-2xl">
+                            <div className="rounded-vj overflow-hidden border border-vj-border shadow-2xl">
                                 <img
                                     src={post.coverImage}
                                     alt={post.title}
@@ -364,12 +364,12 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
 
                         {/* Tags & Editores */}
                         {(post.tags.length > 0 || editors.length > 0) && (
-                            <footer className="pt-6 border-t border-surface-700/70 flex flex-wrap items-center justify-between gap-4">
+                            <footer className="pt-6 border-t border-vj-border/70 flex flex-wrap items-center justify-between gap-4">
                                 <div className="flex flex-wrap gap-2">
                                     {post.tags.map((tag) => (
                                         <span
                                             key={tag}
-                                            className="text-xs font-semibold px-3 py-1 rounded-full bg-base-200/70 border border-surface-700 text-base-content/70"
+                                            className="text-xs font-semibold px-3 py-1 rounded-vj-sm bg-vj-surface border border-vj-border text-vj-text-soft"
                                         >
                                             #{tag}
                                         </span>
@@ -377,13 +377,13 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                 </div>
 
                                 {editors.length > 0 && (
-                                    <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/65">
-                                        <FontAwesomeIcon icon={faUsers} className="text-accent-teal" aria-hidden="true" />
+                                    <div className="flex flex-wrap items-center gap-2 text-xs text-vj-muted">
+                                        <FontAwesomeIcon icon={faUsers} className="text-vj-cyan" aria-hidden="true" />
                                         <span>Editores:</span>
                                         {editors.map((ed) => (
                                             <span
                                                 key={ed.id}
-                                                className="px-2.5 py-0.5 rounded-full border border-surface-700 bg-base-200/60 text-base-content/80 font-semibold"
+                                                className="px-2.5 py-0.5 rounded-vj-sm border border-vj-border bg-vj-surface text-vj-text font-semibold"
                                             >
                                                 {profilesById[ed.editorId]?.displayName || shortIdentity(ed.editorId)}
                                             </span>
@@ -417,8 +417,8 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                         aria-label="Acciones, autor y artículos relacionados"
                     >
                         {/* Tarjeta de interacción */}
-                        <div className="rounded-2xl border border-surface-700/80 bg-base-200/60 backdrop-blur-sm p-4 xl:p-5 space-y-3 shadow-sm">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-base-content/50">
+                        <div className="rounded-vj border border-vj-border bg-vj-surface p-4 xl:p-5 space-y-3 shadow-sm">
+                            <span className="text-xs font-black uppercase tracking-widest text-vj-muted">
                                 Interacción
                             </span>
 
@@ -427,10 +427,11 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                     type="button"
                                     onClick={() => toggleLike(post.idBigInt).catch(() => {})}
                                     aria-pressed={Boolean(myActivity?.hasLiked)}
-                                    className={`inline-flex items-center justify-center gap-2 min-h-10 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                                    aria-label={myActivity?.hasLiked ? `Quitar me gusta (${stats?.totalLikes ?? 0})` : `Dar me gusta (${stats?.totalLikes ?? 0})`}
+                                    className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-vj-sm border text-sm font-bold transition-all cursor-pointer ${
                                         myActivity?.hasLiked
-                                            ? 'border-rose-500/50 bg-rose-500/15 text-rose-300'
-                                            : 'border-surface-700 bg-base-300/50 text-base-content/80 hover:text-white hover:border-surface-500'
+                                            ? 'border-vj-red/60 bg-vj-red/15 text-vj-red'
+                                            : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45'
                                     }`}
                                 >
                                     <FontAwesomeIcon icon={faHeart} aria-hidden="true" />
@@ -441,10 +442,11 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                     type="button"
                                     onClick={() => toggleSave(post.idBigInt).catch(() => {})}
                                     aria-pressed={Boolean(myActivity?.isSaved)}
-                                    className={`inline-flex items-center justify-center gap-2 min-h-10 px-3 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                                    aria-label={myActivity?.isSaved ? `Quitar de guardados (${stats?.totalSaves ?? 0})` : `Guardar artículo (${stats?.totalSaves ?? 0})`}
+                                    className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-vj-sm border text-sm font-bold transition-all cursor-pointer ${
                                         myActivity?.isSaved
-                                            ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                                            : 'border-surface-700 bg-base-300/50 text-base-content/80 hover:text-white hover:border-surface-500'
+                                            ? 'border-vj-yellow/60 bg-vj-yellow/15 text-vj-yellow'
+                                            : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45'
                                     }`}
                                 >
                                     <FontAwesomeIcon icon={faBookmark} aria-hidden="true" />
@@ -455,19 +457,19 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                             <button
                                 type="button"
                                 onClick={handleShare}
-                                className="w-full inline-flex items-center justify-center gap-2 min-h-10 px-3 rounded-xl border border-surface-700 bg-base-300/40 text-xs font-bold text-base-content/80 hover:text-white hover:border-accent-teal/50 transition-colors cursor-pointer"
+                                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-bold text-vj-text-soft hover:text-vj-text hover:border-vj-cyan/50 transition-colors cursor-pointer"
                             >
-                                <FontAwesomeIcon icon={copied ? faCheck : faShareNodes} className={copied ? 'text-accent-teal' : ''} aria-hidden="true" />
+                                <FontAwesomeIcon icon={copied ? faCheck : faShareNodes} className={copied ? 'text-vj-cyan' : ''} aria-hidden="true" />
                                 <span>{copied ? 'Enlace copiado' : 'Copiar enlace del artículo'}</span>
                             </button>
 
-                            <div className="flex items-center justify-between pt-2 border-t border-surface-700/60 text-xs text-base-content/55">
+                            <div className="flex items-center justify-between pt-2 border-t border-vj-border/60 text-xs text-vj-muted">
                                 <span className="inline-flex items-center gap-1.5">
-                                    <FontAwesomeIcon icon={faEye} className="text-[11px]" aria-hidden="true" />
+                                    <FontAwesomeIcon icon={faEye} className="text-xs" aria-hidden="true" />
                                     {stats?.totalViews ?? 0} vistas
                                 </span>
                                 <span className="inline-flex items-center gap-1.5">
-                                    <FontAwesomeIcon icon={faComment} className="text-[11px]" aria-hidden="true" />
+                                    <FontAwesomeIcon icon={faComment} className="text-xs" aria-hidden="true" />
                                     {stats?.totalComments ?? 0} comentarios
                                 </span>
                             </div>
@@ -476,15 +478,15 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                         {/* Panel del autor (inspirado en DocAuthorPanel) */}
                         <section
                             aria-label="Información del autor"
-                            className="rounded-2xl border border-surface-700/80 bg-base-200/60 backdrop-blur-sm p-4 xl:p-5 flex flex-col gap-4 shadow-sm"
+                            className="rounded-vj border border-vj-border bg-vj-surface p-4 xl:p-5 flex flex-col gap-4 shadow-sm"
                         >
-                            <div className="flex items-center justify-between border-b border-surface-700/60 pb-3">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-accent-teal flex items-center gap-1.5">
+                            <div className="flex items-center justify-between border-b border-vj-border/60 pb-3">
+                                <span className="text-xs font-black uppercase tracking-widest text-vj-cyan flex items-center gap-1.5">
                                     <FontAwesomeIcon icon={faPenNib} className="text-xs" aria-hidden="true" />
                                     Autor
                                 </span>
                                 {editors.length > 0 && (
-                                    <span className="text-[10px] font-bold text-base-content/55">
+                                    <span className="text-xs font-bold text-vj-muted">
                                         +{editors.length} colaborador{editors.length === 1 ? '' : 'es'}
                                     </span>
                                 )}
@@ -495,11 +497,11 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                     <img
                                         src={authorProfile.avatarUrl}
                                         alt={`Avatar de ${authorName}`}
-                                        className="w-12 h-12 rounded-xl object-cover border border-surface-700 flex-shrink-0"
+                                        className="w-12 h-12 rounded-vj-sm object-cover border border-vj-border flex-shrink-0"
                                     />
                                 ) : (
                                     <div
-                                        className="w-12 h-12 rounded-xl flex items-center justify-center border text-base flex-shrink-0 font-black"
+                                        className="w-12 h-12 rounded-vj-sm flex items-center justify-center border text-base flex-shrink-0 font-black"
                                         style={{
                                             background: `${accent}18`,
                                             borderColor: `${accent}45`,
@@ -511,17 +513,17 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                     </div>
                                 )}
                                 <div className="min-w-0">
-                                    <h2 className="font-black text-sm text-white leading-tight truncate">
+                                    <h2 className="font-black text-sm text-vj-text leading-tight truncate">
                                         {authorName}
                                     </h2>
-                                    <p className="text-xs text-base-content/60 mt-0.5 truncate">
+                                    <p className="text-xs text-vj-muted mt-0.5 truncate">
                                         {authorProfile?.roleLabel || 'Autor de la comunidad'}
                                     </p>
                                 </div>
                             </div>
 
                             {authorProfile?.bio && (
-                                <p className="text-xs text-base-content/65 leading-relaxed text-pretty">
+                                <p className="text-xs text-vj-text-soft leading-relaxed text-pretty">
                                     {authorProfile.bio}
                                 </p>
                             )}
@@ -531,9 +533,9 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                         {relatedPosts.length > 0 && (
                             <section
                                 aria-label="Otros artículos del blog"
-                                className="rounded-2xl border border-surface-700/80 bg-base-200/60 backdrop-blur-sm p-4 xl:p-5 flex flex-col gap-3 shadow-sm"
+                                className="rounded-vj border border-vj-border bg-vj-surface p-4 xl:p-5 flex flex-col gap-3 shadow-sm"
                             >
-                                <span className="text-[10px] font-black uppercase tracking-widest text-base-content/50">
+                                <span className="text-xs font-black uppercase tracking-widest text-vj-muted">
                                     Seguir leyendo
                                 </span>
                                 <div className="flex flex-col gap-2.5">
@@ -549,17 +551,17 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                                                         route(`/blog/${rel.slug}`);
                                                     }
                                                 }}
-                                                className="group rounded-xl border border-surface-700/70 bg-base-300/35 hover:border-accent-teal/45 hover:bg-base-300/70 p-3 transition-all"
+                                                className="group rounded-vj border border-vj-border bg-vj-surface-2/70 hover:border-vj-cyan/50 hover:bg-vj-surface-2 p-3 transition-all"
                                             >
-                                                <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider mb-1">
+                                                <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider mb-1">
                                                     <span style={{ color: relCat.color }}>{relCat.label}</span>
-                                                    <span className="text-base-content/45">{rel.readingTimeMinutes} min</span>
+                                                    <span className="text-vj-muted">{rel.readingTimeMinutes} min</span>
                                                 </div>
-                                                <div className="text-xs font-bold text-white group-hover:text-accent-teal transition-colors line-clamp-2 leading-snug">
+                                                <div className="text-xs font-bold text-vj-text group-hover:text-vj-cyan transition-colors line-clamp-2 leading-snug">
                                                     {rel.title}
                                                 </div>
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-base-content/45 group-hover:text-accent-teal mt-1.5 transition-colors">
-                                                    Leer <FontAwesomeIcon icon={faArrowRight} className="text-[8px]" aria-hidden="true" />
+                                                <span className="inline-flex items-center gap-1 text-xs font-bold text-vj-muted group-hover:text-vj-cyan mt-1.5 transition-colors">
+                                                    Leer <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />
                                                 </span>
                                             </a>
                                         );

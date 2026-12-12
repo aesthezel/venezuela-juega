@@ -27,12 +27,12 @@ const JamCTA = ({ jam, hasGames = false }: JamCTAProps) => {
             />
 
             <div className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center gap-8">
-                <span className="text-6xl">😊</span>
-                <h2 className="text-4xl sm:text-5xl font-black text-white leading-tight">
+                <span className="text-6xl" aria-hidden="true">😊</span>
+                <h2 className="text-4xl sm:text-5xl font-black text-vj-text leading-tight">
                     Tu donación puede cambiar<br />
-                    <span style={{ color: jam.accentColor ?? '#e34262' }}>una vida real</span>
+                    <span style={{ color: jam.accentColor ?? '#FF3B4E' }}>una vida real</span>
                 </h2>
-                <p className="text-base-content/60 text-lg max-w-xl leading-relaxed">
+                <p className="text-vj-text-soft text-lg max-w-xl leading-relaxed">
                     Venezuela necesita ayuda. Los desarrolladores de videojuegos tienen el poder
                     de unir a comunidades y recaudar fondos de forma creativa. Únete a la {jam.shortName ?? "Jam benéfica"} y demuestra que los juegos pueden cambiar vidas.
                 </p>
@@ -43,9 +43,9 @@ const JamCTA = ({ jam, hasGames = false }: JamCTAProps) => {
                             <button
                                 type="button"
                                 onClick={() => scrollToJamGames()}
-                                className="btn btn-lg font-black border-0 shadow-2xl"
+                                className="min-h-[48px] px-6 py-3 rounded-vj-sm font-black text-sm inline-flex items-center gap-2 border-0 shadow-2xl cursor-pointer transition-opacity hover:opacity-90"
                                 style={{
-                                    backgroundColor: jam.accentColor ?? '#e34262',
+                                    backgroundColor: jam.accentColor ?? '#FF3B4E',
                                     color: jam.accentTextColor ?? '#ffffff'
                                 }}
                                 aria-label={`Ver los juegos realizados en ${jam.name}`}
@@ -57,9 +57,9 @@ const JamCTA = ({ jam, hasGames = false }: JamCTAProps) => {
                                 href={jam.submissionUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn btn-lg font-black border-0 shadow-2xl"
+                                className="min-h-[48px] px-6 py-3 rounded-vj-sm font-black text-sm inline-flex items-center gap-2 border-0 shadow-2xl transition-opacity hover:opacity-90"
                                 style={{
-                                    backgroundColor: jam.accentColor ?? '#e34262',
+                                    backgroundColor: jam.accentColor ?? '#FF3B4E',
                                     color: jam.accentTextColor ?? '#ffffff'
                                 }}
                                 aria-label={`Ver ${jam.name} en ${jam.platform ?? 'Itch.io'} (abre en nueva pestaña)`}
@@ -73,9 +73,9 @@ const JamCTA = ({ jam, hasGames = false }: JamCTAProps) => {
                             href={jam.submissionUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn btn-lg font-black border-0 shadow-2xl"
+                            className="min-h-[48px] px-6 py-3 rounded-vj-sm font-black text-sm inline-flex items-center gap-2 border-0 shadow-2xl transition-opacity hover:opacity-90"
                             style={{ 
-                                backgroundColor: jam.accentColor ?? '#e34262',
+                                backgroundColor: jam.accentColor ?? '#FF3B4E',
                                 color: jam.accentTextColor ?? '#ffffff' 
                             }}
                             aria-label={`Participar en ${jam.name} en ${jam.platform ?? 'Itch.io'}`}
@@ -83,13 +83,18 @@ const JamCTA = ({ jam, hasGames = false }: JamCTAProps) => {
                             🎮 Participar ahora
                         </a>
                     ) : (
-                        <button disabled className="btn btn-lg btn-disabled font-black" aria-label="Inscripciones próximamente">
+                        <button
+                            type="button"
+                            disabled
+                            className="min-h-[48px] px-6 py-3 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-muted font-black text-sm opacity-60 cursor-not-allowed"
+                            aria-label="Inscripciones próximamente"
+                        >
                             🕐 Próximamente
                         </button>
                     )}
                     <a
                         href="/"
-                        className="btn btn-lg btn-ghost border border-base-content/20 font-bold text-base-content/70"
+                        className="min-h-[48px] px-6 py-3 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-cyan text-vj-text-soft hover:text-vj-text font-bold text-sm inline-flex items-center transition-colors"
                     >
                         Ver catálogo de juegos
                     </a>

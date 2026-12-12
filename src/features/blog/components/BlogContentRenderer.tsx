@@ -14,12 +14,12 @@ interface BlogContentRendererProps {
 }
 
 const CALLOUT_STYLES: Record<BlogCalloutKind, { border: string; bg: string; badge: string; icon: string }> = {
-    info: { border: 'border-sky-500/40', bg: 'bg-sky-500/10', badge: 'text-sky-400', icon: 'ℹ️' },
-    note: { border: 'border-accent-indigo/40', bg: 'bg-accent-indigo/10', badge: 'text-accent-indigo', icon: '📝' },
-    tip: { border: 'border-accent-teal/40', bg: 'bg-accent-teal/10', badge: 'text-accent-teal', icon: '💡' },
-    warning: { border: 'border-amber-500/40', bg: 'bg-amber-500/10', badge: 'text-amber-400', icon: '⚠️' },
-    danger: { border: 'border-rose-500/40', bg: 'bg-rose-500/10', badge: 'text-rose-400', icon: '🚨' },
-    success: { border: 'border-emerald-500/40', bg: 'bg-emerald-500/10', badge: 'text-emerald-400', icon: '✅' },
+    info: { border: 'border-vj-cyan/45', bg: 'bg-vj-cyan/10', badge: 'text-vj-cyan', icon: 'ℹ️' },
+    note: { border: 'border-vj-border', bg: 'bg-vj-surface-2/70', badge: 'text-vj-text', icon: '📝' },
+    tip: { border: 'border-vj-lime/45', bg: 'bg-vj-lime/10', badge: 'text-vj-lime', icon: '💡' },
+    warning: { border: 'border-vj-yellow/50', bg: 'bg-vj-yellow/10', badge: 'text-vj-yellow', icon: '⚠️' },
+    danger: { border: 'border-vj-red/55', bg: 'bg-vj-red/15', badge: 'text-vj-red', icon: '🚨' },
+    success: { border: 'border-vj-lime/45', bg: 'bg-vj-lime/10', badge: 'text-vj-lime', icon: '✅' },
 };
 
 /**
@@ -66,7 +66,7 @@ function renderBlock(
                     <h2
                         key={block.id}
                         id={anchorId}
-                        className="scroll-mt-28 text-2xl sm:text-3xl font-black text-white text-balance pt-6 pb-2.5 flex items-center gap-3 border-b border-surface-700/60"
+                        className="scroll-mt-28 text-[length:var(--vj-text-h2)] font-black text-vj-text text-balance pt-6 pb-2.5 flex items-center gap-3 border-b border-vj-border/60"
                     >
                         <span
                             className="flex-shrink-0 w-1 h-7 rounded-full"
@@ -82,15 +82,15 @@ function renderBlock(
                     <h3
                         key={block.id}
                         id={anchorId}
-                        className="scroll-mt-28 text-xl sm:text-2xl font-black text-white text-balance pt-4 flex items-baseline gap-2"
+                        className="scroll-mt-28 text-[length:var(--vj-text-h3)] font-black text-vj-text text-balance pt-4 flex items-baseline gap-2"
                     >
-                        <span className="text-accent-teal text-sm font-black" aria-hidden="true">›</span>
+                        <span className="text-vj-cyan text-sm font-black" aria-hidden="true">›</span>
                         <span>{renderRichText(headingMd, richOpts)}</span>
                     </h3>
                 );
             }
             return (
-                <h4 key={block.id} id={anchorId} className="scroll-mt-28 text-lg font-bold text-white text-balance pt-2">
+                <h4 key={block.id} id={anchorId} className="scroll-mt-28 text-lg font-bold text-vj-text text-balance pt-2">
                     {renderRichText(headingMd, richOpts)}
                 </h4>
             );
@@ -100,7 +100,7 @@ function renderBlock(
             return (
                 <blockquote
                     key={block.id}
-                    className="border-l-4 border-accent-teal/65 bg-base-200/60 rounded-r-2xl px-6 py-4 italic text-base-content/80 text-pretty leading-relaxed"
+                    className="border-l-4 border-vj-cyan/70 bg-vj-surface-2/60 rounded-vj px-6 py-4 italic text-vj-text-soft text-pretty leading-relaxed"
                 >
                     {renderRichText(typeof block.md === 'string' ? block.md : '', richOpts)}
                 </blockquote>
@@ -114,10 +114,10 @@ function renderBlock(
                     key={block.id}
                     className={`${
                         block.ordered ? 'list-decimal marker:font-bold' : 'list-disc'
-                    } list-outside pl-6 space-y-2.5 marker:text-accent-teal`}
+                    } list-outside pl-6 space-y-2.5 marker:text-vj-cyan`}
                 >
                     {safeItems.map((item, idx) => (
-                        <li key={`${block.id}-${idx}`} className="leading-[1.85] text-base-content/85 text-pretty break-words">
+                        <li key={`${block.id}-${idx}`} className="text-vj-text-soft text-pretty break-words">
                             {renderRichText(item, richOpts)}
                         </li>
                     ))}
@@ -132,15 +132,15 @@ function renderBlock(
                     role="region"
                     aria-label={block.lang ? `Bloque de código en ${block.lang}` : 'Bloque de código'}
                     tabIndex={0}
-                    className="relative rounded-2xl overflow-hidden border border-surface-700 bg-surface-950/85"
+                    className="relative rounded-vj overflow-hidden border border-vj-border bg-vj-bg-deep"
                 >
                     {block.lang && (
-                        <span className="absolute top-2.5 right-3.5 text-[10px] font-mono uppercase tracking-widest text-base-content/45">
+                        <span className="absolute top-2.5 right-3.5 text-xs font-mono uppercase tracking-widest text-vj-muted">
                             {block.lang}
                         </span>
                     )}
                     <pre className="p-5 pt-7 overflow-x-auto text-sm leading-relaxed">
-                        <code className="font-mono text-base-content/90">{block.code}</code>
+                        <code className="font-mono text-vj-text">{block.code}</code>
                     </pre>
                 </div>
             );
@@ -150,13 +150,13 @@ function renderBlock(
             return (
                 <aside
                     key={block.id}
-                    className={`rounded-2xl border ${style.border} ${style.bg} p-5 sm:p-6 space-y-2`}
+                    className={`rounded-vj border ${style.border} ${style.bg} p-5 sm:p-6 space-y-2`}
                 >
                     <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-wider ${style.badge}`}>
                         <span aria-hidden="true">{style.icon}</span>
                         <span>{block.title || block.kind}</span>
                     </div>
-                    <p className="text-sm sm:text-base leading-relaxed text-base-content/85 text-pretty break-words">
+                    <p className="text-base leading-[1.65] text-vj-text-soft text-pretty break-words">
                         {renderRichText(block.md, richOpts)}
                     </p>
                 </aside>
@@ -177,12 +177,12 @@ function renderBlock(
                         src={safeImgUrl}
                         alt={block.alt || ''}
                         loading="lazy"
-                        className={`rounded-2xl border border-surface-700 shadow-xl max-w-full h-auto ${
+                        className={`rounded-vj border border-vj-border shadow-xl max-w-full h-auto ${
                             block.align === 'center' ? 'mx-auto' : ''
                         }`}
                     />
                     {block.caption && (
-                        <figcaption className="text-xs sm:text-sm text-base-content/55 italic">
+                        <figcaption className="text-xs sm:text-sm text-vj-muted italic">
                             {renderRichText(block.caption, richOpts)}
                         </figcaption>
                     )}
@@ -196,7 +196,7 @@ function renderBlock(
             return (
                 <div
                     key={block.id}
-                    className="aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-300 shadow-lg"
+                    className="aspect-video w-full rounded-vj overflow-hidden border border-vj-border bg-vj-surface-2 shadow-lg"
                 >
                     <iframe
                         src={safeEmbedUrl}
@@ -213,7 +213,7 @@ function renderBlock(
             return (
                 <p
                     key={block.id}
-                    className="leading-[1.85] text-base-content/85 text-pretty break-words whitespace-pre-line"
+                    className="text-vj-text-soft text-pretty break-words whitespace-pre-line"
                 >
                     {renderRichText(typeof block.md === 'string' ? block.md : '', richOpts)}
                 </p>
@@ -226,7 +226,7 @@ function renderBlock(
  * Reutiliza `renderRichText` de `@/common/markdown` con resolución de enlaces `[[post:...]]`.
  */
 const BlogContentRenderer = memo(
-    ({ document, accentColor = '#00a185', postsById, postsBySlug }: BlogContentRendererProps) => {
+    ({ document, accentColor = '#22D3EE', postsById, postsBySlug }: BlogContentRendererProps) => {
         const richOpts = useMemo<RenderRichTextOptions>(
             () => ({
                 resolvePostLink: (ref, label, key) =>
@@ -238,7 +238,7 @@ const BlogContentRenderer = memo(
         const seenHeadings = new Map<string, number>();
 
         return (
-            <div lang="es" className="flex flex-col gap-6 text-base sm:text-[17px] leading-relaxed text-base-content/85">
+            <div lang="es" className="vj-prose flex flex-col gap-6">
                 {document.blocks.map((block) => renderBlock(block, accentColor, richOpts, seenHeadings))}
             </div>
         );

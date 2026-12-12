@@ -174,22 +174,22 @@ const DocTableOfContents = ({
                     <li key={group.parent.id} className="flex flex-col">
                         {/* Cabecera de la sección principal (H2 / H1) */}
                         <div
-                            className={`group flex items-center justify-between rounded-xl transition-all duration-150 ${
+                            className={`group flex items-center justify-between rounded-vj-sm transition-all duration-150 ${
                                 isParentActive
-                                    ? 'bg-base-300/80 font-bold text-white'
+                                    ? 'bg-vj-surface-2 font-bold text-vj-text'
                                     : hasActiveChild
-                                      ? 'bg-base-300/40 text-white font-semibold'
-                                      : 'text-base-content/70 hover:text-white hover:bg-base-300/30'
+                                      ? 'bg-vj-surface-2/70 text-vj-text font-semibold'
+                                      : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2/50'
                             }`}
                         >
                             <a
                                 href={`#${group.parent.id}`}
                                 onClick={(e) => handleClick(e as unknown as MouseEvent, group.parent.id, group.parent.id)}
-                                className="flex-1 py-1.5 px-2.5 text-xs sm:text-[13px] leading-snug line-clamp-2"
+                                className="flex-1 min-h-[36px] flex items-center py-1.5 px-2.5 text-xs sm:text-[13px] leading-snug line-clamp-2 rounded-vj-sm"
                                 style={isParentActive ? { color: accentColor } : {}}
                             >
-                                <span className="inline-block mr-1 opacity-50">#</span>
-                                {group.parent.text}
+                                <span className="inline-block mr-1 text-vj-muted" aria-hidden="true">#</span>
+                                <span>{group.parent.text}</span>
                             </a>
 
                             {/* Botón acordeón para colapsar / desplegar sub-ítems */}
@@ -199,11 +199,12 @@ const DocTableOfContents = ({
                                     onClick={(e) => toggleGroup(group.parent.id, e as unknown as MouseEvent)}
                                     aria-expanded={isExpanded}
                                     aria-label={isExpanded ? `Colapsar subsecciones de ${group.parent.text}` : `Expandir subsecciones de ${group.parent.text}`}
-                                    className="p-1.5 mr-1 rounded-lg text-base-content/40 hover:text-white hover:bg-base-200/80 transition-colors focus:outline-none"
+                                    className="w-9 h-9 vj-hit-44 mr-1 rounded-vj-sm text-vj-muted hover:text-vj-text hover:bg-vj-surface flex items-center justify-center transition-colors cursor-pointer"
                                 >
                                     <FontAwesomeIcon
                                         icon={isExpanded ? faChevronDown : faChevronRight}
-                                        className="text-[10px] transition-transform duration-200"
+                                        aria-hidden="true"
+                                        className="text-xs transition-transform duration-200"
                                     />
                                 </button>
                             )}
@@ -211,7 +212,7 @@ const DocTableOfContents = ({
 
                         {/* Sub-ítems (H3 / H4) desplegables */}
                         {hasChildren && isExpanded && (
-                            <ul className="flex flex-col ml-3 pl-2.5 my-1 border-l border-surface-700/60 gap-1 animate-fade-in">
+                            <ul className="flex flex-col ml-3 pl-2.5 my-1 border-l border-vj-border/70 gap-1 animate-fade-in">
                                 {group.children.map((child) => {
                                     const isChildActive = activeId === child.id;
 
@@ -222,10 +223,10 @@ const DocTableOfContents = ({
                                                 onClick={(e) =>
                                                     handleClick(e as unknown as MouseEvent, child.id, group.parent.id)
                                                 }
-                                                className={`block py-1 pr-2 text-xs leading-snug rounded-lg transition-colors ${
+                                                className={`block py-1.5 pr-2 text-xs leading-snug rounded-vj-sm transition-colors ${
                                                     isChildActive
-                                                        ? 'font-bold text-accent-teal pl-1.5 bg-accent-teal/10 border-l-2 border-accent-teal -ml-[11px]'
-                                                        : 'text-base-content/50 hover:text-base-content/90 hover:pl-0.5'
+                                                        ? 'font-bold text-vj-cyan pl-2 bg-vj-cyan/15 border-l-2 border-vj-cyan -ml-[11px]'
+                                                        : 'text-vj-muted hover:text-vj-text hover:pl-0.5'
                                                 }`}
                                             >
                                                 {child.text}
@@ -249,16 +250,16 @@ const DocTableOfContents = ({
             {/* Versión Mobile: Menú desplegable tipo acordeón encima del contenido */}
             {showMobile && (
                 <details
-                    className={`lg:hidden rounded-2xl border border-surface-700 bg-base-200/70 backdrop-blur-sm p-4 ${className}`}
+                    className={`lg:hidden rounded-vj border border-vj-border bg-vj-surface p-4 ${className}`}
                 >
-                    <summary className="cursor-pointer select-none text-xs font-black uppercase tracking-wider text-base-content/80 flex items-center justify-between">
+                    <summary className="cursor-pointer select-none min-h-[44px] text-xs font-black uppercase tracking-wider text-vj-text flex items-center justify-between">
                         <span className="flex items-center gap-2">
-                            <FontAwesomeIcon icon={faListUl} className="text-accent-teal" />
-                            Índice de contenido ({items.length})
+                            <FontAwesomeIcon icon={faListUl} className="text-vj-cyan" aria-hidden="true" />
+                            <span>Índice de contenido ({items.length})</span>
                         </span>
-                        <span className="text-[10px] text-base-content/40 font-normal">Toca para abrir</span>
+                        <span className="text-xs text-vj-muted font-normal">Toca para abrir</span>
                     </summary>
-                    <nav aria-label="Tabla de contenidos móvil" className="mt-3 pt-3 border-t border-surface-700/60">
+                    <nav aria-label="Tabla de contenidos móvil" className="mt-3 pt-3 border-t border-vj-border/60">
                         {renderList(true)}
                     </nav>
                 </details>
@@ -268,20 +269,20 @@ const DocTableOfContents = ({
             {showDesktop && (
                 <nav
                     aria-label="Tabla de contenidos del artículo"
-                    className={`hidden lg:flex flex-col gap-3 rounded-2xl border border-surface-700/80 bg-base-200/40 backdrop-blur-sm p-4 shadow-sm ${className}`}
+                    className={`hidden lg:flex flex-col gap-3 rounded-vj border border-vj-border bg-vj-surface p-4 shadow-sm ${className}`}
                 >
                     {/* Cabecera del TOC */}
-                    <div className="flex items-center justify-between border-b border-surface-700/60 pb-2.5">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-accent-teal flex items-center gap-1.5">
-                            <FontAwesomeIcon icon={faListUl} className="text-[11px]" />
-                            En este artículo
+                    <div className="flex items-center justify-between border-b border-vj-border/60 pb-2.5">
+                        <p className="text-xs font-black uppercase tracking-widest text-vj-cyan flex items-center gap-1.5">
+                            <FontAwesomeIcon icon={faListUl} className="text-xs" aria-hidden="true" />
+                            <span>En este artículo</span>
                         </p>
 
                         {groups.some((g) => g.children.length > 0) && (
                             <button
                                 type="button"
                                 onClick={toggleAll}
-                                className="text-[10px] font-semibold text-base-content/40 hover:text-white transition-colors"
+                                className="vj-hit-44 px-2 py-1 rounded-vj-sm text-xs font-semibold text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                                 title={isAllExpanded ? 'Colapsar todas las secciones' : 'Expandir todas las secciones'}
                             >
                                 {isAllExpanded ? 'Plegar' : 'Desplegar'}

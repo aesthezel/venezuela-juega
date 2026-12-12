@@ -58,9 +58,9 @@ const JamSponsors = ({ jam }: JamSponsorsProps) => {
     if (!jam.sponsors.length) return null;
 
     return (
-        <section className="py-14 px-6 bg-base-200/50 border-y border-base-300">
+        <section className="py-14 px-6 bg-vj-surface/40 border-y border-vj-border/60">
             <div className="max-w-4xl mx-auto flex flex-col items-center gap-8">
-                <h2 className="text-xs uppercase tracking-widest text-base-content/50 font-bold text-center">
+                <h2 className="text-xs uppercase tracking-widest text-vj-muted font-bold text-center">
                     Sponsors y aliados
                 </h2>
                 <div ref={rowRef} className="flex flex-wrap items-center justify-center gap-10 sm:gap-14">
@@ -72,7 +72,7 @@ const JamSponsors = ({ jam }: JamSponsorsProps) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 data-sponsor-logo
-                                className="opacity-70 hover:opacity-100 transition-opacity"
+                                className="min-h-[44px] inline-flex items-center px-2 rounded-vj-sm opacity-90 hover:opacity-100 transition-opacity"
                                 aria-label={`Visitar sitio de ${s.name}`}
                             >
                                 <img
@@ -83,7 +83,7 @@ const JamSponsors = ({ jam }: JamSponsorsProps) => {
                                 />
                             </a>
                         ) : (
-                            <span key={s.name} data-sponsor-logo className="opacity-70">
+                            <span key={s.name} data-sponsor-logo className="opacity-90">
                                 <img
                                     src={s.logo}
                                     alt={s.name}

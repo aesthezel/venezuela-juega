@@ -131,41 +131,44 @@ const BlogListPage = (_props: BlogListPageProps) => {
 
     return (
         <PageLayout backButton>
-            {/* ─── Hero inspirado en DocsListPage ─── */}
-            <header className="mb-12">
+            {/* ─── Hero ─── */}
+            <section className="mb-12" aria-labelledby="blog-title">
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
                     <div className="max-w-3xl">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] text-balance mb-4">
+                        <h1
+                            id="blog-title"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] text-balance mb-4"
+                        >
                             Blog de la
-                            <span className="bg-gradient-to-r from-accent-teal to-accent-indigo bg-clip-text text-transparent">
+                            <span className="text-vj-cyan">
                                 {' '}Comunidad
                             </span>
                         </h1>
-                        <p className="text-base-content/70 text-base md:text-lg leading-relaxed text-pretty">
+                        <p className="text-vj-text-soft text-base md:text-lg leading-relaxed text-pretty">
                             Noticias, devlogs, entrevistas y análisis de la industria de videojuegos en Venezuela.
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
                         {[
-                            { icon: faNewspaper, value: visiblePosts.length, label: 'Artículos', color: '#00a185' },
-                            { icon: faLayerGroup, value: activeCategoriesCount, label: 'Categorías', color: '#6366f1' },
-                            { icon: faClock, value: totalReadingMinutes, label: 'Minutos', color: '#f2b63d' },
+                            { icon: faNewspaper, value: visiblePosts.length, label: 'Artículos', color: '#22D3EE' },
+                            { icon: faLayerGroup, value: activeCategoriesCount, label: 'Categorías', color: '#A3E635' },
+                            { icon: faClock, value: totalReadingMinutes, label: 'Minutos', color: '#FFD02B' },
                         ].map(({ icon, value, label, color }) => (
                             <div
                                 key={label}
-                                className="flex items-center gap-3 bg-base-300/40 backdrop-blur-sm border border-surface-700 rounded-2xl px-4 py-2.5 shadow-lg"
+                                className="flex items-center gap-3 bg-vj-surface border border-vj-border/70 rounded-vj px-4 py-2.5 shadow-lg"
                             >
                                 <div
-                                    className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                                    className="w-8 h-8 rounded-vj-sm flex items-center justify-center flex-shrink-0"
                                     style={{ background: `${color}15`, border: `1px solid ${color}33` }}
                                     aria-hidden="true"
                                 >
-                                    <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" />
+                                    <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" aria-hidden="true" />
                                 </div>
                                 <div>
-                                    <p className="text-white font-black text-lg leading-none mb-0.5">{value}</p>
-                                    <p className="text-base-content/70 text-[10px] font-bold uppercase tracking-widest">{label}</p>
+                                    <p className="text-vj-text font-black text-lg leading-none mb-0.5">{value}</p>
+                                    <p className="text-vj-muted text-xs font-bold uppercase tracking-widest">{label}</p>
                                 </div>
                             </div>
                         ))}
@@ -174,7 +177,7 @@ const BlogListPage = (_props: BlogListPageProps) => {
                             <button
                                 type="button"
                                 onClick={() => route('/blog/new')}
-                                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-2xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider shadow-lg transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faPenNib} aria-hidden="true" />
                                 <span>Nuevo artículo</span>
@@ -183,25 +186,25 @@ const BlogListPage = (_props: BlogListPageProps) => {
                     </div>
                 </div>
 
-                {/* ─── Filtros (estética idéntica a DocsListPage) ─── */}
-                <div className="flex flex-col gap-5 rounded-[1.5rem] border border-surface-700 bg-base-200/50 backdrop-blur-xl p-5 md:p-6 shadow-2xl">
+                {/* ─── Filtros ─── */}
+                <div className="flex flex-col gap-5 rounded-vj border border-vj-border bg-vj-surface p-5 md:p-6 shadow-2xl">
                     <div className="flex flex-col md:flex-row gap-3">
-                        <label className="flex items-center gap-3 flex-1 rounded-xl border border-surface-700 bg-base-300/50 px-4 py-3 focus-within:border-accent-teal/60 transition-colors">
-                            <FontAwesomeIcon icon={faMagnifyingGlass} className="text-base-content/45 text-sm" aria-hidden="true" />
+                        <label className="vj-search-shell flex items-center gap-3 flex-1 min-h-[44px] rounded-vj-sm border border-vj-border bg-vj-surface-2 px-4">
+                            <FontAwesomeIcon icon={faMagnifyingGlass} className="text-vj-muted text-sm" aria-hidden="true" />
                             <input
                                 type="search"
                                 value={searchTerm}
                                 onInput={(e) => setSearchTerm((e.target as HTMLInputElement).value)}
                                 placeholder="Buscar artículos por título, resumen o tag..."
                                 aria-label="Buscar artículos del blog"
-                                className="flex-1 bg-transparent outline-none text-sm text-base-content placeholder:text-base-content/45"
+                                className="flex-1 min-h-[44px] bg-transparent text-sm text-vj-text placeholder:text-vj-muted"
                             />
                             {searchTerm && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchTerm('')}
                                     aria-label="Limpiar búsqueda"
-                                    className="inline-flex items-center justify-center min-h-7 min-w-7 rounded-lg text-base-content/50 hover:text-white transition-colors cursor-pointer"
+                                    className="w-10 h-10 vj-hit-44 inline-flex items-center justify-center rounded-vj-sm text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                                 >
                                     <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                                 </button>
@@ -212,10 +215,10 @@ const BlogListPage = (_props: BlogListPageProps) => {
                             type="button"
                             aria-pressed={onlySaved}
                             onClick={() => setOnlySaved((v) => !v)}
-                            className={`inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
                                 onlySaved
-                                    ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                                    : 'border-surface-700 bg-base-300/50 text-base-content/80 hover:text-white hover:border-surface-500'
+                                    ? 'border-vj-yellow bg-vj-yellow text-vj-ink font-black'
+                                    : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-cyan'
                             }`}
                         >
                             <FontAwesomeIcon icon={faBookmark} className="text-xs" aria-hidden="true" />
@@ -226,7 +229,7 @@ const BlogListPage = (_props: BlogListPageProps) => {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl border border-surface-700 bg-base-300/50 text-xs font-bold text-base-content/80 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-bold text-vj-text-soft hover:text-vj-text hover:border-vj-yellow transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faFilterCircleXmark} className="text-xs" aria-hidden="true" />
                                 <span>Limpiar filtros</span>
@@ -234,18 +237,18 @@ const BlogListPage = (_props: BlogListPageProps) => {
                         )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-base-content/45 mr-1">
+                    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar artículos por categoría">
+                        <span className="text-xs font-black uppercase tracking-widest text-vj-muted mr-1">
                             Categorías
                         </span>
                         <button
                             type="button"
                             aria-pressed={!activeCategory}
                             onClick={() => setActiveCategory(null)}
-                            className={`min-h-8 text-xs font-bold px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                            className={`min-h-[36px] vj-hit-44 text-xs font-bold px-3.5 py-1.5 rounded-vj-sm border transition-colors cursor-pointer ${
                                 !activeCategory
-                                    ? 'bg-accent-teal/15 border-accent-teal/45 text-accent-teal'
-                                    : 'border-surface-700 text-base-content/65 hover:text-white hover:border-surface-500'
+                                    ? 'bg-vj-yellow border-vj-yellow text-vj-ink font-black'
+                                    : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-cyan'
                             }`}
                         >
                             Todas
@@ -258,27 +261,24 @@ const BlogListPage = (_props: BlogListPageProps) => {
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() => setActiveCategory(active ? null : cat.value)}
-                                    className={`min-h-8 text-xs font-bold px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                                        active ? '' : 'border-surface-700 hover:border-surface-500'
+                                    className={`min-h-[36px] vj-hit-44 text-xs font-bold px-3.5 py-1.5 rounded-vj-sm border transition-colors cursor-pointer ${
+                                        active
+                                            ? 'bg-vj-yellow border-vj-yellow text-vj-ink font-black'
+                                            : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-cyan'
                                     }`}
-                                    style={{
-                                        color: active ? cat.color : undefined,
-                                        background: active ? `${cat.color}1a` : undefined,
-                                        borderColor: active ? `${cat.color}55` : undefined,
-                                    }}
                                 >
                                     <span aria-hidden="true" className="mr-1">{cat.icon}</span>
-                                    <span className={active ? '' : 'text-base-content/65'}>{cat.label}</span>
+                                    <span>{cat.label}</span>
                                 </button>
                             );
                         })}
                     </div>
 
                     {allTags.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-base-content/45 mr-1 flex items-center gap-1.5">
-                                <FontAwesomeIcon icon={faTags} className="text-[9px]" aria-hidden="true" />
-                                Tags
+                        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar artículos por etiqueta">
+                            <span className="text-xs font-black uppercase tracking-widest text-vj-muted mr-1 flex items-center gap-1.5">
+                                <FontAwesomeIcon icon={faTags} className="text-xs" aria-hidden="true" />
+                                <span>Tags</span>
                             </span>
                             {allTags.map((tag) => {
                                 const active = activeTag === tag;
@@ -288,10 +288,10 @@ const BlogListPage = (_props: BlogListPageProps) => {
                                         type="button"
                                         aria-pressed={active}
                                         onClick={() => setActiveTag(active ? null : tag)}
-                                        className={`min-h-7 text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                                        className={`min-h-[32px] vj-hit-44 text-xs font-semibold px-2.5 py-1 rounded-vj-sm border transition-colors cursor-pointer ${
                                             active
-                                                ? 'border-accent-indigo/50 bg-accent-indigo/15 text-accent-indigo'
-                                                : 'border-surface-700 text-base-content/55 hover:text-base-content/85'
+                                                ? 'border-vj-cyan bg-vj-cyan text-vj-ink font-black'
+                                                : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-cyan'
                                         }`}
                                     >
                                         #{tag}
@@ -301,10 +301,10 @@ const BlogListPage = (_props: BlogListPageProps) => {
                         </div>
                     )}
                 </div>
-            </header>
+            </section>
 
             {error && (
-                <div role="alert" className="alert alert-error rounded-2xl mb-6 text-sm">
+                <div role="alert" className="rounded-vj border border-vj-red/60 bg-vj-red/15 text-vj-red p-4 mb-6 text-sm font-bold">
                     <span>Error conectando con SpacetimeDB: {error}</span>
                 </div>
             )}
@@ -312,18 +312,18 @@ const BlogListPage = (_props: BlogListPageProps) => {
             {isLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                     {[1, 2, 3].map((n) => (
-                        <div key={n} className="h-80 rounded-3xl border border-surface-700 bg-base-200/40 animate-pulse" />
+                        <div key={n} className="h-80 rounded-vj border border-vj-border bg-vj-surface-2/60 animate-pulse motion-reduce:animate-none" />
                     ))}
                 </div>
             ) : filteredPosts.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center gap-4 py-20 rounded-3xl border border-dashed border-surface-700 bg-base-200/30">
-                    <FontAwesomeIcon icon={faNewspaper} className="text-5xl text-base-content/30" aria-hidden="true" />
-                    <h2 className="text-2xl font-black text-white">
+                <div className="flex flex-col items-center justify-center text-center gap-4 py-20 rounded-vj border border-dashed border-vj-border bg-vj-surface/60">
+                    <FontAwesomeIcon icon={faNewspaper} className="text-5xl text-vj-muted" aria-hidden="true" />
+                    <h2 className="text-2xl font-black text-vj-text">
                         {visiblePosts.length === 0
                             ? 'Todavía no hay artículos publicados'
                             : 'No hay artículos que coincidan con tus filtros'}
                     </h2>
-                    <p className="text-base-content/60 max-w-md text-sm leading-relaxed">
+                    <p className="text-vj-text-soft max-w-md text-sm leading-relaxed">
                         {visiblePosts.length > 0
                             ? 'Prueba limpiando los filtros o usando otro término de búsqueda.'
                             : canWritePost
@@ -334,7 +334,7 @@ const BlogListPage = (_props: BlogListPageProps) => {
                         <button
                             type="button"
                             onClick={clearFilters}
-                            className="inline-flex items-center justify-center min-h-10 px-5 rounded-xl bg-accent-teal text-surface-950 font-black text-xs hover:brightness-110 transition-all cursor-pointer"
+                            className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
                         >
                             Limpiar filtros
                         </button>
@@ -342,7 +342,7 @@ const BlogListPage = (_props: BlogListPageProps) => {
                 </div>
             ) : (
                 <>
-                    <p className="text-xs text-base-content/45 font-bold uppercase tracking-widest mb-5">
+                    <p className="text-xs text-vj-muted font-bold uppercase tracking-widest mb-5">
                         {filteredPosts.length} {filteredPosts.length === 1 ? 'artículo' : 'artículos'}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">

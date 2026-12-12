@@ -41,10 +41,10 @@ const BlogPostLinkChip = ({ refKey, label, postsById, postsBySlug }: BlogPostLin
     if (!post) {
         return (
             <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg border border-surface-700 bg-base-300/60 text-base-content/50 text-xs font-semibold align-baseline"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-muted text-xs font-semibold align-baseline"
                 title={`Artículo referenciado (${cleanRef}) no disponible o eliminado`}
             >
-                <FontAwesomeIcon icon={faLinkSlash} className="text-[10px]" />
+                <FontAwesomeIcon icon={faLinkSlash} className="text-xs" aria-hidden="true" />
                 <span>{label || 'Artículo no disponible'}</span>
             </span>
         );
@@ -62,7 +62,7 @@ const BlogPostLinkChip = ({ refKey, label, postsById, postsBySlug }: BlogPostLin
                     route(href);
                 }
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-lg border text-xs font-bold transition-all hover:brightness-110 align-baseline no-underline"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-vj-sm border text-xs font-bold transition-all hover:brightness-110 align-baseline no-underline"
             style={{
                 color: cat.color,
                 background: `${cat.color}18`,
@@ -70,7 +70,7 @@ const BlogPostLinkChip = ({ refKey, label, postsById, postsBySlug }: BlogPostLin
             }}
             title={`${post.title} — ${cat.label}`}
         >
-            <FontAwesomeIcon icon={faNewspaper} className="text-[10px] opacity-80" />
+            <FontAwesomeIcon icon={faNewspaper} className="text-xs" aria-hidden="true" />
             <span>{label || post.title}</span>
         </a>
     );

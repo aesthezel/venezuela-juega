@@ -626,49 +626,49 @@ const BlogBlockEditor = ({
             </div>
 
             {/* Barra superior sticky con controles accesibles y jerarquía clara */}
-            <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-700 bg-base-200/85 backdrop-blur-xl p-3.5 shadow-xl">
+            <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-vj border border-vj-border bg-vj-surface/95 backdrop-blur-xl p-3.5 shadow-xl">
                 <div
                     role="group"
                     aria-label="Modo de visualización del editor"
-                    className="inline-flex items-center gap-1 rounded-xl border border-surface-700 bg-base-300/60 p-1"
+                    className="inline-flex items-center gap-1 rounded-vj-sm border border-vj-border bg-vj-bg-deep p-1"
                 >
                     <button
                         type="button"
                         aria-pressed={viewMode === 'edit'}
                         onClick={() => setViewMode('edit')}
-                        className={`inline-flex items-center gap-2 min-h-9 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-2 min-h-[36px] vj-hit-44 px-3.5 rounded-vj-sm text-xs font-bold transition-all cursor-pointer ${
                             viewMode === 'edit'
-                                ? 'bg-accent-teal text-surface-950 shadow-sm'
-                                : 'text-base-content/75 hover:text-white'
+                                ? 'bg-vj-yellow text-vj-ink shadow-sm'
+                                : 'text-vj-text-soft hover:text-vj-text'
                         }`}
                     >
-                        <FontAwesomeIcon icon={faPen} className="text-[11px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faPen} className="text-xs" aria-hidden="true" />
                         <span>Editor</span>
                     </button>
                     <button
                         type="button"
                         aria-pressed={viewMode === 'split'}
                         onClick={() => setViewMode('split')}
-                        className={`hidden xl:inline-flex items-center gap-2 min-h-9 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`hidden xl:inline-flex items-center gap-2 min-h-[36px] vj-hit-44 px-3.5 rounded-vj-sm text-xs font-bold transition-all cursor-pointer ${
                             viewMode === 'split'
-                                ? 'bg-accent-teal text-surface-950 shadow-sm'
-                                : 'text-base-content/75 hover:text-white'
+                                ? 'bg-vj-yellow text-vj-ink shadow-sm'
+                                : 'text-vj-text-soft hover:text-vj-text'
                         }`}
                     >
-                        <FontAwesomeIcon icon={faTableColumns} className="text-[11px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faTableColumns} className="text-xs" aria-hidden="true" />
                         <span>Dividido</span>
                     </button>
                     <button
                         type="button"
                         aria-pressed={viewMode === 'preview'}
                         onClick={() => setViewMode('preview')}
-                        className={`inline-flex items-center gap-2 min-h-9 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-2 min-h-[36px] vj-hit-44 px-3.5 rounded-vj-sm text-xs font-bold transition-all cursor-pointer ${
                             viewMode === 'preview'
-                                ? 'bg-accent-teal text-surface-950 shadow-sm'
-                                : 'text-base-content/75 hover:text-white'
+                                ? 'bg-vj-yellow text-vj-ink shadow-sm'
+                                : 'text-vj-text-soft hover:text-vj-text'
                         }`}
                     >
-                        <FontAwesomeIcon icon={faEye} className="text-[11px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faEye} className="text-xs" aria-hidden="true" />
                         <span>Vista previa</span>
                     </button>
                 </div>
@@ -691,14 +691,14 @@ const BlogBlockEditor = ({
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="inline-flex items-center justify-center min-h-10 px-4 rounded-xl border border-surface-700 bg-base-300/50 text-xs font-bold text-base-content/80 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center min-h-[40px] vj-hit-44 px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-bold text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45 transition-colors cursor-pointer"
                     >
                         Cancelar
                     </button>
                     <button
                         type="submit"
                         disabled={saving || !title.trim()}
-                        className="inline-flex items-center justify-center gap-2 min-h-10 px-5 rounded-xl bg-accent-teal text-surface-950 text-xs font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed shadow-md transition-all cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 min-h-[40px] vj-hit-44 px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed shadow-md transition-all cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" aria-hidden="true" />
                         <span>{saving ? 'Guardando...' : initialPost ? 'Guardar cambios' : 'Crear artículo'}</span>
@@ -707,25 +707,25 @@ const BlogBlockEditor = ({
             </div>
 
             {error && (
-                <div role="alert" className="alert alert-error rounded-2xl text-sm">
+                <div role="alert" className="rounded-vj border border-vj-red/60 bg-vj-red/15 text-vj-red p-4 text-sm font-bold">
                     <span>{error}</span>
                 </div>
             )}
 
             {/* Metadatos del artículo (colapsable al editar para priorizar el lienzo de escritura) */}
-            <section className="rounded-3xl border border-surface-700 bg-base-200/50 backdrop-blur-sm overflow-hidden">
-                <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-surface-700/60">
+            <section className="rounded-vj border border-vj-border bg-vj-surface overflow-hidden">
+                <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-vj-border/70">
                     <div className="flex items-center gap-3 min-w-0">
                         <span
-                            className="w-8 h-8 rounded-xl bg-accent-indigo/15 border border-accent-indigo/35 text-accent-indigo flex items-center justify-center flex-shrink-0"
+                            className="w-8 h-8 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/40 text-vj-cyan flex items-center justify-center flex-shrink-0"
                             aria-hidden="true"
                         >
                             <FontAwesomeIcon icon={faSliders} className="text-xs" />
                         </span>
                         <div className="min-w-0">
-                            <h2 className="text-sm font-black text-white">Metadatos del artículo</h2>
+                            <h2 className="text-sm font-black text-vj-text">Metadatos del artículo</h2>
                             {!metadataOpen && (
-                                <p className="text-xs text-base-content/60 truncate">
+                                <p className="text-xs text-vj-muted truncate">
                                     {title || 'Sin título'} · /{slug || 'sin-slug'} · {category}
                                 </p>
                             )}
@@ -736,12 +736,12 @@ const BlogBlockEditor = ({
                         aria-expanded={metadataOpen}
                         aria-controls={`${formPrefix}-metadata-panel`}
                         onClick={() => setMetadataOpen((v) => !v)}
-                        className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-xl border border-surface-700 bg-base-300/50 text-xs font-bold text-base-content/80 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 min-h-[40px] vj-hit-44 px-3.5 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-bold text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45 transition-colors cursor-pointer"
                     >
                         <span>{metadataOpen ? 'Ocultar metadatos' : 'Editar metadatos'}</span>
                         <FontAwesomeIcon
                             icon={faChevronDown}
-                            className={`text-[10px] transition-transform ${metadataOpen ? 'rotate-180' : ''}`}
+                            className={`text-xs transition-transform ${metadataOpen ? 'rotate-180' : ''}`}
                             aria-hidden="true"
                         />
                     </button>
@@ -754,7 +754,7 @@ const BlogBlockEditor = ({
                     >
                         <div className="md:col-span-2 lg:col-span-2 flex flex-col gap-1.5">
                             <label htmlFor={`${formPrefix}-title`} className={BLOG_LABEL_CLASS}>
-                                Título <span className="text-accent-teal">*</span>
+                                Título <span className="text-vj-yellow">*</span>
                             </label>
                             <input
                                 id={`${formPrefix}-title`}
@@ -769,11 +769,11 @@ const BlogBlockEditor = ({
 
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor={`${formPrefix}-slug`} className={BLOG_LABEL_CLASS}>
-                                Slug (URL) <span className="text-accent-teal">*</span>
+                                Slug (URL) <span className="text-vj-yellow">*</span>
                             </label>
-                            <div className="flex items-center h-11 w-full rounded-xl bg-base-100/80 border border-surface-700 hover:border-surface-400/60 focus-within:border-accent-teal focus-within:ring-2 focus-within:ring-accent-teal/25 transition-colors overflow-hidden">
+                            <div className="vj-search-shell flex items-center min-h-[44px] w-full rounded-vj-sm bg-vj-bg-deep border border-vj-border hover:border-vj-text-soft/45 transition-colors overflow-hidden">
                                 <span
-                                    className="h-full px-3 flex items-center bg-base-300/60 border-r border-surface-700 text-xs font-mono font-bold text-accent-teal select-none flex-shrink-0"
+                                    className="h-full min-h-[44px] px-3 flex items-center bg-vj-surface-2 border-r border-vj-border text-xs font-mono font-bold text-vj-cyan select-none flex-shrink-0"
                                     aria-hidden="true"
                                 >
                                     /blog/
@@ -788,7 +788,7 @@ const BlogBlockEditor = ({
                                         setSlug((e.target as HTMLInputElement).value);
                                     }}
                                     placeholder="mi-primer-articulo"
-                                    className="flex-1 min-w-0 h-full bg-transparent px-3 font-mono text-sm text-white placeholder:text-base-content/40 focus:outline-none"
+                                    className="flex-1 min-w-0 min-h-[44px] bg-transparent px-3 font-mono text-sm text-vj-text placeholder:text-vj-muted"
                                 />
                             </div>
                         </div>
@@ -840,7 +840,7 @@ const BlogBlockEditor = ({
                                 />
                                 {coverImage.trim() && (
                                     <div
-                                        className="w-14 h-11 rounded-xl border border-surface-700 bg-base-100 overflow-hidden flex-shrink-0"
+                                        className="w-14 h-11 rounded-vj-sm border border-vj-border bg-vj-bg-deep overflow-hidden flex-shrink-0"
                                         aria-hidden="true"
                                     >
                                         <img
@@ -876,7 +876,7 @@ const BlogBlockEditor = ({
                                         .map((tag) => (
                                             <span
                                                 key={tag}
-                                                className="px-2 py-0.5 rounded-md bg-accent-teal/15 border border-accent-teal/30 text-accent-teal text-[10px] font-bold"
+                                                className="px-2 py-0.5 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/40 text-vj-cyan text-xs font-bold"
                                             >
                                                 #{tag}
                                             </span>
@@ -892,11 +892,11 @@ const BlogBlockEditor = ({
 
             {/* Cuerpo por bloques/párrafos o Vista previa */}
             {viewMode === 'preview' ? (
-                <div className="rounded-3xl border border-surface-700 bg-base-200/45 p-6 sm:p-10 lg:p-12 space-y-6">
-                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white text-balance">
+                <div className="rounded-vj border border-vj-border bg-vj-surface p-6 sm:p-10 lg:p-12 space-y-6">
+                    <h2 className="text-[length:var(--vj-text-display)] font-black text-vj-text text-balance">
                         {title || 'Sin título'}
-                    </h1>
-                    {excerpt && <p className="text-base-content/70 text-lg text-pretty max-w-4xl">{excerpt}</p>}
+                    </h2>
+                    {excerpt && <p className="text-vj-text-soft text-lg text-pretty max-w-4xl">{excerpt}</p>}
                     <BlogContentRenderer
                         document={previewDoc}
                         postsById={postsById}
@@ -914,13 +914,13 @@ const BlogBlockEditor = ({
                     {/* Panel flotante izquierdo (sticky en desktop) */}
                     <aside
                         aria-label="Herramientas de formato e inserción de bloques"
-                        className="hidden lg:flex flex-col gap-5 sticky top-20 rounded-2xl border border-surface-700 bg-base-200/80 backdrop-blur-md p-4 shadow-xl"
+                        className="hidden lg:flex flex-col gap-5 sticky top-20 rounded-vj border border-vj-border bg-vj-surface p-4 shadow-xl"
                     >
-                        <div className="space-y-1 border-b border-surface-700/60 pb-3">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-base-content/50">
+                        <div className="space-y-1 border-b border-vj-border/70 pb-3">
+                            <span className="text-xs font-black uppercase tracking-widest text-vj-muted">
                                 Formato de selección
                             </span>
-                            <div className="text-xs font-bold text-accent-teal truncate">
+                            <div className="text-xs font-bold text-vj-cyan truncate">
                                 {activeBlock
                                     ? `Bloque #${activeBlockIndex + 1} · ${BLOCK_TYPE_LABELS[activeBlock.type]}`
                                     : 'Selecciona un bloque'}
@@ -939,15 +939,15 @@ const BlogBlockEditor = ({
                                         runFormatAction(btn.action);
                                     }}
                                     title={`${btn.label} (${btn.shortcut})`}
-                                    className={`inline-flex items-center gap-2 min-h-9 px-2.5 rounded-xl border text-xs font-bold transition-all ${
+                                    className={`inline-flex items-center gap-2 min-h-[36px] vj-hit-44 px-2.5 rounded-vj-sm border text-xs font-bold transition-all ${
                                         activeBlockSupportsMarkdown
-                                            ? 'border-surface-700 bg-base-300/60 text-base-content/85 hover:bg-accent-teal/15 hover:border-accent-teal/50 hover:text-white cursor-pointer'
-                                            : 'border-surface-700/50 bg-base-300/25 text-base-content/35 cursor-not-allowed'
+                                            ? 'border-vj-border bg-vj-surface-2 text-vj-text hover:bg-vj-cyan/15 hover:border-vj-cyan/50 cursor-pointer'
+                                            : 'border-vj-border/50 bg-vj-bg-deep text-vj-muted cursor-not-allowed'
                                     }`}
                                 >
                                     <FontAwesomeIcon
                                         icon={btn.icon}
-                                        className={`text-xs ${activeBlockSupportsMarkdown ? 'text-accent-teal' : 'opacity-40'}`}
+                                        className={`text-xs ${activeBlockSupportsMarkdown ? 'text-vj-cyan' : 'opacity-40'}`}
                                         aria-hidden="true"
                                     />
                                     <span className="truncate">{btn.shortLabel}</span>
@@ -956,13 +956,13 @@ const BlogBlockEditor = ({
                         </div>
 
                         {!activeBlockSupportsMarkdown && activeBlock && (
-                            <p className="text-[11px] leading-snug text-base-content/55">
+                            <p className="text-xs leading-snug text-vj-muted">
                                 El bloque <span className="font-bold">{BLOCK_TYPE_LABELS[activeBlock.type]}</span> no usa Markdown inline.
                             </p>
                         )}
 
-                        <div className="border-t border-surface-700/60 pt-4 space-y-2.5">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-base-content/50">
+                        <div className="border-t border-vj-border/70 pt-4 space-y-2.5">
+                            <span className="text-xs font-black uppercase tracking-widest text-vj-muted">
                                 Insertar debajo
                             </span>
                             <div className="grid grid-cols-2 gap-2">
@@ -976,55 +976,55 @@ const BlogBlockEditor = ({
                                                 activeBlockIndex >= 0 ? activeBlockIndex : blocks.length - 1
                                             )
                                         }
-                                        className="inline-flex items-center gap-2 min-h-9 px-2.5 rounded-xl border border-surface-700/80 bg-base-300/35 text-xs font-semibold text-base-content/80 hover:border-accent-teal/50 hover:bg-base-300/80 hover:text-white transition-colors cursor-pointer"
+                                        className="inline-flex items-center gap-2 min-h-[36px] vj-hit-44 px-2.5 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-semibold text-vj-text-soft hover:border-vj-cyan/50 hover:text-vj-text transition-colors cursor-pointer"
                                     >
-                                        <FontAwesomeIcon icon={item.icon} className="text-[11px] text-base-content/60" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={item.icon} className="text-xs text-vj-muted" aria-hidden="true" />
                                         <span className="truncate">{item.label}</span>
                                     </button>
                                 ))}
                             </div>
                         </div>
 
-                        <div className="border-t border-surface-700/60 pt-3">
-                            <div className="rounded-xl border border-surface-700/70 bg-base-100/45 p-3 space-y-2">
+                        <div className="border-t border-vj-border/70 pt-3">
+                            <div className="rounded-vj-sm border border-vj-border bg-vj-bg-deep p-3 space-y-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-base-content/75">
-                                        <FontAwesomeIcon icon={faLightbulb} className="text-[11px] text-accent/85" aria-hidden="true" />
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vj-text">
+                                        <FontAwesomeIcon icon={faLightbulb} className="text-xs text-vj-yellow" aria-hidden="true" />
                                         <span>Sugerencia</span>
                                     </span>
                                     <button
                                         type="button"
                                         aria-expanded={shortcutsOpen}
                                         onClick={() => setShortcutsOpen((v) => !v)}
-                                        className="text-[10px] font-bold text-accent-teal hover:underline cursor-pointer"
+                                        className="text-xs font-bold text-vj-cyan hover:underline cursor-pointer vj-hit-44"
                                     >
                                         {shortcutsOpen ? 'Ocultar atajos' : 'Ver atajos'}
                                     </button>
                                 </div>
-                                <p className="text-[11px] leading-relaxed text-base-content/55">
-                                    Arrastra el ícono <span className="font-mono text-base-content/75">⋮⋮</span> de cualquier bloque para reordenarlo o agiliza el formato con atajos.
+                                <p className="text-xs leading-relaxed text-vj-muted">
+                                    Arrastra el ícono <span className="font-mono text-vj-text-soft">⋮⋮</span> de cualquier bloque para reordenarlo o agiliza el formato con atajos.
                                 </p>
                                 {shortcutsOpen && (
-                                    <ul className="pt-1.5 border-t border-surface-700/50 space-y-1.5 text-[11px] text-base-content/65">
+                                    <ul className="pt-1.5 border-t border-vj-border/60 space-y-1.5 text-xs text-vj-text-soft">
                                         <li className="flex items-center justify-between gap-2">
                                             <span>Negrita</span>
-                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+B</kbd>
+                                            <kbd className="px-1.5 py-0.5 rounded-vj-sm bg-vj-surface border border-vj-border font-mono text-xs text-vj-text">Ctrl+B</kbd>
                                         </li>
                                         <li className="flex items-center justify-between gap-2">
                                             <span>Cursiva</span>
-                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+I</kbd>
+                                            <kbd className="px-1.5 py-0.5 rounded-vj-sm bg-vj-surface border border-vj-border font-mono text-xs text-vj-text">Ctrl+I</kbd>
                                         </li>
                                         <li className="flex items-center justify-between gap-2">
                                             <span>Insertar URL</span>
-                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+K</kbd>
+                                            <kbd className="px-1.5 py-0.5 rounded-vj-sm bg-vj-surface border border-vj-border font-mono text-xs text-vj-text">Ctrl+K</kbd>
                                         </li>
                                         <li className="flex items-center justify-between gap-2">
                                             <span>Nuevo bloque</span>
-                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">Ctrl+Enter</kbd>
+                                            <kbd className="px-1.5 py-0.5 rounded-vj-sm bg-vj-surface border border-vj-border font-mono text-xs text-vj-text">Ctrl+Enter</kbd>
                                         </li>
                                         <li className="flex items-center justify-between gap-2">
                                             <span>Reordenar (foco en ⋮⋮)</span>
-                                            <kbd className="px-1.5 py-0.5 rounded-md bg-base-300/70 border border-surface-700 font-mono text-[10px] text-base-content/80">↑ / ↓</kbd>
+                                            <kbd className="px-1.5 py-0.5 rounded-vj-sm bg-vj-surface border border-vj-border font-mono text-xs text-vj-text">↑ / ↓</kbd>
                                         </li>
                                     </ul>
                                 )}
@@ -1035,8 +1035,8 @@ const BlogBlockEditor = ({
                     {/* Columna principal amplia de bloques */}
                     <div className="space-y-4 min-w-0">
                         {/* Barra móvil / tablet compacta */}
-                        <div className="lg:hidden sticky top-20 z-10 rounded-2xl border border-surface-700 bg-base-200/90 backdrop-blur-xl p-2.5 flex flex-wrap items-center gap-1.5 shadow-lg">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-accent-teal px-1.5">
+                        <div className="lg:hidden sticky top-20 z-10 rounded-vj border border-vj-border bg-vj-surface/95 backdrop-blur-xl p-2.5 flex flex-wrap items-center gap-1.5 shadow-lg">
+                            <span className="text-xs font-black uppercase tracking-wider text-vj-cyan px-1.5">
                                 {activeBlock ? `#${activeBlockIndex + 1}` : 'Formato'}
                             </span>
                             {FORMAT_BUTTONS.map((btn) => (
@@ -1049,17 +1049,17 @@ const BlogBlockEditor = ({
                                         if (!activeBlockSupportsMarkdown) return;
                                         runFormatAction(btn.action);
                                     }}
-                                    className="inline-flex items-center gap-1.5 min-h-9 px-2.5 rounded-xl border border-surface-700 bg-base-300/70 text-xs font-bold text-base-content/85 cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 min-h-[36px] vj-hit-44 px-2.5 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-bold text-vj-text cursor-pointer"
                                 >
-                                    <FontAwesomeIcon icon={btn.icon} className="text-[11px] text-accent-teal" aria-hidden="true" />
+                                    <FontAwesomeIcon icon={btn.icon} className="text-xs text-vj-cyan" aria-hidden="true" />
                                     <span>{btn.shortLabel}</span>
                                 </button>
                             ))}
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <h2 className="text-lg font-black text-white">
-                                Contenido del artículo <span className="text-base-content/45 font-bold text-sm">({blocks.length} bloques)</span>
+                            <h2 className="text-lg font-black text-vj-text">
+                                Contenido del artículo <span className="text-vj-muted font-bold text-sm">({blocks.length} bloques)</span>
                             </h2>
                             <div className="flex flex-wrap gap-1.5 lg:hidden">
                                 {BLOCK_TYPE_ITEMS.map(({ type, label }) => (
@@ -1067,9 +1067,9 @@ const BlogBlockEditor = ({
                                         key={type}
                                         type="button"
                                         onClick={() => insertBlockAt(type)}
-                                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-surface-700 bg-base-200/70 text-xs font-bold text-base-content/80 hover:text-white cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 min-h-[36px] vj-hit-44 px-3 rounded-vj-sm border border-vj-border bg-vj-surface text-xs font-bold text-vj-text-soft hover:text-vj-text cursor-pointer"
                                     >
-                                        <FontAwesomeIcon icon={faPlus} className="text-[10px]" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                         <span>{label}</span>
                                     </button>
                                 ))}
@@ -1098,7 +1098,7 @@ const BlogBlockEditor = ({
                                         {showDropBefore && (
                                             <div
                                                 aria-hidden="true"
-                                                className="h-1 rounded-full bg-accent-teal shadow-[0_0_12px_rgba(0,161,133,0.75)] transition-all"
+                                                className="h-1 rounded-full bg-vj-cyan shadow-[0_0_12px_rgba(34,211,238,0.75)] transition-all"
                                             />
                                         )}
                                         <div
@@ -1106,12 +1106,12 @@ const BlogBlockEditor = ({
                                                 blockCardRefs.current[block.id] = el;
                                             }}
                                             onClick={() => setActiveBlockId(block.id)}
-                                            className={`group rounded-2xl border p-4 sm:p-5 space-y-3.5 transition-all ${
+                                            className={`group rounded-vj border p-4 sm:p-5 space-y-3.5 transition-all ${
                                                 isDragging
-                                                    ? 'opacity-45 scale-[0.99] border-dashed border-accent-teal/75 bg-base-200/40'
+                                                    ? 'opacity-45 scale-[0.99] border-dashed border-vj-cyan bg-vj-surface/60'
                                                     : isActive
-                                                        ? 'border-accent-teal/65 bg-base-200/75 ring-1 ring-accent-teal/20 shadow-lg'
-                                                        : 'border-surface-700 bg-base-200/45 hover:border-surface-500'
+                                                        ? 'border-vj-cyan/70 bg-vj-surface ring-1 ring-vj-cyan/25 shadow-lg'
+                                                        : 'border-vj-border bg-vj-surface/75 hover:border-vj-text-soft/45'
                                             }`}
                                         >
                                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1129,7 +1129,7 @@ const BlogBlockEditor = ({
                                                                 moveBlock(index, 1);
                                                             }
                                                         }}
-                                                        className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-base-content/45 hover:text-accent-teal hover:bg-accent-teal/10 disabled:opacity-25 disabled:cursor-not-allowed touch-none cursor-grab active:cursor-grabbing transition-colors flex-shrink-0"
+                                                        className="inline-flex items-center justify-center min-h-[32px] min-w-[32px] vj-hit-44 rounded-vj-sm text-vj-muted hover:text-vj-cyan hover:bg-vj-cyan/10 disabled:opacity-25 disabled:cursor-not-allowed touch-none cursor-grab active:cursor-grabbing transition-colors flex-shrink-0"
                                                         title="Arrastra para reordenar · Usa ↑/↓ con teclado"
                                                         aria-label={`Reordenar bloque ${index + 1} (${BLOCK_TYPE_LABELS[block.type]}). Arrastra o usa flechas arriba y abajo`}
                                                     >
@@ -1137,14 +1137,14 @@ const BlogBlockEditor = ({
                                                     </button>
                                                     <span
                                                         onPointerDown={(e) => startBlockDrag(e, block.id, index)}
-                                                        className={`text-[11px] font-black uppercase tracking-widest text-accent-teal select-none ${
+                                                        className={`text-xs font-black uppercase tracking-widest text-vj-cyan select-none ${
                                                             blocks.length > 1 ? 'touch-none cursor-grab active:cursor-grabbing' : ''
                                                         }`}
                                                     >
                                                         #{index + 1} · {BLOCK_TYPE_LABELS[block.type]}
                                                     </span>
                                                     {block.type === 'image' && (
-                                                        <span className="text-[11px] text-base-content/50 truncate">
+                                                        <span className="text-xs text-vj-muted truncate">
                                                             (formato aplica al pie de foto)
                                                         </span>
                                                     )}
@@ -1156,8 +1156,8 @@ const BlogBlockEditor = ({
                                                         <div
                                                             role="group"
                                                             aria-label={`Formato para bloque ${index + 1}`}
-                                                            className={`flex items-center gap-1 mr-1 pr-2 border-r border-surface-700/80 transition-opacity ${
-                                                                isActive ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
+                                                            className={`flex items-center gap-1 mr-1 pr-2 border-r border-vj-border/80 transition-opacity ${
+                                                                isActive ? 'opacity-100' : 'opacity-80 group-hover:opacity-100'
                                                             }`}
                                                         >
                                                             {FORMAT_BUTTONS.map((btn) => (
@@ -1170,7 +1170,7 @@ const BlogBlockEditor = ({
                                                                         setActiveBlockId(block.id);
                                                                         runFormatAction(btn.action, block.id);
                                                                     }}
-                                                                    className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-transparent hover:border-accent-teal/40 hover:bg-accent-teal/15 text-base-content/75 hover:text-accent-teal transition-colors cursor-pointer"
+                                                                    className="inline-flex items-center justify-center min-h-[32px] min-w-[32px] vj-hit-44 rounded-vj-sm border border-transparent hover:border-vj-cyan/45 hover:bg-vj-cyan/15 text-vj-text-soft hover:text-vj-cyan transition-colors cursor-pointer"
                                                                     title={`${btn.label} (${btn.shortcut})`}
                                                                     aria-label={`${btn.label} en bloque ${index + 1}`}
                                                                 >
@@ -1186,7 +1186,7 @@ const BlogBlockEditor = ({
                                                             e.stopPropagation();
                                                             duplicateBlock(index);
                                                         }}
-                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-surface-700/60 bg-base-300/40 text-base-content/75 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                                                        className="inline-flex items-center justify-center min-h-[32px] min-w-[32px] vj-hit-44 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45 transition-colors cursor-pointer"
                                                         title="Duplicar bloque"
                                                         aria-label={`Duplicar bloque ${index + 1}`}
                                                     >
@@ -1199,7 +1199,7 @@ const BlogBlockEditor = ({
                                                             removeBlock(index);
                                                         }}
                                                         disabled={blocks.length <= 1}
-                                                        className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                                        className="inline-flex items-center justify-center min-h-[32px] min-w-[32px] vj-hit-44 rounded-vj-sm border border-vj-red/45 bg-vj-red/15 text-vj-red hover:bg-vj-red/25 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                                                         title="Eliminar bloque"
                                                         aria-label={`Eliminar bloque ${index + 1}`}
                                                     >
@@ -1297,17 +1297,17 @@ const BlogBlockEditor = ({
                                                             }));
                                                         }}
                                                         placeholder="Texto de la cita..."
-                                                        className={`${BLOG_TEXTAREA_CLASS} text-base italic border-l-4 border-l-accent-teal`}
+                                                        className={`${BLOG_TEXTAREA_CLASS} text-base italic border-l-4 border-l-vj-cyan`}
                                                     />
                                                 </div>
                                             )}
 
                                             {block.type === 'list' && (
                                                 <div className="space-y-2.5">
-                                                    <label className="inline-flex items-center gap-2.5 min-h-9 text-xs font-semibold text-base-content/80 cursor-pointer">
+                                                    <label className="inline-flex items-center gap-2.5 min-h-[36px] text-xs font-semibold text-vj-text-soft cursor-pointer">
                                                         <input
                                                             type="checkbox"
-                                                            className="checkbox checkbox-sm checkbox-accent"
+                                                            className="w-4 h-4 rounded-vj-sm border-vj-border bg-vj-bg-deep accent-[#22D3EE]"
                                                             checked={Boolean(block.ordered)}
                                                             onChange={(e) =>
                                                                 updateBlock(index, () => ({
@@ -1382,7 +1382,7 @@ const BlogBlockEditor = ({
                                                                 }));
                                                             }}
                                                             placeholder="Código fuente..."
-                                                            className={`${BLOG_TEXTAREA_CLASS} bg-surface-950/90 font-mono`}
+                                                            className={`${BLOG_TEXTAREA_CLASS} bg-vj-bg-deep font-mono`}
                                                         />
                                                     </div>
                                                 </div>
@@ -1459,7 +1459,7 @@ const BlogBlockEditor = ({
                                             {block.type === 'image' && (
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <div className="flex flex-col gap-1">
-                                                        <label htmlFor={`${fieldId}-url`} className="text-[11px] font-bold text-base-content/70">
+                                                        <label htmlFor={`${fieldId}-url`} className="text-xs font-bold text-vj-text-soft">
                                                             URL de imagen
                                                         </label>
                                                         <input
@@ -1478,7 +1478,7 @@ const BlogBlockEditor = ({
                                                         />
                                                     </div>
                                                     <div className="flex flex-col gap-1">
-                                                        <label htmlFor={`${fieldId}-alt`} className="text-[11px] font-bold text-base-content/70">
+                                                        <label htmlFor={`${fieldId}-alt`} className="text-xs font-bold text-vj-text-soft">
                                                             Texto alternativo (alt)
                                                         </label>
                                                         <input
@@ -1497,7 +1497,7 @@ const BlogBlockEditor = ({
                                                         />
                                                     </div>
                                                     <div className="sm:col-span-2 flex flex-col gap-1">
-                                                        <label htmlFor={fieldId} className="text-[11px] font-bold text-base-content/70">
+                                                        <label htmlFor={fieldId} className="text-xs font-bold text-vj-text-soft">
                                                             Pie de foto (opcional)
                                                         </label>
                                                         <input
@@ -1523,7 +1523,7 @@ const BlogBlockEditor = ({
                                             {block.type === 'embed' && (
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     <div className="flex flex-col gap-1">
-                                                        <label htmlFor={fieldId} className="text-[11px] font-bold text-base-content/70">
+                                                        <label htmlFor={fieldId} className="text-xs font-bold text-vj-text-soft">
                                                             URL embebida
                                                         </label>
                                                         <input
@@ -1543,7 +1543,7 @@ const BlogBlockEditor = ({
                                                         />
                                                     </div>
                                                     <div className="flex flex-col gap-1">
-                                                        <label htmlFor={`${fieldId}-embed-title`} className="text-[11px] font-bold text-base-content/70">
+                                                        <label htmlFor={`${fieldId}-embed-title`} className="text-xs font-bold text-vj-text-soft">
                                                             Título accesible
                                                         </label>
                                                         <input
@@ -1569,7 +1569,7 @@ const BlogBlockEditor = ({
                                         {showDropAfterLast && (
                                             <div
                                                 aria-hidden="true"
-                                                className="h-1 rounded-full bg-accent-teal shadow-[0_0_12px_rgba(0,161,133,0.75)] transition-all"
+                                                className="h-1 rounded-full bg-vj-cyan shadow-[0_0_12px_rgba(34,211,238,0.75)] transition-all"
                                             />
                                         )}
 
@@ -1578,10 +1578,10 @@ const BlogBlockEditor = ({
                                             <button
                                                 type="button"
                                                 onClick={() => insertBlockAt('paragraph', index)}
-                                                className="inline-flex items-center gap-1.5 min-h-7 px-3 rounded-full border border-transparent hover:border-accent-teal/35 text-[11px] font-bold text-base-content/45 hover:text-accent-teal hover:bg-accent-teal/10 transition-colors cursor-pointer"
+                                                className="inline-flex items-center gap-1.5 min-h-[32px] vj-hit-44 px-3 rounded-vj-sm border border-transparent hover:border-vj-cyan/45 text-xs font-bold text-vj-muted hover:text-vj-cyan hover:bg-vj-cyan/10 transition-colors cursor-pointer"
                                                 aria-label={`Insertar nuevo párrafo después del bloque ${index + 1}`}
                                             >
-                                                <FontAwesomeIcon icon={faPlus} className="text-[9px]" aria-hidden="true" />
+                                                <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                                 <span>Añadir párrafo</span>
                                             </button>
                                         </div>
@@ -1601,9 +1601,9 @@ const BlogBlockEditor = ({
                                         left: `${dragState.clientX + 14}px`,
                                         top: `${dragState.clientY - 18}px`,
                                     }}
-                                    className="fixed z-[120] pointer-events-none inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-accent-teal/70 bg-base-200/95 backdrop-blur-md text-[11px] font-black uppercase tracking-wider text-accent-teal shadow-2xl"
+                                    className="fixed z-[120] pointer-events-none inline-flex items-center gap-2 px-3 py-1.5 rounded-vj-sm border border-vj-cyan bg-vj-surface backdrop-blur-md text-xs font-black uppercase tracking-wider text-vj-cyan shadow-2xl"
                                 >
-                                    <FontAwesomeIcon icon={faGripVertical} className="text-[11px]" />
+                                    <FontAwesomeIcon icon={faGripVertical} className="text-xs" />
                                     <span>
                                         #{dragState.fromIndex + 1} · {BLOCK_TYPE_LABELS[dragged.type]}
                                     </span>
@@ -1614,12 +1614,12 @@ const BlogBlockEditor = ({
 
                     {/* Panel derecho de vista previa en vivo (solo en modo Dividido en xl+) */}
                     {viewMode === 'split' && (
-                        <div className="hidden xl:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar rounded-3xl border border-surface-700 bg-base-200/50 p-6 space-y-5">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-accent-teal">
+                        <div className="hidden xl:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar rounded-vj border border-vj-border bg-vj-surface p-6 space-y-5">
+                            <div className="text-xs font-black uppercase tracking-widest text-vj-cyan">
                                 Vista previa en vivo
                             </div>
-                            <h1 className="text-2xl font-black text-white text-balance">{title || 'Sin título'}</h1>
-                            {excerpt && <p className="text-base-content/70 text-sm text-pretty">{excerpt}</p>}
+                            <h2 className="text-2xl font-black text-vj-text text-balance">{title || 'Sin título'}</h2>
+                            {excerpt && <p className="text-vj-text-soft text-sm text-pretty">{excerpt}</p>}
                             <BlogContentRenderer
                                 document={previewDoc}
                                 postsById={postsById}
@@ -1645,8 +1645,8 @@ const BlogBlockEditor = ({
 
             {/* Gestión de editores (solo en modo edición de artículo existente) */}
             {initialPost && canManageEditors && onAddEditor && onRemoveEditor && (
-                <section className="rounded-3xl border border-surface-700 bg-base-200/50 p-5 sm:p-6 space-y-4">
-                    <h3 className="text-base font-black text-white">Editores y Coautores del artículo</h3>
+                <section className="rounded-vj border border-vj-border bg-vj-surface p-5 sm:p-6 space-y-4">
+                    <h2 className="text-base font-black text-vj-text">Editores y Coautores del artículo</h2>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[1fr_160px_auto] gap-2.5">
                         <div>
@@ -1680,7 +1680,7 @@ const BlogBlockEditor = ({
                             type="button"
                             onClick={handleAddEditorSubmit}
                             disabled={!newEditorHex.trim()}
-                            className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-accent-indigo text-white text-xs font-bold hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faUserPlus} className="text-xs" aria-hidden="true" />
                             <span>Asignar</span>
@@ -1688,7 +1688,7 @@ const BlogBlockEditor = ({
                     </div>
 
                     {editorMsg && (
-                        <p role="status" aria-live="polite" className="text-xs font-semibold text-accent-teal">
+                        <p role="status" aria-live="polite" className="text-xs font-semibold text-vj-cyan">
                             {editorMsg}
                         </p>
                     )}
@@ -1701,18 +1701,18 @@ const BlogBlockEditor = ({
                                 return (
                                     <li
                                         key={ed.id}
-                                        className="flex items-center justify-between gap-2 rounded-xl border border-surface-700 bg-base-300/40 px-3.5 py-2.5 text-xs"
+                                        className="flex items-center justify-between gap-2 rounded-vj-sm border border-vj-border bg-vj-surface-2 px-3.5 py-2.5 text-xs"
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
-                                            <span className="font-bold text-white truncate">{edName}</span>
-                                            <span className="px-2 py-0.5 rounded-full border border-surface-600 text-[10px] font-bold uppercase tracking-wider text-base-content/70">
+                                            <span className="font-bold text-vj-text truncate">{edName}</span>
+                                            <span className="px-2 py-0.5 rounded-vj-sm border border-vj-border text-xs font-bold uppercase tracking-wider text-vj-text-soft">
                                                 {ed.role}
                                             </span>
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => onRemoveEditor(ed.editorId)}
-                                            className="inline-flex items-center justify-center min-h-8 min-w-8 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                                            className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] vj-hit-44 rounded-vj-sm border border-vj-red/45 bg-vj-red/15 text-vj-red hover:bg-vj-red/25 transition-colors cursor-pointer"
                                             title="Quitar editor"
                                             aria-label={`Quitar a ${edName} como editor`}
                                         >

@@ -44,7 +44,7 @@ function renderBlocks(blocks: ContentBlock[]): VNode[] {
         switch (block.kind) {
             case 'header':
                 return (
-                    <h3 key={bIdx} className="text-2xl font-black text-white pt-4 pb-1">
+                    <h3 key={bIdx} className="text-2xl font-black text-vj-text pt-4 pb-1">
                         {renderRichText(block.text)}
                     </h3>
                 );
@@ -53,7 +53,7 @@ function renderBlocks(blocks: ContentBlock[]): VNode[] {
                 return (
                     <div
                         key={bIdx}
-                        className="border-l-4 pl-4 py-2 italic bg-base-200/60 rounded-r-xl border-secondary"
+                        className="border-l-4 pl-4 py-2 italic bg-vj-surface/80 rounded-r-vj border-vj-magenta"
                     >
                         {renderRichText(block.lines.join('\n'))}
                     </div>
@@ -61,28 +61,28 @@ function renderBlocks(blocks: ContentBlock[]): VNode[] {
 
             case 'list':
                 return (
-                    <ul key={bIdx} className="space-y-2 list-disc list-inside bg-base-200/40 p-5 rounded-2xl border border-base-300">
+                    <ul key={bIdx} className="space-y-2 list-disc list-inside bg-vj-surface/70 p-5 rounded-vj border border-vj-border/60">
                         {block.items.map((item, itemIdx) => renderJamListItem(item, itemIdx))}
                     </ul>
                 );
 
             case 'ordered-list':
                 return (
-                    <ol key={bIdx} start={block.start} className="space-y-2 list-decimal list-inside bg-base-200/40 p-5 rounded-2xl border border-base-300">
+                    <ol key={bIdx} start={block.start} className="space-y-2 list-decimal list-inside bg-vj-surface/70 p-5 rounded-vj border border-vj-border/60">
                         {block.items.map((item, itemIdx) => renderJamListItem(item, itemIdx))}
                     </ol>
                 );
 
             case 'code':
                 return (
-                    <pre key={bIdx} className="bg-base-300/70 border border-base-300 rounded-2xl p-4 overflow-x-auto text-sm">
+                    <pre key={bIdx} className="bg-vj-bg-deep border border-vj-border rounded-vj p-4 overflow-x-auto text-sm text-vj-text">
                         <code className="font-mono">{block.code}</code>
                     </pre>
                 );
 
             case 'directive':
                 return (
-                    <div key={bIdx} className="border-l-2 border-base-300 pl-4 space-y-4">
+                    <div key={bIdx} className="border-l-2 border-vj-border pl-4 space-y-4">
                         {renderBlocks(buildContentBlocks(block.content))}
                     </div>
                 );
@@ -93,15 +93,15 @@ function renderBlocks(blocks: ContentBlock[]): VNode[] {
     });
 }
 
-const JamMarkdownSection = ({ section, accentColor = '#e34262' }: JamMarkdownSectionProps) => {
+const JamMarkdownSection = ({ section, accentColor = '#FF3B4E' }: JamMarkdownSectionProps) => {
     const bgClass =
         section.theme === 'base-200'
-            ? 'bg-base-200'
+            ? 'bg-vj-surface/40'
             : section.theme === 'base-300'
-            ? 'bg-base-300'
+            ? 'bg-vj-surface-2/40'
             : section.theme === 'neutral'
-            ? 'bg-neutral text-neutral-content'
-            : 'bg-base-100';
+            ? 'bg-vj-bg-deep text-vj-text'
+            : 'bg-vj-bg';
 
     if (section.type === 'embed' && section.embedUrl) {
         return (
@@ -110,21 +110,21 @@ const JamMarkdownSection = ({ section, accentColor = '#e34262' }: JamMarkdownSec
                     {section.title && (
                         <div className="text-center mb-8">
                             {section.badge && (
-                                <span className="badge badge-secondary badge-outline text-xs font-bold mb-2 uppercase">
+                                <span className="inline-flex items-center rounded-vj-sm border border-vj-magenta/50 bg-vj-magenta/15 text-vj-magenta text-xs font-bold px-2.5 py-0.5 mb-2 uppercase">
                                     {section.badge}
                                 </span>
                             )}
-                            <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
+                            <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text uppercase tracking-tight">
                                 {section.title}
                             </h2>
                             {section.subtitle && (
-                                <p className="text-base-content/50 text-sm uppercase tracking-widest mt-2">
+                                <p className="text-vj-muted text-sm uppercase tracking-widest mt-2">
                                     {section.subtitle}
                                 </p>
                             )}
                         </div>
                     )}
-                    <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-2xl border border-base-300 bg-base-300">
+                    <div className="aspect-video w-full rounded-vj overflow-hidden shadow-2xl border border-vj-border bg-vj-surface-2">
                         <iframe
                             src={section.embedUrl}
                             title={section.title || 'Embed'}
@@ -147,7 +147,7 @@ const JamMarkdownSection = ({ section, accentColor = '#e34262' }: JamMarkdownSec
                     <div className="text-center mb-12">
                         {section.badge && (
                             <span
-                                className="badge text-xs font-bold mb-3 uppercase tracking-wider px-3 py-2"
+                                className="inline-flex items-center rounded-vj-sm border text-xs font-bold mb-3 uppercase tracking-wider px-3 py-1"
                                 style={{
                                     borderColor: accentColor,
                                     color: accentColor,
@@ -157,19 +157,19 @@ const JamMarkdownSection = ({ section, accentColor = '#e34262' }: JamMarkdownSec
                             </span>
                         )}
                         {section.title && (
-                            <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
+                            <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text uppercase tracking-tight">
                                 {section.title}
                             </h2>
                         )}
                         {section.subtitle && (
-                            <p className="text-base-content/50 text-sm uppercase tracking-widest mt-2">
+                            <p className="text-vj-muted text-sm uppercase tracking-widest mt-2">
                                 {section.subtitle}
                             </p>
                         )}
                     </div>
                 )}
 
-                <div className="space-y-6 text-base-content/80 text-base sm:text-lg leading-relaxed">
+                <div className="space-y-6 text-vj-text-soft text-base leading-relaxed">
                     {renderBlocks(blocks)}
                 </div>
             </div>

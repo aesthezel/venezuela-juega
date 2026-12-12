@@ -56,7 +56,7 @@ const DocArticleRenderer = ({ article }: DocArticleRendererProps) => {
     const accentColor = article.accentColor || '#6366f1';
 
     return (
-        <div className="relative min-h-screen bg-base-100 text-base-content">
+        <div className="relative min-h-screen bg-vj-bg text-vj-text">
             {/* Barra de progreso fija en top */}
             <DocReadingProgress accentColor={accentColor} />
 
@@ -92,7 +92,7 @@ const DocArticleRenderer = ({ article }: DocArticleRendererProps) => {
                     )}
 
                     {/* Col 2: Contenido principal */}
-                    <main className="min-w-0">
+                    <article className="min-w-0">
                         {show('meta') && <DocMetaBar article={article} />}
                         {/* Author card en mobile / sin TOC */}
                         {!showToc && showAuthorCard && <DocAuthorCard article={article} />}
@@ -104,7 +104,7 @@ const DocArticleRenderer = ({ article }: DocArticleRendererProps) => {
                         {show('contributions') && <DocContributions article={article} />}
                         {/* Related en mobile se muestra abajo; en desktop sin TOC va aquí */}
                         {!showToc && show('related') && <DocRelated articles={related} />}
-                    </main>
+                    </article>
 
                     {/* Col 3: Panel lateral derecho — sticky/fixed */}
                     {showToc && (

@@ -32,17 +32,17 @@ const JamGames = ({ jam, games = [], onGameClick }: JamGamesProps) => {
     };
 
     return (
-        <section id={JAM_GAMES_SECTION_ID} className="py-20 px-6 bg-base-200/50 border-y border-base-300">
+        <section id={JAM_GAMES_SECTION_ID} className="py-20 px-6 bg-vj-surface/40 border-y border-vj-border/60">
             <div className="max-w-6xl mx-auto">
                 <div className="text-center mb-12">
-                    <h2 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tight">
+                    <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text uppercase tracking-tight">
                         {jam.gamesTitle || 'Juegos de esta edición'}
                     </h2>
-                    <p className="text-base-content/50 text-sm uppercase tracking-widest mt-2">
+                    <p className="text-vj-muted text-sm uppercase tracking-widest mt-2">
                         {jam.gamesSubtitle || 'Prototipos creados durante la jam'}
                     </p>
                     <span
-                        className="inline-flex items-center gap-1.5 mt-4 text-xs font-bold px-3 py-1 rounded-full"
+                        className="inline-flex items-center gap-1.5 mt-4 text-xs font-bold px-3 py-1 rounded-vj-sm"
                         style={{
                             color: accentColor,
                             background: `${accentColor}1a`,

@@ -51,59 +51,58 @@ const CONTRIBUTORS = [
 ];
 
 const Card = ({ children, className = "" }: { children: preact.ComponentChildren, className?: string }) => (
-    <div className={`card bg-base-200 shadow-xl border border-surface-700 ${className}`}>
-        <div className="card-body">
-            {children}
-        </div>
+    <div className={`bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj p-6 sm:p-8 ${className}`}>
+        {children}
     </div>
 );
 
 const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
     return (
-        <PageLayout backButton={{ onClick: onNavigateToCatalog }} className="text-base-content/70">
+        <PageLayout backButton={{ onClick: onNavigateToCatalog }} className="text-vj-text-soft">
 
             {/* Page header */}
-            <header className="mb-10">
+            <section className="mb-10" aria-labelledby="about-title">
                 <div className="flex items-start gap-4 mb-4">
                     <div className="flex-1">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-base-content leading-tight mb-3">
+                        <h1
+                            id="about-title"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-3 text-balance"
+                        >
                             Sobre
-                            <span className="text-primary"> Venezuela Juega</span>
+                            <span className="text-vj-yellow"> Venezuela Juega</span>
                         </h1>
-                        <p className="text-base-content/70 text-base md:text-lg max-w-2xl leading-relaxed">
+                        <p className="text-vj-text-soft text-base md:text-lg max-w-2xl leading-relaxed">
                             Conoce la iniciativa, los colaboradores y el propósito detrás de la base de datos de videojuegos venezolanos más completa.
                         </p>
                     </div>
                 </div>
-            </header>
+            </section>
 
-            {/* Divider */}
-            <div className="divider mb-12"></div>
+            <div className="h-px bg-vj-border/50 mb-12" />
 
             <div className="space-y-12">
 
-                <section>
+                <section aria-labelledby="about-initiative-title">
                     <div className="flex items-center gap-3 mb-6">
-                        <h2 className="text-2xl md:text-3xl font-black text-base-content">
+                        <h2 id="about-initiative-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text">
                             Iniciativa
                         </h2>
                     </div>
                     <Card>
-                        <p className="mb-4 text-lg leading-relaxed">
+                        <p className="vj-prose mb-4">
                             Venezuela Juega es una iniciativa comunitaria sin fines de lucro dedicada a la documentación y visibilización de la industria de desarrollo de videojuegos en Venezuela. Nuestro objetivo es crear una base de datos centralizada, abierta y accesible que sirva como referencia histórica y punto de encuentro para desarrolladores, estudiantes, periodistas y entusiastas.
                         </p>
-                        <p className="text-lg leading-relaxed">
+                        <p className="vj-prose">
                             El proyecto nació en el año 2020 a raíz de la necesidad de unificar la información dispersa sobre los juegos creados por talento venezolano, celebrando nuestros logros y fomentando el crecimiento de la industria local.
                         </p>
                     </Card>
                 </section>
 
-                {/* Section Divider */}
-                <div className="divider"></div>
+                <div className="h-px bg-vj-border/50" />
 
-                <section>
+                <section aria-labelledby="about-contributors-title">
                     <div className="flex items-center gap-3 mb-6">
-                        <h2 className="text-2xl md:text-3xl font-black text-base-content">
+                        <h2 id="about-contributors-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text">
                             Colaboradores
                         </h2>
                     </div>
@@ -115,20 +114,19 @@ const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
                     </div>
                 </section>
 
-                {/* Section Divider */}
-                <div className="divider"></div>
+                <div className="h-px bg-vj-border/50" />
 
-                <section>
+                <section aria-labelledby="about-sponsors-title">
                     <div className="flex items-center gap-3 mb-6">
-                        <h2 className="text-2xl md:text-3xl font-black text-base-content">
+                        <h2 id="about-sponsors-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text">
                             Patrocinadores
                         </h2>
                     </div>
                     <Card>
-                        <p className="text-sm text-base-content/70 mb-4">Gracias a quienes apoyan este proyecto:</p>
+                        <p className="text-sm text-vj-text-soft mb-4">Gracias a quienes apoyan este proyecto:</p>
                         <div className="flex flex-wrap gap-4 items-center">
-                            <div className="badge badge-outline badge-lg p-4 h-auto min-w-[100px]">
-                                <span className="text-base-content/70 font-mono text-xs">Próximamente</span>
+                            <div className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 px-4 py-2 min-w-[100px]">
+                                <span className="text-vj-muted font-mono text-xs">Próximamente</span>
                             </div>
                         </div>
                     </Card>

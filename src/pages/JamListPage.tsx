@@ -82,17 +82,17 @@ const getSocialIcon = (redName: string): IconDefinition => {
 
 const getSocialHoverColor = (redName: string): string => {
     const colorMap: Record<string, string> = {
-        discord: 'hover:text-accent-indigo hover:border-accent-indigo/40',
-        instagram: 'hover:text-pink-400 hover:border-pink-400/40',
-        twitter: 'hover:text-sky-400 hover:border-sky-400/40',
-        x: 'hover:text-base-content hover:border-surface-700',
-        youtube: 'hover:text-secondary hover:border-secondary/40',
-        tiktok: 'hover:text-pink-500 hover:border-pink-500/40',
-        facebook: 'hover:text-primary hover:border-primary/40',
-        twitch: 'hover:text-accent-mauve hover:border-accent-mauve/40',
-        linkedin: 'hover:text-primary hover:border-primary/40',
+        discord: 'hover:text-vj-cyan hover:border-vj-cyan/60',
+        instagram: 'hover:text-vj-magenta hover:border-vj-magenta/60',
+        twitter: 'hover:text-vj-cyan hover:border-vj-cyan/60',
+        x: 'hover:text-vj-text hover:border-vj-border',
+        youtube: 'hover:text-vj-red hover:border-vj-red/60',
+        tiktok: 'hover:text-vj-magenta hover:border-vj-magenta/60',
+        facebook: 'hover:text-vj-cyan hover:border-vj-cyan/60',
+        twitch: 'hover:text-vj-magenta hover:border-vj-magenta/60',
+        linkedin: 'hover:text-vj-cyan hover:border-vj-cyan/60',
     };
-    return colorMap[redName.toLowerCase()] || 'hover:text-accent-teal hover:border-accent-teal/40';
+    return colorMap[redName.toLowerCase()] || 'hover:text-vj-cyan hover:border-vj-cyan/60';
 };
 
 const parseSocials = (socialsString?: string): VenueSocialLink[] => {
@@ -167,14 +167,14 @@ const processImageUrl = (rawUrl?: string): { url?: string; theme: 'day' | 'night
 };
 
 const VENUE_PALETTES = [
-    { grad: 'from-accent-orange to-amber-400', solid: '#f97316' },
-    { grad: 'from-accent-teal-dark to-brand-blue', solid: '#06b6d4' },
-    { grad: 'from-accent-mauve-dark to-fuchsia-500', solid: '#a855f7' },
-    { grad: 'from-accent-lime-dark to-teal-500', solid: '#10b981' },
-    { grad: 'from-rose-500 to-pink-500', solid: '#f43f5e' },
-    { grad: 'from-accent-indigo to-violet-500', solid: '#6366f1' },
-    { grad: 'from-brand-gold to-accent-orange', solid: '#eab308' },
-    { grad: 'from-teal-500 to-accent-teal', solid: '#14b8a6' },
+    { grad: 'from-vj-yellow to-vj-red', solid: 'var(--vj-yellow)' },
+    { grad: 'from-vj-cyan to-vj-blue', solid: 'var(--vj-cyan)' },
+    { grad: 'from-vj-magenta to-vj-cyan', solid: 'var(--vj-magenta)' },
+    { grad: 'from-vj-lime to-vj-cyan', solid: 'var(--vj-lime)' },
+    { grad: 'from-vj-red to-vj-magenta', solid: 'var(--vj-red)' },
+    { grad: 'from-vj-cyan to-vj-yellow', solid: 'var(--vj-cyan)' },
+    { grad: 'from-vj-yellow to-vj-lime', solid: 'var(--vj-yellow)' },
+    { grad: 'from-vj-lime to-vj-yellow', solid: 'var(--vj-lime)' },
 ];
 
 const getVenuePalette = (seed: string) => {
@@ -193,19 +193,23 @@ const VenueSocialLinks = ({ socials, limitInHeader }: { socials: VenueSocialLink
     if (!limitInHeader) {
         return (
             <div className="flex items-center gap-1.5 flex-wrap">
-                {socials.map((social, index) => (
-                    <a
-                        key={`${social.red}-${index}`}
-                        href={social.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className={`w-8 h-8 flex items-center justify-center rounded-lg bg-base-300/60 border border-surface-700 text-base-content/70 transition-all duration-200 hover:scale-110 hover:bg-base-300 ${getSocialHoverColor(social.red)}`}
-                        title={social.red.charAt(0).toUpperCase() + social.red.slice(1)}
-                    >
-                        <FontAwesomeIcon icon={getSocialIcon(social.red)} className="text-xs" />
-                    </a>
-                ))}
+                {socials.map((social, index) => {
+                    const label = social.red.charAt(0).toUpperCase() + social.red.slice(1);
+                    return (
+                        <a
+                            key={`${social.red}-${index}`}
+                            href={social.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className={`w-10 h-10 vj-hit-44 flex items-center justify-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft transition-colors hover:bg-vj-surface ${getSocialHoverColor(social.red)}`}
+                            title={label}
+                            aria-label={`${label} (abre en nueva pestaña)`}
+                        >
+                            <FontAwesomeIcon icon={getSocialIcon(social.red)} className="text-xs" aria-hidden="true" />
+                        </a>
+                    );
+                })}
             </div>
         );
     }
@@ -216,6 +220,7 @@ const VenueSocialLinks = ({ socials, limitInHeader }: { socials: VenueSocialLink
                 let displayClass = 'flex';
                 if (index > 2) displayClass = 'hidden';
                 else if (index > 0) displayClass = 'hidden sm:flex';
+                const label = social.red.charAt(0).toUpperCase() + social.red.slice(1);
 
                 return (
                     <a
@@ -224,22 +229,23 @@ const VenueSocialLinks = ({ socials, limitInHeader }: { socials: VenueSocialLink
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className={`w-8 h-8 items-center justify-center rounded-lg bg-base-300/60 border border-surface-700 text-base-content/70 transition-all duration-200 hover:scale-110 hover:bg-base-300 flex-shrink-0 ${getSocialHoverColor(social.red)} ${displayClass}`}
-                        title={social.red.charAt(0).toUpperCase() + social.red.slice(1)}
+                        className={`w-9 h-9 vj-hit-44 items-center justify-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft transition-colors hover:bg-vj-surface flex-shrink-0 ${getSocialHoverColor(social.red)} ${displayClass}`}
+                        title={label}
+                        aria-label={`${label} (abre en nueva pestaña)`}
                     >
-                        <FontAwesomeIcon icon={getSocialIcon(social.red)} className="text-xs" />
+                        <FontAwesomeIcon icon={getSocialIcon(social.red)} className="text-xs" aria-hidden="true" />
                     </a>
                 );
             })}
 
             {socials.length > 1 && (
-                <div className="w-8 h-8 flex sm:hidden items-center justify-center rounded-lg bg-base-300/80 border border-surface-700 text-base-content/70 text-[10px] font-bold flex-shrink-0 cursor-default" title="Más redes">
+                <div className="w-9 h-9 flex sm:hidden items-center justify-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft text-xs font-bold flex-shrink-0 cursor-default" title="Más redes">
                     +{socials.length - 1}
                 </div>
             )}
 
             {socials.length > 3 && (
-                <div className="w-8 h-8 hidden sm:flex items-center justify-center rounded-lg bg-base-300/80 border border-surface-700 text-base-content/70 text-[10px] font-bold flex-shrink-0 cursor-default" title="Más redes">
+                <div className="w-9 h-9 hidden sm:flex items-center justify-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft text-xs font-bold flex-shrink-0 cursor-default" title="Más redes">
                     +{socials.length - 3}
                 </div>
             )}
@@ -263,52 +269,56 @@ const VenueSection = ({
 
     return (
         <div
-            className="rounded-2xl overflow-hidden border border-surface-700 bg-base-300/30 backdrop-blur-sm transition-all duration-300"
+            className="rounded-vj overflow-hidden border border-vj-border/70 bg-vj-surface transition-all duration-300"
             style={isExpanded ? { boxShadow: `0 0 0 1px ${c}30, 0 8px 32px -4px ${c}20` } : {}}
         >
             <button
+                type="button"
                 onClick={onToggle}
+                aria-expanded={isExpanded}
                 onMouseEnter={() => setBtnHovered(true)}
                 onMouseLeave={() => setBtnHovered(false)}
-                className="w-full flex items-center gap-4 p-5 text-left transition-colors duration-200"
+                className="w-full min-h-[44px] flex items-center gap-4 p-5 text-left transition-colors duration-200 cursor-pointer"
                 style={{ backgroundColor: btnHovered ? 'rgba(255,255,255,0.04)' : 'transparent' }}
             >
                 <div
                     className="w-1 self-stretch rounded-full flex-shrink-0"
                     style={{ background: `linear-gradient(to bottom, ${c}, ${c}55)` }}
+                    aria-hidden="true"
                 />
 
                 {venue.logo ? (
                     <div
-                        className={`w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center p-1.5 overflow-hidden transition-transform duration-300 hover:scale-105 ${venue.logoTheme === 'night'
-                            ? 'bg-base-200 border border-surface-700 shadow-[0_0_12px_rgba(0,0,0,0.3)]'
-                            : 'bg-white border border-surface-700 shadow-[0_0_12px_rgba(255,255,255,0.15)]'
+                        className={`w-12 h-12 rounded-vj-sm flex-shrink-0 flex items-center justify-center p-1.5 overflow-hidden transition-transform duration-300 hover:scale-105 ${venue.logoTheme === 'night'
+                            ? 'bg-vj-surface-2 border border-vj-border shadow-[0_0_12px_rgba(0,0,0,0.3)]'
+                            : 'bg-white border border-vj-border shadow-[0_0_12px_rgba(255,255,255,0.15)]'
                             }`}
                     >
                         <img src={venue.logo} alt={`Logo ${venue.name}`} className="w-full h-full object-contain drop-shadow-sm" />
                     </div>
                 ) : (
                     <div
-                        className="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center"
+                        className="w-12 h-12 rounded-vj-sm flex-shrink-0 flex items-center justify-center"
                         style={{ background: `${c}22`, border: `1px solid ${c}44` }}
+                        aria-hidden="true"
                     >
-                        <FontAwesomeIcon icon={faLocationDot} style={{ color: c }} className="text-lg" />
+                        <FontAwesomeIcon icon={faLocationDot} style={{ color: c }} className="text-lg" aria-hidden="true" />
                     </div>
                 )}
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                        <h3 className="text-base font-bold transition-colors truncate" style={{ color: btnHovered ? c : '#ffffff' }}>
+                        <h3 className="text-base font-bold transition-colors truncate" style={{ color: btnHovered ? c : '#F7F4FF' }}>
                             {venue.name}
                         </h3>
                     </div>
                     <div className="flex items-center gap-3 flex-wrap">
-                        <span className="flex items-center gap-1 text-xs text-base-content/70">
-                            <FontAwesomeIcon icon={faMapMarkerAlt} className="text-base-content/70 text-[10px]" />
-                            {venue.city}
+                        <span className="flex items-center gap-1 text-xs text-vj-muted">
+                            <FontAwesomeIcon icon={faMapMarkerAlt} className="text-vj-muted text-xs" aria-hidden="true" />
+                            <span>{venue.city}</span>
                         </span>
                         <span
-                            className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                            className="text-xs font-semibold px-2 py-0.5 rounded-vj-sm"
                             style={{ color: c, background: `${c}1a`, border: `1px solid ${c}35` }}
                         >
                             {venue.games.length} {venue.games.length === 1 ? 'juego' : 'juegos'}
@@ -318,45 +328,45 @@ const VenueSection = ({
 
                 <div className="flex items-center gap-3 flex-shrink-0">
                     <VenueSocialLinks socials={venue.socials} limitInHeader />
-                    <div className="w-7 h-7 flex items-center justify-center rounded-lg transition-all duration-200" style={{ background: `${c}1a`, color: c }}>
-                        <FontAwesomeIcon icon={isExpanded ? faChevronUp : faChevronDown} className="text-xs" />
+                    <div className="w-8 h-8 flex items-center justify-center rounded-vj-sm transition-all duration-200" style={{ background: `${c}1a`, color: c }} aria-hidden="true">
+                        <FontAwesomeIcon icon={isExpanded ? faChevronUp : faChevronDown} className="text-xs" aria-hidden="true" />
                     </div>
                 </div>
             </button>
 
             {isExpanded && (
                 <div className="px-5 pb-6 pt-1 animate-[jam-fade-in_0.3s_ease-out]">
-                    <div className="mb-6 flex flex-col md:flex-row gap-6 items-center md:items-start bg-base-200/40 p-5 rounded-2xl border border-surface-700 shadow-inner">
+                    <div className="mb-6 flex flex-col md:flex-row gap-6 items-center md:items-start bg-vj-surface-2/50 p-5 rounded-vj border border-vj-border shadow-inner">
                         {venue.logo ? (
                             <div
-                                className={`w-32 h-32 rounded-2xl flex-shrink-0 flex items-center justify-center p-3 overflow-hidden ${venue.logoTheme === 'night'
-                                    ? 'bg-base-200 border border-surface-700 shadow-[0_0_20px_rgba(0,0,0,0.4)]'
-                                    : 'bg-white border border-surface-700 shadow-[0_0_20px_rgba(255,255,255,0.1)]'
+                                className={`w-32 h-32 rounded-vj flex-shrink-0 flex items-center justify-center p-3 overflow-hidden ${venue.logoTheme === 'night'
+                                    ? 'bg-vj-surface border border-vj-border shadow-[0_0_20px_rgba(0,0,0,0.4)]'
+                                    : 'bg-white border border-vj-border shadow-[0_0_20px_rgba(255,255,255,0.1)]'
                                     }`}
                             >
                                 <img src={venue.logo} alt={`Logo ${venue.name}`} className="w-full h-full object-contain drop-shadow-md" />
                             </div>
                         ) : (
-                            <div className="w-32 h-32 rounded-2xl flex-shrink-0 flex items-center justify-center" style={{ background: `${c}22`, border: `1px solid ${c}44` }}>
-                                <FontAwesomeIcon icon={faLocationDot} style={{ color: c }} className="text-4xl" />
+                            <div className="w-32 h-32 rounded-vj flex-shrink-0 flex items-center justify-center" style={{ background: `${c}22`, border: `1px solid ${c}44` }} aria-hidden="true">
+                                <FontAwesomeIcon icon={faLocationDot} style={{ color: c }} className="text-4xl" aria-hidden="true" />
                             </div>
                         )}
 
                         <div className="flex-1 text-center md:text-left flex flex-col justify-center h-full">
-                            <h3 className="text-2xl font-black text-white mb-2">{venue.name}</h3>
+                            <p className="text-2xl font-black text-vj-text mb-2">{venue.name}</p>
                             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-3">
-                                <span className="flex items-center gap-1.5 text-sm font-medium px-3 py-1 rounded-full text-base-content/70 bg-base-300 border border-surface-700">
-                                    <FontAwesomeIcon icon={faMapMarkerAlt} className="text-base-content/70" />
-                                    {venue.city}
+                                <span className="flex items-center gap-1.5 text-sm font-medium px-3 py-1 rounded-vj-sm text-vj-text-soft bg-vj-surface border border-vj-border">
+                                    <FontAwesomeIcon icon={faMapMarkerAlt} className="text-vj-muted" aria-hidden="true" />
+                                    <span>{venue.city}</span>
                                 </span>
                             </div>
-                            <p className="text-base-content/70 text-sm leading-relaxed max-w-2xl mb-4">
+                            <p className="text-vj-text-soft text-sm leading-relaxed max-w-2xl mb-4">
                                 Esta sede oficial fue el punto de encuentro en {venue.city} para organizar equipos y darle vida a {venue.games.length} {venue.games.length === 1 ? 'juego asombroso' : 'juegos asombrosos'}.
                             </p>
 
                             {venue.socials.length > 0 && (
-                                <div className="flex items-center justify-center md:justify-start gap-3 pt-3 border-t border-surface-700">
-                                    <span className="text-xs text-base-content/70 font-semibold uppercase tracking-wider">Redes:</span>
+                                <div className="flex items-center justify-center md:justify-start gap-3 pt-3 border-t border-vj-border">
+                                    <span className="text-xs text-vj-muted font-semibold uppercase tracking-wider">Redes:</span>
                                     <VenueSocialLinks socials={venue.socials} />
                                 </div>
                             )}
@@ -364,8 +374,8 @@ const VenueSection = ({
                     </div>
 
                     <div className="flex items-center gap-2 mb-4">
-                        <FontAwesomeIcon icon={faGamepad} className="text-lg" style={{ color: c }} />
-                        <h4 className="text-white font-bold text-lg">Juegos desarrollados</h4>
+                        <FontAwesomeIcon icon={faGamepad} className="text-lg" style={{ color: c }} aria-hidden="true" />
+                        <h4 className="text-vj-text font-bold text-lg">Juegos desarrollados</h4>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                         {venue.games.map((game) => (
@@ -409,24 +419,24 @@ const EditionSection = ({
     return (
         <section className="mb-16">
             <div className="flex items-start gap-5 mb-6">
-                <div className="hidden md:flex flex-col items-center justify-center bg-base-300 border border-surface-700 rounded-2xl px-4 py-3 shadow-lg flex-shrink-0">
-                    <FontAwesomeIcon icon={faCalendarAlt} className="text-accent-orange text-xl mb-1" />
-                    <span className="text-accent-orange font-black text-lg leading-none">{edition.year}</span>
+                <div className="hidden md:flex flex-col items-center justify-center bg-vj-surface border border-vj-border rounded-vj px-4 py-3 shadow-lg flex-shrink-0">
+                    <FontAwesomeIcon icon={faCalendarAlt} className="text-vj-yellow text-xl mb-1" aria-hidden="true" />
+                    <span className="text-vj-yellow font-black text-lg leading-none">{edition.year}</span>
                 </div>
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 flex-wrap">
-                        <h2 className="text-2xl md:text-3xl font-black text-white">
-                            Edición <span className="text-accent-orange">{edition.year}</span>
+                        <h2 className="text-2xl md:text-3xl font-black text-vj-text">
+                            Edición <span className="text-vj-yellow">{edition.year}</span>
                         </h2>
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 bg-accent-orange/10 border border-accent-orange/20 text-accent-orange text-xs font-bold px-3 py-1 rounded-full">
-                                <FontAwesomeIcon icon={faGamepad} className="text-[10px]" />
-                                {totalGamesInEdition} juegos
+                            <span className="inline-flex items-center gap-1.5 bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow text-xs font-bold px-3 py-1 rounded-vj-sm">
+                                <FontAwesomeIcon icon={faGamepad} className="text-xs" aria-hidden="true" />
+                                <span>{totalGamesInEdition} juegos</span>
                             </span>
-                            <span className="inline-flex items-center gap-1.5 bg-base-300/50 border border-surface-700 text-base-content/70 text-xs font-medium px-3 py-1 rounded-full">
-                                <FontAwesomeIcon icon={faLayerGroup} className="text-[10px]" />
-                                {edition.venues.length} {edition.venues.length === 1 ? 'sede' : 'sedes'}
+                            <span className="inline-flex items-center gap-1.5 bg-vj-surface-2 border border-vj-border text-vj-text-soft text-xs font-medium px-3 py-1 rounded-vj-sm">
+                                <FontAwesomeIcon icon={faLayerGroup} className="text-xs" aria-hidden="true" />
+                                <span>{edition.venues.length} {edition.venues.length === 1 ? 'sede' : 'sedes'}</span>
                             </span>
                         </div>
                     </div>
@@ -435,15 +445,15 @@ const EditionSection = ({
                         {edition.venues.map((v) => (
                             <span
                                 key={v.id}
-                                className="text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1"
+                                className="text-xs font-medium px-2.5 py-1 rounded-vj-sm flex items-center gap-1"
                                 style={{
                                     color: v.accentColorSolid,
                                     background: `${v.accentColorSolid}20`,
                                     border: `1px solid ${v.accentColorSolid}35`,
                                 }}
                             >
-                                <FontAwesomeIcon icon={faLocationDot} className="text-[9px]" />
-                                {v.city}
+                                <FontAwesomeIcon icon={faLocationDot} className="text-xs" aria-hidden="true" />
+                                <span>{v.city}</span>
                             </span>
                         ))}
                     </div>
@@ -451,16 +461,17 @@ const EditionSection = ({
 
                 {edition.venues.length > 1 && (
                     <button
+                        type="button"
                         onClick={allExpanded ? collapseAll : expandAll}
-                        className="hidden sm:flex items-center gap-2 text-xs text-base-content/70 hover:text-base-content transition-colors bg-base-300/60 border border-surface-700 px-3 py-2 rounded-lg flex-shrink-0 mt-1"
+                        className="hidden sm:flex items-center gap-2 min-h-[44px] text-xs font-bold text-vj-text-soft hover:text-vj-text hover:border-vj-cyan transition-colors bg-vj-surface-2 border border-vj-border px-3.5 py-2 rounded-vj-sm flex-shrink-0 mt-1 cursor-pointer"
                     >
-                        <FontAwesomeIcon icon={allExpanded ? faChevronUp : faChevronDown} className="text-[10px]" />
-                        {allExpanded ? 'Colapsar todo' : 'Expandir todo'}
+                        <FontAwesomeIcon icon={allExpanded ? faChevronUp : faChevronDown} className="text-xs" aria-hidden="true" />
+                        <span>{allExpanded ? 'Colapsar todo' : 'Expandir todo'}</span>
                     </button>
                 )}
             </div>
 
-            <div className="h-px bg-gradient-to-r from-accent-orange/30 via-surface-700/50 to-transparent mb-6" />
+            <div className="h-px bg-vj-border/60 mb-6" />
 
             <div className="flex flex-col gap-3">
                 {edition.venues.map((venue) => (
@@ -489,12 +500,12 @@ const statusBadgeText: Record<string, string> = {
 };
 
 const statusBadgeStyle: Record<string, { bg: string; border: string; text: string; dot: string; live?: boolean }> = {
-    active: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/40', text: 'text-emerald-300', dot: 'bg-emerald-400', live: true },
-    open: { bg: 'bg-emerald-500/20', border: 'border-emerald-500/40', text: 'text-emerald-300', dot: 'bg-emerald-400', live: true },
-    upcoming: { bg: 'bg-[#fe9a00]/20', border: 'border-[#fe9a00]/40', text: 'text-[#ffd230]', dot: 'bg-[#ffd230]' },
-    voting: { bg: 'bg-sky-500/20', border: 'border-sky-500/40', text: 'text-sky-300', dot: 'bg-sky-400' },
-    ended: { bg: 'bg-white/5', border: 'border-white/10', text: 'text-white/50', dot: 'bg-white/40' },
-    draft: { bg: 'bg-white/5', border: 'border-white/10', text: 'text-white/40', dot: 'bg-white/30' },
+    active: { bg: 'bg-vj-lime/15', border: 'border-vj-lime/45', text: 'text-vj-lime', dot: 'bg-vj-lime', live: true },
+    open: { bg: 'bg-vj-lime/15', border: 'border-vj-lime/45', text: 'text-vj-lime', dot: 'bg-vj-lime', live: true },
+    upcoming: { bg: 'bg-vj-yellow/15', border: 'border-vj-yellow/45', text: 'text-vj-yellow', dot: 'bg-vj-yellow' },
+    voting: { bg: 'bg-vj-cyan/15', border: 'border-vj-cyan/45', text: 'text-vj-cyan', dot: 'bg-vj-cyan' },
+    ended: { bg: 'bg-vj-surface-2', border: 'border-vj-border', text: 'text-vj-text-soft', dot: 'bg-vj-muted' },
+    draft: { bg: 'bg-vj-surface-2', border: 'border-vj-border', text: 'text-vj-muted', dot: 'bg-vj-muted' },
 };
 
 const getDurationLabel = (start: Date | null, end: Date | null): string | null => {
@@ -527,7 +538,7 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
         : null;
 
     return (
-        <div className="group relative rounded-3xl overflow-hidden border border-white/10 bg-[#1d1526]/80 backdrop-blur-xl shadow-[0_14px_30px_-8px_rgba(0,0,0,0.5)] hover:border-white/25 hover:-translate-y-0.5 transition-all duration-500 flex flex-col gap-4 p-6">
+        <div className="group relative rounded-vj overflow-hidden border border-vj-border bg-vj-surface shadow-[0_14px_30px_-8px_rgba(0,0,0,0.5)] hover:border-vj-cyan/60 hover:-translate-y-0.5 transition-all duration-300 flex flex-col gap-4 p-6">
             {/* Glow accent */}
             <div
                 className="absolute top-0 right-0 pointer-events-none"
@@ -541,7 +552,7 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
             {/* Header: chip + status badge */}
             <div className="relative z-10 flex items-center justify-between gap-3">
                 <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden"
+                    className="w-12 h-12 rounded-vj-sm flex items-center justify-center flex-shrink-0 overflow-hidden"
                     style={{
                         background: `linear-gradient(135deg, ${accent} 0%, ${accent}66 100%)`,
                         border: `1px solid ${accent}4d`,
@@ -556,22 +567,22 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
                     ) : (
                         <FontAwesomeIcon
                             icon={isLive ? faRocket : jam.status === 'ended' ? faTrophy : faClock}
-                            className="text-lg"
-                            style={{ color: '#ffffff' }}
+                            className="text-lg text-vj-text"
+                            aria-hidden="true"
                         />
                     )}
                 </div>
 
                 <span
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold backdrop-blur-md border ${badge.bg} ${badge.border} ${badge.text}`}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-vj-sm text-xs font-bold backdrop-blur-md border ${badge.bg} ${badge.border} ${badge.text}`}
                 >
                     {badge.live ? (
-                        <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                        <span className="relative flex h-2 w-2" aria-hidden="true">
+                            <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-vj-lime opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-vj-lime" />
                         </span>
                     ) : (
-                        <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+                        <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} aria-hidden="true" />
                     )}
                     {statusBadgeText[jam.status] || jam.status}
                 </span>
@@ -579,14 +590,17 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
 
             {/* Body */}
             <div className="relative z-10 flex flex-col gap-2.5">
-                <h3
-                    className="text-[22px] font-black text-white leading-[1.2] tracking-tight transition-colors cursor-pointer"
-                    onClick={() => route(`/jam/${jam.slug}`)}
-                >
-                    {jam.name}
+                <h3>
+                    <button
+                        type="button"
+                        onClick={() => route(`/jam/${jam.slug}`)}
+                        className="text-left text-[22px] font-black text-vj-text hover:text-vj-yellow leading-[1.2] tracking-tight transition-colors cursor-pointer"
+                    >
+                        {jam.name}
+                    </button>
                 </h3>
                 {jam.tagline && (
-                    <p className="text-sm text-white/70 leading-relaxed font-normal">
+                    <p className="text-sm text-vj-text-soft leading-relaxed font-normal">
                         {jam.tagline}
                     </p>
                 )}
@@ -596,7 +610,7 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
                         {chips.slice(0, 3).map((chip) => (
                             <span
                                 key={chip}
-                                className="inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-white/70"
+                                className="inline-flex items-center px-2.5 py-1 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-xs font-semibold text-vj-text-soft"
                             >
                                 {chip}
                             </span>
@@ -604,7 +618,7 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
                     </div>
                 )}
 
-                <span className="font-mono text-[11px] font-bold text-white/35 uppercase tracking-[0.5px] pt-0.5">
+                <span className="font-mono text-xs font-bold text-vj-muted uppercase tracking-[0.5px] pt-0.5">
                     Ed. {jam.edition.toUpperCase()} · {(jam.platform ?? 'Itch.io').toUpperCase()}
                 </span>
             </div>
@@ -613,9 +627,9 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
 
             {/* Date pill */}
             {dateLabel && (
-                <div className="relative z-10 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10">
-                    <FontAwesomeIcon icon={faCalendarAlt} className="text-sm" style={{ color: accent }} />
-                    <span className="text-[13px] font-bold" style={{ color: accent }}>
+                <div className="relative z-10 flex items-center gap-2 px-3.5 py-2.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border">
+                    <FontAwesomeIcon icon={faCalendarAlt} className="text-sm" style={{ color: accent }} aria-hidden="true" />
+                    <span className="text-sm font-bold" style={{ color: accent }}>
                         {dateLabel}
                     </span>
                 </div>
@@ -623,12 +637,13 @@ const LiveJamCard = ({ jam }: { jam: JamEvent }) => {
 
             {/* Button */}
             <button
+                type="button"
                 onClick={() => route(`/jam/${jam.slug}`)}
-                className="relative z-10 flex items-center justify-center gap-2 w-full h-11 rounded-xl font-black text-sm shadow-[0_8px_16px_rgba(0,0,0,0.25)] hover:brightness-110 transition-all duration-200"
+                className="relative z-10 flex items-center justify-center gap-2 w-full min-h-[44px] rounded-vj-sm font-black text-sm shadow-[0_8px_16px_rgba(0,0,0,0.25)] hover:brightness-110 transition-all duration-200 cursor-pointer"
                 style={{ backgroundColor: accent, color: accentText }}
             >
                 <span>Explorar Jam</span>
-                <FontAwesomeIcon icon={faArrowRight} className="text-xs" />
+                <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />
             </button>
         </div>
     );
@@ -790,16 +805,19 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
         <PageLayout backButton>
 
             {/* ─── Hero Header & Stats ────────────────────────────────────────── */}
-            <header className="mb-12">
+            <section className="mb-12" aria-labelledby="jams-title">
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
                     <div className="max-w-3xl">
-                        <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] mb-4">
+                        <h1
+                            id="jams-title"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-4 text-balance"
+                        >
                             Game Jams
-                            <span className="bg-gradient-to-r from-accent-orange to-amber-300 bg-clip-text text-transparent">
+                            <span className="text-vj-yellow">
                                 {' '}Venezuela
                             </span>
                         </h1>
-                        <p className="text-base-content/70 text-base md:text-lg leading-relaxed">
+                        <p className="text-vj-text-soft text-base md:text-lg leading-relaxed">
                             Videojuegos desarrollados por la comunidad en maratones de 48 horas.
                             Participa en eventos en vivo, apoya causas benéficas y descubre todo el catálogo de juegos creados en Venezuela.
                         </p>
@@ -808,24 +826,25 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                     {/* Dashboard Stats */}
                     <div className="flex flex-wrap gap-3">
                         {[
-                            { icon: faRocket, value: inProgressOrUpcomingJams.length, label: 'En Vivo / Próximas', color: '#10b981' },
-                            { icon: faGamepad, value: totalStats.games, label: 'Juegos', color: '#a855f7' },
-                            { icon: faCalendarAlt, value: totalStats.editions, label: 'Ediciones', color: '#f97316' },
-                            { icon: faLocationDot, value: totalStats.cities || 1, label: 'Ciudades', color: '#06b6d4' },
+                            { icon: faRocket, value: inProgressOrUpcomingJams.length, label: 'En Vivo / Próximas', color: '#A3E635' },
+                            { icon: faGamepad, value: totalStats.games, label: 'Juegos', color: '#F245C0' },
+                            { icon: faCalendarAlt, value: totalStats.editions, label: 'Ediciones', color: '#FFD02B' },
+                            { icon: faLocationDot, value: totalStats.cities || 1, label: 'Ciudades', color: '#22D3EE' },
                         ].map(({ icon, value, label, color }) => (
                             <div
                                 key={label}
-                                className="flex items-center gap-3 bg-base-300/40 backdrop-blur-sm border border-surface-700 rounded-2xl px-5 py-3 shadow-lg hover:border-surface-700 transition-colors"
+                                className="flex items-center gap-3 bg-vj-surface border border-vj-border/70 rounded-vj px-5 py-3 shadow-lg"
                             >
                                 <div
-                                    className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 shadow-inner"
+                                    className="w-8 h-8 rounded-vj-sm flex items-center justify-center flex-shrink-0 shadow-inner"
                                     style={{ background: `${color}15`, border: `1px solid ${color}33` }}
+                                    aria-hidden="true"
                                 >
-                                    <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" />
+                                    <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" aria-hidden="true" />
                                 </div>
                                 <div>
-                                    <p className="text-white font-black text-xl leading-none mb-0.5">{value}</p>
-                                    <p className="text-base-content/70 text-[10px] font-bold uppercase tracking-widest">{label}</p>
+                                    <p className="text-vj-text font-black text-xl leading-none mb-0.5">{value}</p>
+                                    <p className="text-vj-muted text-xs font-bold uppercase tracking-widest">{label}</p>
                                 </div>
                             </div>
                         ))}
@@ -833,63 +852,79 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                 </div>
 
                 {/* Navigation Tabs */}
-                <div className="flex items-center gap-2 mb-8 border-b border-surface-700 pb-4 overflow-x-auto scrollbar-hide">
+                <div
+                    className="flex items-center gap-2 mb-8 border-b border-vj-border pb-4 overflow-x-auto scrollbar-hide"
+                    role="group"
+                    aria-label="Filtrar eventos de game jams"
+                >
                     <button
+                        type="button"
                         onClick={() => setActiveTab('all')}
-                        className={`btn btn-md font-black rounded-xl transition-all ${activeTab === 'all'
-                            ? 'btn-primary text-white shadow-lg'
-                            : 'btn-ghost text-base-content/70 hover:text-white'
-                            }`}
+                        aria-pressed={activeTab === 'all'}
+                        className={`min-h-[44px] px-4 rounded-vj-sm border text-xs font-black inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                            activeTab === 'all'
+                                ? 'bg-vj-yellow text-vj-ink border-vj-yellow'
+                                : 'bg-vj-surface-2 text-vj-text-soft border-vj-border hover:border-vj-cyan hover:text-vj-text'
+                        }`}
                     >
-                        <FontAwesomeIcon icon={faLayerGroup} className="text-xs" />
+                        <FontAwesomeIcon icon={faLayerGroup} className="text-xs" aria-hidden="true" />
                         <span>Todos los eventos</span>
                     </button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('live')}
-                        className={`btn btn-md font-black rounded-xl transition-all ${activeTab === 'live'
-                            ? 'btn-primary text-white shadow-lg'
-                            : 'btn-ghost text-base-content/70 hover:text-white'
-                            }`}
+                        aria-pressed={activeTab === 'live'}
+                        className={`min-h-[44px] px-4 rounded-vj-sm border text-xs font-black inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                            activeTab === 'live'
+                                ? 'bg-vj-yellow text-vj-ink border-vj-yellow'
+                                : 'bg-vj-surface-2 text-vj-text-soft border-vj-border hover:border-vj-cyan hover:text-vj-text'
+                        }`}
                     >
-                        <FontAwesomeIcon icon={faFire} className="text-xs" />
+                        <FontAwesomeIcon icon={faFire} className="text-xs" aria-hidden="true" />
                         <span>Próximamente ({inProgressOrUpcomingJams.length})</span>
                     </button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('ended')}
-                        className={`btn btn-md font-black rounded-xl transition-all ${activeTab === 'ended'
-                            ? 'btn-primary text-white shadow-lg'
-                            : 'btn-ghost text-base-content/70 hover:text-white'
-                            }`}
+                        aria-pressed={activeTab === 'ended'}
+                        className={`min-h-[44px] px-4 rounded-vj-sm border text-xs font-black inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                            activeTab === 'ended'
+                                ? 'bg-vj-yellow text-vj-ink border-vj-yellow'
+                                : 'bg-vj-surface-2 text-vj-text-soft border-vj-border hover:border-vj-cyan hover:text-vj-text'
+                        }`}
                     >
-                        <FontAwesomeIcon icon={faTrophy} className="text-xs" />
+                        <FontAwesomeIcon icon={faTrophy} className="text-xs" aria-hidden="true" />
                         <span>Finalizadas ({endedJams.length})</span>
                     </button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('history')}
-                        className={`btn btn-md font-black rounded-xl transition-all ${activeTab === 'history'
-                            ? 'btn-primary text-white shadow-lg'
-                            : 'btn-ghost text-base-content/70 hover:text-white'
-                            }`}
+                        aria-pressed={activeTab === 'history'}
+                        className={`min-h-[44px] px-4 rounded-vj-sm border text-xs font-black inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                            activeTab === 'history'
+                                ? 'bg-vj-yellow text-vj-ink border-vj-yellow'
+                                : 'bg-vj-surface-2 text-vj-text-soft border-vj-border hover:border-vj-cyan hover:text-vj-text'
+                        }`}
                     >
-                        <FontAwesomeIcon icon={faGamepad} className="text-xs" />
+                        <FontAwesomeIcon icon={faGamepad} className="text-xs" aria-hidden="true" />
                         <span>Juegos realizados ({totalStats.games})</span>
                     </button>
                 </div>
-            </header>
+            </section>
 
             {/* ─── Section: Jams en Progreso & Próximas (CMS) ────────────────── */}
             {(activeTab === 'all' || activeTab === 'live') && inProgressOrUpcomingJams.length > 0 && (
                 <section className="mb-20">
                     <div className="flex items-center justify-between gap-4 mb-8">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center text-secondary">
-                                <FontAwesomeIcon icon={faRocket} className="text-lg" />
+                            <div className="w-10 h-10 rounded-vj-sm bg-vj-magenta/15 border border-vj-magenta/35 flex items-center justify-center text-vj-magenta" aria-hidden="true">
+                                <FontAwesomeIcon icon={faRocket} className="text-lg" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                                <h2 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight">
                                     ¡Jams para participar!
                                 </h2>
-                                <p className="text-base-content/60 text-sm">
+                                <p className="text-vj-text-soft text-sm">
                                     Convocatorias abiertas listas para que participes
                                 </p>
                             </div>
@@ -909,14 +944,14 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                 <section className="mb-20">
                     <div className="flex items-center justify-between gap-4 mb-8">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-2xl bg-base-300 border border-surface-700 flex items-center justify-center text-base-content/70">
-                                <FontAwesomeIcon icon={faTrophy} className="text-lg" />
+                            <div className="w-10 h-10 rounded-vj-sm bg-vj-surface-2 border border-vj-border flex items-center justify-center text-vj-yellow" aria-hidden="true">
+                                <FontAwesomeIcon icon={faTrophy} className="text-lg" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                                    Jams y Eventos <span className="text-base-content/60">Finalizados</span>
+                                <h2 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight">
+                                    Jams y Eventos <span className="text-vj-muted">Finalizados</span>
                                 </h2>
-                                <p className="text-base-content/60 text-sm">
+                                <p className="text-vj-text-soft text-sm">
                                     Revive las ediciones concluidas, juegos entregados y causas apoyadas
                                 </p>
                             </div>
@@ -936,9 +971,8 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
 
                 <section>
 
-                    <div className="relative group z-50 mb-12">
-                        <div className="absolute -inset-1 bg-gradient-to-r from-accent-orange/10 to-transparent rounded-[2rem] blur-xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
-                        <div className="relative bg-base-200/50 backdrop-blur-xl border border-surface-700 rounded-[1.5rem] p-4 md:p-6 shadow-2xl">
+                    <div className="relative z-50 mb-12">
+                        <div className="relative bg-vj-surface border border-vj-border rounded-vj p-4 md:p-6 shadow-2xl">
                             <div className="flex flex-col lg:flex-row gap-6 items-stretch lg:items-center">
                                 <div className="flex-1 lg:flex-[1.2]">
                                     <SearchBar
@@ -951,10 +985,10 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                                             const venue = setting?.Venue || 'Sede';
                                             const org = setting?.Organization || 'Jam';
                                             return (
-                                                <span className="flex items-center gap-1.5 text-[11px] mt-0.5">
-                                                    <span className="text-accent-orange font-semibold">{venue}</span>
-                                                    <span className="text-base-content/70">•</span>
-                                                    <span className="text-base-content/70">
+                                                <span className="flex items-center gap-1.5 text-xs mt-0.5">
+                                                    <span className="text-vj-yellow font-semibold">{venue}</span>
+                                                    <span className="text-vj-muted">•</span>
+                                                    <span className="text-vj-text-soft">
                                                         {org} {game.Jam_Edition}
                                                     </span>
                                                 </span>
@@ -963,7 +997,7 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                                     />
                                 </div>
 
-                                <div className="hidden lg:block w-px h-10 bg-base-300/50"></div>
+                                <div className="hidden lg:block w-px h-10 bg-vj-border/60" />
 
                                 <div className="flex-1 overflow-x-auto scrollbar-hide">
                                     <AlphaFilter
@@ -978,14 +1012,14 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
 
                     <div className="flex items-center justify-between gap-4 mb-8">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-2xl bg-accent-orange/10 border border-accent-orange/20 flex items-center justify-center text-accent-orange">
-                                <FontAwesomeIcon icon={faGamepad} className="text-lg" />
+                            <div className="w-10 h-10 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 flex items-center justify-center text-vj-yellow" aria-hidden="true">
+                                <FontAwesomeIcon icon={faGamepad} className="text-lg" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                                    Catálogo Histórico por <span className="text-accent-orange">Edición y Sedes</span>
+                                <h2 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight">
+                                    Catálogo Histórico por <span className="text-vj-yellow">Edición y Sedes</span>
                                 </h2>
-                                <p className="text-base-content/60 text-sm">
+                                <p className="text-vj-text-soft text-sm">
                                     Todos los prototipos y videojuegos desarrollados en eventos anteriores
                                 </p>
                             </div>
@@ -1007,15 +1041,15 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                                     key={game.id || game.title}
                                     game={game}
                                     onGameClick={onGameClick}
-                                    accentColor="#f97316"
+                                    accentColor="#FFD02B"
                                 />
                             ))}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-24 bg-base-300/30 border border-surface-700 rounded-3xl text-center">
-                            <span className="text-6xl mb-4 opacity-40">🎮</span>
-                            <h3 className="text-xl font-bold text-white mb-2">No se encontraron juegos</h3>
-                            <p className="text-base-content/70 max-w-sm text-sm">
+                        <div className="flex flex-col items-center justify-center py-24 bg-vj-surface border border-vj-border/60 rounded-vj text-center">
+                            <span className="text-6xl mb-4" aria-hidden="true">🎮</span>
+                            <h3 className="text-xl font-bold text-vj-text mb-2">No se encontraron juegos</h3>
+                            <p className="text-vj-text-soft max-w-sm text-sm">
                                 Prueba ajustando los filtros de búsqueda o la selección alfabética.
                             </p>
                         </div>

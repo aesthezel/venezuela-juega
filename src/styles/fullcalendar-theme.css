@@ -5,17 +5,17 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-    --fc-border-color: #475569;
+    --fc-border-color: var(--vj-border);
     --fc-daygrid-event-dot-width: 8px;
     --fc-list-event-dot-width: 10px;
-    --fc-event-text-color: #ffffff;
-    --fc-more-link-bg-color: #334155;
-    --fc-more-link-text-color: #cbd5e1;
-    --fc-today-bg-color: rgba(6, 182, 212, 0.1);
+    --fc-event-text-color: var(--vj-ink);
+    --fc-more-link-bg-color: var(--vj-surface-2);
+    --fc-more-link-text-color: var(--vj-cyan);
+    --fc-today-bg-color: color-mix(in srgb, var(--vj-cyan) 10%, transparent);
     --fc-page-bg-color: transparent;
     --fc-neutral-bg-color: transparent;
-    --fc-list-day-text-color: #ffffff;
-    --fc-list-day-side-text-color: #ffffff;
+    --fc-list-day-text-color: var(--vj-text);
+    --fc-list-day-side-text-color: var(--vj-text);
 }
 
 .calendar-container .fc {
@@ -28,63 +28,63 @@
 }
 
 .fc .fc-toolbar-title {
-    color: #ffffff;
+    color: var(--vj-text);
     font-size: 1.5rem;
     font-weight: 700;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 2px 4px color-mix(in srgb, var(--vj-ink) 30%, transparent);
 }
 
 .fc .fc-event {
-    border-radius: 6px !important;
+    border-radius: var(--vj-radius-sm) !important;
     border: none !important;
-    background: linear-gradient(135deg, #0891b2, #06b6d4) !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    background: linear-gradient(135deg, var(--vj-blue), var(--vj-cyan)) !important;
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--vj-ink) 20%, transparent) !important;
     transition: all 0.2s ease !important;
     font-weight: 500 !important;
 }
 
 .fc .fc-event:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 4px 8px rgba(6, 182, 212, 0.3) !important;
-    background: linear-gradient(135deg, #0e7490, #0891b2) !important;
+    box-shadow: 0 4px 8px color-mix(in srgb, var(--vj-cyan) 30%, transparent) !important;
+    background: linear-gradient(135deg, var(--vj-cyan), var(--vj-blue)) !important;
 }
 
 .fc .fc-event-title {
     font-size: 0.875rem;
-    color: #ffffff;
+    color: var(--vj-ink);
     padding: 2px 6px;
 }
 
 .fc .fc-more-link {
-    color: #06b6d4;
-    background: rgba(6, 182, 212, 0.1);
-    border-radius: 4px;
+    color: var(--vj-cyan);
+    background: color-mix(in srgb, var(--vj-cyan) 10%, transparent);
+    border-radius: var(--vj-radius-sm);
     padding: 2px 6px;
     font-weight: 500;
     transition: all 0.2s ease;
 }
 
 .fc .fc-more-link:hover {
-    background: rgba(6, 182, 212, 0.2);
+    background: color-mix(in srgb, var(--vj-cyan) 20%, transparent);
     transform: translateY(-1px);
 }
 
 .fc .fc-button {
     font-size: 0.875rem;
     padding: 0.5rem 1rem;
-    border-radius: 8px;
+    border-radius: var(--vj-radius-sm);
     font-weight: 500;
     transition: all 0.2s ease;
     text-transform: none;
 }
 
 .fc .fc-daygrid-day-number {
-    color: #cbd5e1;
+    color: var(--vj-text-soft);
     font-weight: 500;
 }
 
 .fc .fc-col-header-cell-cushion {
-    color: #e2e8f0;
+    color: var(--vj-text-soft);
     font-weight: 600;
     font-size: 0.875rem;
     text-transform: uppercase;
@@ -92,25 +92,25 @@
 }
 
 .fc .fc-button-primary {
-    background: linear-gradient(135deg, #0891b2, #06b6d4) !important;
+    background: linear-gradient(135deg, var(--vj-blue), var(--vj-cyan)) !important;
     border: none !important;
-    color: #ffffff !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+    color: var(--vj-ink) !important;
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--vj-ink) 10%, transparent) !important;
 }
 
 .fc .fc-button-primary:hover {
-    background: linear-gradient(135deg, #0e7490, #0891b2) !important;
+    background: linear-gradient(135deg, var(--vj-cyan), var(--vj-blue)) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 4px 8px rgba(6, 182, 212, 0.2) !important;
+    box-shadow: 0 4px 8px color-mix(in srgb, var(--vj-cyan) 20%, transparent) !important;
 }
 
 .fc .fc-button-primary:active {
-    background: linear-gradient(135deg, #155e75, #0e7490) !important;
+    background: linear-gradient(135deg, var(--vj-blue), var(--vj-blue)) !important;
     transform: translateY(0) !important;
 }
 
 .fc .fc-button-primary:disabled {
-    background: #475569 !important;
+    background: var(--vj-border) !important;
     transform: none !important;
     box-shadow: none !important;
 }
@@ -120,23 +120,23 @@
 }
 
 .fc .fc-daygrid-day:hover {
-    background-color: rgba(6, 182, 212, 0.05);
+    background-color: color-mix(in srgb, var(--vj-cyan) 5%, transparent);
 }
 
 .fc .fc-day-today {
-    background-color: rgba(6, 182, 212, 0.08) !important;
-    border: 1px solid rgba(6, 182, 212, 0.2) !important;
+    background-color: color-mix(in srgb, var(--vj-cyan) 8%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--vj-cyan) 20%, transparent) !important;
 }
 
 .fc .fc-scrollgrid {
-    border: 1px solid #475569;
-    border-radius: 12px;
+    border: 1px solid var(--vj-border);
+    border-radius: var(--vj-radius);
     overflow: hidden;
 }
 
 .fc .fc-col-header-cell {
-    background: rgba(51, 65, 85, 0.8);
-    border-bottom: 2px solid #475569;
+    background: color-mix(in srgb, var(--vj-surface-2) 80%, transparent);
+    border-bottom: 2px solid var(--vj-border);
 }
 
 .fc .fc-daygrid-day-frame {
