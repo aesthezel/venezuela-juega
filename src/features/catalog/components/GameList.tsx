@@ -30,6 +30,10 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
 
   const [isHovered, setIsHovered] = useState(false);
   const trailerInfo = useMemo(() => getTrailerInfo(game.trailerUrl), [game.trailerUrl]);
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const handleMouseEnter = () => setIsHovered(true);
   const handleMouseLeave = () => setIsHovered(false);
@@ -39,35 +43,32 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
     toggleLike();
   };
 
+  const handleRowOpen = () => {
+    trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'list');
+    onGameClick(game);
+  };
+
   return (
-    <div
-      onClick={() => { trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'list'); onGameClick(game); }}
+    <article
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onGameClick(game);
-        }
-      }}
-      className={`game-list-row animate-fade-in-up [content-visibility:auto] [contain-intrinsic-size:0_80px] w-full text-left transition-colors rounded-lg p-3 flex gap-3 items-center group/row cursor-pointer relative ${fireflyCount > 0
-        ? 'bg-base-300 hover:bg-base-300 border-l-2 border-l-accent-teal/60'
-        : 'bg-base-300 hover:bg-base-300'
-        }`}
+      className={`game-list-row animate-fade-in-up [content-visibility:auto] [contain-intrinsic-size:0_80px] w-full text-left transition-colors rounded-vj p-3 flex gap-3 items-center group/row relative border focus-within:border-vj-yellow ${
+        fireflyCount > 0
+          ? 'bg-vj-surface border-vj-border/60 border-l-2 border-l-vj-cyan/80 hover:border-vj-cyan/60'
+          : 'bg-vj-surface border-vj-border/60 hover:border-vj-cyan/60'
+      }`}
       style={fireflyCount > 0 ? {
         boxShadow: `inset 4px 0 ${Math.min(fireflyCount * 6, 20)}px rgba(34, 211, 238, ${Math.min(fireflyCount * 0.06, 0.15)})`,
       } : undefined}
     >
-      <div className="relative h-16 w-28 flex-shrink-0 overflow-hidden rounded-md bg-base-200 border border-surface-700">
+      <div className="relative h-16 w-28 flex-shrink-0 overflow-hidden rounded-vj-sm bg-vj-surface-2 border border-vj-border">
         <CoverImage
           src={game.imageUrl}
           alt={game.title}
           className="w-full h-full object-cover"
           imgClassName="w-full h-full object-cover"
         />
-        {isHovered && trailerInfo && (
+        {isHovered && !prefersReducedMotion && trailerInfo && (
           trailerInfo.type === 'youtube' ? (
             <iframe
               src={`https://www.youtube.com/embed/${trailerInfo.id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&loop=1&playlist=${trailerInfo.id}&rel=0`}
@@ -100,53 +101,62 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 id={`game-list-title-${game.id}`} className="text-base md:text-lg font-semibold text-white truncate">{game.title}</h3>
+        <div className="flex items-center gap-2 min-w-0">
+          <h3 id={`game-list-title-${game.id}`} className="min-w-0 truncate">
+            <button
+              type="button"
+              onClick={handleRowOpen}
+              className="max-w-full text-left text-base md:text-lg font-bold text-vj-text hover:text-vj-yellow truncate transition-colors cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
+            >
+              {game.title}
+            </button>
+          </h3>
           {game.isHighlighted && (
-            <span className="badge badge-warning badge-sm badge-outline border-amber-500/30 text-amber-300">
+            <span className="shrink-0 relative z-20 pointer-events-none inline-flex items-center rounded-vj-sm border border-vj-yellow/50 bg-vj-yellow/10 text-vj-yellow text-xs font-bold px-2 py-0.5">
               Destacado
             </span>
           )}
         </div>
-        <div className="mt-1 text-sm text-base-content/70 truncate">
+        <div className="mt-1 text-sm text-vj-text-soft truncate">
           {game.genre?.join(' • ') || 'Género no especificado'}
         </div>
-        <div className="mt-0.5 text-xs text-base-content/70 truncate">
+        <div className="mt-0.5 text-xs text-vj-muted truncate">
           {(game.platform?.length ? game.platform : ['Plataforma no especificada']).join(' • ')}
         </div>
       </div>
 
-      <div className="flex items-center gap-3 ml-auto mr-1">
+      <div className="flex items-center gap-3 ml-auto mr-1 shrink-0">
         {/* Firefly presence badge */}
         {fireflyCount > 0 && (
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-accent-teal-dark/10 border border-accent-teal/20">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-accent-teal opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent-teal shadow-[0_0_4px_#22d3ee]" />
+          <div className="relative z-20 pointer-events-none flex items-center gap-1.5 px-2 py-1 rounded-vj-sm bg-vj-bg-deep/85 border border-vj-cyan/35">
+            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-vj-cyan opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-vj-cyan shadow-[0_0_4px_#22d3ee]" />
             </span>
-            <span className="text-[10px] font-bold text-accent-teal">{fireflyCount}</span>
+            <span className="text-xs font-bold text-vj-cyan">{fireflyCount}</span>
           </div>
         )}
-        <StatusBadge status={game.status} size="xs" variant="solid" className="rounded-md px-2 py-1 shadow-sm" />
+        <StatusBadge status={game.status} size="xs" variant="solid" className="relative z-20 pointer-events-none shadow-sm" />
         <button
           type="button"
           onClick={isReady ? handleToggleLike : undefined}
           disabled={!isReady}
-          className={`btn btn-ghost btn-sm flex items-center gap-1.5 transition-all duration-300 group/like px-2 py-1 rounded-md ${hasLiked ? 'text-rose-400 hover:bg-rose-400/10' : 'text-base-content/70 hover:text-base-content'
-            } ${!isReady ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          aria-pressed={hasLiked}
+          aria-label={!isReady ? 'Iniciando conexión…' : (hasLiked ? `Quitar me gusta a ${game.title}` : `Dar me gusta a ${game.title}`)}
+          className={`relative z-20 vj-hit-44 min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 transition-all duration-300 group/like px-2.5 rounded-vj-sm ${
+            hasLiked ? 'text-vj-red bg-vj-red/15 hover:bg-vj-red/20' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
+          } ${!isReady ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
           title={!isReady ? "Iniciando conexión..." : (hasLiked ? "Quitar me gusta" : "Me gusta")}
         >
-          <span className="sr-only">
-            {!isReady ? 'Iniciando conexión…' : (hasLiked ? `Quitar me gusta a ${game.title}` : `Me gusta ${game.title}`)}
-          </span>
           <span className="text-xs font-bold" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
           <FontAwesomeIcon
             icon={hasLiked ? faHeartSolid : faHeartReg}
-            className={`text-base transition-transform duration-300 ${hasLiked ? "scale-110 drop-shadow-[0_0_8px_rgba(244,63,94,0.4)]" : "group-hover/like:scale-110"}`}
+            aria-hidden="true"
+            className={`text-base transition-transform duration-300 ${hasLiked ? "scale-110 drop-shadow-[0_0_8px_rgba(255,59,78,0.4)]" : "group-hover/like:scale-110"}`}
           />
         </button>
       </div>
-    </div>
+    </article>
   );
 });
 
@@ -196,11 +206,9 @@ const GameList = ({ games, onGameClick }: GameListProps) => {
 
   if (games.length === 0) {
     return (
-      <div className="card bg-base-200 shadow-sm flex flex-col items-center justify-center h-full p-12 text-center">
-        <div className="card-body items-center text-center">
-            <h2 className="card-title text-2xl font-bold">No se encontraron juegos</h2>
-            <p className="text-base-content/70">Intenta ajustar tus filtros de búsqueda.</p>
-        </div>
+      <div className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-sm flex flex-col items-center justify-center h-full p-12 text-center">
+        <h2 className="text-2xl font-bold text-vj-text mb-2">No se encontraron juegos</h2>
+        <p className="text-vj-text-soft">Intenta ajustar tus filtros de búsqueda.</p>
       </div>
     );
   }
@@ -217,7 +225,7 @@ const GameList = ({ games, onGameClick }: GameListProps) => {
 
       {hasMoreGames && (
         <div ref={loadMoreRef} className="text-center p-8">
-          <p className="text-accent-teal animate-pulse">Cargando más juegos...</p>
+          <p className="text-vj-cyan text-sm font-bold animate-pulse motion-reduce:animate-none">Cargando más juegos...</p>
         </div>
       )}
     </>

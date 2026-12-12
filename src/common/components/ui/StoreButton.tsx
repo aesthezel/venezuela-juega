@@ -19,7 +19,7 @@ interface StoreButtonProps {
     gameTitle?: string;
 }
 
-// Colores custom de tienda migrados a utilidades de Tailwind arbitrarias
+// Colores de tienda validados >= 4.5:1 WCAG AA en estado normal y hover
 const storeStyles: Record<string, { icon: any; className: string }> = {
     'Steam': {
         icon: faSteam,
@@ -27,23 +27,23 @@ const storeStyles: Record<string, { icon: any; className: string }> = {
     },
     'Itch': {
         icon: faItchIo,
-        className: 'bg-[#fa5c5c] hover:bg-[#ff7f7f] text-white border-transparent',
+        className: 'bg-[#fa5c5c] hover:bg-[#ff7a7a] text-vj-ink border-transparent',
     },
     'Nintendo Shop': {
         icon: faGamepad,
-        className: 'bg-[#e60012] hover:bg-[#ff334f] text-white border-transparent',
+        className: 'bg-[#e60012] hover:bg-[#c80010] text-white border-transparent',
     },
     'PlayStation Store': {
         icon: faPlaystation,
-        className: 'bg-[#0070d1] hover:bg-[#0084f7] text-white border-transparent',
+        className: 'bg-[#0070d1] hover:bg-[#005bb0] text-white border-transparent',
     },
     'Microsoft Store': {
         icon: faXbox,
-        className: 'bg-[#107b10] hover:bg-[#00bfff] text-white border-transparent',
+        className: 'bg-[#107c10] hover:bg-[#0d660d] text-white border-transparent',
     },
     'Play Store': {
         icon: faGooglePlay,
-        className: 'bg-[#00a185] hover:bg-[#00c9a6] text-white border-transparent',
+        className: 'bg-[#00a185] hover:bg-[#00b899] text-vj-ink border-transparent',
     },
     'App Store': {
         icon: faApple,
@@ -51,15 +51,19 @@ const storeStyles: Record<string, { icon: any; className: string }> = {
     },
     'Meta': {
         icon: faMeta,
-        className: 'bg-[#0078ff] hover:bg-[#3391ff] text-white border-transparent',
+        className: 'bg-[#0062d6] hover:bg-[#0050b3] text-white border-transparent',
     },
     'GOG': {
         icon: faGamepad,
-        className: 'bg-[#c99aff] hover:bg-[#3391ff] text-white border-transparent',
+        className: 'bg-[#c99aff] hover:bg-[#d8b8ff] text-vj-ink border-transparent',
+    },
+    'Epic Games': {
+        icon: faGamepad,
+        className: 'bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white border border-vj-border',
     },
     'Default': {
         icon: faGlobe,
-        className: 'bg-primary hover:bg-primary/80 text-white border-transparent',
+        className: 'bg-vj-surface-2 hover:bg-vj-border text-vj-text border border-vj-border',
     },
 };
 
@@ -71,14 +75,14 @@ const StoreButton = ({ store, gameSlug, gameTitle }: StoreButtonProps) => {
             href={store.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`btn btn-sm gap-2 no-animation ${style.className}`}
+            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-vj-sm text-xs font-bold transition-colors ${style.className}`}
             onClick={() => {
                 if (gameSlug && gameTitle) {
                     trackExternalStore({ slug: gameSlug, title: gameTitle }, store.name, store.url);
                 }
             }}
         >
-            <FontAwesomeIcon icon={style.icon} />
+            <FontAwesomeIcon icon={style.icon} aria-hidden="true" />
             <span>{store.name}</span>
             <LinkIcon />
         </a>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
@@ -17,6 +17,9 @@ interface ScreenshotLightboxProps {
  */
 const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: ScreenshotLightboxProps) => {
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const modalBoxRef = useRef<HTMLDivElement>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
 
     // Sync currentIndex when initialIndex changes or lightbox opens
     useEffect(() => {
@@ -36,13 +39,34 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
     useEffect(() => {
         if (!isOpen) return;
 
+        previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const focusTimer = setTimeout(() => {
+            closeButtonRef.current?.focus();
+        }, 0);
+
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 e.stopImmediatePropagation();
                 onClose();
+                return;
             }
             if (e.key === 'ArrowLeft') showPrev();
             if (e.key === 'ArrowRight') showNext();
+            if (e.key === 'Tab' && modalBoxRef.current) {
+                const focusables = Array.from(
+                    modalBoxRef.current.querySelectorAll<HTMLElement>('button:not([disabled])')
+                );
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
         };
         window.addEventListener('keydown', onKey);
 
@@ -50,8 +74,10 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
         document.body.style.overflow = 'hidden';
 
         return () => {
+            clearTimeout(focusTimer);
             window.removeEventListener('keydown', onKey);
             document.body.style.overflow = originalOverflow;
+            previousFocusRef.current?.focus?.();
         };
     }, [isOpen, screenshots.length, onClose]);
 
@@ -59,23 +85,26 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
 
     const lightboxContent = (
         <div
-            className="modal modal-open z-[9999] bg-black/95 backdrop-blur-xl animate-in fade-in duration-300"
+            className="modal modal-open z-[9999] bg-vj-bg-deep/95 backdrop-blur-xl animate-in fade-in duration-300"
             role="dialog"
             aria-modal="true"
+            aria-label="Visor de capturas"
             onClick={onClose}
         >
             <div 
+                ref={modalBoxRef}
                 className="modal-box max-w-5xl w-[90vw] h-[85vh] bg-transparent shadow-none p-0 flex items-center justify-center overflow-visible"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Close Button */}
                 <button
+                    ref={closeButtonRef}
                     type="button"
                     onClick={onClose}
-                    className="btn btn-circle btn-ghost absolute -top-4 sm:-top-12 -right-4 sm:-right-12 text-white/70 hover:text-white bg-black/50 hover:bg-white/20 z-[10001] shadow-xl border border-surface-700"
+                    className="w-11 h-11 rounded-full absolute -top-4 sm:-top-12 -right-4 sm:-right-12 text-vj-text hover:text-vj-yellow bg-vj-bg-deep/90 hover:bg-vj-surface-2 z-[10001] shadow-xl border border-vj-border hover:border-vj-yellow flex items-center justify-center transition-colors cursor-pointer"
                     aria-label="Cerrar"
                 >
-                    <FontAwesomeIcon icon={faTimes} className="text-xl" />
+                    <FontAwesomeIcon icon={faTimes} className="text-xl" aria-hidden="true" />
                 </button>
 
                 {/* Navigation Arrows */}
@@ -84,19 +113,19 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); showPrev(); }}
-                            className="btn btn-circle btn-ghost absolute left-0 sm:-left-16 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-black/50 hover:bg-white/20 z-[10001] shadow-xl border border-surface-700"
+                            className="w-11 h-11 rounded-full absolute left-0 sm:-left-16 top-1/2 -translate-y-1/2 text-vj-text hover:text-vj-yellow bg-vj-bg-deep/90 hover:bg-vj-surface-2 z-[10001] shadow-xl border border-vj-border hover:border-vj-yellow flex items-center justify-center transition-colors cursor-pointer"
                             aria-label="Anterior"
                         >
-                            <FontAwesomeIcon icon={faChevronLeft} className="text-xl" />
+                            <FontAwesomeIcon icon={faChevronLeft} className="text-xl" aria-hidden="true" />
                         </button>
 
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); showNext(); }}
-                            className="btn btn-circle btn-ghost absolute right-0 sm:-right-16 top-1/2 -translate-y-1/2 text-white/70 hover:text-white bg-black/50 hover:bg-white/20 z-[10001] shadow-xl border border-surface-700"
+                            className="w-11 h-11 rounded-full absolute right-0 sm:-right-16 top-1/2 -translate-y-1/2 text-vj-text hover:text-vj-yellow bg-vj-bg-deep/90 hover:bg-vj-surface-2 z-[10001] shadow-xl border border-vj-border hover:border-vj-yellow flex items-center justify-center transition-colors cursor-pointer"
                             aria-label="Siguiente"
                         >
-                            <FontAwesomeIcon icon={faChevronRight} className="text-xl" />
+                            <FontAwesomeIcon icon={faChevronRight} className="text-xl" aria-hidden="true" />
                         </button>
                     </>
                 )}
@@ -108,14 +137,14 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
                     <img
                         src={screenshots[currentIndex]}
                         alt={`Screenshot ampliada ${currentIndex + 1}`}
-                        className="max-w-full max-h-full object-contain rounded-2xl shadow-[0_0_80px_rgba(0,0,0,0.9)] border border-surface-700 pointer-events-auto"
+                        className="max-w-full max-h-full object-contain rounded-vj shadow-[0_0_80px_rgba(0,0,0,0.9)] border border-vj-border pointer-events-auto"
                     />
                 </div>
             </div>
 
             {/* Counter */}
-            <div className="fixed bottom-8 left-0 right-0 text-center pointer-events-none">
-                <span className="badge badge-lg bg-black/50 text-white/80 border border-surface-700 backdrop-blur-md px-6 py-4 uppercase tracking-[0.2em] font-black">
+            <div className="fixed bottom-8 left-0 right-0 text-center pointer-events-none" aria-live="polite">
+                <span className="inline-flex items-center rounded-vj-sm bg-vj-bg-deep/90 text-vj-text border border-vj-border backdrop-blur-md px-5 py-2 text-xs uppercase tracking-[0.2em] font-black">
                     {currentIndex + 1} / {screenshots.length}
                 </span>
             </div>

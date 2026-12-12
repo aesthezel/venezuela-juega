@@ -14,8 +14,17 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
         [games]
     );
 
+    const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [isUserPaused, setIsUserPaused] = useState(prefersReducedMotion);
+    const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
+
     const hasMultipleGames = highlightedGames.length > 1;
+    const isPaused = isUserPaused || isHoverOrFocusPaused;
     const safeIndex =
         highlightedGames.length > 0
             ? Math.min(currentIndex, highlightedGames.length - 1)
@@ -38,11 +47,10 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
     }, [highlightedGames.length, hasMultipleGames]);
 
     useEffect(() => {
-        if (!hasMultipleGames) return;
-        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-        const timer = setTimeout(goToNext, 5000); // Auto-slide every 5 seconds
-        return () => clearTimeout(timer);
-    }, [safeIndex, hasMultipleGames, goToNext]);
+        if (!hasMultipleGames || isPaused) return;
+        const timer = setInterval(goToNext, 5000);
+        return () => clearInterval(timer);
+    }, [hasMultipleGames, isPaused, goToNext]);
 
     if (highlightedGames.length === 0) {
         return null;
@@ -50,11 +58,47 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
 
     return (
         <section className="mb-12" aria-labelledby="highlights-title">
-            <h2 id="highlights-title" className="sr-only">Juegos destacados</h2>
-            <div className="relative group">
-                <div className="w-full h-56 overflow-hidden rounded-lg">
+            <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 id="highlights-title" className="text-[length:var(--vj-text-h3)] font-black text-vj-text tracking-tight">
+                    Juegos destacados
+                </h2>
+                {hasMultipleGames && (
+                    <button
+                        type="button"
+                        onClick={() => setIsUserPaused(prev => !prev)}
+                        aria-pressed={isUserPaused}
+                        aria-label={isUserPaused ? 'Reanudar destacados' : 'Pausar destacados'}
+                        className="vj-hit-44 min-h-[36px] px-3 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-yellow text-vj-text text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                        {isUserPaused ? (
+                            <>
+                                <svg className="w-3.5 h-3.5 text-vj-yellow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                                <span>Reanudar</span>
+                            </>
+                        ) : (
+                            <>
+                                <svg className="w-3.5 h-3.5 text-vj-cyan" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                                </svg>
+                                <span>Pausar</span>
+                            </>
+                        )}
+                    </button>
+                )}
+            </div>
+
+            <div
+                className="relative group"
+                onMouseEnter={() => setIsHoverOrFocusPaused(true)}
+                onMouseLeave={() => setIsHoverOrFocusPaused(false)}
+                onFocusCapture={() => setIsHoverOrFocusPaused(true)}
+                onBlurCapture={() => setIsHoverOrFocusPaused(false)}
+            >
+                <div className="w-full h-60 sm:h-64 overflow-hidden rounded-vj border border-vj-border/60 bg-vj-surface">
                     <div
-                        className="flex h-full transition-transform duration-700 ease-in-out"
+                        className="flex h-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
                         style={{ transform: `translateX(-${safeIndex * 100}%)` }}
                     >
                         {highlightedGames.map(game => (
@@ -68,32 +112,42 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
                 {hasMultipleGames && (
                     <>
                         <button
+                            type="button"
                             onClick={goToPrevious}
-                            className="absolute top-1/2 left-0 md:-left-4 transform -translate-y-1/2 z-10 bg-base-300/60 hover:bg-base-300/90 rounded-full p-2 transition-all text-white opacity-0 group-hover:opacity-100 focus:opacity-100"
-                            aria-label="Juego anterior"
+                            className="absolute top-1/2 left-2 md:-left-5 -translate-y-1/2 z-10 w-11 h-11 rounded-vj-sm bg-vj-bg-deep/90 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                            aria-label="Juego destacado anterior"
                         >
-                            <IndicatorLeftIcon />
+                            <span aria-hidden="true">
+                                <IndicatorLeftIcon />
+                            </span>
                         </button>
 
                         <button
+                            type="button"
                             onClick={goToNext}
-                            className="absolute top-1/2 right-0 md:-right-4 transform -translate-y-1/2 z-10 bg-base-300/60 hover:bg-base-300/90 rounded-full p-2 transition-all text-white opacity-0 group-hover:opacity-100 focus:opacity-100"
-                            aria-label="Siguiente juego"
+                            className="absolute top-1/2 right-2 md:-right-5 -translate-y-1/2 z-10 w-11 h-11 rounded-vj-sm bg-vj-bg-deep/90 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+                            aria-label="Siguiente juego destacado"
                         >
-                            <IndicatorRightIcon />
+                            <span aria-hidden="true">
+                                <IndicatorRightIcon />
+                            </span>
                         </button>
 
-                        <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 flex z-10">
+                        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex z-10">
                             {highlightedGames.map((_, index) => (
                                 <button
                                     key={index}
                                     type="button"
                                     onClick={() => setCurrentIndex(index)}
-                                    className="w-11 h-11 flex items-center justify-center"
+                                    className="w-11 h-11 flex items-center justify-center cursor-pointer"
                                     aria-current={safeIndex === index ? 'true' : undefined}
                                     aria-label={`Ir al juego ${index + 1}`}
                                 >
-                                    <span className={`block w-2.5 h-2.5 rounded-full transition-all duration-300 ${safeIndex === index ? 'bg-accent-teal' : 'bg-base-300/80'}`} />
+                                    <span
+                                        className={`block h-2.5 rounded-vj-sm transition-all duration-300 ${
+                                            safeIndex === index ? 'w-5 bg-vj-yellow' : 'w-2.5 bg-vj-muted/70 hover:bg-vj-text-soft'
+                                        }`}
+                                    />
                                 </button>
                             ))}
                         </div>

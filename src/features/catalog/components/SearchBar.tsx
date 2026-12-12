@@ -191,23 +191,31 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
         const parts = text.split(regex);
         return parts.map((part, index) =>
             regex.test(part) ? (
-                <mark key={index} className="bg-accent-teal text-base-200 px-1 rounded">
+                <mark key={index} className="bg-vj-yellow text-vj-ink px-1 rounded-vj-sm font-black">
                     {part}
                 </mark>
             ) : part
         );
     }, []);
 
+    const isSuggestionsOpen = showSuggestions && suggestions.length > 0;
+
     return (
         <div className="relative">
-            <div className="relative">
+            <div className="vj-search-shell relative bg-vj-surface-2 border border-vj-border rounded-vj-sm flex items-center">
                 <FontAwesomeIcon
                     icon={faSearch}
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 text-base-content/70 text-sm pointer-events-none"
+                    aria-hidden="true"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-vj-muted text-sm pointer-events-none"
                 />
                 <input
                     ref={searchRef}
                     type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={isSuggestionsOpen}
+                    aria-controls="catalog-search-suggestions"
+                    aria-activedescendant={activeSuggestion >= 0 ? `catalog-search-option-${activeSuggestion}` : undefined}
                     placeholder="Buscar juegos..."
                     aria-label="Buscar juegos por título o desarrollador"
                     value={localSearchTerm}
@@ -215,73 +223,84 @@ const SearchBar = ({ searchTerm, onSearchChange, games, onSelectGame, renderSugg
                     onKeyDown={handleKeyDown}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
-                    className="input input-bordered w-full pl-10 pr-10 transition-all duration-200"
+                    className="w-full min-h-[44px] bg-transparent pl-10 pr-12 text-sm text-vj-text placeholder:text-vj-muted"
                     autoComplete="off"
                 />
                 {localSearchTerm && (
                     <button
                         onClick={(e) => clearSearch(e as any)}
                         type="button"
-                        className="btn btn-ghost btn-circle btn-sm absolute right-2 top-1/2 transform -translate-y-1/2 z-30"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 vj-hit-44 rounded-vj-sm text-vj-muted hover:text-vj-text hover:bg-vj-surface flex items-center justify-center z-30 transition-colors cursor-pointer"
                         aria-label="Limpiar búsqueda"
                     >
-                        <FontAwesomeIcon icon={faTimes} />
+                        <FontAwesomeIcon icon={faTimes} aria-hidden="true" />
                     </button>
                 )}
             </div>
 
-            {showSuggestions && suggestions.length > 0 && (
+            {isSuggestionsOpen && (
                 <ul
+                    id="catalog-search-suggestions"
+                    role="listbox"
                     ref={dropdownRef as any}
-                    className="menu absolute top-full left-0 right-0 mt-2 bg-base-200/95 backdrop-blur-xl border border-base-300 rounded-xl shadow-2xl z-50 max-h-[350px] md:max-h-[550px] overflow-y-auto flex-nowrap p-2"
+                    className="absolute top-full left-0 right-0 mt-2 bg-vj-surface/98 backdrop-blur-xl border border-vj-border rounded-vj shadow-2xl z-50 max-h-[350px] md:max-h-[550px] overflow-y-auto p-2 space-y-1"
                 >
                     {suggestions.map((game, index) => (
-                        <li key={`${game.id}-${index}`}>
-                            <a
+                        <li key={`${game.id}-${index}`} role="presentation">
+                            <button
+                                type="button"
+                                role="option"
+                                id={`catalog-search-option-${index}`}
+                                aria-selected={index === activeSuggestion}
                                 onMouseDown={(e) => {
                                     e.preventDefault();
                                     selectSuggestion(game);
                                 }}
-                                className={`py-3 flex items-center justify-between gap-4 border-b border-base-300/50 last:border-b-0 rounded-lg group ${index === activeSuggestion ? 'active' : ''}`}
+                                onClick={() => selectSuggestion(game)}
+                                className={`w-full text-left py-2.5 px-3 flex items-center justify-between gap-4 border rounded-vj-sm group transition-colors cursor-pointer ${
+                                    index === activeSuggestion
+                                        ? 'bg-vj-surface-2 border-vj-cyan'
+                                        : 'border-transparent hover:bg-vj-surface-2/80'
+                                }`}
                             >
-                            <div className="flex items-center gap-4 flex-1 min-w-0">
-                                <div className="relative flex-shrink-0 w-24 h-14 overflow-hidden rounded-md border border-surface-700 group-hover:border-accent-teal-dark/50 transition-colors shadow-lg">
-                                    <CoverImage
-                                        src={game.imageCover || game.imageUrl}
-                                        alt={game.title}
-                                        className={'w-full h-full object-cover'}
-                                        imgClassName={'w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110'}
-                                    />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="text-white font-bold truncate text-base mb-0.5 group-hover:text-accent-teal transition-colors">
-                                        {highlightMatch(game.title, debouncedLocalTerm)}
+                                <div className="flex items-center gap-4 flex-1 min-w-0">
+                                    <div className="relative flex-shrink-0 w-24 h-14 overflow-hidden rounded-vj-sm border border-vj-border group-hover:border-vj-cyan/60 transition-colors shadow-lg">
+                                        <CoverImage
+                                            src={game.imageCover || game.imageUrl}
+                                            alt={game.title}
+                                            className="w-full h-full object-cover"
+                                            imgClassName="w-full h-full object-cover transform transition-transform duration-500 group-hover:scale-110"
+                                        />
                                     </div>
-                                    <div className="text-base-content/70 text-xs truncate font-medium opacity-80">
-                                        {renderSuggestionSubtitle ? renderSuggestionSubtitle(game) : game.developers.join(', ')}
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-vj-text font-bold truncate text-base mb-0.5 group-hover:text-vj-yellow transition-colors">
+                                            {highlightMatch(game.title, debouncedLocalTerm)}
+                                        </div>
+                                        <div className="text-vj-text-soft text-xs truncate font-medium">
+                                            {renderSuggestionSubtitle ? renderSuggestionSubtitle(game) : game.developers.join(', ')}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            {game.genre.length > 0 && (
-                                <div className="hidden sm:flex flex-wrap justify-end gap-1.5 ml-4 max-w-[150px]">
-                                    {game.genre.slice(0, 2).map(genre => (
-                                        <span
-                                            key={genre}
-                                            className="badge badge-sm badge-outline badge-accent whitespace-nowrap text-[9px] font-bold uppercase tracking-wider"
-                                        >
-                                            {genre}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
-                            </a>
+                                {game.genre.length > 0 && (
+                                    <div className="hidden sm:flex flex-wrap justify-end gap-1.5 ml-4 max-w-[170px]">
+                                        {game.genre.slice(0, 2).map(genre => (
+                                            <span
+                                                key={genre}
+                                                className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-cyan whitespace-nowrap text-xs font-bold uppercase tracking-wider px-2 py-0.5"
+                                            >
+                                                {genre}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </button>
                         </li>
                     ))}
 
                     {suggestions.length === 10 && (
-                        <li className="disabled mt-2">
-                            <span className="text-center text-xs opacity-50 flex justify-center py-2">
+                        <li role="presentation" className="mt-1">
+                            <span className="text-center text-xs text-vj-muted block py-2">
                                 Escribe más caracteres para refinar la búsqueda
                             </span>
                         </li>
