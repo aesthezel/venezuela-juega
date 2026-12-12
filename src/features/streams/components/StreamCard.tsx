@@ -123,7 +123,7 @@ const StreamCard = ({
 
     return (
         <article
-            className={`group rounded-2xl border overflow-hidden flex flex-col bg-base-200/85 transition-all shadow-lg ${
+            className={`group rounded-vj border overflow-hidden flex flex-col bg-base-200/85 transition-all shadow-lg ${
                 isActive
                     ? 'border-accent-teal ring-1 ring-accent-teal/40'
                     : 'border-surface-700 hover:border-surface-400/60'
@@ -165,13 +165,15 @@ const StreamCard = ({
                             aria-hidden="true"
                         />
 
-                        <div
+                        <button
+                            type="button"
+                            aria-label={`Ver transmisión: ${stream.title}`}
                             onClick={() => onSelect(stream)}
-                            className="relative z-10 h-full w-full p-3.5 flex flex-col justify-between cursor-pointer"
+                            className="relative z-10 h-full w-full p-3.5 flex flex-col justify-between text-left bg-transparent border-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-teal"
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <span
-                                    className={`px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide shadow ${statusInfo.classes}`}
+                                    className={`px-2 py-0.5 rounded-md text-xs font-black tracking-wide shadow ${statusInfo.classes}`}
                                 >
                                     {statusInfo.label}
                                 </span>
@@ -181,24 +183,24 @@ const StreamCard = ({
                             <div className="flex items-end justify-between gap-2">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {stream.isHighlighted && (
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-gold/25 backdrop-blur-sm border border-brand-gold/45 text-brand-gold text-[10px] font-bold">
-                                            <FontAwesomeIcon icon={faStar} className="text-[9px]" aria-hidden="true" />
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-gold/25 backdrop-blur-sm border border-brand-gold/45 text-brand-gold text-xs font-bold">
+                                            <FontAwesomeIcon icon={faStar} className="text-xs" aria-hidden="true" />
                                             Destacado
                                         </span>
                                     )}
-                                    <span className="px-2 py-0.5 rounded-md bg-base-100/80 backdrop-blur-sm border border-surface-700 text-[10px] font-bold text-base-content/90">
+                                    <span className="px-2 py-0.5 rounded-md bg-base-100/80 backdrop-blur-sm border border-surface-700 text-xs font-bold text-base-content/90">
                                         {categoryMeta.shortLabel}
                                     </span>
                                 </div>
 
                                 {stream.status === 'live' && typeof stream.viewerCount === 'number' && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-base-100/85 backdrop-blur-sm text-[11px] font-mono font-bold text-white">
-                                        <FontAwesomeIcon icon={faEye} className="text-[10px] text-brand-red" aria-hidden="true" />
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-base-100/85 backdrop-blur-sm text-xs font-mono font-bold text-white">
+                                        <FontAwesomeIcon icon={faEye} className="text-xs text-brand-red" aria-hidden="true" />
                                         {stream.viewerCount}
                                     </span>
                                 )}
                             </div>
-                        </div>
+                        </button>
                     </>
                 )}
             </div>
@@ -206,8 +208,8 @@ const StreamCard = ({
             {/* Card Body */}
             <div className="p-4 flex-1 flex flex-col gap-3">
                 {stream.tournament && (
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-gold">
-                        <FontAwesomeIcon icon={faTrophy} className="text-[10px]" aria-hidden="true" />
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-gold">
+                        <FontAwesomeIcon icon={faTrophy} className="text-xs" aria-hidden="true" />
                         <span className="truncate">
                             {stream.tournament.name} · {stream.tournament.stage}
                         </span>
@@ -256,7 +258,7 @@ const StreamCard = ({
                             {stream.streamer.isVerified && (
                                 <FontAwesomeIcon
                                     icon={faCircleCheck}
-                                    className="text-accent-teal text-[10px] flex-shrink-0"
+                                    className="text-accent-teal text-xs flex-shrink-0"
                                     aria-label="Verificado"
                                 />
                             )}
@@ -272,7 +274,7 @@ const StreamCard = ({
                 </p>
 
                 {stream.scheduledStartAt && stream.status === 'scheduled' && (
-                    <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-gold">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-gold">
                         <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
                         <span>
                             {new Date(stream.scheduledStartAt).toLocaleString('es-VE', {
@@ -292,7 +294,7 @@ const StreamCard = ({
                                     ? onGameClick(linkedGame)
                                     : route(`/game/${linkedGame?.slug ?? stream.gameSlug}`)
                             }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-base-300/60 hover:bg-base-300 border border-surface-700 text-[11px] font-bold text-accent-teal transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-11 rounded-vj-sm bg-base-300/60 hover:bg-base-300 border border-surface-700 text-xs font-bold text-accent-teal transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                         >
                             <FontAwesomeIcon icon={faGamepad} aria-hidden="true" />
                             <span>{linkedGame?.title || stream.gameTitle || stream.gameSlug}</span>
@@ -304,13 +306,13 @@ const StreamCard = ({
                     <button
                         type="button"
                         onClick={() => onSelect(stream)}
-                        className={`flex-1 inline-flex items-center justify-center gap-2 min-h-9 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        className={`flex-1 inline-flex items-center justify-center gap-2 min-h-11 px-3 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                             isActive
                                 ? 'bg-accent-teal text-surface-950'
                                 : 'bg-base-300/75 hover:bg-accent-teal hover:text-surface-950 text-white'
                         }`}
                     >
-                        <FontAwesomeIcon icon={faPlay} className="text-[10px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faPlay} className="text-xs" aria-hidden="true" />
                         <span>{isActive ? 'En escenario' : 'Ver en escenario'}</span>
                     </button>
 
@@ -319,13 +321,13 @@ const StreamCard = ({
                             type="button"
                             aria-pressed={isCoStreamActive}
                             onClick={() => onAddToCoStream(stream)}
-                            className={`inline-flex items-center justify-center gap-1.5 min-h-9 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                 isCoStreamActive
                                     ? 'border-accent-teal/55 bg-accent-teal/15 text-accent-teal'
                                     : 'border-surface-700 bg-base-100/70 hover:border-accent-teal/50 text-base-content/85 hover:text-white'
                             }`}
                         >
-                            <FontAwesomeIcon icon={faLayerGroup} className="text-[10px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faLayerGroup} className="text-xs" aria-hidden="true" />
                             <span>{isCoStreamActive ? 'En Co-Stream' : '+ Co-Stream'}</span>
                         </button>
                     )}
@@ -336,7 +338,7 @@ const StreamCard = ({
                             onClick={() => onToggleHighlight(stream)}
                             aria-label={stream.isHighlighted ? 'Quitar de destacados' : 'Destacar stream'}
                             title={stream.isHighlighted ? 'Quitar de destacados' : 'Destacar stream'}
-                            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+                            className={`min-w-11 min-h-11 rounded-vj-sm border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                 stream.isHighlighted
                                     ? 'border-brand-gold/50 bg-brand-gold/15 text-brand-gold'
                                     : 'border-surface-700 bg-base-300/50 text-base-content/60 hover:text-white'
@@ -352,7 +354,7 @@ const StreamCard = ({
                             onClick={() => onDeleteStream(stream)}
                             aria-label={`Eliminar ${stream.title}`}
                             title="Eliminar transmisión"
-                            className="w-9 h-9 rounded-xl border border-surface-700 bg-base-300/50 text-base-content/60 hover:text-brand-red hover:border-brand-red/40 flex items-center justify-center transition-colors cursor-pointer"
+                            className="min-w-11 min-h-11 rounded-vj-sm border border-surface-700 bg-base-300/50 text-base-content/60 hover:text-brand-red hover:border-brand-red/40 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                         >
                             <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                         </button>

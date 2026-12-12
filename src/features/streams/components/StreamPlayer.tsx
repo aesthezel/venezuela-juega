@@ -94,13 +94,13 @@ const StreamPlayer = ({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="flex flex-wrap items-center gap-2">
                     {slotLabel && (
-                        <span className="px-2.5 py-0.5 rounded-full border border-accent-teal/40 bg-accent-teal/15 text-accent-teal text-[11px] font-black">
+                        <span className="px-2.5 py-0.5 rounded-full border border-accent-teal/40 bg-accent-teal/15 text-accent-teal text-xs font-black">
                             {slotLabel}
                         </span>
                     )}
                     <StreamPlatformBadge platform={stream.platform} size="sm" />
                     <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${statusInfo.classes}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-bold ${statusInfo.classes}`}
                     >
                         {statusInfo.pulse && (
                             <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -113,9 +113,9 @@ const StreamPlayer = ({
                     {isMutedByDefault && (
                         <span
                             title="Silenciado inicialmente para evitar eco entre streams"
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-surface-700 bg-base-200 text-[11px] font-semibold text-base-content/75"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-surface-700 bg-base-200 text-xs font-semibold text-base-content/75"
                         >
-                            <FontAwesomeIcon icon={faVolumeXmark} className="text-[10px] text-brand-gold" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faVolumeXmark} className="text-xs text-brand-gold" aria-hidden="true" />
                             <span>Silenciado</span>
                         </span>
                     )}
@@ -130,7 +130,7 @@ const StreamPlayer = ({
                     <button
                         type="button"
                         onClick={handleCopyShareLink}
-                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-surface-700 bg-base-200/80 hover:bg-base-300 text-xs font-bold text-base-content/85 hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-vj-sm border border-surface-700 bg-base-200/80 hover:bg-base-300 text-xs font-bold text-base-content/85 hover:text-white transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                     >
                         <FontAwesomeIcon icon={copied ? faCheck : faCopy} className={copied ? 'text-accent-teal' : ''} aria-hidden="true" />
                         <span>{copied ? 'Copiado' : 'Compartir enlace'}</span>
@@ -140,10 +140,10 @@ const StreamPlayer = ({
                         href={externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-surface-700 bg-base-200/80 hover:bg-base-300 text-xs font-bold text-base-content/85 hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-vj-sm border border-surface-700 bg-base-200/80 hover:bg-base-300 text-xs font-bold text-base-content/85 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                     >
                         <span>Abrir en {platformMeta.label}</span>
-                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" aria-hidden="true" />
                     </a>
 
                     {!hideTheaterButton && (
@@ -151,7 +151,7 @@ const StreamPlayer = ({
                             type="button"
                             onClick={onToggleTheater}
                             aria-pressed={isTheater}
-                            className={`inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 min-h-11 px-3 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                 isTheater
                                     ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                     : 'border-surface-700 bg-base-200/80 hover:bg-base-300 text-base-content/85 hover:text-white'
@@ -167,7 +167,7 @@ const StreamPlayer = ({
             {/* 16:9 Stage Frame (zero overlays on top of embedded iframes) */}
             <div
                 data-testid="stream-player-frame"
-                className={`relative aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-100 shadow-2xl ${minFrameClass}`}
+                className={`relative aspect-video w-full rounded-vj overflow-hidden border border-surface-700 bg-base-100 shadow-2xl ${minFrameClass}`}
             >
                 {!parsed ? (
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 gap-4 bg-base-200">
@@ -195,7 +195,7 @@ const StreamPlayer = ({
                                 href={parsed.canonicalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn btn-primary btn-sm rounded-xl font-bold gap-2"
+                                className="btn btn-primary btn-sm rounded-vj-sm font-bold gap-2 min-h-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             >
                                 <span>Abrir en {platformMeta.label}</span>
                                 <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" aria-hidden="true" />
@@ -234,7 +234,7 @@ const StreamPlayer = ({
 
                         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-base-100/80 border border-surface-700 flex items-center justify-center font-black text-accent-teal">
+                                <div className="w-10 h-10 rounded-vj-sm bg-base-100/80 border border-surface-700 flex items-center justify-center font-black text-accent-teal">
                                     {stream.streamer.displayName.charAt(0).toUpperCase()}
                                 </div>
                                 <div>
@@ -251,7 +251,7 @@ const StreamPlayer = ({
                                 <button
                                     type="button"
                                     onClick={() => setIsEmbedMounted(true)}
-                                    className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer"
+                                    className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
                                     <span>Cargar reproductor embed</span>

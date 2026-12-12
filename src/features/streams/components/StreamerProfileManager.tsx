@@ -39,7 +39,7 @@ interface StreamerProfileManagerProps {
 }
 
 const INPUT_CLASS =
-    'w-full h-11 px-3.5 rounded-xl bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 transition-colors focus:outline-none focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25';
+    'w-full h-11 px-3.5 rounded-vj-sm bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25';
 
 const LABEL_CLASS = 'text-xs font-bold text-base-content/85 tracking-wide';
 
@@ -335,20 +335,20 @@ const StreamerProfileManager = ({
     return (
         <div className="space-y-6">
             {feedback && (
-                <div role="status" className="alert alert-success text-xs rounded-2xl font-semibold">
+                <div role="status" className="alert alert-success text-xs rounded-vj font-semibold">
                     <FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" />
                     <span>{feedback}</span>
                 </div>
             )}
             {error && (
-                <div role="alert" className="alert alert-error text-xs rounded-2xl font-semibold">
+                <div role="alert" className="alert alert-error text-xs rounded-vj font-semibold">
                     <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" />
                     <span>{error}</span>
                 </div>
             )}
 
             {/* 1. Mis Canales Registrados */}
-            <section className="rounded-3xl border border-surface-700 bg-base-200/95 p-6 space-y-5 shadow-xl">
+            <section className="rounded-vj border border-surface-700 bg-base-200/95 p-6 space-y-5 shadow-xl">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 className="text-lg font-black text-white flex items-center gap-2">
@@ -362,15 +362,15 @@ const StreamerProfileManager = ({
                     <button
                         type="button"
                         onClick={() => route('/streams')}
-                        className="btn btn-outline border-surface-700 hover:border-accent-teal btn-xs rounded-xl font-bold gap-1.5"
+                        className="btn btn-outline border-surface-700 hover:border-accent-teal btn-xs rounded-vj-sm font-bold gap-1.5"
                     >
                         <span>Ir a Streams</span>
-                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" aria-hidden="true" />
                     </button>
                 </div>
 
                 {unregisteredSocialStreams.length > 0 && (
-                    <div className="rounded-2xl border border-accent-teal/35 bg-accent-teal/10 p-4 space-y-2.5">
+                    <div className="rounded-vj border border-accent-teal/35 bg-accent-teal/10 p-4 space-y-2.5">
                         <p className="text-xs font-bold text-white">
                             Detectamos enlaces de streaming en tu perfil listos para registrar:
                         </p>
@@ -381,7 +381,7 @@ const StreamerProfileManager = ({
                                     type="button"
                                     disabled={channelBusy}
                                     onClick={() => handleQuickRegisterSocial(item)}
-                                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-base-100/80 border border-surface-700 hover:border-accent-teal text-xs font-bold text-white cursor-pointer transition-colors"
+                                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-vj-sm bg-base-100/80 border border-surface-700 hover:border-accent-teal text-xs font-bold text-white cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <StreamPlatformBadge platform={item.parsed.platform} size="sm" />
                                     <span>{item.parsed.displayIdentifier}</span>
@@ -397,7 +397,7 @@ const StreamerProfileManager = ({
                         {myChannels.map((ch: StreamerChannelItem) => (
                             <div
                                 key={ch.id}
-                                className="rounded-2xl border border-surface-700 bg-base-100/60 p-4 flex items-center justify-between gap-3"
+                                className="rounded-vj border border-surface-700 bg-base-100/60 p-4 flex items-center justify-between gap-3"
                             >
                                 <div className="min-w-0 space-y-1">
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -406,7 +406,7 @@ const StreamerProfileManager = ({
                                             {ch.displayName}
                                         </span>
                                     </div>
-                                    <p className="text-[11px] font-mono text-base-content/60 truncate">
+                                    <p className="text-xs font-mono text-base-content/60 truncate">
                                         {ch.canonicalUrl}
                                     </p>
                                 </div>
@@ -414,7 +414,7 @@ const StreamerProfileManager = ({
                                     type="button"
                                     onClick={() => deleteChannel(ch.idBigInt)}
                                     aria-label={`Eliminar canal ${ch.displayName}`}
-                                    className="w-9 h-9 rounded-xl border border-surface-700 bg-base-200 hover:border-brand-red/50 text-base-content/60 hover:text-brand-red flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
+                                    className="w-9 h-9 rounded-vj-sm border border-surface-700 bg-base-200 hover:border-brand-red/50 text-base-content/60 hover:text-brand-red flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                                 </button>
@@ -436,7 +436,7 @@ const StreamerProfileManager = ({
                             className={INPUT_CLASS}
                         />
                         {channelUrl.trim() && (
-                            <p className={`text-[11px] font-semibold ${parsedChannelPreview ? 'text-accent-teal' : 'text-error'}`}>
+                            <p className={`text-xs font-semibold ${parsedChannelPreview ? 'text-accent-teal' : 'text-error'}`}>
                                 {parsedChannelPreview
                                     ? `${getStreamPlatformMeta(parsedChannelPreview.platform).label} · ${getStreamKindLabel(parsedChannelPreview.kind)} (${parsedChannelPreview.displayIdentifier})`
                                     : 'URL no reconocida. Usa YouTube, Twitch o Kick.'}
@@ -474,7 +474,7 @@ const StreamerProfileManager = ({
                         <button
                             type="submit"
                             disabled={channelBusy || !parsedChannelPreview}
-                            className="btn btn-primary h-11 min-h-11 w-full rounded-xl font-bold text-xs gap-1.5"
+                            className="btn btn-primary h-11 min-h-11 w-full rounded-vj-sm font-bold text-xs gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                         >
                             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
                             <span>Registrar</span>
@@ -484,7 +484,7 @@ const StreamerProfileManager = ({
             </section>
 
             {/* 2. Mis Sesiones de Stream (Publicar / Estoy en vivo) */}
-            <section className="rounded-3xl border border-surface-700 bg-base-200/95 p-6 space-y-5 shadow-xl">
+            <section className="rounded-vj border border-surface-700 bg-base-200/95 p-6 space-y-5 shadow-xl">
                 <div>
                     <h2 className="text-lg font-black text-white flex items-center gap-2">
                         <FontAwesomeIcon icon={faRadio} className="text-brand-red" aria-hidden="true" />
@@ -500,12 +500,12 @@ const StreamerProfileManager = ({
                         {myStreams.map((s) => (
                             <div
                                 key={s.id}
-                                className="rounded-2xl border border-surface-700 bg-base-100/65 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                className="rounded-vj border border-surface-700 bg-base-100/65 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                             >
                                 <div className="min-w-0 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span
-                                            className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${
+                                            className={`px-2 py-0.5 rounded-md text-xs font-black uppercase ${
                                                 s.status === 'live'
                                                     ? 'bg-brand-red text-white'
                                                     : s.status === 'scheduled'
@@ -520,7 +520,7 @@ const StreamerProfileManager = ({
                                         <StreamPlatformBadge platform={s.platform} size="sm" />
                                         <span className="text-sm font-black text-white truncate">{s.title}</span>
                                     </div>
-                                    <p className="text-[11px] font-mono text-base-content/55 truncate">{s.url}</p>
+                                    <p className="text-xs font-mono text-base-content/55 truncate">{s.url}</p>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
@@ -528,18 +528,18 @@ const StreamerProfileManager = ({
                                         <button
                                             type="button"
                                             onClick={() => handleQuickStatus(s.sessionIdBigInt!, 'live')}
-                                            className="btn btn-xs h-8 px-3 rounded-xl bg-brand-red hover:bg-brand-red/90 text-white border-none font-bold gap-1.5"
+                                            className="btn btn-xs h-8 px-3 rounded-vj-sm bg-brand-red hover:bg-brand-red/90 text-white border-none font-bold gap-1.5"
                                         >
-                                            <FontAwesomeIcon icon={faTowerBroadcast} className="text-[10px]" aria-hidden="true" />
+                                            <FontAwesomeIcon icon={faTowerBroadcast} className="text-xs" aria-hidden="true" />
                                             Estoy en vivo
                                         </button>
                                     ) : s.sessionIdBigInt !== undefined ? (
                                         <button
                                             type="button"
                                             onClick={() => handleQuickStatus(s.sessionIdBigInt!, 'offline')}
-                                            className="btn btn-xs h-8 px-3 rounded-xl btn-outline border-surface-700 text-base-content/85 font-bold gap-1.5"
+                                            className="btn btn-xs h-8 px-3 rounded-vj-sm btn-outline border-surface-700 text-base-content/85 font-bold gap-1.5"
                                         >
-                                            <FontAwesomeIcon icon={faStop} className="text-[10px]" aria-hidden="true" />
+                                            <FontAwesomeIcon icon={faStop} className="text-xs" aria-hidden="true" />
                                             Finalizar
                                         </button>
                                     ) : null}
@@ -547,7 +547,7 @@ const StreamerProfileManager = ({
                                     <button
                                         type="button"
                                         onClick={() => route(`/streams/${s.slug}`)}
-                                        className="btn btn-xs h-8 px-3 rounded-xl btn-ghost text-accent-teal font-bold"
+                                        className="btn btn-xs h-8 px-3 rounded-vj-sm btn-ghost text-accent-teal font-bold"
                                     >
                                         Ver
                                     </button>
@@ -557,7 +557,7 @@ const StreamerProfileManager = ({
                                             type="button"
                                             onClick={() => deleteSession(s.sessionIdBigInt!)}
                                             aria-label={`Eliminar ${s.title}`}
-                                            className="w-8 h-8 rounded-xl border border-surface-700 bg-base-200 hover:border-brand-red/50 text-base-content/60 hover:text-brand-red flex items-center justify-center cursor-pointer"
+                                            className="w-8 h-8 rounded-vj-sm border border-surface-700 bg-base-200 hover:border-brand-red/50 text-base-content/60 hover:text-brand-red flex items-center justify-center cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                         >
                                             <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                                         </button>
@@ -628,7 +628,7 @@ const StreamerProfileManager = ({
                                 value={sessionDesc}
                                 onInput={(e) => setSessionDesc((e.target as HTMLTextAreaElement).value)}
                                 placeholder="Cuenta de qué trata tu stream, qué juego probarás o el horario del evento…"
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 focus:outline-none focus:border-accent-teal"
+                                className="w-full px-3.5 py-2.5 rounded-vj-sm bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal focus:border-accent-teal"
                             />
                         </div>
 
@@ -708,7 +708,7 @@ const StreamerProfileManager = ({
 
                     {/* Tournament HUD Metadata (esports_organizer / highlighters / streamers) */}
                     {(canHighlightStream || sessionCategory === 'esports') && (
-                        <div className="rounded-2xl border border-brand-gold/30 bg-brand-gold/5 p-4 space-y-3">
+                        <div className="rounded-vj border border-brand-gold/30 bg-brand-gold/5 p-4 space-y-3">
                             <label className="flex items-center gap-2.5 text-xs font-black text-brand-gold cursor-pointer">
                                 <input
                                     type="checkbox"
@@ -780,7 +780,7 @@ const StreamerProfileManager = ({
                         <button
                             type="submit"
                             disabled={sessionBusy || !parsedSessionPreview || sessionTitle.trim().length < 3}
-                            className="btn btn-primary h-11 min-h-11 px-6 rounded-xl font-bold text-sm gap-2"
+                            className="btn btn-primary h-11 min-h-11 px-6 rounded-vj-sm font-bold text-sm gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                         >
                             <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" aria-hidden="true" />
                             <span>{sessionBusy ? 'Publicando…' : 'Publicar transmisión'}</span>
@@ -790,7 +790,7 @@ const StreamerProfileManager = ({
             </section>
 
             {/* 3. Salas Co-Stream con Consentimiento Mutuo */}
-            <section className="rounded-3xl border border-surface-700 bg-base-200/95 p-6 space-y-5 shadow-xl">
+            <section className="rounded-vj border border-surface-700 bg-base-200/95 p-6 space-y-5 shadow-xl">
                 <div>
                     <h2 className="text-lg font-black text-white flex items-center gap-2">
                         <FontAwesomeIcon icon={faLayerGroup} className="text-accent-teal" aria-hidden="true" />
@@ -808,17 +808,17 @@ const StreamerProfileManager = ({
                         {myPendingCostreamInvites.map(({ room }) => (
                             <div
                                 key={room.id}
-                                className="rounded-2xl border border-brand-gold/40 bg-brand-gold/10 p-3.5 flex flex-wrap items-center justify-between gap-3"
+                                className="rounded-vj border border-brand-gold/40 bg-brand-gold/10 p-3.5 flex flex-wrap items-center justify-between gap-3"
                             >
                                 <div>
                                     <p className="text-sm font-black text-white">{room.title}</p>
-                                    <p className="text-[11px] text-base-content/70">Te invitaron a enlazar tu POV en Co-Stream</p>
+                                    <p className="text-xs text-base-content/70">Te invitaron a enlazar tu POV en Co-Stream</p>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
                                         onClick={() => handleRespondInvite(room.idBigInt, true)}
-                                        className="btn btn-xs h-8 px-3 rounded-xl bg-accent-teal text-surface-950 border-none font-bold gap-1"
+                                        className="btn btn-xs h-8 px-3 rounded-vj-sm bg-accent-teal text-surface-950 border-none font-bold gap-1"
                                     >
                                         <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
                                         Aceptar
@@ -826,7 +826,7 @@ const StreamerProfileManager = ({
                                     <button
                                         type="button"
                                         onClick={() => handleRespondInvite(room.idBigInt, false)}
-                                        className="btn btn-xs h-8 px-3 rounded-xl btn-ghost text-brand-red font-bold gap-1"
+                                        className="btn btn-xs h-8 px-3 rounded-vj-sm btn-ghost text-brand-red font-bold gap-1"
                                     >
                                         <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                                         Rechazar
@@ -843,19 +843,19 @@ const StreamerProfileManager = ({
                         {myHostedRooms.map((room) => (
                             <div
                                 key={room.id}
-                                className="rounded-2xl border border-accent-teal/35 bg-base-100/60 p-4 space-y-3"
+                                className="rounded-vj border border-accent-teal/35 bg-base-100/60 p-4 space-y-3"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <p className="text-sm font-black text-white">{room.title}</p>
-                                        <p className="text-[11px] text-base-content/60">
+                                        <p className="text-xs text-base-content/60">
                                             {room.members.filter((m) => m.inviteStatus === 'accepted').length} / {room.maxMembers} POVs aceptados
                                         </p>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => leaveCostreamRoom(room.idBigInt)}
-                                        className="btn btn-xs rounded-xl btn-outline border-brand-red/40 text-brand-red font-bold"
+                                        className="btn btn-xs rounded-vj-sm btn-outline border-brand-red/40 text-brand-red font-bold"
                                     >
                                         Cerrar sala
                                     </button>
@@ -879,7 +879,7 @@ const StreamerProfileManager = ({
                                             type="button"
                                             disabled={!inviteTargetSessionId}
                                             onClick={() => handleInviteCostream(room.idBigInt)}
-                                            className="btn btn-sm btn-primary rounded-xl font-bold text-xs"
+                                            className="btn btn-sm btn-primary rounded-vj-sm font-bold text-xs"
                                         >
                                             Invitar POV 2
                                         </button>
@@ -920,7 +920,7 @@ const StreamerProfileManager = ({
                             <button
                                 type="submit"
                                 disabled={costreamBusy || !costreamHostSessionId}
-                                className="btn btn-primary h-11 min-h-11 w-full rounded-xl font-bold text-xs"
+                                className="btn btn-primary h-11 min-h-11 w-full rounded-vj-sm font-bold text-xs"
                             >
                                 Crear sala
                             </button>

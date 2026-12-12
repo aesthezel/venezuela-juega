@@ -409,13 +409,13 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                 <div className="space-y-2.5 max-w-3xl">
                     <div className="flex flex-wrap items-center gap-2.5">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-red/15 border border-brand-red/35 text-brand-red text-xs font-bold">
-                            <FontAwesomeIcon icon={faTowerBroadcast} className="text-[11px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faTowerBroadcast} className="text-xs" aria-hidden="true" />
                             {liveCount} en vivo ahora
                         </span>
                         {isStreamsDisabledForVisitors && (
                             <span
                                 data-testid="streams-superadmin-bypass-badge"
-                                className="px-2.5 py-1 rounded-full bg-warning/15 border border-warning/40 text-warning text-[11px] font-bold"
+                                className="px-2.5 py-1 rounded-full bg-warning/15 border border-warning/40 text-warning text-xs font-bold"
                             >
                                 Oculto para visitantes · Visible en modo Super Admin
                             </span>
@@ -434,7 +434,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                         <button
                             type="button"
                             onClick={() => route('/profile?tab=streamer')}
-                            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-2xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer"
+                            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faTowerBroadcast} aria-hidden="true" />
                             <span>Mi Canal de Stream</span>
@@ -455,9 +455,9 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                 setAutoEmbedActive(false);
                                 handleClearCoStream();
                             }}
-                            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-surface-700 bg-base-200/75 hover:border-accent-teal/55 text-xs font-bold text-base-content/85 hover:text-white transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-2 min-h-11 px-3.5 py-1.5 rounded-vj-sm border border-surface-700 bg-base-200/75 hover:border-accent-teal/55 text-xs font-bold text-base-content/85 hover:text-white transition-colors cursor-pointer"
                         >
-                            <FontAwesomeIcon icon={faArrowLeft} className="text-[11px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faArrowLeft} className="text-xs" aria-hidden="true" />
                             <span>Volver al escaparate</span>
                         </button>
                     </div>
@@ -516,7 +516,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
             ) : (
                 <section
                     aria-label="Sin transmisiones activas"
-                    className="rounded-3xl border border-dashed border-surface-700 bg-base-200/45 py-16 px-6 text-center space-y-4"
+                    className="rounded-vj border border-dashed border-surface-700 bg-base-200/45 py-16 px-6 text-center space-y-4"
                 >
                     <FontAwesomeIcon icon={faRadio} className="text-4xl text-accent-teal/70" aria-hidden="true" />
                     <div className="space-y-1.5 max-w-lg mx-auto">
@@ -536,7 +536,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                             <button
                                 type="button"
                                 onClick={() => route('/profile?tab=streamer')}
-                                className="btn btn-primary btn-sm rounded-xl font-bold gap-2"
+                                className="btn btn-primary btn-sm min-h-11 rounded-vj-sm font-bold gap-2"
                             >
                                 <FontAwesomeIcon icon={faTowerBroadcast} aria-hidden="true" />
                                 Configurar mi stream
@@ -563,9 +563,9 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                 </div>
 
                 {/* Directory Filters */}
-                <div className="rounded-3xl border border-surface-700 bg-base-200/60 p-4 sm:p-5 space-y-4">
+                <div className="rounded-vj border border-surface-700 bg-base-200/60 p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col md:flex-row gap-3">
-                        <label className="flex items-center gap-3 flex-1 rounded-xl border border-surface-700 bg-base-100/75 px-4 py-2.5 focus-within:border-accent-teal/60 transition-colors">
+                        <label className="flex items-center gap-3 flex-1 rounded-vj-sm border border-surface-700 bg-base-100/75 px-4 py-2.5 focus-within:border-accent-teal/60 transition-colors">
                             <FontAwesomeIcon icon={faMagnifyingGlass} className="text-base-content/45 text-sm" aria-hidden="true" />
                             <input
                                 type="search"
@@ -573,14 +573,14 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                 onInput={(e) => setSearchTerm((e.target as HTMLInputElement).value)}
                                 placeholder="Buscar por título, streamer, juego o torneo..."
                                 aria-label="Buscar transmisiones"
-                                className="flex-1 bg-transparent outline-none text-sm text-white placeholder:text-base-content/45"
+                                className="flex-1 bg-transparent text-sm text-white placeholder:text-base-content/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             />
                             {searchTerm && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchTerm('')}
                                     aria-label="Limpiar búsqueda"
-                                    className="text-base-content/50 hover:text-white cursor-pointer"
+                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-vj-sm text-base-content/50 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                                 </button>
@@ -599,7 +599,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                         type="button"
                                         aria-pressed={selected}
                                         onClick={() => setActivePlatform(plat)}
-                                        className={`min-h-10 px-3.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                                        className={`min-h-11 px-3.5 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
                                             selected
                                                 ? 'border-accent-teal/55 bg-accent-teal/15 text-accent-teal'
                                                 : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
@@ -615,7 +615,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="inline-flex items-center justify-center gap-2 min-h-10 px-3.5 rounded-xl border border-surface-700 bg-base-300/60 text-xs font-bold text-base-content/85 hover:text-white transition-colors cursor-pointer"
+                                className="inline-flex items-center justify-center gap-2 min-h-11 px-3.5 rounded-vj-sm border border-surface-700 bg-base-300/60 text-xs font-bold text-base-content/85 hover:text-white transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faFilterCircleXmark} aria-hidden="true" />
                                 <span>Limpiar</span>
@@ -630,7 +630,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                 type="button"
                                 aria-pressed={activeCategory === 'all'}
                                 onClick={() => setActiveCategory('all')}
-                                className={`min-h-8 px-3.5 py-1 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
+                                className={`min-h-11 px-3.5 py-1 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
                                     activeCategory === 'all'
                                         ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                         : 'border-surface-700 text-base-content/70 hover:text-white'
@@ -646,7 +646,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                         type="button"
                                         aria-pressed={selected}
                                         onClick={() => setActiveCategory(selected ? 'all' : cat.value)}
-                                        className={`min-h-8 px-3.5 py-1 rounded-full border text-xs font-bold transition-colors cursor-pointer ${
+                                        className={`min-h-11 px-3.5 py-1 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
                                             selected
                                                 ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                                 : 'border-surface-700 text-base-content/70 hover:text-white'
@@ -672,7 +672,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                     type="button"
                                     aria-pressed={activeStatus === st.key}
                                     onClick={() => setActiveStatus(st.key)}
-                                    className={`min-h-8 px-3 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
+                                    className={`min-h-11 px-3 py-1 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
                                         activeStatus === st.key
                                             ? 'border-brand-gold/50 bg-brand-gold/15 text-brand-gold'
                                             : 'border-surface-700 text-base-content/65 hover:text-white'
@@ -687,7 +687,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
 
                 {/* Streams Grid */}
                 {filteredStreams.length === 0 ? (
-                    <div className="rounded-3xl border border-dashed border-surface-700 bg-base-200/35 py-16 px-6 text-center space-y-4">
+                    <div className="rounded-vj border border-dashed border-surface-700 bg-base-200/35 py-16 px-6 text-center space-y-4">
                         <FontAwesomeIcon icon={faRadio} className="text-4xl text-base-content/35" aria-hidden="true" />
                         <div className="space-y-1">
                             <h3 className="text-xl font-black text-white">
@@ -702,7 +702,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className="btn btn-outline border-surface-700 btn-sm rounded-xl font-bold"
+                                    className="btn btn-outline border-surface-700 btn-sm min-h-11 rounded-vj-sm font-bold"
                                 >
                                     Limpiar filtros
                                 </button>
@@ -741,10 +741,10 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
             {/* Creator / Streamer Profile Integration CTA */}
             <section
                 aria-label="Integración con perfiles de streamer"
-                className="rounded-3xl border border-surface-700 bg-gradient-to-r from-base-200 via-base-200 to-accent-teal-dark/15 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="rounded-vj border border-surface-700 bg-gradient-to-r from-base-200 via-base-200 to-accent-teal-dark/15 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6"
             >
                 <div className="flex items-start gap-4 max-w-2xl">
-                    <span className="w-12 h-12 rounded-2xl bg-accent-teal/15 border border-accent-teal/35 flex items-center justify-center text-accent-teal flex-shrink-0">
+                    <span className="w-12 h-12 rounded-vj bg-accent-teal/15 border border-accent-teal/35 flex items-center justify-center text-accent-teal flex-shrink-0">
                         <FontAwesomeIcon icon={faUserAstronaut} className="text-lg" aria-hidden="true" />
                     </span>
                     <div className="space-y-1">
@@ -763,7 +763,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                     <button
                         type="button"
                         onClick={() => route(canPublishStream ? '/profile?tab=streamer' : '/profile?tab=account')}
-                        className="inline-flex items-center gap-2 min-h-11 px-5 rounded-2xl bg-base-100 border border-surface-700 hover:border-accent-teal text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-base-100 border border-surface-700 hover:border-accent-teal text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faSliders} className="text-accent-teal" aria-hidden="true" />
                         <span>{canPublishStream ? 'Gestionar mi canal de stream' : 'Configurar canal en mi perfil'}</span>
