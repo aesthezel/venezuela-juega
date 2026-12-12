@@ -68,7 +68,7 @@ export const HomeSpotlightBanner = memo(({
             <div
                 className="pointer-events-none absolute top-0 left-0 right-0 h-[2px]"
                 style={{
-                    background: 'linear-gradient(to right, #FFD02B, #2F6BFF, #FF3B4E)',
+                    background: 'linear-gradient(to right, var(--vj-yellow), var(--vj-blue), var(--vj-red))',
                 }}
                 aria-hidden="true"
             />
@@ -80,7 +80,7 @@ export const HomeSpotlightBanner = memo(({
                     </p>
                     <h2
                         id="home-spotlight-heading"
-                        className="text-2xl sm:text-3xl md:text-4xl font-black text-vj-text tracking-tight leading-tight"
+                        className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight leading-tight text-balance"
                     >
                         {headline}
                     </h2>
@@ -99,7 +99,7 @@ export const HomeSpotlightBanner = memo(({
                         <span>Explorar Game Jams</span>
                         <FontAwesomeIcon
                             icon={faArrowRight}
-                            className="text-[11px] group-hover:translate-x-0.5 transition-transform"
+                            className="text-xs group-hover:translate-x-0.5 transition-transform"
                             aria-hidden="true"
                         />
                     </button>

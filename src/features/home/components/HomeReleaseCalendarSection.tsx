@@ -195,13 +195,13 @@ export const HomeReleaseCalendarSection = memo(({
                 <div className="flex flex-wrap items-center gap-3">
                     <h2
                         id="home-release-calendar-heading"
-                        className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                        className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                     >
                         Lanzamientos
                     </h2>
                     <span
                         data-testid="calendar-quarter-badge"
-                        className={`px-2 py-0.5 rounded-[2px] border text-[11px] font-black uppercase tracking-[0.08em] tabular-nums ${
+                        className={`px-2.5 py-0.5 rounded-vj-sm border text-xs font-black uppercase tracking-[0.08em] tabular-nums ${
                             isDifferentYear
                                 ? 'bg-vj-cyan/15 border-vj-cyan/45 text-vj-cyan'
                                 : 'bg-vj-surface border-vj-border text-vj-text-soft'
@@ -215,7 +215,7 @@ export const HomeReleaseCalendarSection = memo(({
                     <button
                         type="button"
                         onClick={() => onNavigate('/calendar')}
-                        className="h-9 px-3.5 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-black uppercase tracking-[0.06em] text-vj-text inline-flex items-center gap-2 transition-colors cursor-pointer"
+                        className="min-h-[44px] px-4 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-black uppercase tracking-[0.06em] text-vj-text inline-flex items-center gap-2 transition-colors cursor-pointer"
                     >
                         <FontAwesomeIcon
                             icon={faInfoCircle}
@@ -230,7 +230,7 @@ export const HomeReleaseCalendarSection = memo(({
                         disabled={!canPrev}
                         onClick={() => setActiveQuarterIdx((prev) => Math.max(0, prev - 1))}
                         aria-label="Trimestre anterior"
-                        className="w-9 h-9 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 disabled:opacity-40 disabled:pointer-events-none border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-11 h-11 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 disabled:opacity-40 disabled:pointer-events-none border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faChevronLeft} className="text-xs" aria-hidden="true" />
                     </button>
@@ -242,7 +242,7 @@ export const HomeReleaseCalendarSection = memo(({
                             setActiveQuarterIdx((prev) => Math.min(quarters.length - 1, prev + 1))
                         }
                         aria-label="Siguiente trimestre"
-                        className="w-9 h-9 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 disabled:opacity-40 disabled:pointer-events-none border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-11 h-11 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 disabled:opacity-40 disabled:pointer-events-none border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faChevronRight} className="text-xs" aria-hidden="true" />
                     </button>
@@ -251,9 +251,8 @@ export const HomeReleaseCalendarSection = memo(({
 
             {/* Calendar Band (matching O5mBq Calendar Band with radial cyan accent) */}
             <div
-                className="w-full rounded-vj p-5 overflow-hidden border border-vj-border-soft"
+                className="w-full rounded-vj bg-vj-surface p-5 overflow-hidden border border-vj-border-soft"
                 style={{
-                    backgroundColor: '#221B36',
                     backgroundImage:
                         'radial-gradient(ellipse 90% 140% at 10% 0%, rgba(34,211,238,0.16) 0%, rgba(34,211,238,0) 70%)',
                 }}
@@ -263,7 +262,7 @@ export const HomeReleaseCalendarSection = memo(({
                         <div key={column.dateKey} className="flex flex-col gap-3 min-w-0">
                             {/* Centered Date Header: (DÍA 3 letras) DÍA de MES */}
                             <div className="flex items-center justify-center gap-1.5 py-0.5 flex-wrap">
-                                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-vj-muted">
+                                <span className="text-xs font-bold uppercase tracking-[0.08em] text-vj-muted">
                                     {column.weekday}
                                 </span>
                                 <span className="text-xs font-black tracking-[0.02em] text-vj-yellow tabular-nums">
@@ -283,9 +282,9 @@ export const HomeReleaseCalendarSection = memo(({
                                             key={key}
                                             type="button"
                                             onClick={() => handleCardClick(game)}
-                                            className="group w-full flex flex-col text-left rounded-[4px] bg-vj-bg-deep border border-vj-hairline hover:border-vj-yellow overflow-hidden transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                                            className="group w-full flex flex-col text-left rounded-vj bg-vj-bg-deep border border-vj-hairline hover:border-vj-yellow overflow-hidden transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                                         >
-                                            <div className="relative h-24 w-full overflow-hidden bg-vj-surface-2">
+                                            <div className="relative aspect-video w-full overflow-hidden bg-vj-surface-2">
                                                 {coverSrc && !brokenCovers[key] ? (
                                                     <img
                                                         src={coverSrc}
@@ -301,21 +300,24 @@ export const HomeReleaseCalendarSection = memo(({
                                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                     />
                                                 ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
+                                                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-vj-surface-2 to-vj-bg-deep">
                                                         <FontAwesomeIcon
                                                             icon={faGamepad}
-                                                            className="text-xl text-vj-muted/45"
+                                                            className="text-xl text-vj-muted/60"
                                                             aria-hidden="true"
                                                         />
+                                                        <span className="text-xs text-vj-muted font-medium">
+                                                            Sin portada
+                                                        </span>
                                                     </div>
                                                 )}
                                             </div>
 
-                                            <div className="px-2.5 py-2 flex flex-col gap-0.5 min-w-0">
-                                                <h3 className="text-[13px] font-bold text-vj-text truncate group-hover:text-vj-yellow transition-colors">
+                                            <div className="px-3 py-2.5 flex flex-col gap-0.5 min-w-0">
+                                                <h3 className="text-sm font-bold text-vj-text truncate group-hover:text-vj-yellow transition-colors">
                                                     {game.title}
                                                 </h3>
-                                                <span className="text-[10px] font-black uppercase tracking-[0.06em] text-vj-muted truncate">
+                                                <span className="text-xs font-black uppercase tracking-[0.06em] text-vj-muted truncate">
                                                     {primaryPlatform}
                                                 </span>
                                             </div>

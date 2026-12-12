@@ -51,7 +51,7 @@ const BlogVisualCard = ({
 }) => {
     const [imgError, setImgError] = useState(false);
     const cat = getBlogCategoryMeta(category);
-    const accent = cat.color || '#00a185';
+    const accent = cat.color || '#22D3EE';
 
     useEffect(() => {
         setImgError(false);
@@ -61,7 +61,7 @@ const BlogVisualCard = ({
         <button
             type="button"
             onClick={() => onNavigate(`/blog/${slug}`)}
-            className="group relative min-h-[192px] flex-1 rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 bg-surface-900 flex flex-col justify-end p-5 text-left transition-all duration-300 cursor-pointer shadow-lg"
+            className="group relative min-h-[192px] flex-1 rounded-vj overflow-hidden border border-vj-border-soft hover:border-vj-border bg-vj-surface flex flex-col justify-end p-5 text-left transition-all duration-300 cursor-pointer shadow-lg"
         >
             {coverImage && !imgError ? (
                 <img
@@ -76,13 +76,13 @@ const BlogVisualCard = ({
                 <div
                     className="absolute inset-0 flex items-center justify-center"
                     style={{
-                        background: `linear-gradient(135deg, ${accent}33 0%, #18131e 65%, #0d0a11 100%)`,
+                        background: `linear-gradient(135deg, ${accent}33 0%, var(--vj-surface) 65%, var(--vj-bg-deep) 100%)`,
                     }}
                     aria-hidden="true"
                 >
                     <FontAwesomeIcon
                         icon={faNewspaper}
-                        className="text-4xl opacity-20 text-white"
+                        className="text-4xl opacity-20 text-vj-text"
                     />
                 </div>
             )}
@@ -92,13 +92,13 @@ const BlogVisualCard = ({
                 className="pointer-events-none absolute inset-0"
                 style={{
                     background:
-                        'linear-gradient(to top, rgba(10,8,13,0.96) 10%, rgba(10,8,13,0.72) 55%, rgba(10,8,13,0.22) 100%)',
+                        'linear-gradient(to top, rgba(13,10,25,0.96) 10%, rgba(13,10,25,0.74) 55%, rgba(13,10,25,0.24) 100%)',
                 }}
                 aria-hidden="true"
             />
 
             <div className="relative z-10 flex flex-col gap-2">
-                <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full bg-surface-950/75 border border-white/15 text-[10px] font-black uppercase tracking-wider text-white/90 backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-vj-sm bg-vj-bg-deep/85 border border-vj-border text-xs font-black uppercase tracking-wider text-vj-text backdrop-blur-md">
                     <span
                         className="w-1.5 h-1.5 rounded-full"
                         style={{ backgroundColor: accent }}
@@ -107,15 +107,15 @@ const BlogVisualCard = ({
                     {cat.label}
                 </span>
 
-                <h3 className="text-base sm:text-lg font-extrabold text-white leading-snug line-clamp-2 group-hover:text-accent-teal transition-colors">
+                <h3 className="text-base sm:text-lg font-extrabold text-vj-text leading-snug line-clamp-2 group-hover:text-vj-cyan transition-colors">
                     {title}
                 </h3>
 
-                <div className="flex items-center gap-2 text-[11px] text-base-content/70">
+                <div className="flex items-center gap-2 text-xs text-vj-text-soft">
                     <span>{dateLabel}</span>
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1">
-                        <FontAwesomeIcon icon={faClock} className="text-[10px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faClock} className="text-xs" aria-hidden="true" />
                         {readingMinutes} min
                     </span>
                 </div>
@@ -159,7 +159,7 @@ export const HomeBlogSection = ({
                 path: `/blog/${post.slug}`,
                 dateLabel: formatBlogDate(post.publishedAt || post.createdAt),
                 tag: cat.label,
-                tagColor: cat.color || '#00a185',
+                tagColor: cat.color || 'var(--vj-cyan)',
                 title: post.title,
                 excerpt: post.excerpt || 'Lee la crónica completa en el blog de Venezuela Juega.',
             };
@@ -173,7 +173,7 @@ export const HomeBlogSection = ({
                     path: `/docs/${doc.slug}`,
                     dateLabel: `${doc.readingTime ?? 5} min de lectura`,
                     tag: 'Recurso',
-                    tagColor: '#457cd6',
+                    tagColor: 'var(--vj-cyan)',
                     title: doc.title,
                     excerpt: doc.description,
                 });
@@ -185,10 +185,10 @@ export const HomeBlogSection = ({
     const spotlight = useMemo(() => {
         if (jamsEnabled && activeJams.length > 0) {
             const jam = activeJams[0];
-            const accent = jam.accentColor || '#f97316';
+            const accent = jam.accentColor || 'var(--vj-yellow)';
             return {
                 badge: jam.status === 'active' || jam.status === 'open' ? 'EN CURSO' : 'PRÓXIMAMENTE',
-                badgeBg: 'bg-accent-orange/25 border-accent-orange/45 text-amber-200',
+                badgeBg: 'bg-vj-yellow/20 border-vj-yellow/45 text-vj-yellow',
                 glow: accent,
                 title: jam.name,
                 subtitle: jam.tagline || 'Participa en la maratón de desarrollo venezolana.',
@@ -202,8 +202,8 @@ export const HomeBlogSection = ({
         if (spotlightGame && gameDetailEnabled) {
             return {
                 badge: spotlightGame.isHighlighted ? 'DESTACADO' : 'CATÁLOGO',
-                badgeBg: 'bg-brand-gold text-surface-950 border-brand-gold/60',
-                glow: '#f2b63d',
+                badgeBg: 'bg-vj-yellow text-vj-ink border-vj-yellow/60',
+                glow: 'var(--vj-yellow)',
                 title: spotlightGame.title,
                 subtitle:
                     spotlightGame.pitch ||
@@ -220,8 +220,8 @@ export const HomeBlogSection = ({
             const doc = publishedDocs[0];
             return {
                 badge: 'RECURSO',
-                badgeBg: 'bg-primary/25 border-primary/45 text-blue-200',
-                glow: '#457cd6',
+                badgeBg: 'bg-vj-cyan/20 border-vj-cyan/45 text-vj-cyan',
+                glow: 'var(--vj-cyan)',
                 title: doc.title,
                 subtitle: doc.description,
                 image: doc.coverImage || '',
@@ -240,8 +240,8 @@ export const HomeBlogSection = ({
 
         return {
             badge: 'COMUNIDAD',
-            badgeBg: 'bg-accent-teal/25 border-accent-teal/45 text-teal-200',
-            glow: '#00a185',
+            badgeBg: 'bg-vj-cyan/20 border-vj-cyan/45 text-vj-cyan',
+            glow: 'var(--vj-cyan)',
             title: 'Impulsa el archivo nacional',
             subtitle: 'Documenta proyectos, colabora con la base de datos o conoce la iniciativa.',
             image: '',
@@ -260,20 +260,20 @@ export const HomeBlogSection = ({
             <section aria-label="Cargando artículos del blog" className="space-y-5">
                 <div className="flex items-center justify-between">
                     <div className="skeleton h-8 w-56 opacity-45" />
-                    <div className="skeleton h-10 w-36 opacity-40" />
+                    <div className="skeleton h-11 w-36 rounded-vj-sm opacity-40" />
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <div className="lg:col-span-4 flex flex-col gap-4">
-                        <div className="skeleton h-48 rounded-2xl opacity-45" />
-                        <div className="skeleton h-48 rounded-2xl opacity-45" />
+                        <div className="skeleton h-48 rounded-vj opacity-45" />
+                        <div className="skeleton h-48 rounded-vj opacity-45" />
                     </div>
                     <div className="lg:col-span-4 space-y-4">
-                        <div className="skeleton h-28 rounded-xl opacity-40" />
-                        <div className="skeleton h-28 rounded-xl opacity-40" />
-                        <div className="skeleton h-28 rounded-xl opacity-40" />
+                        <div className="skeleton h-28 rounded-vj-sm opacity-40" />
+                        <div className="skeleton h-28 rounded-vj-sm opacity-40" />
+                        <div className="skeleton h-28 rounded-vj-sm opacity-40" />
                     </div>
                     <div className="lg:col-span-4">
-                        <div className="skeleton h-full min-h-[360px] rounded-2xl opacity-45" />
+                        <div className="skeleton h-full min-h-[360px] rounded-vj opacity-45" />
                     </div>
                 </div>
             </section>
@@ -295,7 +295,7 @@ export const HomeBlogSection = ({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-blog-heading"
-                    className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
                     Últimos del Blog
                 </h2>
@@ -303,12 +303,12 @@ export const HomeBlogSection = ({
                 <button
                     type="button"
                     onClick={() => onNavigate('/blog')}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer group"
+                    className="min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-bold text-vj-text flex items-center gap-2 transition-colors cursor-pointer group"
                 >
                     <span>Explorar el Blog</span>
                     <FontAwesomeIcon
                         icon={faArrowRight}
-                        className="text-[11px] text-accent-teal group-hover:translate-x-0.5 transition-transform"
+                        className="text-xs text-vj-yellow group-hover:translate-x-0.5 transition-transform"
                         aria-hidden="true"
                     />
                 </button>
@@ -338,28 +338,28 @@ export const HomeBlogSection = ({
 
                 {/* Col 2: Clean Editorial List Items */}
                 {hasColTwo && (
-                    <div className="lg:col-span-4 flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-base-200/45 p-5 gap-4">
+                    <div className="lg:col-span-4 flex flex-col justify-between rounded-vj border border-vj-border-soft bg-vj-surface/75 p-5 gap-4">
                         {columnTwoEntries.map((entry) => (
                             <button
                                 key={entry.key}
                                 type="button"
                                 onClick={() => onNavigate(entry.path)}
-                                className="group text-left pb-4 last:pb-0 border-b border-white/[0.08] last:border-b-0 flex flex-col gap-1.5 cursor-pointer"
+                                className="group text-left pb-4 last:pb-0 border-b border-vj-hairline last:border-b-0 flex flex-col gap-1.5 cursor-pointer"
                             >
-                                <div className="flex items-center gap-2 text-[11px] text-base-content/55">
+                                <div className="flex items-center gap-2 text-xs text-vj-muted">
                                     <span>{entry.dateLabel}</span>
                                     <span aria-hidden="true">·</span>
                                     <span
-                                        className="font-bold uppercase tracking-wider text-[10px]"
+                                        className="font-bold uppercase tracking-wider text-xs"
                                         style={{ color: entry.tagColor }}
                                     >
                                         {entry.tag}
                                     </span>
                                 </div>
-                                <h3 className="text-base font-extrabold text-white leading-snug line-clamp-2 group-hover:text-accent-teal transition-colors">
+                                <h3 className="text-base font-extrabold text-vj-text leading-snug line-clamp-2 group-hover:text-vj-cyan transition-colors">
                                     {entry.title}
                                 </h3>
-                                <p className="text-xs sm:text-sm text-base-content/65 line-clamp-2 leading-relaxed">
+                                <p className="text-sm text-vj-text-soft line-clamp-2 leading-relaxed">
                                     {entry.excerpt}
                                 </p>
                             </button>
@@ -369,7 +369,7 @@ export const HomeBlogSection = ({
 
                 {/* Col 3: Spotlight Card echoing I1Jvd in P98EZu */}
                 <div className={hasColTwo ? 'lg:col-span-4' : 'lg:col-span-5'}>
-                    <div className="relative h-full min-h-[360px] rounded-2xl bg-surface-950/90 border border-white/10 overflow-hidden flex flex-col justify-between shadow-xl">
+                    <div className="relative h-full min-h-[360px] rounded-vj bg-vj-bg-deep/90 border border-vj-border-soft overflow-hidden flex flex-col justify-between shadow-xl">
                         {/* Ambient Radial Glow */}
                         <div
                             className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full blur-3xl opacity-30"
@@ -379,17 +379,17 @@ export const HomeBlogSection = ({
 
                         <div className="relative z-10 p-6 flex flex-col items-center text-center gap-3 flex-1 justify-center">
                             <span
-                                className={`inline-flex items-center px-2.5 py-1 rounded-md border text-[10px] font-black uppercase tracking-wider ${spotlight.badgeBg}`}
+                                className={`inline-flex items-center px-2.5 py-1 rounded-vj-sm border text-xs font-black uppercase tracking-wider ${spotlight.badgeBg}`}
                             >
                                 {spotlight.badge}
                             </span>
 
-                            <h3 className="text-xl sm:text-2xl font-black text-white leading-tight line-clamp-2">
+                            <h3 className="text-xl sm:text-2xl font-black text-vj-text leading-tight line-clamp-2">
                                 {spotlight.title}
                             </h3>
 
                             {spotlight.image && !spotlightImgError ? (
-                                <div className="my-2 w-40 h-28 rounded-xl overflow-hidden border border-white/15 bg-surface-900 shadow-2xl">
+                                <div className="my-2 w-40 h-28 rounded-vj-sm overflow-hidden border border-vj-border bg-vj-surface shadow-2xl">
                                     <img
                                         src={spotlight.image}
                                         alt={spotlight.title}
@@ -401,7 +401,7 @@ export const HomeBlogSection = ({
                                 </div>
                             ) : (
                                 <div
-                                    className="my-2 w-20 h-20 rounded-2xl flex items-center justify-center border border-white/15 bg-white/[0.05]"
+                                    className="my-2 w-20 h-20 rounded-vj flex items-center justify-center border border-vj-border bg-vj-surface/75"
                                     style={{ color: spotlight.glow }}
                                 >
                                     <FontAwesomeIcon
@@ -412,13 +412,13 @@ export const HomeBlogSection = ({
                                 </div>
                             )}
 
-                            <p className="text-xs sm:text-sm text-base-content/70 line-clamp-2 max-w-xs">
+                            <p className="text-sm text-vj-text-soft line-clamp-2 max-w-xs">
                                 {spotlight.subtitle}
                             </p>
                         </div>
 
                         {/* Warm Bottom Action Strip */}
-                        <div className="relative z-10 border-t border-white/10">
+                        <div className="relative z-10 border-t border-vj-hairline">
                             <div
                                 className="pointer-events-none absolute inset-0 opacity-20"
                                 style={{
@@ -429,7 +429,7 @@ export const HomeBlogSection = ({
                             <button
                                 type="button"
                                 onClick={spotlight.onClick}
-                                className="relative w-full min-h-[52px] px-5 py-3 flex items-center justify-center gap-2 text-sm font-bold text-white hover:text-accent-teal transition-colors cursor-pointer group"
+                                className="relative w-full min-h-[52px] px-5 py-3 flex items-center justify-center gap-2 text-sm font-bold text-vj-text hover:text-vj-yellow transition-colors cursor-pointer group"
                             >
                                 <span>{spotlight.ctaLabel}</span>
                                 <FontAwesomeIcon

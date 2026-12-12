@@ -10,6 +10,8 @@ import {
     faGamepad,
     faGlobe,
     faHeart,
+    faPause,
+    faPlay,
     faStar,
     faTrophy,
     faUsers,
@@ -150,7 +152,7 @@ const BannerCardContent = ({
                     <div className="space-y-1 min-w-0">
                         {banner.eyebrow && (
                             <p
-                                className="text-[11px] font-black uppercase tracking-[0.14em]"
+                                className="text-xs font-black uppercase tracking-[0.14em]"
                                 style={{ color: accent }}
                             >
                                 {banner.eyebrow}
@@ -167,7 +169,7 @@ const BannerCardContent = ({
                             {banner.description}
                         </p>
                         {banner.secondaryText && (
-                            <p className="text-[11px] sm:text-xs font-semibold text-vj-text/80 pt-0.5">
+                            <p className="text-xs font-semibold text-vj-text/80 pt-0.5">
                                 {banner.secondaryText}
                             </p>
                         )}
@@ -181,7 +183,7 @@ const BannerCardContent = ({
                             href={banner.ctaUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group inline-flex items-center justify-center gap-2.5 h-10 px-4 rounded-vj-sm font-black text-xs uppercase tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5"
+                            className="group inline-flex items-center justify-center gap-2.5 min-h-[44px] px-4 rounded-vj-sm font-black text-xs uppercase tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5"
                             style={{
                                 backgroundColor: accent,
                                 color: ctaTextColor,
@@ -192,7 +194,7 @@ const BannerCardContent = ({
                             <span>{banner.ctaLabel}</span>
                             <FontAwesomeIcon
                                 icon={faArrowRight}
-                                className="text-[11px] group-hover:translate-x-0.5 transition-transform"
+                                className="text-xs group-hover:translate-x-0.5 transition-transform"
                                 aria-hidden="true"
                             />
                         </a>
@@ -200,7 +202,7 @@ const BannerCardContent = ({
                         <button
                             type="button"
                             onClick={() => onNavigate(banner.ctaUrl)}
-                            className="group inline-flex items-center justify-center gap-2.5 h-10 px-4 rounded-vj-sm font-black text-xs uppercase tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                            className="group inline-flex items-center justify-center gap-2.5 min-h-[44px] px-4 rounded-vj-sm font-black text-xs uppercase tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                             style={{
                                 backgroundColor: accent,
                                 color: ctaTextColor,
@@ -211,7 +213,7 @@ const BannerCardContent = ({
                             <span>{banner.ctaLabel}</span>
                             <FontAwesomeIcon
                                 icon={faArrowRight}
-                                className="text-[11px] group-hover:translate-x-0.5 transition-transform"
+                                className="text-xs group-hover:translate-x-0.5 transition-transform"
                                 aria-hidden="true"
                             />
                         </button>
@@ -241,7 +243,9 @@ export const HomeCommunityBanner = memo(({
 
     const layoutMode = config.layoutMode === 'grid' ? 'grid' : 'carousel';
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isPaused, setIsPaused] = useState(false);
+    const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
+    const [isUserPaused, setIsUserPaused] = useState(false);
+    const isPaused = isHoverOrFocusPaused || isUserPaused;
 
     useEffect(() => {
         if (activeBanners.length > 0 && activeIndex >= activeBanners.length) {
@@ -291,7 +295,7 @@ export const HomeCommunityBanner = memo(({
                 {activeBanners.map((banner) => (
                     <article
                         key={banner.id}
-                        className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[144px] px-6 py-5 sm:px-7 sm:py-6 flex flex-col justify-between gap-4 shadow-lg transition-colors duration-500"
+                        className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[96px] px-5 py-4 sm:px-6 sm:py-4 flex flex-col justify-between gap-3 shadow-lg transition-colors duration-500"
                     >
                         <BannerCardContent banner={banner} onNavigate={onNavigate} compact />
                     </article>
@@ -305,22 +309,35 @@ export const HomeCommunityBanner = memo(({
 
     const carouselControls =
         activeBanners.length > 1 ? (
-            <div className="flex items-center gap-1 ml-1">
+            <div className="flex items-center gap-1.5 ml-1">
                 <button
                     type="button"
                     onClick={goPrev}
                     aria-label="Banner anterior"
-                    className="w-8 h-8 rounded-vj-sm bg-vj-surface/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                    className="vj-hit-44 w-10 h-10 rounded-vj-sm bg-vj-surface/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
                 >
-                    <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faChevronLeft} className="text-xs" aria-hidden="true" />
                 </button>
                 <button
                     type="button"
                     onClick={goNext}
                     aria-label="Siguiente banner"
-                    className="w-8 h-8 rounded-vj-sm bg-vj-surface/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                    className="vj-hit-44 w-10 h-10 rounded-vj-sm bg-vj-surface/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
                 >
-                    <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faChevronRight} className="text-xs" aria-hidden="true" />
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setIsUserPaused((prev) => !prev)}
+                    aria-pressed={isUserPaused}
+                    aria-label={isUserPaused ? 'Reanudar banners de comunidad' : 'Pausar banners de comunidad'}
+                    className="vj-hit-44 w-10 h-10 rounded-vj-sm bg-vj-surface/80 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                >
+                    <FontAwesomeIcon
+                        icon={isUserPaused ? faPlay : faPause}
+                        className="text-xs"
+                        aria-hidden="true"
+                    />
                 </button>
             </div>
         ) : null;
@@ -330,11 +347,16 @@ export const HomeCommunityBanner = memo(({
             aria-label="Anuncios de comunidad"
             aria-roledescription={activeBanners.length > 1 ? 'carousel' : undefined}
             data-testid="home-community-banner"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            onFocusIn={() => setIsPaused(true)}
-            onFocusOut={() => setIsPaused(false)}
-            className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[144px] px-6 py-5 sm:px-8 sm:py-6 flex flex-col justify-between gap-4 shadow-lg transition-colors duration-500"
+            onMouseEnter={() => setIsHoverOrFocusPaused(true)}
+            onMouseLeave={() => setIsHoverOrFocusPaused(false)}
+            onFocusIn={() => setIsHoverOrFocusPaused(true)}
+            onFocusOut={(event: FocusEvent) => {
+                const next = event.relatedTarget as Node | null;
+                if (!next || !(event.currentTarget as HTMLElement).contains(next)) {
+                    setIsHoverOrFocusPaused(false);
+                }
+            }}
+            className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[96px] px-5 py-4 sm:px-6 sm:py-4 flex flex-col justify-between gap-3 shadow-lg transition-colors duration-500"
         >
             <BannerCardContent
                 banner={current}
@@ -345,7 +367,7 @@ export const HomeCommunityBanner = memo(({
             {/* Subtle bottom pagination dashes */}
             {activeBanners.length > 1 && (
                 <div
-                    className="relative z-10 flex items-center gap-1.5"
+                    className="relative z-10 flex items-center gap-1"
                     role="tablist"
                     aria-label="Cambiar banner de comunidad"
                 >
@@ -359,12 +381,17 @@ export const HomeCommunityBanner = memo(({
                                 aria-selected={isCurrent}
                                 aria-label={banner.title}
                                 onClick={() => setActiveIndex(idx)}
-                                className="h-1 rounded-[2px] transition-all duration-300 cursor-pointer"
-                                style={{
-                                    width: isCurrent ? '24px' : '14px',
-                                    backgroundColor: isCurrent ? accent : '#42375E',
-                                }}
-                            />
+                                className="vj-hit-44 min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded-vj-sm cursor-pointer"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="block h-1 rounded-vj-sm transition-all duration-300"
+                                    style={{
+                                        width: isCurrent ? '24px' : '14px',
+                                        backgroundColor: isCurrent ? accent : '#42375E',
+                                    }}
+                                />
+                            </button>
                         );
                     })}
                 </div>

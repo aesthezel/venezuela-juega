@@ -191,7 +191,30 @@ describe('homeData pure selectors', () => {
             released: 1,
             demo: 1,
             inDevelopment: 1,
+            other: 0,
         });
+    });
+
+    it('reconciles unclassified statuses in statusSummary.other so totals match catalogGames', () => {
+        const gamesWithOther = [
+            ...SAMPLE_GAMES,
+            makeGame({ id: 4, slug: 'pausado-ve', title: 'Proyecto Pausado', status: GameStatus.ON_HOLD }),
+            makeGame({ id: 5, slug: 'perdido-ve', title: 'Archivo Perdido', status: GameStatus.LOST_MEDIA }),
+        ];
+        const metrics = computeHomeMetrics(gamesWithOther, SAMPLE_JAMS);
+        expect(metrics.statusSummary).toEqual({
+            released: 1,
+            demo: 1,
+            inDevelopment: 1,
+            other: 2,
+        });
+        const sumStatuses =
+            metrics.statusSummary.released +
+            metrics.statusSummary.demo +
+            metrics.statusSummary.inDevelopment +
+            metrics.statusSummary.other;
+        expect(sumStatuses).toBe(metrics.catalogGames);
+        expect(metrics.catalogGames + metrics.jamGamesCount).toBe(metrics.totalGames);
     });
 
     it('selects featured games and strictly filters live streams', () => {
@@ -307,6 +330,27 @@ describe('HomePage Hub & Feature Flag Gating', () => {
         // Click genre chip triggers onSelectGenre
         fireEvent.click(within(catSection).getByRole('button', { name: /RPG/ }));
         expect(onSelectGenre).toHaveBeenCalledWith('RPG');
+
+        // HomeHero exposes explicit pause/play carousel control and hides text on inactive slides
+        const heroSlider = getByTestId('hero-stacked-slider');
+        expect(within(heroSlider).getByText('Alma Criolla')).toBeTruthy();
+        expect(within(heroSlider).queryByText('Salto Ángel')).toBeNull();
+        const pauseHeroBtn = within(getByTestId('home-hub-page')).getByRole('button', {
+            name: 'Pausar carrusel de portada',
+        });
+        expect(pauseHeroBtn.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(pauseHeroBtn);
+        expect(
+            within(getByTestId('home-hub-page')).getByRole('button', {
+                name: 'Reanudar carrusel de portada',
+            }).getAttribute('aria-pressed')
+        ).toBe('true');
+
+        // HomeMetricsSection reconciles Estado del catálogo without duplicating top genres panel
+        const metricsSection = getByTestId('home-metrics-section');
+        expect(within(metricsSection).getByText('Estado del catálogo')).toBeTruthy();
+        expect(within(metricsSection).getByText('Sin estado: 0')).toBeTruthy();
+        expect(within(metricsSection).queryByText('Géneros más frecuentes')).toBeNull();
     });
 
     it('does NOT call useBlogFeed or useStreamsFeed when site config is unloaded or disabled', () => {

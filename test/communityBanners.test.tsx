@@ -141,6 +141,12 @@ describe('HomeCommunityBanner live SpacetimeDB integration', () => {
         const link = getByRole('link', { name: /Ir a TikTok/i });
         expect(link.getAttribute('href')).toBe('https://www.tiktok.com/@venezuelajuega');
         expect(link.getAttribute('target')).toBe('_blank');
+
+        // Explicit pause/play toggle for WCAG 2.2.2 compliance
+        const pauseBtn = getByLabelText('Pausar banners de comunidad');
+        expect(pauseBtn.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(pauseBtn);
+        expect(getByLabelText('Reanudar banners de comunidad').getAttribute('aria-pressed')).toBe('true');
     });
 
     it('renders all active banners side-by-side when layoutMode is grid', () => {

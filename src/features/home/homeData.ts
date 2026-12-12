@@ -36,6 +36,7 @@ export interface HomeMetricsSummary {
         released: number;
         demo: number;
         inDevelopment: number;
+        other: number;
     };
 }
 
@@ -115,6 +116,7 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
     let released = 0;
     let demo = 0;
     let inDevelopment = 0;
+    let other = 0;
 
     for (const game of games) {
         let bucket: keyof HomePlatformStatusBreakdown = 'other';
@@ -131,6 +133,8 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
         ) {
             inDevelopment++;
             bucket = 'inDevelopment';
+        } else {
+            other++;
         }
 
         if (Array.isArray(game.platform)) {
@@ -157,6 +161,7 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
             released,
             demo,
             inDevelopment,
+            other,
         },
     };
 }
