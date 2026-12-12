@@ -3,7 +3,18 @@ import { useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub, faTwitter, faYoutube, faInstagram, faTiktok } from '@fortawesome/free-brands-svg-icons';
+import { useSpacetimeDB } from '@/spacetimedb/connection';
 import { trackNav } from '@/utils/analytics';
+
+export function isValidNewsletterEmail(raw: string): boolean {
+    const email = raw.trim().toLowerCase();
+    return (
+        email.length > 0 &&
+        email.length <= 254 &&
+        !email.includes('..') &&
+        /^[^\s@]+@[^\s@]+\.[a-z]{2,24}$/i.test(email)
+    );
+}
 
 const LOGO_URL = '/brand/venezuela-juega-white.png';
 
@@ -37,20 +48,63 @@ const ABOUT_LINKS = [
 ] as const;
 
 const Footer = () => {
+    const { connection, isConnected } = useSpacetimeDB();
     const [email, setEmail] = useState('');
-    const [subscribed, setSubscribed] = useState(false);
+    const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
     const handleInternalNav = (path: string) => {
         trackNav(path, 'footer');
         route(path);
     };
 
-    const handleSubscribe = (event: Event) => {
+    const handleSubscribe = async (event: Event) => {
         event.preventDefault();
-        const trimmed = email.trim();
-        if (!trimmed || !trimmed.includes('@')) return;
-        setSubscribed(true);
-        setEmail('');
+        if (submitState === 'submitting') return;
+
+        const trimmed = email.trim().toLowerCase();
+        if (!isValidNewsletterEmail(trimmed)) {
+            setSubmitState('error');
+            setErrorMsg('Ingresa un correo electrónico válido.');
+            return;
+        }
+
+        const reducers = (connection as unknown as {
+            reducers?: {
+                subscribeNewsletter?: (args: {
+                    email: string;
+                    source: string;
+                    locale: string;
+                }) => Promise<unknown>;
+            };
+        } | null)?.reducers;
+
+        if (!connection || !isConnected || typeof reducers?.subscribeNewsletter !== 'function') {
+            setSubmitState('error');
+            setErrorMsg('Conectando con el servidor, intenta nuevamente en un momento.');
+            return;
+        }
+
+        setSubmitState('submitting');
+        setErrorMsg(null);
+        try {
+            const locale =
+                typeof navigator !== 'undefined' && navigator.language
+                    ? navigator.language.slice(0, 12)
+                    : 'es';
+            await reducers.subscribeNewsletter({
+                email: trimmed,
+                source: 'footer',
+                locale,
+            });
+            setSubmitState('success');
+            setEmail('');
+        } catch (err) {
+            const rawMsg = err instanceof Error ? err.message : String(err);
+            const cleaned = rawMsg.replace(/^SenderError:\s*/i, '').trim();
+            setSubmitState('error');
+            setErrorMsg(cleaned || 'No se pudo guardar tu correo. Intenta nuevamente.');
+        }
     };
 
     return (
@@ -184,30 +238,43 @@ const Footer = () => {
                             Un correo al mes. Solo juegos venezolanos.
                         </p>
 
-                        {subscribed ? (
+                        {submitState === 'success' ? (
                             <p
                                 role="status"
                                 className="px-3 py-2.5 rounded-vj-sm border border-vj-lime/40 bg-vj-lime/10 text-xs font-bold text-vj-lime"
                             >
-                                ¡Gracias! Te avisaremos con los próximos lanzamientos.
+                                ¡Gracias! Guardamos tu correo para avisarte de los próximos lanzamientos.
                             </p>
                         ) : (
-                            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row lg:flex-col gap-2">
+                            <form onSubmit={handleSubscribe} noValidate className="flex flex-col sm:flex-row lg:flex-col gap-2">
                                 <input
                                     type="email"
                                     required
+                                    disabled={submitState === 'submitting'}
                                     value={email}
-                                    onInput={(e) => setEmail((e.currentTarget as HTMLInputElement).value)}
+                                    onInput={(e) => {
+                                        setEmail((e.currentTarget as HTMLInputElement).value);
+                                        if (submitState === 'error') {
+                                            setSubmitState('idle');
+                                            setErrorMsg(null);
+                                        }
+                                    }}
                                     placeholder="tu@correo.com"
                                     aria-label="Correo electrónico para novedades"
-                                    className="h-9 px-3 rounded-vj-sm bg-vj-surface border border-vj-border focus:border-vj-yellow text-[13px] text-vj-text placeholder:text-vj-muted focus:outline-none w-full"
+                                    className="h-9 px-3 rounded-vj-sm bg-vj-surface border border-vj-border focus:border-vj-yellow text-[13px] text-vj-text placeholder:text-vj-muted focus:outline-none w-full disabled:opacity-60"
                                 />
                                 <button
                                     type="submit"
-                                    className="h-9 px-4 rounded-vj-sm bg-vj-yellow hover:bg-[#ffda54] text-vj-ink text-xs font-black uppercase tracking-[0.06em] transition-colors cursor-pointer shrink-0"
+                                    disabled={submitState === 'submitting'}
+                                    className="h-9 px-4 rounded-vj-sm bg-vj-yellow hover:bg-[#ffda54] text-vj-ink text-xs font-black uppercase tracking-[0.06em] transition-colors cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
                                 >
-                                    Suscribirme
+                                    {submitState === 'submitting' ? 'Guardando…' : 'Suscribirme'}
                                 </button>
+                                {errorMsg && (
+                                    <p role="alert" className="text-xs font-semibold text-vj-red">
+                                        {errorMsg}
+                                    </p>
+                                )}
                             </form>
                         )}
                     </div>

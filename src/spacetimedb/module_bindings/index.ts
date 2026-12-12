@@ -35,20 +35,25 @@ import {
 
 // Import all reducer arg schemas
 import AddBlogEditorReducer from "./add_blog_editor_reducer";
+import AdminAddNewsletterSubscriberReducer from "./admin_add_newsletter_subscriber_reducer";
 import AdminAdjustUserProfileReducer from "./admin_adjust_user_profile_reducer";
+import AdminDeleteNewsletterSubscriberReducer from "./admin_delete_newsletter_subscriber_reducer";
 import AdminUpdateBlogStatusReducer from "./admin_update_blog_status_reducer";
 import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
+import AdminUpdateNewsletterSubscriberReducer from "./admin_update_newsletter_subscriber_reducer";
 import AssignUserRoleReducer from "./assign_user_role_reducer";
 import CancelCatalogSyncJobReducer from "./cancel_catalog_sync_job_reducer";
 import ClaimGuestProgressReducer from "./claim_guest_progress_reducer";
 import CloseStreamPollReducer from "./close_stream_poll_reducer";
 import CreateBlogCommentReducer from "./create_blog_comment_reducer";
 import CreateBlogPostReducer from "./create_blog_post_reducer";
+import CreateCommunityBannerReducer from "./create_community_banner_reducer";
 import CreateCostreamRoomReducer from "./create_costream_room_reducer";
 import CreatePatchNoteReducer from "./create_patch_note_reducer";
 import CreateStreamPollReducer from "./create_stream_poll_reducer";
 import DeleteBlogCommentReducer from "./delete_blog_comment_reducer";
 import DeleteBlogPostReducer from "./delete_blog_post_reducer";
+import DeleteCommunityBannerReducer from "./delete_community_banner_reducer";
 import DeleteJamCollectionSourceReducer from "./delete_jam_collection_source_reducer";
 import DeletePatchNoteReducer from "./delete_patch_note_reducer";
 import DeleteRbacRoleReducer from "./delete_rbac_role_reducer";
@@ -68,16 +73,19 @@ import RecordBlogViewReducer from "./record_blog_view_reducer";
 import RejectGameSubmissionReducer from "./reject_game_submission_reducer";
 import RemoveBlogEditorReducer from "./remove_blog_editor_reducer";
 import RemoveUserRoleReducer from "./remove_user_role_reducer";
+import ReorderCommunityBannersReducer from "./reorder_community_banners_reducer";
 import RespondCostreamInviteReducer from "./respond_costream_invite_reducer";
 import SaveCatalogGameDraftReducer from "./save_catalog_game_draft_reducer";
 import SendStreamChatMessageReducer from "./send_stream_chat_message_reducer";
 import SendStreamReactionReducer from "./send_stream_reaction_reducer";
+import SetCommunityBannerEnabledReducer from "./set_community_banner_enabled_reducer";
 import SetPatchNoteStatusReducer from "./set_patch_note_status_reducer";
 import SetStreamHighlightReducer from "./set_stream_highlight_reducer";
 import SetUserPermissionReducer from "./set_user_permission_reducer";
 import SetUserPermissionBySubjectReducer from "./set_user_permission_by_subject_reducer";
 import SubmitGameProposalReducer from "./submit_game_proposal_reducer";
 import SubmitStreamQuestionReducer from "./submit_stream_question_reducer";
+import SubscribeNewsletterReducer from "./subscribe_newsletter_reducer";
 import ToggleBlogLikeReducer from "./toggle_blog_like_reducer";
 import ToggleBlogSaveReducer from "./toggle_blog_save_reducer";
 import ToggleFavoriteReducer from "./toggle_favorite_reducer";
@@ -85,6 +93,8 @@ import ToggleLikeReducer from "./toggle_like_reducer";
 import UpdateBlogCommentReducer from "./update_blog_comment_reducer";
 import UpdateBlogPostReducer from "./update_blog_post_reducer";
 import UpdateCatalogCronConfigReducer from "./update_catalog_cron_config_reducer";
+import UpdateCommunityBannerReducer from "./update_community_banner_reducer";
+import UpdateCommunityBannersSettingsReducer from "./update_community_banners_settings_reducer";
 import UpdateFireflyReducer from "./update_firefly_reducer";
 import UpdatePatchNoteReducer from "./update_patch_note_reducer";
 import UpdateStreamSessionStatusReducer from "./update_stream_session_status_reducer";
@@ -114,6 +124,7 @@ import AdminAuditFeedRow from "./admin_audit_feed_table";
 import AdminCatalogGamesRow from "./admin_catalog_games_table";
 import AdminGameSubmissionsRow from "./admin_game_submissions_table";
 import AdminJamCollectionsRow from "./admin_jam_collections_table";
+import AdminNewsletterSubscribersRow from "./admin_newsletter_subscribers_table";
 import AdminSyncJobsRow from "./admin_sync_jobs_table";
 import AdminUserPermissionsRow from "./admin_user_permissions_table";
 import AdminUserRolesRow from "./admin_user_roles_table";
@@ -122,6 +133,7 @@ import BlogCommentRow from "./blog_comment_table";
 import BlogPostRow from "./blog_post_table";
 import BlogPostEditorRow from "./blog_post_editor_table";
 import BlogPostStatsRow from "./blog_post_stats_table";
+import CommunityBannerRow from "./community_banner_table";
 import FireflyRow from "./firefly_table";
 import GameStatsRow from "./game_stats_table";
 import MyAccountRow from "./my_account_table";
@@ -224,6 +236,24 @@ const tablesSchema = __schema({
       { name: 'blog_post_stats_post_id_key', constraint: 'unique', columns: ['postId'] },
     ],
   }, BlogPostStatsRow),
+  communityBanner: __table({
+    name: 'community_banner',
+    indexes: [
+      { accessor: 'id', name: 'community_banner_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'community_banner_enabled_idx', name: 'community_banner_is_enabled_idx_btree', algorithm: 'btree', columns: [
+        'isEnabled',
+      ] },
+      { accessor: 'slug', name: 'community_banner_slug_idx_btree', algorithm: 'btree', columns: [
+        'slug',
+      ] },
+    ],
+    constraints: [
+      { name: 'community_banner_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'community_banner_slug_key', constraint: 'unique', columns: ['slug'] },
+    ],
+  }, CommunityBannerRow),
   firefly: __table({
     name: 'firefly',
     indexes: [
@@ -526,6 +556,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, AdminJamCollectionsRow),
+  adminNewsletterSubscribers: __table({
+    name: 'admin_newsletter_subscribers',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminNewsletterSubscribersRow),
   adminSyncJobs: __table({
     name: 'admin_sync_jobs',
     indexes: [
@@ -608,20 +645,25 @@ const tablesSchema = __schema({
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
 const reducersSchema = __reducers(
   __reducerSchema("add_blog_editor", AddBlogEditorReducer),
+  __reducerSchema("admin_add_newsletter_subscriber", AdminAddNewsletterSubscriberReducer),
   __reducerSchema("admin_adjust_user_profile", AdminAdjustUserProfileReducer),
+  __reducerSchema("admin_delete_newsletter_subscriber", AdminDeleteNewsletterSubscriberReducer),
   __reducerSchema("admin_update_blog_status", AdminUpdateBlogStatusReducer),
   __reducerSchema("admin_update_game_stats", AdminUpdateGameStatsReducer),
+  __reducerSchema("admin_update_newsletter_subscriber", AdminUpdateNewsletterSubscriberReducer),
   __reducerSchema("assign_user_role", AssignUserRoleReducer),
   __reducerSchema("cancel_catalog_sync_job", CancelCatalogSyncJobReducer),
   __reducerSchema("claim_guest_progress", ClaimGuestProgressReducer),
   __reducerSchema("close_stream_poll", CloseStreamPollReducer),
   __reducerSchema("create_blog_comment", CreateBlogCommentReducer),
   __reducerSchema("create_blog_post", CreateBlogPostReducer),
+  __reducerSchema("create_community_banner", CreateCommunityBannerReducer),
   __reducerSchema("create_costream_room", CreateCostreamRoomReducer),
   __reducerSchema("create_patch_note", CreatePatchNoteReducer),
   __reducerSchema("create_stream_poll", CreateStreamPollReducer),
   __reducerSchema("delete_blog_comment", DeleteBlogCommentReducer),
   __reducerSchema("delete_blog_post", DeleteBlogPostReducer),
+  __reducerSchema("delete_community_banner", DeleteCommunityBannerReducer),
   __reducerSchema("delete_jam_collection_source", DeleteJamCollectionSourceReducer),
   __reducerSchema("delete_patch_note", DeletePatchNoteReducer),
   __reducerSchema("delete_rbac_role", DeleteRbacRoleReducer),
@@ -641,16 +683,19 @@ const reducersSchema = __reducers(
   __reducerSchema("reject_game_submission", RejectGameSubmissionReducer),
   __reducerSchema("remove_blog_editor", RemoveBlogEditorReducer),
   __reducerSchema("remove_user_role", RemoveUserRoleReducer),
+  __reducerSchema("reorder_community_banners", ReorderCommunityBannersReducer),
   __reducerSchema("respond_costream_invite", RespondCostreamInviteReducer),
   __reducerSchema("save_catalog_game_draft", SaveCatalogGameDraftReducer),
   __reducerSchema("send_stream_chat_message", SendStreamChatMessageReducer),
   __reducerSchema("send_stream_reaction", SendStreamReactionReducer),
+  __reducerSchema("set_community_banner_enabled", SetCommunityBannerEnabledReducer),
   __reducerSchema("set_patch_note_status", SetPatchNoteStatusReducer),
   __reducerSchema("set_stream_highlight", SetStreamHighlightReducer),
   __reducerSchema("set_user_permission", SetUserPermissionReducer),
   __reducerSchema("set_user_permission_by_subject", SetUserPermissionBySubjectReducer),
   __reducerSchema("submit_game_proposal", SubmitGameProposalReducer),
   __reducerSchema("submit_stream_question", SubmitStreamQuestionReducer),
+  __reducerSchema("subscribe_newsletter", SubscribeNewsletterReducer),
   __reducerSchema("toggle_blog_like", ToggleBlogLikeReducer),
   __reducerSchema("toggle_blog_save", ToggleBlogSaveReducer),
   __reducerSchema("toggle_favorite", ToggleFavoriteReducer),
@@ -658,6 +703,8 @@ const reducersSchema = __reducers(
   __reducerSchema("update_blog_comment", UpdateBlogCommentReducer),
   __reducerSchema("update_blog_post", UpdateBlogPostReducer),
   __reducerSchema("update_catalog_cron_config", UpdateCatalogCronConfigReducer),
+  __reducerSchema("update_community_banner", UpdateCommunityBannerReducer),
+  __reducerSchema("update_community_banners_settings", UpdateCommunityBannersSettingsReducer),
   __reducerSchema("update_firefly", UpdateFireflyReducer),
   __reducerSchema("update_patch_note", UpdatePatchNoteReducer),
   __reducerSchema("update_stream_session_status", UpdateStreamSessionStatusReducer),
@@ -695,6 +742,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "blog_post_editor": Omit<typeof tablesSchema.schemaType.tables["blogPostEditor"], "accessorName"> & { readonly accessorName: "blog_post_editor" };
     /** @deprecated Use `blogPostStats` instead. This alias will be removed in the next major version. */
     readonly "blog_post_stats": Omit<typeof tablesSchema.schemaType.tables["blogPostStats"], "accessorName"> & { readonly accessorName: "blog_post_stats" };
+    /** @deprecated Use `communityBanner` instead. This alias will be removed in the next major version. */
+    readonly "community_banner": Omit<typeof tablesSchema.schemaType.tables["communityBanner"], "accessorName"> & { readonly accessorName: "community_banner" };
     /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
     readonly "game_stats": Omit<typeof tablesSchema.schemaType.tables["gameStats"], "accessorName"> & { readonly accessorName: "game_stats" };
     /** @deprecated Use `patchNote` instead. This alias will be removed in the next major version. */
@@ -735,6 +784,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "admin_game_submissions": Omit<typeof tablesSchema.schemaType.tables["adminGameSubmissions"], "accessorName"> & { readonly accessorName: "admin_game_submissions" };
     /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
     readonly "admin_jam_collections": Omit<typeof tablesSchema.schemaType.tables["adminJamCollections"], "accessorName"> & { readonly accessorName: "admin_jam_collections" };
+    /** @deprecated Use `adminNewsletterSubscribers` instead. This alias will be removed in the next major version. */
+    readonly "admin_newsletter_subscribers": Omit<typeof tablesSchema.schemaType.tables["adminNewsletterSubscribers"], "accessorName"> & { readonly accessorName: "admin_newsletter_subscribers" };
     /** @deprecated Use `adminSyncJobs` instead. This alias will be removed in the next major version. */
     readonly "admin_sync_jobs": Omit<typeof tablesSchema.schemaType.tables["adminSyncJobs"], "accessorName"> & { readonly accessorName: "admin_sync_jobs" };
     /** @deprecated Use `adminUserPermissions` instead. This alias will be removed in the next major version. */
@@ -779,6 +830,7 @@ const tableAccessorAliases = {
   "blog_post": "blogPost",
   "blog_post_editor": "blogPostEditor",
   "blog_post_stats": "blogPostStats",
+  "community_banner": "communityBanner",
   "game_stats": "gameStats",
   "patch_note": "patchNote",
   "rbac_role": "rbacRole",
@@ -799,6 +851,7 @@ const tableAccessorAliases = {
   "admin_catalog_games": "adminCatalogGames",
   "admin_game_submissions": "adminGameSubmissions",
   "admin_jam_collections": "adminJamCollections",
+  "admin_newsletter_subscribers": "adminNewsletterSubscribers",
   "admin_sync_jobs": "adminSyncJobs",
   "admin_user_permissions": "adminUserPermissions",
   "admin_user_roles": "adminUserRoles",
@@ -840,6 +893,8 @@ export type Tables = __TablesBase & {
   readonly "blog_post_editor": __TablesBase["blogPostEditor"];
   /** @deprecated Use `blogPostStats` instead. This alias will be removed in the next major version. */
   readonly "blog_post_stats": __TablesBase["blogPostStats"];
+  /** @deprecated Use `communityBanner` instead. This alias will be removed in the next major version. */
+  readonly "community_banner": __TablesBase["communityBanner"];
   /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
   readonly "game_stats": __TablesBase["gameStats"];
   /** @deprecated Use `patchNote` instead. This alias will be removed in the next major version. */
@@ -880,6 +935,8 @@ export type Tables = __TablesBase & {
   readonly "admin_game_submissions": __TablesBase["adminGameSubmissions"];
   /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
   readonly "admin_jam_collections": __TablesBase["adminJamCollections"];
+  /** @deprecated Use `adminNewsletterSubscribers` instead. This alias will be removed in the next major version. */
+  readonly "admin_newsletter_subscribers": __TablesBase["adminNewsletterSubscribers"];
   /** @deprecated Use `adminSyncJobs` instead. This alias will be removed in the next major version. */
   readonly "admin_sync_jobs": __TablesBase["adminSyncJobs"];
   /** @deprecated Use `adminUserPermissions` instead. This alias will be removed in the next major version. */

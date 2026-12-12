@@ -3,8 +3,29 @@ export type HomePromoBannerIcon =
     | 'instagram'
     | 'youtube'
     | 'twitch'
+    | 'tiktok'
+    | 'x'
+    | 'telegram'
+    | 'whatsapp'
+    | 'github'
+    | 'facebook'
+    | 'linkedin'
+    | 'reddit'
+    | 'bluesky'
+    | 'threads'
+    | 'steam'
+    | 'itch'
+    | 'patreon'
+    | 'kickstarter'
     | 'globe'
-    | 'star';
+    | 'star'
+    | 'users'
+    | 'bullhorn'
+    | 'trophy'
+    | 'gamepad'
+    | 'heart';
+
+export type HomePromoBannerLayoutMode = 'carousel' | 'grid';
 
 export interface HomePromoBannerItem {
     id: string;
@@ -13,6 +34,8 @@ export interface HomePromoBannerItem {
     eyebrow: string;
     title: string;
     description: string;
+    /** Optional secondary description or community highlight note */
+    secondaryText?: string;
     ctaLabel: string;
     ctaUrl: string;
     /** True for external links (opens in new tab); false for internal SPA routes */
@@ -29,20 +52,50 @@ export interface HomePromoBannerItem {
 export interface HomePromoBannersConfig {
     enabled: boolean;
     autoRotateMs: number;
+    layoutMode?: HomePromoBannerLayoutMode;
+    seeded?: boolean;
     banners: HomePromoBannerItem[];
 }
 
 /**
- * Clave reservada en SpacetimeDB (`site_config.key`) para configurar estos banners
- * desde el Backoffice. Cuando se active en backend/backoffice, basta con incluir
- * esta clave en `FRONTEND_SITE_CONFIG_KEYS` (`src/spacetimedb/useSiteConfig.ts`)
- * o reemplazar `resolveHomePromoBannersConfig` por una tabla dedicada en SpacetimeDB.
+ * Clave en SpacetimeDB (`site_config.key`) para los ajustes globales de la sección
+ * (`enabled`, `autoRotateMs`, `layoutMode`, `seeded`). Los banners individuales viven
+ * en la tabla pública `community_banner`.
  */
 export const HOME_PROMO_BANNERS_CONFIG_KEY = 'home_promo_banners';
+
+const VALID_ICON_KEYS = new Set<string>([
+    'discord',
+    'instagram',
+    'youtube',
+    'twitch',
+    'tiktok',
+    'x',
+    'telegram',
+    'whatsapp',
+    'github',
+    'facebook',
+    'linkedin',
+    'reddit',
+    'bluesky',
+    'threads',
+    'steam',
+    'itch',
+    'patreon',
+    'kickstarter',
+    'globe',
+    'star',
+    'users',
+    'bullhorn',
+    'trophy',
+    'gamepad',
+    'heart',
+]);
 
 export const DEFAULT_HOME_PROMO_BANNERS_CONFIG: HomePromoBannersConfig = {
     enabled: true,
     autoRotateMs: 6500,
+    layoutMode: 'carousel',
     banners: [
         {
             id: 'community-discord',
@@ -77,6 +130,26 @@ export const DEFAULT_HOME_PROMO_BANNERS_CONFIG: HomePromoBannersConfig = {
     ],
 };
 
+/**
+ * Calcula un color de texto con contraste adecuado (#0D0A19 oscuro o #F7F5FF claro)
+ * sobre un fondo hexadecimal `#RRGGBB`.
+ */
+export function getContrastTextColor(hexColor: string): '#0D0A19' | '#F7F5FF' {
+    const clean = hexColor.trim().replace(/^#/, '');
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#F7F5FF';
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+    return luminance > 0.42 ? '#0D0A19' : '#F7F5FF';
+}
+
+function normalizeIconKey(raw: unknown): HomePromoBannerIcon {
+    const key = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    return (VALID_ICON_KEYS.has(key) ? key : 'globe') as HomePromoBannerIcon;
+}
+
 function isValidBannerItem(item: unknown): item is HomePromoBannerItem {
     if (!item || typeof item !== 'object') return false;
     const candidate = item as Record<string, unknown>;
@@ -89,6 +162,56 @@ function isValidBannerItem(item: unknown): item is HomePromoBannerItem {
         typeof candidate.ctaUrl === 'string' &&
         candidate.ctaUrl.trim().length > 0
     );
+}
+
+/**
+ * Mapea una fila de la tabla `community_banner` de SpacetimeDB (camelCase o snake_case)
+ * al modelo `HomePromoBannerItem`.
+ */
+export function mapCommunityBannerRowToItem(
+    row: Record<string, unknown>
+): HomePromoBannerItem | null {
+    if (!row || typeof row !== 'object') return null;
+
+    const get = (camel: string, snake: string): unknown =>
+        row[camel] !== undefined ? row[camel] : row[snake];
+
+    const slug = String(get('slug', 'slug') ?? '').trim();
+    const rawId = get('id', 'id');
+    const id = slug || (rawId !== undefined ? String(rawId) : '');
+    const title = String(get('title', 'title') ?? '').trim();
+    const ctaLabel = String(get('ctaLabel', 'cta_label') ?? '').trim();
+    const ctaUrl = String(get('ctaUrl', 'cta_url') ?? '').trim();
+    if (!id || !title || !ctaLabel || !ctaUrl) return null;
+
+    const eyebrow = String(get('eyebrow', 'eyebrow') ?? '').trim();
+    const description = String(get('description', 'description') ?? '').trim();
+    const secondaryText = String(get('secondaryText', 'secondary_text') ?? '').trim();
+    const accentColor = String(get('accentColor', 'accent_color') ?? '').trim() || '#FFD02B';
+    const accentSecondary = String(get('accentSecondary', 'accent_secondary') ?? '').trim();
+    const backgroundImage = String(get('backgroundImage', 'background_image') ?? '').trim();
+    const sortOrder = Number(get('sortOrder', 'sort_order') ?? 0);
+    const isEnabled = Boolean(get('isEnabled', 'is_enabled') ?? true);
+    const isExternalRaw = get('isExternal', 'is_external');
+    const external =
+        typeof isExternalRaw === 'boolean' ? isExternalRaw : /^https?:\/\//i.test(ctaUrl);
+
+    return {
+        id,
+        enabled: isEnabled,
+        order: Number.isFinite(sortOrder) ? sortOrder : 0,
+        eyebrow,
+        title,
+        description,
+        secondaryText: secondaryText || undefined,
+        ctaLabel,
+        ctaUrl,
+        external,
+        icon: normalizeIconKey(get('iconKey', 'icon_key')),
+        accentColor,
+        accentSecondary: accentSecondary || undefined,
+        backgroundImage: backgroundImage || undefined,
+    };
 }
 
 /**
@@ -119,6 +242,11 @@ export function resolveHomePromoBannersConfig(
                 ? parsed.autoRotateMs
                 : DEFAULT_HOME_PROMO_BANNERS_CONFIG.autoRotateMs;
 
+        const layoutMode: HomePromoBannerLayoutMode =
+            parsed.layoutMode === 'grid' ? 'grid' : 'carousel';
+
+        const seeded = parsed.seeded === true;
+
         const banners = Array.isArray(parsed.banners)
             ? parsed.banners
                   .filter(isValidBannerItem)
@@ -129,9 +257,53 @@ export function resolveHomePromoBannersConfig(
         return {
             enabled,
             autoRotateMs,
+            layoutMode,
+            seeded,
             banners: banners.length > 0 ? banners : DEFAULT_HOME_PROMO_BANNERS_CONFIG.banners,
         };
     } catch {
         return DEFAULT_HOME_PROMO_BANNERS_CONFIG;
     }
+}
+
+/**
+ * Combina los ajustes globales de `site_config['home_promo_banners']` con las filas
+ * vivas de la tabla `community_banner` en SpacetimeDB.
+ *
+ * Prioridad:
+ * 1. Filas activas de `community_banner` cuando existen.
+ * 2. Arreglo vacío si `seeded === true` (el administrador deshabilitó o borró todos los banners).
+ * 3. Fallback a `resolveHomePromoBannersConfig(rawSettingsJson)` (Discord + Instagram por defecto).
+ */
+export function resolveHomeCommunityBannersState(options: {
+    rawSettingsJson?: string | null;
+    tableItems: HomePromoBannerItem[];
+    hasTableSync: boolean;
+}): HomePromoBannersConfig {
+    const base = resolveHomePromoBannersConfig(options.rawSettingsJson);
+    const activeTableItems = options.tableItems
+        .filter((b) => b.enabled !== false)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
+
+    if (activeTableItems.length > 0) {
+        return {
+            enabled: base.enabled,
+            autoRotateMs: base.autoRotateMs,
+            layoutMode: base.layoutMode ?? 'carousel',
+            seeded: base.seeded,
+            banners: activeTableItems,
+        };
+    }
+
+    if (base.seeded && options.hasTableSync) {
+        return {
+            enabled: base.enabled,
+            autoRotateMs: base.autoRotateMs,
+            layoutMode: base.layoutMode ?? 'carousel',
+            seeded: true,
+            banners: [],
+        };
+    }
+
+    return base;
 }

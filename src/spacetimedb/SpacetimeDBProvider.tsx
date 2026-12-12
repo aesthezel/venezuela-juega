@@ -124,6 +124,7 @@ export function buildCoreSubscriptionQueries(
         tables.myRoles,
         tables.patchNote.where((row) => row.status.eq('published')),
         tables.myPatchNoteRead,
+        tables.communityBanner.where((row) => row.isEnabled.eq(true)),
         ...FRONTEND_SITE_CONFIG_KEYS.map((key) => tables.siteConfig.where((row) => row.key.eq(key))),
         ...(hasAuthToken ? [tables.myAccount] : []),
     ];
@@ -672,6 +673,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 'firefly',
                 'my_permissions',
                 'my_roles',
+                'community_banner WHERE is_enabled = true',
                 `site_config (${FRONTEND_SITE_CONFIG_KEYS.length} PK keys)`,
                 ...(authTokenRef.current ? ['my_account'] : []),
             ],

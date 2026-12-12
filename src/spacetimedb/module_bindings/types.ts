@@ -33,6 +33,9 @@ export type AdminGameSubmissions = __Infer<typeof AdminGameSubmissions>;
 export const AdminJamCollections = __t.object("AdminJamCollections", {});
 export type AdminJamCollections = __Infer<typeof AdminJamCollections>;
 
+export const AdminNewsletterSubscribers = __t.object("AdminNewsletterSubscribers", {});
+export type AdminNewsletterSubscribers = __Infer<typeof AdminNewsletterSubscribers>;
+
 export const AdminSyncJobs = __t.object("AdminSyncJobs", {});
 export type AdminSyncJobs = __Infer<typeof AdminSyncJobs>;
 
@@ -183,6 +186,28 @@ export const CatalogSyncTick = __t.object("CatalogSyncTick", {
 });
 export type CatalogSyncTick = __Infer<typeof CatalogSyncTick>;
 
+export const CommunityBanner = __t.object("CommunityBanner", {
+  id: __t.u64(),
+  slug: __t.string(),
+  eyebrow: __t.string(),
+  title: __t.string(),
+  description: __t.string(),
+  secondaryText: __t.string(),
+  ctaLabel: __t.string(),
+  ctaUrl: __t.string(),
+  isExternal: __t.bool(),
+  iconKey: __t.string(),
+  accentColor: __t.string(),
+  accentSecondary: __t.string(),
+  backgroundImage: __t.string(),
+  sortOrder: __t.i32(),
+  isEnabled: __t.bool(),
+  updatedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type CommunityBanner = __Infer<typeof CommunityBanner>;
+
 export const Firefly = __t.object("Firefly", {
   playerId: __t.identity(),
   x: __t.f32(),
@@ -276,6 +301,32 @@ export type MyPermissions = __Infer<typeof MyPermissions>;
 
 export const MyRoles = __t.object("MyRoles", {});
 export type MyRoles = __Infer<typeof MyRoles>;
+
+export const NewsletterSubscribeCooldown = __t.object("NewsletterSubscribeCooldown", {
+  senderId: __t.identity(),
+  windowStartAt: __t.u64(),
+  attemptCount: __t.u32(),
+});
+export type NewsletterSubscribeCooldown = __Infer<typeof NewsletterSubscribeCooldown>;
+
+export const NewsletterSubscriber = __t.object("NewsletterSubscriber", {
+  id: __t.u64(),
+  scope: __t.string(),
+  email: __t.string(),
+  status: __t.string(),
+  source: __t.string(),
+  locale: __t.string(),
+  tagsJson: __t.string(),
+  notes: __t.string(),
+  externalProvider: __t.string(),
+  externalContactId: __t.string(),
+  lastSyncedAt: __t.u64(),
+  subscribedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+  unsubscribedAt: __t.u64(),
+});
+export type NewsletterSubscriber = __Infer<typeof NewsletterSubscriber>;
 
 export const PatchNote = __t.object("PatchNote", {
   id: __t.u64(),

@@ -33,6 +33,15 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         }
     });
 
+    it('subscribes to community_banner using indexed is_enabled filter instead of a full-table scan', () => {
+        const sql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
+
+        expect(sql).not.toContain('SELECT * FROM "community_banner"');
+        expect(
+            sql.some((q) => q.includes('community_banner') && q.includes('WHERE') && q.includes('is_enabled'))
+        ).toBe(true);
+    });
+
     it('omits rbac_role from initial core queries and only queries assigned role slugs by PK', () => {
         const coreSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
         expect(coreSql.some((q) => q.includes('rbac_role'))).toBe(false);

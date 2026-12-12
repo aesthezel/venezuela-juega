@@ -42,6 +42,7 @@ export const FRONTEND_SITE_CONFIG_KEYS = [
     SITE_SECTIONS.DEVELOPER,
     SITE_SECTIONS.PROFILE,
     'banner_announcement',
+    'home_promo_banners',
     'maintenance_mode',
     'catalog_sync_meta',
 ] as const;
