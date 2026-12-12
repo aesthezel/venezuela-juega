@@ -1,7 +1,7 @@
 import { memo } from 'preact/compat';
 import { useMemo, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faTags } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faGamepad, faTags } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
 import { CATEGORY_PRESETS, type CategoryPreset } from '@/features/catalog/components/hero';
 import { getTopGenres } from '@/common/components/layout/header/headerData';
@@ -28,24 +28,31 @@ export const HomeCategoriesSection = memo(({
     onSelectGenre,
     onNavigate,
 }: HomeCategoriesSectionProps) => {
-    const [brokenCovers, setBrokenCovers] = useState<Record<string, boolean>>({});
+    const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
 
     const categories = useMemo(() => {
         const effectiveJamGames = jamsEnabled ? jamGames : [];
+        const usedCovers = new Set<string>();
+
         return CATEGORY_PRESETS.filter((preset) => {
             if (preset.dataSource === 'jams') return jamsEnabled;
             return catalogEnabled;
         })
             .map((preset) => {
-                const { count, coverSrc } = countCategoryPresetMatches(
+                const { count, coverCandidates } = countCategoryPresetMatches(
                     preset,
                     games,
-                    effectiveJamGames
+                    effectiveJamGames,
+                    usedCovers
                 );
-                return { preset, count, coverSrc };
+                const validCover = coverCandidates.find((url) => !brokenUrls[url]);
+                if (validCover) {
+                    usedCovers.add(validCover);
+                }
+                return { preset, count, coverSrc: validCover };
             })
             .filter((entry) => entry.count > 0);
-    }, [games, jamGames, catalogEnabled, jamsEnabled]);
+    }, [games, jamGames, catalogEnabled, jamsEnabled, brokenUrls]);
 
     const topGenres = useMemo(
         () => (catalogEnabled ? getTopGenres(games, 8) : []),
@@ -61,21 +68,13 @@ export const HomeCategoriesSection = memo(({
             data-testid="home-categories-section"
             className="space-y-6"
         >
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-accent-teal mb-2">
-                        Catálogo y Jams
-                    </p>
-                    <h2
-                        id="home-categories-heading"
-                        className="text-3xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-[-0.03em] leading-[1.05]"
-                    >
-                        Explorar Videojuegos
-                    </h2>
-                    <p className="text-sm sm:text-base text-base-content/65 mt-2">
-                        Accede directo a juegos filtrados por plataforma, estado o evento
-                    </p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2
+                    id="home-categories-heading"
+                    className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                >
+                    Catálogo de videojuegos
+                </h2>
 
                 {catalogEnabled && (
                     <button
@@ -111,7 +110,7 @@ export const HomeCategoriesSection = memo(({
                             onClick={() => onSelectCategoryPreset(preset)}
                             className="group relative min-h-[160px] rounded-vj border border-vj-border-soft hover:border-vj-border bg-vj-surface overflow-hidden p-5 flex flex-col justify-between text-left transition-all duration-300 cursor-pointer hover:-translate-y-0.5 shadow-lg"
                         >
-                            {coverSrc && !brokenCovers[preset.id] && (
+                            {coverSrc ? (
                                 <img
                                     src={coverSrc}
                                     alt=""
@@ -119,10 +118,20 @@ export const HomeCategoriesSection = memo(({
                                     loading="lazy"
                                     decoding="async"
                                     onError={() =>
-                                        setBrokenCovers((prev) => ({ ...prev, [preset.id]: true }))
+                                        setBrokenUrls((prev) => ({ ...prev, [coverSrc]: true }))
                                     }
                                     className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-70 group-hover:scale-105 transition-all duration-500"
                                 />
+                            ) : (
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 flex items-center justify-end pr-5 opacity-20"
+                                >
+                                    <FontAwesomeIcon
+                                        icon={faGamepad}
+                                        className="text-6xl text-vj-muted"
+                                    />
+                                </div>
                             )}
                             <div
                                 className="pointer-events-none absolute inset-0"

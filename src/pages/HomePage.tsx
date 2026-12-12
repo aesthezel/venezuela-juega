@@ -9,7 +9,7 @@ import { trackNav } from '@/utils/analytics';
 import {
     HomeAboutBand,
     HomeCategoriesSection,
-    HomeFeaturedSection,
+    HomeCommunityBanner,
     HomeHero,
     HomeMetricsSection,
     HomeReleaseCalendarSection,
@@ -186,11 +186,11 @@ const HomePage = ({
                     )
                 )}
 
-                {!isConfigLoading && catalogEnabled && (
-                    <HomeFeaturedSection
+                {!isConfigLoading && calendarEnabled && (
+                    <HomeReleaseCalendarSection
                         games={games}
+                        catalogEnabled={catalogEnabled}
                         gameDetailEnabled={gameDetailEnabled}
-                        isLoading={isLoading}
                         onGameClick={onGameClick}
                         onNavigate={handleNavigate}
                     />
@@ -204,15 +204,7 @@ const HomePage = ({
                     />
                 )}
 
-                {!isConfigLoading && calendarEnabled && (
-                    <HomeReleaseCalendarSection
-                        games={games}
-                        catalogEnabled={catalogEnabled}
-                        gameDetailEnabled={gameDetailEnabled}
-                        onGameClick={onGameClick}
-                        onNavigate={handleNavigate}
-                    />
-                )}
+                {!isConfigLoading && <HomeCommunityBanner onNavigate={handleNavigate} />}
 
                 {isConfigLoading ? (
                     <HomeBlogSkeleton />

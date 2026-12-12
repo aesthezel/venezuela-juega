@@ -276,9 +276,9 @@ describe('HomePage Hub & Feature Flag Gating', () => {
         expect(getByTestId('home-hub-page')).toBeTruthy();
         expect(getByTestId('hero-stacked-slider')).toBeTruthy();
         expect(getByTestId('home-categories-section')).toBeTruthy();
-        expect(getByTestId('home-featured-section')).toBeTruthy();
         expect(getByTestId('home-spotlight-banner')).toBeTruthy();
         expect(getByTestId('home-release-calendar-section')).toBeTruthy();
+        expect(getByTestId('home-community-banner')).toBeTruthy();
         expect(getByTestId('home-metrics-section')).toBeTruthy();
         expect(getByTestId('home-about-band')).toBeTruthy();
 

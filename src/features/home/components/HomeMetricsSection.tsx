@@ -58,21 +58,13 @@ export const HomeMetricsSection = memo(({
             data-testid="home-metrics-section"
             className="space-y-6"
         >
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-brand-gold mb-2">
-                        Datos del ecosistema
-                    </p>
-                    <h2
-                        id="home-metrics-heading"
-                        className="text-3xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-[-0.03em] leading-[1.05]"
-                    >
-                        Pulso de la industria
-                    </h2>
-                    <p className="text-sm sm:text-base text-base-content/65 mt-2">
-                        Resumen cuantitativo del desarrollo de videojuegos en Venezuela
-                    </p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2
+                    id="home-metrics-heading"
+                    className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                >
+                    Pulso de la industria
+                </h2>
 
                 <button
                     type="button"

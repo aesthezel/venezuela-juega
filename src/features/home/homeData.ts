@@ -211,13 +211,15 @@ export function splitEditorialBlogPosts(posts: BlogPostView[]): {
 }
 
 /**
- * Deterministically counts matching games for a CategoryPreset and picks a stable representative cover.
+ * Deterministically counts matching games for a CategoryPreset and returns
+ * prioritized unique cover candidates (excluding any covers already used).
  */
 export function countCategoryPresetMatches(
     preset: CategoryPreset,
     games: Game[],
-    jamGames: Game[]
-): { count: number; coverSrc?: string } {
+    jamGames: Game[],
+    excludedCovers?: ReadonlySet<string>
+): { count: number; coverSrc?: string; coverCandidates: string[] } {
     const pool =
         preset.dataSource === 'jams'
             ? jamGames
@@ -238,33 +240,41 @@ export function countCategoryPresetMatches(
         );
     }
 
-    // Single O(N) best-cover scan instead of O(N log N) sort + repeated Date parsing
-    let bestGame: Game | null = null;
-    let bestCover = '';
-    let bestHighlighted = -1;
-    let bestDate = Number.NEGATIVE_INFINITY;
+    // Rank matching games with valid cover URLs deterministically
+    const ranked = matching
+        .map((g) => {
+            const cover = getGameCoverSrc(g);
+            if (!cover) return null;
+            return {
+                cover,
+                highlighted: g.isHighlighted ? 1 : 0,
+                date: parseReleaseDate(g.releaseDate)?.getTime() ?? Number.NEGATIVE_INFINITY,
+                title: g.title || '',
+            };
+        })
+        .filter(
+            (
+                entry
+            ): entry is { cover: string; highlighted: number; date: number; title: string } =>
+                entry !== null
+        )
+        .sort((a, b) => {
+            if (b.highlighted !== a.highlighted) return b.highlighted - a.highlighted;
+            if (b.date !== a.date) return b.date - a.date;
+            return a.title.localeCompare(b.title);
+        });
 
-    for (const g of matching) {
-        const cover = getGameCoverSrc(g);
-        if (!cover) continue;
-        const highlighted = g.isHighlighted ? 1 : 0;
-        const date = parseReleaseDate(g.releaseDate)?.getTime() ?? Number.NEGATIVE_INFINITY;
-
-        if (
-            !bestGame ||
-            highlighted > bestHighlighted ||
-            (highlighted === bestHighlighted && date > bestDate) ||
-            (highlighted === bestHighlighted && date === bestDate && g.title.localeCompare(bestGame.title) < 0)
-        ) {
-            bestGame = g;
-            bestCover = cover;
-            bestHighlighted = highlighted;
-            bestDate = date;
-        }
+    const seen = new Set<string>();
+    const coverCandidates: string[] = [];
+    for (const item of ranked) {
+        if (seen.has(item.cover) || excludedCovers?.has(item.cover)) continue;
+        seen.add(item.cover);
+        coverCandidates.push(item.cover);
     }
 
     return {
         count: matching.length,
-        coverSrc: bestGame ? bestCover : undefined,
+        coverSrc: coverCandidates[0],
+        coverCandidates,
     };
 }

@@ -292,22 +292,13 @@ export const HomeBlogSection = ({
             data-testid="home-blog-section"
             className="space-y-6"
         >
-            {/* Section Header matching P98EZu top bar */}
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.22em] text-accent-teal mb-2">
-                        Comunidad y Crónicas
-                    </p>
-                    <h2
-                        id="home-blog-heading"
-                        className="text-3xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-[-0.03em] leading-[1.05]"
-                    >
-                        Últimos del Blog
-                    </h2>
-                    <p className="text-sm sm:text-base text-base-content/65 mt-2">
-                        Noticias, devlogs, entrevistas y análisis de la escena local
-                    </p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2
+                    id="home-blog-heading"
+                    className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                >
+                    Últimos del Blog
+                </h2>
 
                 <button
                     type="button"

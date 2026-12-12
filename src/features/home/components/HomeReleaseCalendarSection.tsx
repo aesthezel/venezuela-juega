@@ -190,33 +190,25 @@ export const HomeReleaseCalendarSection = memo(({
             data-testid="home-release-calendar-section"
             className="space-y-4"
         >
-            {/* Header + Quarter Controls (matching O5mBq Calendar Section Header) */}
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[11px] font-black uppercase tracking-[0.14em] text-vj-yellow">
-                            Lanzamientos
-                        </p>
-                        <span
-                            data-testid="calendar-quarter-badge"
-                            className={`px-2 py-[2px] rounded-[2px] border text-[10px] font-black uppercase tracking-[0.08em] tabular-nums ${
-                                isDifferentYear
-                                    ? 'bg-vj-cyan/15 border-vj-cyan/45 text-vj-cyan'
-                                    : 'bg-vj-surface border-vj-border text-vj-text-soft'
-                            }`}
-                        >
-                            {activeQuarter.shortTag} · {QUARTER_RANGES[activeQuarter.quarter]}
-                        </span>
-                    </div>
+            {/* Compact Header + Quarter Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
                     <h2
                         id="home-release-calendar-heading"
-                        className="text-2xl sm:text-3xl font-bold text-vj-text tracking-tight"
+                        className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
                     >
-                        Calendario de lanzamientos
+                        Lanzamientos
                     </h2>
-                    <p className="text-sm text-vj-muted">
-                        Estrenos del trimestre ({activeQuarter.label}) ordenados cronológicamente.
-                    </p>
+                    <span
+                        data-testid="calendar-quarter-badge"
+                        className={`px-2 py-0.5 rounded-[2px] border text-[11px] font-black uppercase tracking-[0.08em] tabular-nums ${
+                            isDifferentYear
+                                ? 'bg-vj-cyan/15 border-vj-cyan/45 text-vj-cyan'
+                                : 'bg-vj-surface border-vj-border text-vj-text-soft'
+                        }`}
+                    >
+                        {activeQuarter.shortTag} · {QUARTER_RANGES[activeQuarter.quarter]}
+                    </span>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
