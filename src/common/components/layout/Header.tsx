@@ -437,7 +437,7 @@ const Header = ({
                         <button
                             type="button"
                             onClick={() => navigateTo('/', 'header_logo')}
-                            className="group flex items-center hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                            className="group flex items-center min-h-[44px] px-1 rounded-vj-sm hover:opacity-90 transition-opacity cursor-pointer shrink-0"
                             aria-label="Ir al inicio"
                         >
                             <img
@@ -469,10 +469,10 @@ const Header = ({
                                     className="flex items-center gap-1.5"
                                     aria-label="Cargando navegación"
                                 >
-                                    <div className="skeleton h-9 w-28 rounded-xl opacity-35" />
-                                    <div className="skeleton h-9 w-28 rounded-xl opacity-35" />
-                                    <div className="skeleton h-9 w-24 rounded-xl opacity-35" />
-                                    <div className="skeleton h-9 w-24 rounded-xl opacity-35" />
+                                    <div className="skeleton h-11 w-28 rounded-vj-sm opacity-35" />
+                                    <div className="skeleton h-11 w-28 rounded-vj-sm opacity-35" />
+                                    <div className="skeleton h-11 w-24 rounded-vj-sm opacity-35" />
+                                    <div className="skeleton h-11 w-24 rounded-vj-sm opacity-35" />
                                 </div>
                             )}
 
@@ -499,7 +499,7 @@ const Header = ({
                                                 if (jamGames.length === 0) onEnsureJamData?.();
                                             }
                                         }}
-                                        className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                        className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                             openMenu === 'games' || isVideojuegosActive
                                                 ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
                                                 : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
@@ -523,7 +523,7 @@ const Header = ({
                                         )}
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`text-[10px] opacity-75 transition-transform duration-200 ${
+                                            className={`text-xs opacity-75 transition-transform duration-200 ${
                                                 openMenu === 'games' ? 'rotate-180 text-vj-yellow' : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
@@ -552,7 +552,7 @@ const Header = ({
                                                 openDesktopMenu('community');
                                             }
                                         }}
-                                        className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                        className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                             openMenu === 'community' || isComunidadActive
                                                 ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
                                                 : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
@@ -570,7 +570,7 @@ const Header = ({
                                         <span>Comunidad</span>
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`text-[10px] opacity-75 transition-transform duration-200 ${
+                                            className={`text-xs opacity-75 transition-transform duration-200 ${
                                                 openMenu === 'community'
                                                     ? 'rotate-180 text-vj-yellow'
                                                     : 'text-vj-muted'
@@ -609,7 +609,7 @@ const Header = ({
                                             ? MAINTENANCE_STRIPE_STYLE
                                             : undefined
                                     }
-                                    className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                    className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                         isChartsActive
                                             ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
                                             : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
@@ -634,7 +634,7 @@ const Header = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
+                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
                                             >
                                                 WIP
                                             </span>
@@ -660,7 +660,7 @@ const Header = ({
                                             ? MAINTENANCE_STRIPE_STYLE
                                             : undefined
                                     }
-                                    className={`relative flex items-center gap-2 px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                    className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
                                         isAboutActive
                                             ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
                                             : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
@@ -685,7 +685,7 @@ const Header = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1 py-px text-[8px] font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
+                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
                                             >
                                                 WIP
                                             </span>
@@ -715,12 +715,12 @@ const Header = ({
                             ref={mobileBtnRef}
                             type="button"
                             onClick={() => setIsMenuOpen(true)}
-                            className="md:hidden w-10 h-10 flex items-center justify-center text-vj-text hover:text-vj-yellow transition-colors rounded-vj-sm hover:bg-vj-surface-2 border border-vj-border cursor-pointer"
+                            className="md:hidden w-11 h-11 flex items-center justify-center text-vj-text hover:text-vj-yellow transition-colors rounded-vj-sm hover:bg-vj-surface-2 border border-vj-border cursor-pointer"
                             aria-label="Abrir menú de navegación"
                             aria-expanded={isMenuOpen}
                             aria-controls="mobile-navigation"
                         >
-                            <FontAwesomeIcon icon={faBars} size="lg" />
+                            <FontAwesomeIcon icon={faBars} size="lg" aria-hidden="true" />
                         </button>
                     </div>
 

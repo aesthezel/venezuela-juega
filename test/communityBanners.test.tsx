@@ -31,8 +31,11 @@ describe('promoBannersConfig helpers', () => {
     it('computes high-contrast CTA text color for light and dark hex accents', () => {
         expect(getContrastTextColor('#FFD02B')).toBe('#0D0A19');
         expect(getContrastTextColor('#22D3EE')).toBe('#0D0A19');
+        expect(getContrastTextColor('#F245C0')).toBe('#0D0A19');
+        expect(getContrastTextColor('#FF3B4E')).toBe('#0D0A19');
+        expect(getContrastTextColor('#FF203A')).toBe('#0D0A19');
         expect(getContrastTextColor('#5865F2')).toBe('#F7F5FF');
-        expect(getContrastTextColor('#FF203A')).toBe('#F7F5FF');
+        expect(getContrastTextColor('#3B1E6E')).toBe('#F7F5FF');
     });
 
     it('falls back to Discord + Instagram defaults when unseeded and hides when seeded with 0 rows', () => {

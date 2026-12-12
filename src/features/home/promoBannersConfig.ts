@@ -142,7 +142,9 @@ export function getContrastTextColor(hexColor: string): '#0D0A19' | '#F7F5FF' {
     const b = parseInt(clean.slice(4, 6), 16) / 255;
     const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-    return luminance > 0.42 ? '#0D0A19' : '#F7F5FF';
+    const contrastDark = (luminance + 0.05) / (0.0052 + 0.05);
+    const contrastLight = (0.928 + 0.05) / (luminance + 0.05);
+    return contrastDark >= contrastLight ? '#0D0A19' : '#F7F5FF';
 }
 
 function normalizeIconKey(raw: unknown): HomePromoBannerIcon {

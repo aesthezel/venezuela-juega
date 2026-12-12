@@ -94,6 +94,7 @@ const UserProfile = (_props: UserProfileProps) => {
     });
     const lastIdentityRef = useRef<string | null>(identity);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const triggerBtnRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (!showMenu) return;
@@ -103,7 +104,10 @@ const UserProfile = (_props: UserProfileProps) => {
             }
         };
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setShowMenu(false);
+            if (event.key === 'Escape') {
+                setShowMenu(false);
+                triggerBtnRef.current?.focus();
+            }
         };
         document.addEventListener('mousedown', onPointerDown);
         document.addEventListener('keydown', onKeyDown);
@@ -293,17 +297,18 @@ const UserProfile = (_props: UserProfileProps) => {
         <div ref={dropdownRef} className="relative flex items-center">
             {/* Minimal Avatar Trigger with Circular XP Outline & Level Badge */}
             <button
+                ref={triggerBtnRef}
                 type="button"
                 aria-expanded={showMenu}
                 aria-controls="profile-menu"
                 aria-label="Abrir perfil y actividad"
                 title={triggerSummary}
                 onClick={handleToggleMenu}
-                className="relative inline-flex items-center justify-center w-11 h-11 mb-1 rounded-full cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base-100"
+                className="relative inline-flex items-center justify-center w-11 h-11 mb-1 rounded-full cursor-pointer group"
             >
                 {!hasInteracted && !isAuthenticated && (
                     <span className="absolute top-0 right-0 z-20" aria-hidden="true">
-                        <span className="block w-2.5 h-2.5 bg-secondary rounded-full border-2 border-base-100 animate-pulse" />
+                        <span className="block w-2.5 h-2.5 bg-vj-red rounded-full border-2 border-vj-bg animate-pulse" />
                     </span>
                 )}
 
@@ -333,22 +338,22 @@ const UserProfile = (_props: UserProfileProps) => {
                             strokeLinecap="round"
                             strokeDasharray={RING_CIRCUMFERENCE}
                             strokeDashoffset={profileReady ? strokeDashoffset : RING_CIRCUMFERENCE}
-                            className="text-accent transition-[stroke-dashoffset] duration-500 ease-out"
+                            className="text-vj-yellow transition-[stroke-dashoffset] duration-500 ease-out"
                         />
                     </svg>
                 )}
 
                 {/* Avatar */}
                 <span
-                    className={`w-[35px] h-[35px] rounded-full bg-base-300 flex items-center justify-center text-accent shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-95 ${!xpEnabled ? 'ring-1 ring-surface-700' : ''}`}
+                    className={`w-[35px] h-[35px] rounded-full bg-vj-surface-2 flex items-center justify-center text-vj-yellow shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-95 ${!xpEnabled ? 'ring-1 ring-vj-border' : ''}`}
                     aria-hidden="true"
                 >
                     {isAuthenticated && avatarUrl ? (
                         <img src={avatarUrl} alt={fallbackName} className="w-full h-full object-cover" />
                     ) : isAuthenticated && userInitial ? (
-                        <span className="text-xs font-black text-accent-teal">{userInitial}</span>
+                        <span className="text-xs font-black text-vj-cyan">{userInitial}</span>
                     ) : (
-                        <FontAwesomeIcon icon={faUser} className="text-sm" />
+                        <FontAwesomeIcon icon={faUser} className="text-sm" aria-hidden="true" />
                     )}
                 </span>
 
@@ -356,7 +361,7 @@ const UserProfile = (_props: UserProfileProps) => {
                 {xpEnabled && (
                     <span
                         data-testid="profile-level-badge"
-                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-content ring-2 ring-base-100 text-[10px] font-black leading-none flex items-center justify-center shadow-md"
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[20px] h-[20px] px-1 rounded-full bg-vj-yellow text-vj-ink ring-2 ring-vj-bg text-xs font-black leading-none flex items-center justify-center shadow-md tabular-nums"
                     >
                         {displayLevel}
                     </span>
@@ -369,18 +374,18 @@ const UserProfile = (_props: UserProfileProps) => {
                     id="profile-menu"
                     role="dialog"
                     aria-label="Menú de perfil"
-                    className="max-sm:fixed max-sm:right-3 max-sm:top-[76px] max-sm:w-[min(276px,calc(100vw-24px))] sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-[272px] max-h-[calc(100dvh-96px)] overflow-y-auto rounded-2xl bg-base-200/95 backdrop-blur-xl border border-surface-700 shadow-2xl z-[100]"
+                    className="max-sm:fixed max-sm:right-3 max-sm:top-[76px] max-sm:w-[min(276px,calc(100vw-24px))] sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-[272px] max-h-[calc(100dvh-96px)] overflow-y-auto rounded-vj bg-vj-surface/95 backdrop-blur-xl border border-vj-border shadow-2xl z-[100]"
                 >
                     {/* Compact Identity Header */}
-                    <div className="px-3.5 py-3 flex items-center justify-between gap-2.5 border-b border-surface-700/80 bg-base-300/30">
+                    <div className="px-3.5 py-3 flex items-center justify-between gap-2.5 border-b border-vj-hairline bg-vj-surface-2/40">
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-full bg-accent-teal-dark/20 border border-accent-teal-dark/40 flex items-center justify-center text-accent-teal font-black text-xs flex-shrink-0 overflow-hidden">
+                            <div className="w-9 h-9 rounded-full bg-vj-cyan/15 border border-vj-cyan/35 flex items-center justify-center text-vj-cyan font-black text-xs flex-shrink-0 overflow-hidden">
                                 {isAuthenticated && avatarUrl ? (
                                     <img src={avatarUrl} alt={fallbackName} className="w-full h-full object-cover" />
                                 ) : isAuthenticated ? (
                                     <span>{userInitial}</span>
                                 ) : (
-                                    <FontAwesomeIcon icon={faUser} className="text-xs" />
+                                    <FontAwesomeIcon icon={faUser} className="text-xs" aria-hidden="true" />
                                 )}
                             </div>
                             <div className="min-w-0">
@@ -390,51 +395,55 @@ const UserProfile = (_props: UserProfileProps) => {
                                             <span
                                                 className={`text-xs truncate ${
                                                     handleLabel
-                                                        ? 'font-mono font-bold text-accent-teal'
-                                                        : 'font-black text-white'
+                                                        ? 'font-mono font-bold text-vj-cyan'
+                                                        : 'font-black text-vj-text'
                                                 }`}
                                             >
                                                 {handleLabel || fallbackName}
                                             </span>
                                             <FontAwesomeIcon
                                                 icon={faCircleCheck}
-                                                className="text-[10px] text-emerald-400 flex-shrink-0"
+                                                className="text-xs text-vj-lime flex-shrink-0"
+                                                aria-hidden="true"
                                             />
                                         </div>
                                         {handleLabel && showDistinctName && (
-                                            <p className="text-[11px] font-semibold text-white/90 truncate">
+                                            <p className="text-xs font-semibold text-vj-text-soft truncate">
                                                 {definedName}
                                             </p>
                                         )}
                                     </>
                                 ) : (
                                     <>
-                                        <p className="text-xs font-black text-white truncate">Visitante</p>
-                                        <p className="text-[11px] text-base-content/60 truncate">Modo invitado</p>
+                                        <p className="text-xs font-black text-vj-text truncate">Visitante</p>
+                                        <p className="text-xs text-vj-muted truncate">Modo invitado</p>
                                     </>
                                 )}
                             </div>
                         </div>
                         <button
                             type="button"
-                            onClick={() => setShowMenu(false)}
-                            className="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white/10 text-base-content/60 hover:text-white transition-colors cursor-pointer"
+                            onClick={() => {
+                                setShowMenu(false);
+                                triggerBtnRef.current?.focus();
+                            }}
+                            className="vj-hit-44 w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-vj-sm hover:bg-vj-surface-2 text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                             aria-label="Cerrar panel de perfil"
                         >
-                            <FontAwesomeIcon icon={faClose} className="text-xs" />
+                            <FontAwesomeIcon icon={faClose} className="text-xs" aria-hidden="true" />
                         </button>
                     </div>
 
                     {/* Compact Level & XP Strip */}
                     {(xpEnabled || (isAuthenticated && roleBadges.length > 0)) && (
-                        <div className="px-3.5 py-2.5 border-b border-surface-700/60 bg-base-100/20 space-y-1.5">
+                        <div className="px-3.5 py-2.5 border-b border-vj-hairline bg-vj-bg-deep/30 space-y-1.5">
                             {xpEnabled && (
                                 <>
-                                    <div className="flex items-center justify-between text-[11px]">
-                                        <span className="font-black text-accent uppercase tracking-wider">
+                                    <div className="flex items-center justify-between text-xs">
+                                        <span className="font-black text-vj-yellow uppercase tracking-wider">
                                             {isConnected ? `Nivel ${profileReady ? displayLevel : '…'}` : 'Conectando…'}
                                         </span>
-                                        <span className="font-mono text-base-content/75">
+                                        <span className="font-mono text-vj-text-soft tabular-nums">
                                             {isConnected && profileReady ? `${displayXP} / ${nextLevelXP} XP` : '…'}
                                         </span>
                                     </div>
@@ -450,18 +459,19 @@ const UserProfile = (_props: UserProfileProps) => {
                                 <div className={`flex flex-wrap items-center gap-1 ${xpEnabled ? 'pt-1' : ''}`}>
                                     <FontAwesomeIcon
                                         icon={faShieldHalved}
-                                        className="text-[10px] text-accent-teal mr-0.5"
+                                        className="text-xs text-vj-cyan mr-0.5"
+                                        aria-hidden="true"
                                     />
                                     {roleBadges.slice(0, 3).map((label) => (
                                         <span
                                             key={label}
-                                            className="px-1.5 py-0.5 rounded-full bg-accent-teal-dark/25 border border-accent-teal-dark/40 text-accent-teal text-[10px] font-bold leading-none"
+                                            className="px-1.5 py-0.5 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-vj-cyan text-xs font-bold leading-none"
                                         >
                                             {label}
                                         </span>
                                     ))}
                                     {roleBadges.length > 3 && (
-                                        <span className="text-[10px] text-base-content/50 font-bold">
+                                        <span className="text-xs text-vj-muted font-bold">
                                             +{roleBadges.length - 3}
                                         </span>
                                     )}
@@ -473,14 +483,14 @@ const UserProfile = (_props: UserProfileProps) => {
                     {/* Body: Guest CTA + Shortcuts */}
                     <div className="p-2 space-y-1">
                         {visibleError && (
-                            <p className="text-[11px] text-error font-semibold px-2 py-1">{visibleError}</p>
+                            <p className="text-xs text-vj-red font-semibold px-2 py-1">{visibleError}</p>
                         )}
 
                         {!isAuthenticated ? (
-                            <div className="rounded-xl border border-accent-teal-dark/40 bg-gradient-to-br from-accent-teal-dark/15 to-accent-indigo/10 p-3 space-y-2 mb-1">
+                            <div className="rounded-vj-sm border border-vj-cyan/35 bg-gradient-to-br from-vj-cyan/15 to-vj-blue/10 p-3 space-y-2 mb-1">
                                 <div className="space-y-0.5">
-                                    <p className="text-xs font-black text-white">Guarda tu progreso para siempre</p>
-                                    <p className="text-[11px] text-base-content/75 leading-snug">
+                                    <p className="text-xs font-black text-vj-text">Guarda tu progreso para siempre</p>
+                                    <p className="text-xs text-vj-text-soft leading-snug">
                                         {xpEnabled
                                             ? 'Inicia sesión para conservar tus puntos, nivel, likes y favoritos.'
                                             : 'Inicia sesión para conservar tus likes y favoritos.'}
@@ -490,13 +500,13 @@ const UserProfile = (_props: UserProfileProps) => {
                                     type="button"
                                     onClick={handleLogin}
                                     disabled={!isAuthConfigured || authBusy || isAuthLoading}
-                                    className="btn btn-primary btn-sm w-full rounded-xl font-bold gap-2"
+                                    className="btn btn-primary w-full min-h-[44px] rounded-vj-sm font-bold gap-2 text-xs"
                                 >
-                                    <FontAwesomeIcon icon={faRightToBracket} />
+                                    <FontAwesomeIcon icon={faRightToBracket} aria-hidden="true" />
                                     {authBusy ? 'Redirigiendo…' : 'Iniciar sesión'}
                                 </button>
                                 {!isAuthConfigured && (
-                                    <p className="text-[10px] text-base-content/60 text-center">
+                                    <p className="text-xs text-vj-muted text-center">
                                         Configura <code className="font-mono">VITE_SPACETIMEAUTH_CLIENT_ID</code>.
                                     </p>
                                 )}
@@ -506,23 +516,24 @@ const UserProfile = (_props: UserProfileProps) => {
                                 <button
                                     type="button"
                                     onClick={() => handleNavigate('/profile?tab=favorites')}
-                                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group"
+                                    className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-surface-2 transition-colors text-left cursor-pointer group"
                                 >
                                     <span className="flex items-center gap-2.5 min-w-0">
-                                        <FontAwesomeIcon icon={faStar} className="w-3.5 text-xs text-accent flex-shrink-0" />
-                                        <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                        <FontAwesomeIcon icon={faStar} className="w-3.5 text-xs text-vj-yellow flex-shrink-0" aria-hidden="true" />
+                                        <span className="text-xs font-semibold text-vj-text-soft group-hover:text-vj-text truncate">
                                             Favoritos
                                         </span>
                                     </span>
                                     <span className="flex items-center gap-1.5 flex-shrink-0">
                                         {derivedCounts.favorites > 0 && (
-                                            <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-base-content/80 leading-none">
+                                            <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-bg-deep/70 text-xs font-bold text-vj-text-soft leading-none tabular-nums">
                                                 {derivedCounts.favorites}
                                             </span>
                                         )}
                                         <FontAwesomeIcon
                                             icon={faChevronRight}
-                                            className="text-[10px] text-base-content/35 group-hover:text-white transition-colors"
+                                            className="text-xs text-vj-muted group-hover:text-vj-text transition-colors"
+                                            aria-hidden="true"
                                         />
                                     </span>
                                 </button>
@@ -530,23 +541,24 @@ const UserProfile = (_props: UserProfileProps) => {
                                 <button
                                     type="button"
                                     onClick={() => handleNavigate('/profile?tab=history')}
-                                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group"
+                                    className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-surface-2 transition-colors text-left cursor-pointer group"
                                 >
                                     <span className="flex items-center gap-2.5 min-w-0">
-                                        <FontAwesomeIcon icon={faClockRotateLeft} className="w-3.5 text-xs text-accent-teal flex-shrink-0" />
-                                        <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                        <FontAwesomeIcon icon={faClockRotateLeft} className="w-3.5 text-xs text-vj-cyan flex-shrink-0" aria-hidden="true" />
+                                        <span className="text-xs font-semibold text-vj-text-soft group-hover:text-vj-text truncate">
                                             Historial de juegos visitados
                                         </span>
                                     </span>
                                     <span className="flex items-center gap-1.5 flex-shrink-0">
                                         {derivedCounts.visited > 0 && (
-                                            <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-base-content/80 leading-none">
+                                            <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-bg-deep/70 text-xs font-bold text-vj-text-soft leading-none tabular-nums">
                                                 {derivedCounts.visited}
                                             </span>
                                         )}
                                         <FontAwesomeIcon
                                             icon={faChevronRight}
-                                            className="text-[10px] text-base-content/35 group-hover:text-white transition-colors"
+                                            className="text-xs text-vj-muted group-hover:text-vj-text transition-colors"
+                                            aria-hidden="true"
                                         />
                                     </span>
                                 </button>
@@ -554,17 +566,18 @@ const UserProfile = (_props: UserProfileProps) => {
                                 <button
                                     type="button"
                                     onClick={() => handleNavigate('/profile?tab=account')}
-                                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group"
+                                    className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-surface-2 transition-colors text-left cursor-pointer group"
                                 >
                                     <span className="flex items-center gap-2.5 min-w-0">
-                                        <FontAwesomeIcon icon={faUserPen} className="w-3.5 text-xs text-primary flex-shrink-0" />
-                                        <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                        <FontAwesomeIcon icon={faUserPen} className="w-3.5 text-xs text-vj-blue flex-shrink-0" aria-hidden="true" />
+                                        <span className="text-xs font-semibold text-vj-text-soft group-hover:text-vj-text truncate">
                                             Editar perfil
                                         </span>
                                     </span>
                                     <FontAwesomeIcon
                                         icon={faChevronRight}
-                                        className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
+                                        className="text-xs text-vj-muted group-hover:text-vj-text transition-colors flex-shrink-0"
+                                        aria-hidden="true"
                                     />
                                 </button>
 
@@ -572,17 +585,18 @@ const UserProfile = (_props: UserProfileProps) => {
                                     <button
                                         type="button"
                                         onClick={() => handleNavigate('/profile?tab=streamer')}
-                                        className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-brand-red/15 transition-colors text-left cursor-pointer group"
+                                        className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-red/15 transition-colors text-left cursor-pointer group"
                                     >
                                         <span className="flex items-center gap-2.5 min-w-0">
-                                            <FontAwesomeIcon icon={faTowerBroadcast} className="w-3.5 text-xs text-brand-red flex-shrink-0" />
-                                            <span className="text-xs font-semibold text-white group-hover:text-brand-red truncate">
+                                            <FontAwesomeIcon icon={faTowerBroadcast} className="w-3.5 text-xs text-vj-red flex-shrink-0" aria-hidden="true" />
+                                            <span className="text-xs font-semibold text-vj-text group-hover:text-vj-red truncate">
                                                 Mi Canal de Stream
                                             </span>
                                         </span>
                                         <FontAwesomeIcon
                                             icon={faChevronRight}
-                                            className="text-[10px] text-brand-red/60 flex-shrink-0"
+                                            className="text-xs text-vj-red/75 flex-shrink-0"
+                                            aria-hidden="true"
                                         />
                                     </button>
                                 )}
@@ -591,17 +605,18 @@ const UserProfile = (_props: UserProfileProps) => {
                                     <button
                                         type="button"
                                         onClick={() => handleNavigate('/blog/new')}
-                                        className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-accent-teal-dark/20 transition-colors text-left cursor-pointer group"
+                                        className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-cyan/15 transition-colors text-left cursor-pointer group"
                                     >
                                         <span className="flex items-center gap-2.5 min-w-0">
-                                            <FontAwesomeIcon icon={faPenNib} className="w-3.5 text-xs text-accent-teal flex-shrink-0" />
-                                            <span className="text-xs font-semibold text-accent-teal truncate">
+                                            <FontAwesomeIcon icon={faPenNib} className="w-3.5 text-xs text-vj-cyan flex-shrink-0" aria-hidden="true" />
+                                            <span className="text-xs font-semibold text-vj-cyan truncate">
                                                 Nuevo artículo del blog
                                             </span>
                                         </span>
                                         <FontAwesomeIcon
                                             icon={faChevronRight}
-                                            className="text-[10px] text-accent-teal/60 flex-shrink-0"
+                                            className="text-xs text-vj-cyan/75 flex-shrink-0"
+                                            aria-hidden="true"
                                         />
                                     </button>
                                 )}
@@ -612,17 +627,18 @@ const UserProfile = (_props: UserProfileProps) => {
                             <button
                                 type="button"
                                 onClick={() => handleNavigate('/add-game')}
-                                className="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl hover:bg-white/[0.07] transition-colors text-left cursor-pointer group border-t border-surface-700/50 mt-1 pt-2"
+                                className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-surface-2 transition-colors text-left cursor-pointer group border-t border-vj-hairline mt-1 pt-2"
                             >
                                 <span className="flex items-center gap-2.5 min-w-0">
-                                    <FontAwesomeIcon icon={faPlus} className="w-3.5 text-xs text-emerald-400 flex-shrink-0" />
-                                    <span className="text-xs font-semibold text-base-content group-hover:text-white truncate">
+                                    <FontAwesomeIcon icon={faPlus} className="w-3.5 text-xs text-vj-lime flex-shrink-0" aria-hidden="true" />
+                                    <span className="text-xs font-semibold text-vj-text-soft group-hover:text-vj-text truncate">
                                         Añadir un juego
                                     </span>
                                 </span>
                                 <FontAwesomeIcon
                                     icon={faChevronRight}
-                                    className="text-[10px] text-base-content/35 group-hover:text-white transition-colors flex-shrink-0"
+                                    className="text-xs text-vj-muted group-hover:text-vj-text transition-colors flex-shrink-0"
+                                    aria-hidden="true"
                                 />
                             </button>
                         )}
@@ -630,18 +646,18 @@ const UserProfile = (_props: UserProfileProps) => {
 
                     {/* Compact Footer */}
                     {isAuthenticated && (
-                        <div className="px-3 py-2 border-t border-surface-700/70 bg-base-100/20 flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                        <div className="px-3 py-2 border-t border-vj-hairline bg-vj-bg-deep/30 flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 text-xs text-vj-lime font-bold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-vj-lime" aria-hidden="true" />
                                 Sesión activa
                             </span>
                             <button
                                 type="button"
                                 onClick={handleLogout}
                                 disabled={authBusy}
-                                className="btn btn-ghost btn-xs text-base-content/70 hover:text-error gap-1.5 font-bold"
+                                className="btn btn-ghost min-h-[36px] px-2.5 rounded-vj-sm text-xs text-vj-text-soft hover:text-vj-red gap-1.5 font-bold"
                             >
-                                <FontAwesomeIcon icon={faRightFromBracket} />
+                                <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
                                 {authBusy ? 'Cerrando…' : 'Cerrar sesión'}
                             </button>
                         </div>

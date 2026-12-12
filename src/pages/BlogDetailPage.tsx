@@ -344,7 +344,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                     )}
 
                     {/* Col 2: Lectura principal amplia */}
-                    <main id="main-content" className="min-w-0 space-y-10">
+                    <div className="min-w-0 space-y-10">
                         {post.coverImage && (
                             <div className="rounded-3xl overflow-hidden border border-surface-700 shadow-2xl">
                                 <img
@@ -409,7 +409,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                             onUpdateComment={updateComment}
                             onDeleteComment={deleteComment}
                         />
-                    </main>
+                    </div>
 
                     {/* Col 3: Panel lateral derecho sticky (acciones, autor y relacionados) */}
                     <aside
