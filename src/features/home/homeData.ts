@@ -72,10 +72,16 @@ function getTopFieldCounts(
     }));
 }
 
+export const DEFAULT_TOP_PLATFORMS_LIMIT = 5;
+
 /**
  * Computes summarized industry metrics for the Home Hub without pulling heavy chart libraries.
  */
-export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetricsSummary {
+export function computeHomeMetrics(
+    games: Game[],
+    jamGames: Game[],
+    topPlatformsLimit: number = DEFAULT_TOP_PLATFORMS_LIMIT
+): HomeMetricsSummary {
     const allGames = [...games, ...jamGames];
     const uniqueDevelopers = new Set(
         allGames.flatMap((g) => g.developers || []).filter(Boolean)
@@ -102,7 +108,8 @@ export function computeHomeMetrics(games: Game[], jamGames: Game[]): HomeMetrics
         pct: Math.round((count / maxGenreCount) * 100),
     }));
 
-    const topPlatforms = getTopFieldCounts(games, (g) => g.platform, 4);
+    const safeTopPlatformsLimit = Math.max(1, Math.floor(topPlatformsLimit));
+    const topPlatforms = getTopFieldCounts(games, (g) => g.platform, safeTopPlatformsLimit);
     const platformStatusBreakdown: Record<string, HomePlatformStatusBreakdown> = {};
     for (const p of topPlatforms) {
         platformStatusBreakdown[p.name] = {

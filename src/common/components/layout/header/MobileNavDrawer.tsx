@@ -14,6 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { GameStatus, type Game } from '@/types';
 import type { SectionState } from '@/spacetimedb/useSiteConfig';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 import {
     getTopGenres,
     getUpcomingReleasesCount,
@@ -85,6 +86,16 @@ export const MobileNavDrawer = memo(({
 
     const tabIdx = isOpen ? undefined : -1;
 
+    const { swipeHandlers, dragOffset, isDragging } = useSwipeGesture({
+        onSwipeRight: onClose,
+        disabled: !isOpen,
+        threshold: 55,
+        maxDragOffset: 240,
+        resistance: 0.9,
+    });
+
+    const drawerDragX = isDragging ? Math.max(0, dragOffset) : 0;
+
     const isCatalogActive =
         currentPath === '/game' ||
         currentPath === '/games' ||
@@ -127,7 +138,15 @@ export const MobileNavDrawer = memo(({
                 role={isOpen ? 'dialog' : undefined}
                 aria-modal={isOpen ? 'true' : undefined}
                 aria-label="Menú de navegación"
-                className={`absolute top-0 right-0 h-[100dvh] w-[min(320px,88vw)] bg-vj-bg/98 backdrop-blur-2xl border-l border-vj-border shadow-2xl transition-transform duration-300 ease-out flex flex-col ${
+                {...swipeHandlers}
+                style={
+                    isOpen && drawerDragX > 0
+                        ? { transform: `translateX(${drawerDragX}px)` }
+                        : undefined
+                }
+                className={`absolute top-0 right-0 h-[100dvh] w-[min(320px,88vw)] bg-vj-bg/98 backdrop-blur-2xl border-l border-vj-border shadow-2xl ${
+                    isDragging ? 'transition-none' : 'transition-transform duration-300 ease-out'
+                } flex flex-col touch-pan-y ${
                     isOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
             >

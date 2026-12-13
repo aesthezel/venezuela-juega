@@ -21,6 +21,7 @@ import type { Game } from '@/types';
 import type { JamEvent } from '@/features/jam/types';
 import HeroMosaicBackdrop from '@/features/catalog/components/HeroMosaicBackdrop';
 import { getGameCoverSrc } from '@/common/components/layout/header/headerData';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 import { selectHomeFeaturedGames } from '../homeData';
 
 interface HomeHeroProps {
@@ -79,7 +80,6 @@ export const HomeHero = memo(({
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
     const [isUserPaused, setIsUserPaused] = useState(false);
     const [brokenCovers, setBrokenCovers] = useState<Record<string, boolean>>({});
-    const isPaused = isHoverOrFocusPaused || isUserPaused;
 
     // Lightweight scroll parallax matching venezuelajuega.com HeroMosaic
     useEffect(() => {
@@ -126,7 +126,27 @@ export const HomeHero = memo(({
         }
     }, [heroSlides.length, activeIndex]);
 
-    // Auto-advance stacked deck (respects hover pause & reduced-motion)
+    const goPrev = useCallback(() => {
+        if (heroSlides.length <= 1) return;
+        setActiveIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+    }, [heroSlides.length]);
+
+    const goNext = useCallback(() => {
+        if (heroSlides.length <= 1) return;
+        setActiveIndex((prev) => (prev + 1) % heroSlides.length);
+    }, [heroSlides.length]);
+
+    const { swipeHandlers, dragOffset, isDragging, isTouching } = useSwipeGesture({
+        onSwipeLeft: goNext,
+        onSwipeRight: goPrev,
+        disabled: heroSlides.length <= 1,
+        threshold: 36,
+        maxDragOffset: 150,
+    });
+
+    const isPaused = isHoverOrFocusPaused || isUserPaused || isTouching;
+
+    // Auto-advance stacked deck (respects hover/touch pause & reduced-motion)
     useEffect(() => {
         if (heroSlides.length <= 1 || isPaused) return;
         const reducedMotion =
@@ -140,16 +160,6 @@ export const HomeHero = memo(({
 
         return () => window.clearInterval(timer);
     }, [heroSlides.length, isPaused]);
-
-    const goPrev = useCallback(() => {
-        if (heroSlides.length <= 1) return;
-        setActiveIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
-    }, [heroSlides.length]);
-
-    const goNext = useCallback(() => {
-        if (heroSlides.length <= 1) return;
-        setActiveIndex((prev) => (prev + 1) % heroSlides.length);
-    }, [heroSlides.length]);
 
     const quickLinks = useMemo(
         () => [
@@ -327,12 +337,22 @@ export const HomeHero = memo(({
                             <div className="skeleton w-full max-w-[340px] h-[250px] rounded-vj opacity-40" />
                         ) : heroSlides.length > 0 ? (
                             <div
-                                className="relative w-full max-w-[440px] h-[255px] sm:h-[285px] lg:h-[310px] flex items-center justify-center select-none"
+                                className="relative w-full max-w-[440px] h-[255px] sm:h-[285px] lg:h-[310px] flex items-center justify-center select-none touch-pan-y"
                                 style={{ perspective: '1100px' }}
                                 role="region"
                                 aria-roledescription="carousel"
                                 aria-label="Juegos destacados en portada"
                                 data-testid="hero-stacked-slider"
+                                {...swipeHandlers}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'ArrowLeft') {
+                                        e.preventDefault();
+                                        goPrev();
+                                    } else if (e.key === 'ArrowRight') {
+                                        e.preventDefault();
+                                        goNext();
+                                    }
+                                }}
                             >
                                 {heroSlides.map((game, index) => {
                                     const offset = getDeckOffset(index, activeIndex, heroSlides.length);
@@ -362,6 +382,13 @@ export const HomeHero = memo(({
                                             : 0.4;
                                     const zIndex = 30 - absOffset * 10;
 
+                                    const dragShiftPx = isDragging
+                                        ? isActive
+                                            ? dragOffset
+                                            : dragOffset * 0.45
+                                        : 0;
+                                    const dragRotateY = isDragging && isActive ? dragOffset * -0.06 : 0;
+
                                     return (
                                         <button
                                             key={key}
@@ -370,13 +397,17 @@ export const HomeHero = memo(({
                                             tabIndex={isActive ? 0 : -1}
                                             aria-label={isActive ? undefined : `Mostrar ${game.title} en el slider`}
                                             aria-current={isActive ? 'true' : undefined}
-                                            className={`group absolute w-[76%] sm:w-[74%] h-[235px] sm:h-[265px] lg:h-[285px] rounded-vj overflow-hidden border text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                                            className={`group absolute w-[76%] sm:w-[74%] h-[235px] sm:h-[265px] lg:h-[285px] rounded-vj overflow-hidden border text-left ${
+                                                isDragging
+                                                    ? 'transition-none'
+                                                    : 'transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                            } cursor-pointer ${
                                                 isActive
                                                     ? 'border-vj-yellow/80 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.85)]'
                                                     : 'border-vj-border/80 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.7)] hover:border-vj-yellow/40'
                                             }`}
                                             style={{
-                                                transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
+                                                transform: `translateX(calc(${translateX}% + ${dragShiftPx}px)) scale(${scale}) rotateY(${rotateY + dragRotateY}deg)`,
                                                 opacity,
                                                 zIndex,
                                                 pointerEvents: isVisible ? 'auto' : 'none',
@@ -388,6 +419,7 @@ export const HomeHero = memo(({
                                                     <img
                                                         src={coverSrc}
                                                         alt=""
+                                                        draggable={false}
                                                         loading={isActive ? 'eager' : 'lazy'}
                                                         decoding="async"
                                                         onError={() =>

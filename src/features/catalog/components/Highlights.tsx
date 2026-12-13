@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'preact/hooks';
 import { Game } from '@/types';
 import { HighlightCard } from '@/components';
 import { IndicatorLeftIcon, IndicatorRightIcon } from '@/components/icons';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 
 interface HighlightsProps {
     games: Game[];
@@ -24,7 +25,6 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
 
     const hasMultipleGames = highlightedGames.length > 1;
-    const isPaused = isUserPaused || isHoverOrFocusPaused;
     const safeIndex =
         highlightedGames.length > 0
             ? Math.min(currentIndex, highlightedGames.length - 1)
@@ -45,6 +45,15 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
         if (!hasMultipleGames) return;
         setCurrentIndex(prevIndex => (prevIndex <= 0 ? highlightedGames.length - 1 : prevIndex - 1));
     }, [highlightedGames.length, hasMultipleGames]);
+
+    const { swipeHandlers, dragOffset, isDragging, isTouching } = useSwipeGesture({
+        onSwipeLeft: goToNext,
+        onSwipeRight: goToPrevious,
+        disabled: !hasMultipleGames,
+        threshold: 40,
+    });
+
+    const isPaused = isUserPaused || isHoverOrFocusPaused || isTouching;
 
     useEffect(() => {
         if (!hasMultipleGames || isPaused) return;
@@ -90,16 +99,38 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
             </div>
 
             <div
-                className="relative group"
+                className="relative group touch-pan-y select-none"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Carrusel de juegos destacados"
+                data-testid="highlights-slider"
                 onMouseEnter={() => setIsHoverOrFocusPaused(true)}
                 onMouseLeave={() => setIsHoverOrFocusPaused(false)}
                 onFocusCapture={() => setIsHoverOrFocusPaused(true)}
                 onBlurCapture={() => setIsHoverOrFocusPaused(false)}
+                onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        goToPrevious();
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        goToNext();
+                    }
+                }}
+                {...swipeHandlers}
             >
                 <div className="w-full h-60 sm:h-64 overflow-hidden rounded-vj border border-vj-border/60 bg-vj-surface">
                     <div
-                        className="flex h-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-                        style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+                        className={`flex h-full ${
+                            isDragging
+                                ? 'transition-none'
+                                : 'transition-transform duration-700 ease-in-out motion-reduce:transition-none'
+                        }`}
+                        style={{
+                            transform: isDragging
+                                ? `translateX(calc(-${safeIndex * 100}% + ${dragOffset}px))`
+                                : `translateX(-${safeIndex * 100}%)`,
+                        }}
                     >
                         {highlightedGames.map(game => (
                             <div key={game.id} className="w-full h-full flex-shrink-0">

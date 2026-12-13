@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 
 interface ScreenshotLightboxProps {
     isOpen: boolean;
@@ -28,13 +29,23 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
         }
     }, [initialIndex, isOpen]);
 
-    const showPrev = () => {
+    const showPrev = useCallback(() => {
+        if (screenshots.length <= 1) return;
         setCurrentIndex(prev => (prev - 1 + screenshots.length) % screenshots.length);
-    };
+    }, [screenshots.length]);
 
-    const showNext = () => {
+    const showNext = useCallback(() => {
+        if (screenshots.length <= 1) return;
         setCurrentIndex(prev => (prev + 1) % screenshots.length);
-    };
+    }, [screenshots.length]);
+
+    const { swipeHandlers, dragOffset, isDragging } = useSwipeGesture({
+        onSwipeLeft: showNext,
+        onSwipeRight: showPrev,
+        disabled: !isOpen || screenshots.length <= 1,
+        threshold: 40,
+        maxDragOffset: 200,
+    });
 
     useEffect(() => {
         if (!isOpen) return;
@@ -93,8 +104,9 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
         >
             <div 
                 ref={modalBoxRef}
-                className="modal-box max-w-5xl w-[90vw] h-[85vh] bg-transparent shadow-none p-0 flex items-center justify-center overflow-visible"
+                className="modal-box max-w-5xl w-[90vw] h-[85vh] bg-transparent shadow-none p-0 flex items-center justify-center overflow-visible touch-pan-y select-none"
                 onClick={(e) => e.stopPropagation()}
+                {...swipeHandlers}
             >
                 {/* Close Button */}
                 <button
@@ -132,11 +144,15 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
 
                 {/* Image Container */}
                 <div
-                    className="w-full h-full flex items-center justify-center animate-in zoom-in-95 duration-500 pointer-events-none"
+                    className={`w-full h-full flex items-center justify-center animate-in zoom-in-95 duration-500 pointer-events-none ${
+                        isDragging ? 'transition-none' : 'transition-transform duration-200'
+                    }`}
+                    style={isDragging ? { transform: `translateX(${dragOffset}px)` } : undefined}
                 >
                     <img
                         src={screenshots[currentIndex]}
                         alt={`Screenshot ampliada ${currentIndex + 1}`}
+                        draggable={false}
                         className="max-w-full max-h-full object-contain rounded-vj shadow-[0_0_80px_rgba(0,0,0,0.9)] border border-vj-border pointer-events-auto"
                     />
                 </div>

@@ -10,10 +10,15 @@ import {
 import type { Game } from '@/types';
 import { computeHomeMetrics } from '../homeData';
 
+/** Cantidad máxima de plataformas mostradas en el panel "Plataformas principales" (ej. 3, 5, 10). */
+export const TOP_PLATFORMS_LIMIT = 5;
+
 interface HomeMetricsSectionProps {
     games: Game[];
     jamGames: Game[];
     isLoading?: boolean;
+    /** Límite opcional para sobrescribir TOP_PLATFORMS_LIMIT dinámicamente. */
+    topPlatformsLimit?: number;
     onNavigate: (path: string) => void;
 }
 
@@ -21,9 +26,14 @@ export const HomeMetricsSection = memo(({
     games,
     jamGames,
     isLoading = false,
+    topPlatformsLimit = TOP_PLATFORMS_LIMIT,
     onNavigate,
 }: HomeMetricsSectionProps) => {
-    const metrics = useMemo(() => computeHomeMetrics(games, jamGames), [games, jamGames]);
+    const resolvedTopPlatformsLimit = Math.max(1, Math.floor(topPlatformsLimit));
+    const metrics = useMemo(
+        () => computeHomeMetrics(games, jamGames, resolvedTopPlatformsLimit),
+        [games, jamGames, resolvedTopPlatformsLimit]
+    );
 
     const kpis = [
         {
@@ -70,7 +80,7 @@ export const HomeMetricsSection = memo(({
                     id="home-metrics-heading"
                     className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
-                    Pulso de la industria
+                    Evolución de la industria
                 </h2>
 
                 <button
@@ -125,9 +135,8 @@ export const HomeMetricsSection = memo(({
                                         className="text-xs text-vj-muted"
                                         aria-hidden="true"
                                     />
-                                    <span>Estado del catálogo</span>
+                                    <span>Estado de los juegos</span>
                                 </h3>
-                                <span className="text-xs text-vj-muted">Un dueño por dato</span>
                             </div>
 
                             <div className="flex flex-wrap items-baseline gap-1.5 text-sm font-black tabular-nums">
@@ -202,7 +211,7 @@ export const HomeMetricsSection = memo(({
                             <span className="text-vj-muted font-normal">=</span>
                             <span className="text-vj-cyan">{metrics.catalogGames} catálogo</span>
                             <span className="text-vj-muted font-normal">+</span>
-                            <span className="text-vj-magenta">{metrics.jamGamesCount} Game Jams</span>
+                            <span className="text-vj-magenta">{metrics.jamGamesCount} por Game Jams</span>
                         </div>
                     </div>
 
@@ -217,7 +226,7 @@ export const HomeMetricsSection = memo(({
                                 />
                                 <span>Plataformas principales</span>
                             </h3>
-                            <span className="text-xs text-vj-muted">Top 4</span>
+                            <span className="text-xs text-vj-muted">Top {resolvedTopPlatformsLimit}</span>
                         </div>
 
                         <div className="space-y-3">

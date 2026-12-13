@@ -43,6 +43,7 @@ import {
     type HomePromoBannersConfig,
 } from '../promoBannersConfig';
 import { useCommunityBanners } from '../hooks/useCommunityBanners';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 
 interface HomeCommunityBannerProps {
     onNavigate: (path: string) => void;
@@ -83,6 +84,8 @@ interface BannerCardContentProps {
     onNavigate: (path: string) => void;
     compact?: boolean;
     controls?: preact.JSX.Element | null;
+    dragOffset?: number;
+    isDragging?: boolean;
 }
 
 const BannerCardContent = ({
@@ -90,6 +93,8 @@ const BannerCardContent = ({
     onNavigate,
     compact = false,
     controls = null,
+    dragOffset = 0,
+    isDragging = false,
 }: BannerCardContentProps) => {
     const icon = ICON_MAP[banner.icon] || faGlobe;
     const accent = banner.accentColor || '#FFD02B';
@@ -134,7 +139,8 @@ const BannerCardContent = ({
                 key={banner.id}
                 className={`relative z-10 w-full flex flex-col ${
                     compact ? 'justify-between gap-4 flex-1' : 'md:flex-row md:items-center justify-between gap-5'
-                } animate-fade-in`}
+                } ${isDragging ? 'transition-none' : 'animate-fade-in transition-transform duration-200'}`}
+                style={isDragging ? { transform: `translateX(${dragOffset}px)` } : undefined}
             >
                 <div className="flex items-start gap-4 max-w-2xl min-w-0">
                     <span
@@ -245,13 +251,33 @@ export const HomeCommunityBanner = memo(({
     const [activeIndex, setActiveIndex] = useState(0);
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
     const [isUserPaused, setIsUserPaused] = useState(false);
-    const isPaused = isHoverOrFocusPaused || isUserPaused;
 
     useEffect(() => {
         if (activeBanners.length > 0 && activeIndex >= activeBanners.length) {
             setActiveIndex(0);
         }
     }, [activeBanners.length, activeIndex]);
+
+    const goPrev = useCallback(() => {
+        if (activeBanners.length <= 1) return;
+        setActiveIndex((prev) => (prev - 1 + activeBanners.length) % activeBanners.length);
+    }, [activeBanners.length]);
+
+    const goNext = useCallback(() => {
+        if (activeBanners.length <= 1) return;
+        setActiveIndex((prev) => (prev + 1) % activeBanners.length);
+    }, [activeBanners.length]);
+
+    const { swipeHandlers, dragOffset, isDragging, isTouching } = useSwipeGesture({
+        onSwipeLeft: goNext,
+        onSwipeRight: goPrev,
+        disabled: layoutMode !== 'carousel' || activeBanners.length <= 1,
+        threshold: 40,
+        maxDragOffset: 100,
+        resistance: 0.5,
+    });
+
+    const isPaused = isHoverOrFocusPaused || isUserPaused || isTouching;
 
     useEffect(() => {
         if (layoutMode !== 'carousel' || !config.enabled || activeBanners.length <= 1 || isPaused) {
@@ -268,16 +294,6 @@ export const HomeCommunityBanner = memo(({
 
         return () => window.clearInterval(timer);
     }, [layoutMode, config.enabled, config.autoRotateMs, activeBanners.length, isPaused]);
-
-    const goPrev = useCallback(() => {
-        if (activeBanners.length <= 1) return;
-        setActiveIndex((prev) => (prev - 1 + activeBanners.length) % activeBanners.length);
-    }, [activeBanners.length]);
-
-    const goNext = useCallback(() => {
-        if (activeBanners.length <= 1) return;
-        setActiveIndex((prev) => (prev + 1) % activeBanners.length);
-    }, [activeBanners.length]);
 
     if (!config.enabled || activeBanners.length === 0) return null;
 
@@ -356,12 +372,25 @@ export const HomeCommunityBanner = memo(({
                     setIsHoverOrFocusPaused(false);
                 }
             }}
-            className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[96px] px-5 py-4 sm:px-6 sm:py-4 flex flex-col justify-between gap-3 shadow-lg transition-colors duration-500"
+            onKeyDown={(e) => {
+                if (activeBanners.length <= 1) return;
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    goPrev();
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    goNext();
+                }
+            }}
+            {...swipeHandlers}
+            className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[96px] px-5 py-4 sm:px-6 sm:py-4 flex flex-col justify-between gap-3 shadow-lg transition-colors duration-500 touch-pan-y"
         >
             <BannerCardContent
                 banner={current}
                 onNavigate={onNavigate}
                 controls={carouselControls}
+                dragOffset={dragOffset}
+                isDragging={isDragging}
             />
 
             {/* Subtle bottom pagination dashes */}

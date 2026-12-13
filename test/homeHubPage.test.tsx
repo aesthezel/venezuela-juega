@@ -217,6 +217,19 @@ describe('homeData pure selectors', () => {
         expect(metrics.catalogGames + metrics.jamGamesCount).toBe(metrics.totalGames);
     });
 
+    it('respects dynamic topPlatformsLimit (default 5, custom 3 or 10)', () => {
+        const manyPlatformsGame = makeGame({
+            id: 99,
+            slug: 'multi-platform',
+            title: 'Multi Platform',
+            platform: ['Windows', 'Web', 'Android', 'Linux', 'macOS', 'iOS', 'Nintendo Switch'],
+        });
+
+        expect(computeHomeMetrics([manyPlatformsGame], []).topPlatforms).toHaveLength(5);
+        expect(computeHomeMetrics([manyPlatformsGame], [], 3).topPlatforms).toHaveLength(3);
+        expect(computeHomeMetrics([manyPlatformsGame], [], 10).topPlatforms).toHaveLength(7);
+    });
+
     it('selects featured games and strictly filters live streams', () => {
         const featured = selectHomeFeaturedGames(SAMPLE_GAMES, 2);
         expect(featured).toHaveLength(2);
@@ -314,7 +327,8 @@ describe('HomePage Hub & Feature Flag Gating', () => {
         expect(getByText('Jugando Indie VE')).toBeTruthy();
         expect(getByText('Primera crónica')).toBeTruthy();
         expect(getByText('Tercera crónica')).toBeTruthy();
-        expect(getByText('Pulso de la industria')).toBeTruthy();
+        expect(getByText('Evolución de la industria')).toBeTruthy();
+        expect(getByText('Top 5')).toBeTruthy();
 
         // Click stream card navigates to /streams/<slug>
         fireEvent.click(getByText('Jugando Indie VE'));
@@ -348,7 +362,7 @@ describe('HomePage Hub & Feature Flag Gating', () => {
 
         // HomeMetricsSection reconciles Estado del catálogo without duplicating top genres panel
         const metricsSection = getByTestId('home-metrics-section');
-        expect(within(metricsSection).getByText('Estado del catálogo')).toBeTruthy();
+        expect(within(metricsSection).getByText('Estado de los juegos')).toBeTruthy();
         expect(within(metricsSection).getByText('Sin estado: 0')).toBeTruthy();
         expect(within(metricsSection).queryByText('Géneros más frecuentes')).toBeNull();
     });

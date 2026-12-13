@@ -14,6 +14,7 @@ import {
     faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 import { STREAM_CATEGORIES, type StreamItem } from '../types';
 import StreamPlatformBadge from './StreamPlatformBadge';
 
@@ -67,8 +68,17 @@ const StreamsHeroSlider = ({
         setActiveIndex((prev) => (prev + 1) % slides.length);
     }, [slides.length]);
 
+    const { swipeHandlers, dragOffset, isDragging, isTouching } = useSwipeGesture({
+        onSwipeLeft: goNext,
+        onSwipeRight: goPrev,
+        disabled: slides.length <= 1,
+        threshold: 40,
+        maxDragOffset: 100,
+        resistance: 0.45,
+    });
+
     useEffect(() => {
-        if (slides.length <= 1 || isPaused || isPausedManually) return;
+        if (slides.length <= 1 || isPaused || isPausedManually || isTouching) return;
         if (
             typeof window !== 'undefined' &&
             typeof window.matchMedia === 'function' &&
@@ -80,7 +90,7 @@ const StreamsHeroSlider = ({
             setActiveIndex((prev) => (prev + 1) % slides.length);
         }, AUTO_ADVANCE_MS);
         return () => clearInterval(timer);
-    }, [slides.length, isPaused, isPausedManually]);
+    }, [slides.length, isPaused, isPausedManually, isTouching]);
 
     if (slides.length === 0) return null;
 
@@ -111,7 +121,8 @@ const StreamsHeroSlider = ({
                     goNext();
                 }
             }}
-            className="relative rounded-vj border border-surface-700 bg-base-200/80 overflow-hidden shadow-2xl"
+            {...swipeHandlers}
+            className="relative rounded-vj border border-surface-700 bg-base-200/80 overflow-hidden shadow-2xl touch-pan-y"
         >
             {/* Ambient background */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -186,7 +197,12 @@ const StreamsHeroSlider = ({
                 </div>
 
                 {/* Active Slide Body */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                <div
+                    className={`grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center ${
+                        isDragging ? 'transition-none' : 'transition-transform duration-200'
+                    }`}
+                    style={isDragging ? { transform: `translateX(${dragOffset}px)` } : undefined}
+                >
                     {/* Left Column: Metadata & CTA */}
                     <div className="lg:col-span-7 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
