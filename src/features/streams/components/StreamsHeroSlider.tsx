@@ -7,6 +7,7 @@ import {
     faEye,
     faFire,
     faGamepad,
+    faPause,
     faPlay,
     faStar,
     faTrophy,
@@ -44,6 +45,7 @@ const StreamsHeroSlider = ({
 }: StreamsHeroSliderProps) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
+    const [isPausedManually, setIsPausedManually] = useState(false);
 
     useEffect(() => {
         if (slides.length === 0) {
@@ -66,7 +68,7 @@ const StreamsHeroSlider = ({
     }, [slides.length]);
 
     useEffect(() => {
-        if (slides.length <= 1 || isPaused) return;
+        if (slides.length <= 1 || isPaused || isPausedManually) return;
         if (
             typeof window !== 'undefined' &&
             typeof window.matchMedia === 'function' &&
@@ -78,7 +80,7 @@ const StreamsHeroSlider = ({
             setActiveIndex((prev) => (prev + 1) % slides.length);
         }, AUTO_ADVANCE_MS);
         return () => clearInterval(timer);
-    }, [slides.length, isPaused]);
+    }, [slides.length, isPaused, isPausedManually]);
 
     if (slides.length === 0) return null;
 
@@ -146,6 +148,23 @@ const StreamsHeroSlider = ({
                             <span className="text-xs font-mono text-base-content/60 tabular-nums">
                                 {safeIndex + 1} / {slides.length}
                             </span>
+                            <button
+                                type="button"
+                                onClick={() => setIsPausedManually((paused) => !paused)}
+                                aria-label={
+                                    isPausedManually
+                                        ? 'Reanudar rotación automática de transmisiones'
+                                        : 'Pausar rotación automática de transmisiones'
+                                }
+                                aria-pressed={isPausedManually}
+                                className="min-w-11 min-h-11 rounded-vj-sm border border-surface-700 bg-base-100/80 hover:border-accent-teal/60 hover:text-white text-base-content/80 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                            >
+                                <FontAwesomeIcon
+                                    icon={isPausedManually ? faPlay : faPause}
+                                    className="text-xs"
+                                    aria-hidden="true"
+                                />
+                            </button>
                             <button
                                 type="button"
                                 onClick={goPrev}

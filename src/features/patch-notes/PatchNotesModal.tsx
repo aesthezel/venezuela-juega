@@ -100,25 +100,25 @@ export const PatchNotesModal = ({
             {/* Backdrop con blur y degradado de oscuro (abajo) a más claro/transparente (arriba) */}
             <div
                 aria-hidden="true"
-                className="fixed inset-0 bg-gradient-to-t from-black/90 via-surface-950/75 to-surface-950/40 backdrop-blur-md"
+                className="fixed inset-0 bg-gradient-to-t from-black/90 via-vj-bg-deep/80 to-vj-bg-deep/50 backdrop-blur-md"
             />
 
             {/* Modal Container (Steam-style split view, centrado vertical y horizontalmente) */}
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="relative z-10 flex flex-col w-full max-w-5xl h-[82vh] max-h-[760px] overflow-hidden rounded-2xl border border-white/15 bg-surface-950/95 shadow-[0_32px_120px_rgba(0,0,0,0.85)]"
+                className="relative z-10 flex flex-col w-full max-w-5xl h-[82vh] max-h-[760px] overflow-hidden rounded-vj border border-vj-border bg-vj-bg shadow-[0_32px_120px_rgba(0,0,0,0.85)]"
             >
                 {/* Top bar */}
-                <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-surface-700 bg-base-200/80">
+                <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-vj-border bg-vj-surface">
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
-                            <FontAwesomeIcon icon={faBullhorn} />
+                        <div className="w-9 h-9 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/40 flex items-center justify-center text-vj-cyan flex-shrink-0">
+                            <FontAwesomeIcon icon={faBullhorn} aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="text-base sm:text-lg font-black text-white tracking-tight truncate">
+                            <h2 className="text-base sm:text-lg font-black text-vj-text tracking-tight truncate">
                                 Actualizaciones de Venezuela Juega
                             </h2>
-                            <p className="text-[11px] text-base-content/60 truncate">
+                            <p className="text-xs text-vj-muted truncate">
                                 Historial de cambios, nuevas funciones y mejoras de la plataforma
                             </p>
                         </div>
@@ -128,33 +128,34 @@ export const PatchNotesModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Cerrar actualizaciones de Venezuela Juega"
-                        className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-base-content/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
+                        className="min-w-[44px] min-h-[44px] rounded-vj-sm bg-vj-surface-2 hover:border-vj-text-soft/45 border border-vj-border text-vj-text-soft hover:text-vj-text flex items-center justify-center transition-colors cursor-pointer flex-shrink-0"
                     >
-                        <FontAwesomeIcon icon={faXmark} />
+                        <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                     </button>
                 </div>
 
                 {patches.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
-                        <FontAwesomeIcon icon={faBullhorn} className="text-4xl text-base-content/25" />
-                        <p className="text-sm font-bold text-white">Aún no hay notas de actualización publicadas</p>
-                        <p className="text-xs text-base-content/60 max-w-sm">
+                        <FontAwesomeIcon icon={faBullhorn} className="text-4xl text-vj-muted" aria-hidden="true" />
+                        <p className="text-sm font-bold text-vj-text">Aún no hay notas de actualización publicadas</p>
+                        <p className="text-xs text-vj-muted max-w-sm">
                             Cuando publiquemos novedades, mejoras o cambios importantes de la plataforma, aparecerán aquí.
                         </p>
                     </div>
                 ) : (
                     <div className="flex-1 min-h-0 flex flex-col md:flex-row">
                         {/* Left Sidebar: Patch History */}
-                        <aside className="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-surface-700 bg-base-200/40 flex flex-col max-h-[34vh] md:max-h-none">
+                        <aside className="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-vj-border bg-vj-surface/60 flex flex-col max-h-[34vh] md:max-h-none">
                             {/* Category Filter Pills */}
-                            <div className="p-3 border-b border-surface-700/70 flex flex-wrap gap-1.5">
+                            <div className="p-3 border-b border-vj-border flex flex-wrap gap-1.5" role="group" aria-label="Filtrar actualizaciones por categoría">
                                 <button
                                     type="button"
+                                    aria-pressed={categoryFilter === 'all'}
                                     onClick={() => setCategoryFilter('all')}
-                                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                    className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-vj-sm text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                                         categoryFilter === 'all'
-                                            ? 'bg-accent-teal text-surface-950'
-                                            : 'bg-white/5 text-base-content/70 hover:text-white'
+                                            ? 'bg-vj-yellow text-vj-ink'
+                                            : 'bg-vj-surface-2 border border-vj-border text-vj-text-soft hover:text-vj-text'
                                     }`}
                                 >
                                     Todas ({patches.length})
@@ -167,11 +168,12 @@ export const PatchNotesModal = ({
                                         <button
                                             key={cat}
                                             type="button"
+                                            aria-pressed={categoryFilter === cat}
                                             onClick={() => setCategoryFilter(cat)}
-                                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                            className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-vj-sm text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                                                 categoryFilter === cat
-                                                    ? 'bg-accent-teal text-surface-950'
-                                                    : 'bg-white/5 text-base-content/70 hover:text-white'
+                                                    ? 'bg-vj-yellow text-vj-ink'
+                                                    : 'bg-vj-surface-2 border border-vj-border text-vj-text-soft hover:text-vj-text'
                                             }`}
                                         >
                                             {meta.shortLabel} ({count})
@@ -190,37 +192,39 @@ export const PatchNotesModal = ({
                                         <button
                                             key={patch.id}
                                             type="button"
+                                            aria-current={isSelected ? 'true' : undefined}
                                             onClick={() => setSelectedId(patch.id)}
-                                            className={`w-full text-left rounded-xl p-3 border transition-all cursor-pointer space-y-1.5 ${
+                                            className={`w-full text-left rounded-vj-sm p-3 border transition-all cursor-pointer space-y-1.5 ${
                                                 isSelected
-                                                    ? 'bg-accent-teal-dark/20 border-accent-teal/50 shadow-[0_0_20px_rgba(6,182,212,0.12)]'
-                                                    : 'bg-white/[0.02] border-transparent hover:bg-white/[0.06]'
+                                                    ? 'bg-vj-cyan/15 border-vj-cyan/50 shadow-[0_0_20px_rgba(34,211,238,0.12)]'
+                                                    : 'bg-vj-surface-2/40 border-transparent hover:bg-vj-surface-2'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <span className="font-mono text-xs font-black text-accent-teal">
+                                                    <span className="font-mono text-xs font-black text-vj-cyan">
                                                         {patch.version}
                                                     </span>
                                                     {patch.isPinned && (
                                                         <FontAwesomeIcon
                                                             icon={faThumbtack}
-                                                            className="text-[10px] text-brand-gold"
+                                                            className="text-xs text-vj-yellow"
+                                                            aria-hidden="true"
                                                         />
                                                     )}
                                                 </div>
                                                 {isUnread && (
-                                                    <span className="px-1.5 py-0.5 rounded bg-brand-gold text-surface-950 text-[9px] font-black uppercase tracking-wider">
+                                                    <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-wider">
                                                         Nuevo
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-xs font-bold text-white line-clamp-2 leading-snug">
+                                            <div className="text-xs font-bold text-vj-text line-clamp-2 leading-snug">
                                                 {patch.title}
                                             </div>
-                                            <div className="flex items-center justify-between gap-2 text-[10px] text-base-content/55">
+                                            <div className="flex items-center justify-between gap-2 text-xs text-vj-muted">
                                                 <span
-                                                    className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${meta.badgeClass}`}
+                                                    className={`px-1.5 py-0.5 rounded-vj-sm border text-xs font-bold ${meta.badgeClass}`}
                                                 >
                                                     {meta.shortLabel}
                                                 </span>
@@ -237,47 +241,47 @@ export const PatchNotesModal = ({
                             {activePatch && activeMeta && (
                                 <div>
                                     {activePatch.coverImage && (
-                                        <div className="relative h-44 sm:h-52 w-full overflow-hidden border-b border-surface-700 bg-base-300">
+                                        <div className="relative h-44 sm:h-52 w-full overflow-hidden border-b border-vj-border bg-vj-bg-deep">
                                             <img
                                                 src={activePatch.coverImage}
                                                 alt={activePatch.title}
                                                 className="h-full w-full object-cover"
                                                 loading="lazy"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/30 to-transparent" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-vj-bg via-vj-bg/30 to-transparent" />
                                         </div>
                                     )}
 
                                     <div className="p-5 sm:p-7 space-y-5">
-                                        <header className="space-y-3 border-b border-surface-700/70 pb-5">
+                                        <header className="space-y-3 border-b border-vj-border pb-5">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent-teal/15 border border-accent-teal/30 font-mono text-xs font-black text-accent-teal">
-                                                    <FontAwesomeIcon icon={faBolt} className="text-[10px]" />
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/40 font-mono text-xs font-black text-vj-cyan">
+                                                    <FontAwesomeIcon icon={faBolt} className="text-xs" aria-hidden="true" />
                                                     {activePatch.version}
                                                 </span>
                                                 <span
-                                                    className={`inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-bold ${activeMeta.badgeClass}`}
+                                                    className={`inline-flex items-center px-2.5 py-1 rounded-vj-sm border text-xs font-bold ${activeMeta.badgeClass}`}
                                                 >
                                                     {activeMeta.label}
                                                 </span>
                                                 {activePatch.isPinned && (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-gold/15 border border-brand-gold/30 text-brand-gold text-[10px] font-bold">
-                                                        <FontAwesomeIcon icon={faThumbtack} className="text-[9px]" />
+                                                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/40 text-vj-yellow text-xs font-bold">
+                                                        <FontAwesomeIcon icon={faThumbtack} className="text-xs" aria-hidden="true" />
                                                         Destacado
                                                     </span>
                                                 )}
-                                                <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-base-content/60">
-                                                    <FontAwesomeIcon icon={faCalendarDays} className="text-[11px]" />
+                                                <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-vj-muted">
+                                                    <FontAwesomeIcon icon={faCalendarDays} className="text-xs" aria-hidden="true" />
                                                     {formatPatchDate(activePatch.publishedAtMs || activePatch.updatedAtMs)}
                                                 </span>
                                             </div>
 
-                                            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+                                            <h3 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight leading-tight">
                                                 {activePatch.title}
-                                            </h1>
+                                            </h3>
 
                                             {activePatch.summary && (
-                                                <p className="text-sm text-base-content/75 leading-relaxed">
+                                                <p className="text-sm text-vj-text-soft leading-relaxed">
                                                     {activePatch.summary}
                                                 </p>
                                             )}

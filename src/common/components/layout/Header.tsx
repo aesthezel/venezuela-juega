@@ -329,8 +329,8 @@ const Header = ({
                           label: 'Blog',
                           description: 'Artículos, crónicas y novedades de la comunidad',
                           icon: faNewspaper,
-                          iconColorClass: 'text-accent-teal',
-                          iconBgClass: 'bg-accent-teal/15',
+                          iconColorClass: 'text-vj-cyan',
+                          iconBgClass: 'bg-vj-cyan/15',
                           status: blogState.status,
                           maintenance: blogState.status === 'maintenance',
                       },
@@ -343,8 +343,8 @@ const Header = ({
                           label: 'Recursos',
                           description: 'Guías, documentación y herramientas para devs',
                           icon: faBookOpen,
-                          iconColorClass: 'text-primary',
-                          iconBgClass: 'bg-primary/15',
+                          iconColorClass: 'text-vj-yellow',
+                          iconBgClass: 'bg-vj-yellow/15',
                           status: docsState.status,
                           maintenance: docsState.status === 'maintenance',
                       },
@@ -357,7 +357,7 @@ const Header = ({
                           label: 'Streams',
                           description: 'Directos y transmisiones de creadores locales',
                           icon: faTowerBroadcast,
-                          iconColorClass: 'text-brand-red',
+                          iconColorClass: 'text-vj-red',
                           iconBgClass: 'bg-brand-red/15',
                           status: streamsState.status,
                           maintenance: streamsState.status === 'maintenance',
@@ -403,7 +403,7 @@ const Header = ({
                     onClick={() => setOpenMenu(null)}
                     className={`hidden md:block fixed ${
                         canBypassFeatures ? 'top-[116px]' : 'top-20'
-                    } left-0 right-0 bottom-0 z-[55] bg-surface-950/55 backdrop-blur-[2px] transition-opacity duration-200`}
+                    } left-0 right-0 bottom-0 z-[55] bg-vj-bg-deep/65 backdrop-blur-[2px] transition-opacity duration-200`}
                 />
             )}
 
@@ -443,8 +443,8 @@ const Header = ({
                             <img
                                 src={LOGO_URL}
                                 alt="Venezuela Juega"
-                                width="1000"
-                                height="1000"
+                                width="1480"
+                                height="984"
                                 decoding="async"
                                 className={`w-auto object-contain transition-all duration-300 ${
                                     isScrolled ? 'h-7 md:h-8' : 'h-7 md:h-9'
@@ -467,6 +467,7 @@ const Header = ({
                             {!isSiteConfigLoaded && (
                                 <div
                                     className="flex items-center gap-1.5"
+                                    role="status"
                                     aria-label="Cargando navegación"
                                 >
                                     <div className="skeleton h-11 w-28 rounded-vj-sm opacity-35" />

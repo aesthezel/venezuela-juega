@@ -557,7 +557,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                             Filtra por categoría, plataforma o estado para descubrir streams variados, co-streams y eventos esports.
                         </p>
                     </div>
-                    <span className="text-xs font-bold text-base-content/55">
+                    <span className="text-xs font-bold text-vj-muted">
                         {filteredStreams.length} {filteredStreams.length === 1 ? 'transmisión' : 'transmisiones'}
                     </span>
                 </div>
@@ -565,22 +565,22 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                 {/* Directory Filters */}
                 <div className="rounded-vj border border-surface-700 bg-base-200/60 p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col md:flex-row gap-3">
-                        <label className="flex items-center gap-3 flex-1 rounded-vj-sm border border-surface-700 bg-base-100/75 px-4 py-2.5 focus-within:border-accent-teal/60 transition-colors">
-                            <FontAwesomeIcon icon={faMagnifyingGlass} className="text-base-content/45 text-sm" aria-hidden="true" />
+                        <label className="vj-search-shell flex items-center gap-3 flex-1 rounded-vj-sm border border-surface-700 bg-base-100/75 px-4 py-2.5 focus-within:border-vj-cyan transition-colors">
+                            <FontAwesomeIcon icon={faMagnifyingGlass} className="text-vj-muted text-sm" aria-hidden="true" />
                             <input
                                 type="search"
                                 value={searchTerm}
                                 onInput={(e) => setSearchTerm((e.target as HTMLInputElement).value)}
                                 placeholder="Buscar por título, streamer, juego o torneo..."
                                 aria-label="Buscar transmisiones"
-                                className="flex-1 bg-transparent text-sm text-white placeholder:text-base-content/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                                className="flex-1 bg-transparent text-sm text-vj-text placeholder:text-vj-muted"
                             />
                             {searchTerm && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchTerm('')}
                                     aria-label="Limpiar búsqueda"
-                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-vj-sm text-base-content/50 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-vj-sm text-vj-muted hover:text-vj-text cursor-pointer"
                                 >
                                     <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                                 </button>

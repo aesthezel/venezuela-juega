@@ -404,7 +404,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                                         onClick={handleToggleLike}
                                         disabled={!isReady}
                                         aria-pressed={hasLiked}
-                                        aria-label={hasLiked ? 'Quitar me gusta' : 'Me gusta'}
+                                        aria-label={`${hasLiked ? 'Quitar me gusta' : 'Me gusta'} · ${totalHearts}`}
                                         title={hasLiked ? 'Quitar me gusta' : 'Me gusta'}
                                         className="min-h-[44px] px-4 inline-flex items-center gap-2 text-vj-text hover:bg-vj-surface transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                     >

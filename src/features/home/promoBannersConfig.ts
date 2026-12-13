@@ -131,20 +131,25 @@ export const DEFAULT_HOME_PROMO_BANNERS_CONFIG: HomePromoBannersConfig = {
 };
 
 /**
- * Calcula un color de texto con contraste adecuado (#0D0A19 oscuro o #F7F5FF claro)
+ * Calcula un color de texto con contraste adecuado (#0D0A19 oscuro o #FFFFFF claro)
  * sobre un fondo hexadecimal `#RRGGBB`.
  */
-export function getContrastTextColor(hexColor: string): '#0D0A19' | '#F7F5FF' {
+export function getContrastTextColor(hexColor: string): '#0D0A19' | '#FFFFFF' {
     const clean = hexColor.trim().replace(/^#/, '');
-    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#F7F5FF';
-    const r = parseInt(clean.slice(0, 2), 16) / 255;
-    const g = parseInt(clean.slice(2, 4), 16) / 255;
-    const b = parseInt(clean.slice(4, 6), 16) / 255;
-    const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-    const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-    const contrastDark = (luminance + 0.05) / (0.0052 + 0.05);
-    const contrastLight = (0.928 + 0.05) / (luminance + 0.05);
-    return contrastDark >= contrastLight ? '#0D0A19' : '#F7F5FF';
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#FFFFFF';
+    const toLinear = (value: number) =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    const channels = [0, 2, 4].map((offset) =>
+        toLinear(parseInt(clean.slice(offset, offset + 2), 16) / 255)
+    );
+    const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    const darkLuminance = 0.2126 * toLinear(13 / 255) + 0.7152 * toLinear(10 / 255) + 0.0722 * toLinear(25 / 255);
+    const lightLuminance = 1;
+    const contrast = (first: number, second: number) =>
+        (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    const contrastDark = contrast(luminance, darkLuminance);
+    const contrastLight = contrast(luminance, lightLuminance);
+    return contrastDark >= contrastLight ? '#0D0A19' : '#FFFFFF';
 }
 
 function normalizeIconKey(raw: unknown): HomePromoBannerIcon {

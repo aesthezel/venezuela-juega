@@ -53,6 +53,9 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
     };
 
     const showHoverTrailer = isHovered && !prefersReducedMotion && !!trailerInfo;
+    const likeButtonLabel = !isReady
+        ? `Iniciando conexión…${totalHearts > 0 ? ` · ${totalHearts}` : ''}`
+        : `${hasLiked ? `Quitar me gusta a ${game.title}` : `Dar me gusta a ${game.title}`}${totalHearts > 0 ? ` · ${totalHearts}` : ''}`;
 
     return (
         <article
@@ -148,7 +151,7 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
                         onClick={handleToggleLike}
                         disabled={!isReady}
                         aria-pressed={hasLiked}
-                        aria-label={!isReady ? 'Iniciando conexión…' : (hasLiked ? `Quitar me gusta a ${game.title}` : `Dar me gusta a ${game.title}`)}
+                        aria-label={likeButtonLabel}
                         className={`relative z-20 shrink-0 vj-hit-44 min-h-[36px] min-w-[44px] px-2.5 rounded-vj-sm inline-flex items-center justify-center gap-1.5 transition-all duration-300 group/like ${
                             hasLiked ? 'text-vj-red bg-vj-red/15' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
                         } ${!isReady ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}

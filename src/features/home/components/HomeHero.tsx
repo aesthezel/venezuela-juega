@@ -341,6 +341,7 @@ export const HomeHero = memo(({
                                     const isActive = offset === 0;
                                     const key = String(game.uid || game.slug || game.id);
                                     const coverSrc = getGameCoverSrc(game);
+                                    const developerName = game.developers?.[0] || 'Desarrollo venezolano';
 
                                     // Apple Music / CoverFlow stacked card geometry
                                     const translateX =
@@ -367,11 +368,7 @@ export const HomeHero = memo(({
                                             type="button"
                                             onClick={() => handleCardClick(game, index)}
                                             tabIndex={isActive ? 0 : -1}
-                                            aria-label={
-                                                isActive
-                                                    ? `Ver detalles de ${game.title}`
-                                                    : `Mostrar ${game.title} en el slider`
-                                            }
+                                            aria-label={isActive ? undefined : `Mostrar ${game.title} en el slider`}
                                             aria-current={isActive ? 'true' : undefined}
                                             className={`group absolute w-[76%] sm:w-[74%] h-[235px] sm:h-[265px] lg:h-[285px] rounded-vj overflow-hidden border text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                                                 isActive
@@ -390,7 +387,7 @@ export const HomeHero = memo(({
                                                 {coverSrc && !brokenCovers[key] ? (
                                                     <img
                                                         src={coverSrc}
-                                                        alt={game.title}
+                                                        alt=""
                                                         loading={isActive ? 'eager' : 'lazy'}
                                                         decoding="async"
                                                         onError={() =>
@@ -439,7 +436,7 @@ export const HomeHero = memo(({
                                                                 {game.title}
                                                             </h2>
                                                             <p className="text-xs text-vj-text-soft truncate mt-0.5">
-                                                                {game.developers?.[0] || 'Desarrollo venezolano'}
+                                                                {' '}{developerName}
                                                             </p>
                                                         </div>
                                                         <span className="shrink-0 w-8 h-8 rounded-vj-sm bg-vj-yellow/90 text-vj-ink flex items-center justify-center group-hover:translate-x-0.5 transition-transform">

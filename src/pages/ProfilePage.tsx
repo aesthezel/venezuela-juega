@@ -73,11 +73,11 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
 const QUICK_PLATFORMS = ['Itch.io', 'GitHub', 'Twitch', 'Kick', 'YouTube', 'X', 'Instagram', 'Web'] as const;
 
 const FIELD_INPUT_CLASS =
-    'w-full h-11 px-3.5 rounded-vj-sm bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-base-content/40 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25 hover:border-surface-400/60';
+    'w-full h-11 px-3.5 rounded-vj-sm bg-base-100/80 border border-surface-700 text-sm text-white placeholder:text-vj-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal focus:border-accent-teal focus:ring-2 focus:ring-accent-teal/25 hover:border-surface-400/60';
 
 const FIELD_LABEL_CLASS = 'text-xs font-bold text-base-content/85 tracking-wide';
 
-const FIELD_HINT_CLASS = 'text-xs text-base-content/50 leading-snug';
+const FIELD_HINT_CLASS = 'text-xs text-vj-muted leading-snug';
 
 function readTabFromSearch(search?: string): ProfileTab {
     const query = search ?? (typeof window !== 'undefined' ? window.location.search : '');
@@ -414,7 +414,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                     <h1 className="text-2xl md:text-3xl font-black text-white truncate">
                                         {headerDisplayName}
                                     </h1>
-                                    <FontAwesomeIcon icon={faCircleCheck} className="text-emerald-400 text-sm" />
+                                    <FontAwesomeIcon icon={faCircleCheck} className="text-vj-lime text-sm" aria-hidden="true" />
                                 </div>
                                 <div className="flex items-center gap-2 flex-wrap text-xs">
                                     {handle && (
@@ -444,7 +444,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                     </span>
                                 </div>
                                 <progress className="progress progress-accent w-full h-2" value={progress} max="100" />
-                                <div className="text-xs text-base-content/50">
+                                <div className="text-xs text-vj-muted">
                                     {favoriteGames.length} favoritos · {likedCount} likes
                                 </div>
                             </div>
@@ -525,7 +525,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             {saveMsg && (
                                 <div
                                     role="status"
-                                    className="flex items-center gap-3 px-4 py-3 rounded-vj bg-emerald-500/10 border border-emerald-500/35 text-emerald-300 text-xs font-semibold"
+                                    className="flex items-center gap-3 px-4 py-3 rounded-vj bg-vj-lime/15 border border-vj-lime/40 text-vj-lime text-xs font-semibold"
                                 >
                                     <FontAwesomeIcon icon={faCircleCheck} className="text-sm flex-shrink-0" aria-hidden="true" />
                                     <span>{saveMsg}</span>
@@ -544,14 +544,14 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             {/* Section 1: Public Identity */}
                             <section className="space-y-4" aria-labelledby="profile-section-identity">
                                 <div className="flex items-center gap-2.5">
-                                    <span className="w-7 h-7 rounded-lg bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
+                                    <span className="w-7 h-7 rounded-vj-sm bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
                                         <FontAwesomeIcon icon={faIdBadge} className="text-xs" aria-hidden="true" />
                                     </span>
                                     <div>
                                         <h3 id="profile-section-identity" className="text-sm font-extrabold text-white">
                                             Identidad pública
                                         </h3>
-                                        <p className="text-xs text-base-content/55">
+                                        <p className="text-xs text-vj-muted">
                                             Cómo te identificarán otros jugadores y desarrolladores.
                                         </p>
                                     </div>
@@ -812,7 +812,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                                 className="flex items-center justify-between gap-3 rounded-vj bg-base-100/60 border border-surface-700 px-3.5 py-2.5 text-xs group"
                                             >
                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                    <span className="px-2.5 py-1 rounded-lg bg-accent-teal/15 border border-accent-teal/30 text-accent-teal font-bold text-xs flex-shrink-0">
+                                                    <span className="px-2.5 py-1 rounded-vj-sm bg-accent-teal/15 border border-accent-teal/30 text-accent-teal font-bold text-xs flex-shrink-0">
                                                         {s.platform}
                                                     </span>
                                                     <a
@@ -832,7 +832,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleRemoveSocial(idx)}
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg text-base-content/50 hover:text-error hover:bg-error/10 transition-colors flex-shrink-0 cursor-pointer"
+                                                    className="w-8 h-8 vj-hit-44 flex items-center justify-center rounded-vj-sm text-vj-muted hover:text-error hover:bg-error/10 transition-colors flex-shrink-0 cursor-pointer"
                                                     aria-label={`Eliminar enlace de ${s.platform}`}
                                                 >
                                                     <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
@@ -844,18 +844,19 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
 
                                 {/* Quick platform chips */}
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-xs text-base-content/50 mr-1">Sugerencias:</span>
+                                    <span className="text-xs text-vj-muted mr-1">Sugerencias:</span>
                                     {QUICK_PLATFORMS.map((platform) => {
                                         const selected = newPlatform.trim().toLowerCase() === platform.toLowerCase();
                                         return (
                                             <button
                                                 key={platform}
                                                 type="button"
+                                                aria-pressed={selected}
                                                 onClick={() => {
                                                     setNewPlatform(platform);
                                                     setSocialErr(null);
                                                 }}
-                                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                                className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-vj-sm text-xs font-semibold border transition-colors cursor-pointer ${
                                                     selected
                                                         ? 'bg-accent-teal/20 border-accent-teal/50 text-accent-teal'
                                                         : 'bg-base-100/50 border-surface-700 text-base-content/70 hover:text-white hover:border-surface-400/60'

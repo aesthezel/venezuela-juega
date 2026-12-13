@@ -114,7 +114,7 @@ export const MobileNavDrawer = memo(({
         >
             {/* Backdrop Overlay */}
             <div
-                className={`absolute inset-0 bg-base-100/70 backdrop-blur-sm transition-opacity duration-300 ${
+                className={`absolute inset-0 bg-vj-bg-deep/75 backdrop-blur-sm transition-opacity duration-300 ${
                     isOpen ? 'opacity-100' : 'opacity-0'
                 }`}
                 onClick={onClose}
@@ -143,8 +143,8 @@ export const MobileNavDrawer = memo(({
                         <img
                             src={logoUrl}
                             alt="Venezuela Juega"
-                            width="1000"
-                            height="1000"
+                            width="1480"
+                            height="984"
                             className="h-6 w-auto"
                         />
                     </button>

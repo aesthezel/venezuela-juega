@@ -137,8 +137,8 @@ const Footer = () => {
                             <img
                                 src={LOGO_URL}
                                 alt="Venezuela Juega"
-                                width="1000"
-                                height="1000"
+                                width="1480"
+                                height="984"
                                 loading="lazy"
                                 decoding="async"
                                 className="h-8 w-auto object-contain"
@@ -168,9 +168,9 @@ const Footer = () => {
                     {/* Navigation Columns */}
                     <div className="lg:col-span-5 grid grid-cols-3 gap-6">
                         <div className="space-y-3">
-                            <h3 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
+                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
                                 Explorar
-                            </h3>
+                            </h2>
                             <ul className="space-y-1 text-sm">
                                 {EXPLORE_LINKS.map((link) => (
                                     <li key={link.label}>
@@ -187,9 +187,9 @@ const Footer = () => {
                         </div>
 
                         <div className="space-y-3">
-                            <h3 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
+                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
                                 Comunidad
-                            </h3>
+                            </h2>
                             <ul className="space-y-1 text-sm">
                                 {COMMUNITY_LINKS.map((link) => (
                                     <li key={link.label}>
@@ -206,9 +206,9 @@ const Footer = () => {
                         </div>
 
                         <div className="space-y-3">
-                            <h3 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
+                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
                                 Acerca de
-                            </h3>
+                            </h2>
                             <ul className="space-y-1 text-sm">
                                 {ABOUT_LINKS.map((link) => (
                                     <li key={link.label}>
@@ -238,9 +238,9 @@ const Footer = () => {
 
                     {/* Newsletter Box */}
                     <div className="lg:col-span-3 space-y-3">
-                        <h3 className="text-[15px] font-bold text-vj-text leading-snug">
+                        <h2 className="text-[15px] font-bold text-vj-text leading-snug">
                             Recibe los nuevos lanzamientos en tu correo
-                        </h3>
+                        </h2>
                         <p className="text-xs text-vj-muted">
                             Un correo al mes. Solo juegos venezolanos.
                         </p>

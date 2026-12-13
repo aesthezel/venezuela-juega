@@ -34,8 +34,9 @@ describe('promoBannersConfig helpers', () => {
         expect(getContrastTextColor('#F245C0')).toBe('#0D0A19');
         expect(getContrastTextColor('#FF3B4E')).toBe('#0D0A19');
         expect(getContrastTextColor('#FF203A')).toBe('#0D0A19');
-        expect(getContrastTextColor('#5865F2')).toBe('#F7F5FF');
-        expect(getContrastTextColor('#3B1E6E')).toBe('#F7F5FF');
+        expect(getContrastTextColor('#5B1E52')).toBe('#FFFFFF');
+        expect(getContrastTextColor('#5865F2')).toBe('#FFFFFF');
+        expect(getContrastTextColor('#3B1E6E')).toBe('#FFFFFF');
     });
 
     it('falls back to Discord + Instagram defaults when unseeded and hides when seeded with 0 rows', () => {

@@ -43,6 +43,10 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
     toggleLike();
   };
 
+  const likeButtonLabel = !isReady
+    ? `Iniciando conexión…${totalHearts > 0 ? ` · ${totalHearts}` : ''}`
+    : `${hasLiked ? `Quitar me gusta a ${game.title}` : `Dar me gusta a ${game.title}`}${totalHearts > 0 ? ` · ${totalHearts}` : ''}`;
+
   const handleRowOpen = () => {
     trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'list');
     onGameClick(game);
@@ -142,7 +146,7 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
           onClick={isReady ? handleToggleLike : undefined}
           disabled={!isReady}
           aria-pressed={hasLiked}
-          aria-label={!isReady ? 'Iniciando conexión…' : (hasLiked ? `Quitar me gusta a ${game.title}` : `Dar me gusta a ${game.title}`)}
+          aria-label={likeButtonLabel}
           className={`relative z-20 vj-hit-44 min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 transition-all duration-300 group/like px-2.5 rounded-vj-sm ${
             hasLiked ? 'text-vj-red bg-vj-red/15 hover:bg-vj-red/20' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
           } ${!isReady ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}

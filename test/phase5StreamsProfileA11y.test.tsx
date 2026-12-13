@@ -31,6 +31,7 @@ vi.mock('@/features/streams', () => ({
 }));
 
 import StreamCard from '@/features/streams/components/StreamCard';
+import StreamsHeroSlider from '@/features/streams/components/StreamsHeroSlider';
 import ProfilePage from '@/pages/ProfilePage';
 
 const STREAM: StreamItem = {
@@ -49,6 +50,13 @@ const STREAM: StreamItem = {
     createdAt: 0,
 };
 
+const SECOND_STREAM: StreamItem = {
+    ...STREAM,
+    id: 'phase5-stream-2',
+    slug: 'fase-cinco-dos',
+    title: 'Segunda transmisión',
+};
+
 describe('Phase 5 streams and profile accessibility', () => {
     afterEach(() => {
         cleanup();
@@ -65,6 +73,35 @@ describe('Phase 5 streams and profile accessibility', () => {
         expect(openButton.className).toContain('h-full');
         fireEvent.click(openButton);
         expect(onSelect).toHaveBeenCalledWith(STREAM);
+    });
+
+    it('provides a 44px manual pause and resume control for the Streams carousel', () => {
+        const { getByRole, getByText } = render(
+            <StreamsHeroSlider
+                slides={[STREAM, SECOND_STREAM]}
+                gamesBySlug={new Map()}
+                onSelectStream={vi.fn()}
+            />
+        );
+
+        const pauseButton = getByRole('button', {
+            name: 'Pausar rotación automática de transmisiones',
+        });
+        expect(pauseButton.className).toContain('min-w-11');
+        expect(pauseButton.className).toContain('min-h-11');
+        expect(pauseButton.getAttribute('aria-pressed')).toBe('false');
+
+        fireEvent.click(pauseButton);
+        const resumeButton = getByRole('button', {
+            name: 'Reanudar rotación automática de transmisiones',
+        });
+        expect(resumeButton.getAttribute('aria-pressed')).toBe('true');
+        fireEvent.click(resumeButton);
+        const pauseAgainButton = getByRole('button', {
+            name: 'Pausar rotación automática de transmisiones',
+        });
+        expect(pauseAgainButton.getAttribute('aria-pressed')).toBe('false');
+        expect(getByText('1 / 2')).toBeTruthy();
     });
 
     it('provides an accessible tablist with keyboard arrow navigation on ProfilePage', () => {

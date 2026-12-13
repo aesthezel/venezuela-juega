@@ -266,9 +266,9 @@ const DocsListPage = (_props: DocsListPageProps) => {
                 </div>
             ) : (
                 <>
-                    <p className="text-xs text-vj-muted font-bold uppercase tracking-widest mb-5">
+                    <h2 className="text-xs text-vj-muted font-bold uppercase tracking-widest mb-5">
                         {filtered.length} {filtered.length === 1 ? 'recurso' : 'recursos'}
-                    </p>
+                    </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                         {filtered.map((doc) => (
                             <DocCard key={doc.slug} article={doc} />

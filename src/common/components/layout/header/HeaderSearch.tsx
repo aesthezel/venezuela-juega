@@ -51,7 +51,17 @@ export const HeaderSearch = memo(({
 
     const openModal = useCallback(() => {
         if (!isOpen && typeof document !== 'undefined') {
-            previousFocusRef.current = document.activeElement as HTMLElement | null;
+            const activeElement = document.activeElement as HTMLElement | null;
+            if (activeElement === document.body) {
+                previousFocusRef.current =
+                    [triggerInputRef.current, mobileBtnRef.current].find(
+                        (element) => element?.getClientRects().length
+                    ) ??
+                    triggerInputRef.current ??
+                    mobileBtnRef.current;
+            } else {
+                previousFocusRef.current = activeElement;
+            }
         }
         setIsOpen(true);
         if (jamGames.length === 0) onEnsureJamData?.();
@@ -496,7 +506,6 @@ export const HeaderSearch = memo(({
                         placeholder="Buscar juegos, estudios, jams…"
                         aria-label="Buscar juegos, estudios o jams"
                         aria-haspopup="dialog"
-                        aria-expanded={isOpen}
                         data-testid="header-search-input"
                         className="w-full bg-transparent text-[13px] font-medium text-vj-text placeholder:text-vj-muted [&::-webkit-search-cancel-button]:hidden"
                     />

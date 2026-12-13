@@ -349,7 +349,13 @@ const CatalogPage = ({
                             </dialog>
                         )}
 
-                        <section className="lg:col-span-9 min-h-[50vh]">
+                        <section
+                            className="lg:col-span-9 min-h-[50vh]"
+                            aria-labelledby="catalog-results-title"
+                        >
+                            <h2 id="catalog-results-title" className="sr-only">
+                                Resultados del catálogo
+                            </h2>
                             {isLoading ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                                     {[1, 2, 3, 4, 5, 6].map((i) => (
