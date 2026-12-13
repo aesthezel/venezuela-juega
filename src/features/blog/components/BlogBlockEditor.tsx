@@ -1646,7 +1646,7 @@ const BlogBlockEditor = ({
             {/* Gestión de editores (solo en modo edición de artículo existente) */}
             {initialPost && canManageEditors && onAddEditor && onRemoveEditor && (
                 <section className="rounded-vj border border-vj-border bg-vj-surface p-5 sm:p-6 space-y-4">
-                    <h2 className="text-base font-black text-vj-text">Editores y Coautores del artículo</h2>
+                    <h2 className="text-base font-black text-vj-text">Editores y coautores del artículo</h2>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[1fr_160px_auto] gap-2.5">
                         <div>

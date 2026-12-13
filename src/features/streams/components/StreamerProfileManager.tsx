@@ -353,7 +353,7 @@ const StreamerProfileManager = ({
                     <div>
                         <h2 className="text-lg font-black text-white flex items-center gap-2">
                             <FontAwesomeIcon icon={faTowerBroadcast} className="text-accent-teal" aria-hidden="true" />
-                            Mis Canales de Streaming
+                            Mis canales de streaming
                         </h2>
                         <p className="text-xs text-base-content/65">
                             Vincula tus canales de YouTube, Twitch o Kick para publicar transmisiones en Venezuela Juega.
@@ -488,7 +488,7 @@ const StreamerProfileManager = ({
                 <div>
                     <h2 className="text-lg font-black text-white flex items-center gap-2">
                         <FontAwesomeIcon icon={faRadio} className="text-brand-red" aria-hidden="true" />
-                        Mis Transmisiones y Estado en Vivo
+                        Mis transmisiones y estado en vivo
                     </h2>
                     <p className="text-xs text-base-content/65">
                         Publica tu stream, prográmalo o activa manualmente tu estado «Estoy en vivo» al instante.
@@ -794,7 +794,7 @@ const StreamerProfileManager = ({
                 <div>
                     <h2 className="text-lg font-black text-white flex items-center gap-2">
                         <FontAwesomeIcon icon={faLayerGroup} className="text-accent-teal" aria-hidden="true" />
-                        Salas Co-Stream (Consentimiento Mutuo)
+                        Salas co-stream (consentimiento mutuo)
                     </h2>
                     <p className="text-xs text-base-content/65">
                         Crea una sala compartida con otro creador. Solo los streamers que acepten la invitación aparecerán juntos en el escenario dual.

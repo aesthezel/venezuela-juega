@@ -297,7 +297,7 @@ export const HomeBlogSection = ({
                     id="home-blog-heading"
                     className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
-                    Últimos del Blog
+                    Últimos del blog
                 </h2>
 
                 <button

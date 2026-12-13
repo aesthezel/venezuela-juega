@@ -310,10 +310,10 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                 </div>
             )}
             <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-6 text-balance">
-                Añadir Nuevo Juego
+                Añadir nuevo juego
             </h1>
             <form onSubmit={handleSubmit} noValidate className="space-y-8">
-                <FormCard title="Información Básica">
+                <FormCard title="Información básica">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormInput
                             label="Título del Juego *"
@@ -340,7 +340,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     <FormTextarea label="Pitch del Juego" name="pitch" value={game.pitch || ''} onInput={handleChange} />
                 </FormCard>
 
-                <FormCard title="Detalles de Desarrollo">
+                <FormCard title="Detalles de desarrollo">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormInput label="Desarrolladores (separados por coma)" name="developers" value={rawArrays.developers} onInput={handleArrayChange} />
                         <FormInput label="Distribuidores (separados por coma)" name="publishers" value={rawArrays.publishers} onInput={handleArrayChange} />
@@ -353,7 +353,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     </div>
                 </FormCard>
 
-                <FormCard title="Enlaces y Multimedia">
+                <FormCard title="Enlaces y multimedia">
                     <FormInput label="URL de la Imagen Principal" name="imageUrl" value={game.imageUrl} onInput={handleChange} />
                     <FormInput label="URL del Presskit" name="pressKitUrl" value={game.pressKitUrl || ''} onInput={handleChange} />
 
@@ -390,7 +390,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     </div>
 
                     <div className="mt-6">
-                        <h3 className="text-lg font-bold text-vj-text mb-2">Enlaces y Redes</h3>
+                        <h3 className="text-lg font-bold text-vj-text mb-2">Enlaces y redes</h3>
                         <div className="space-y-2 mb-4">
                             {game.links.map((link, index) => (
                                 <div key={index} className="flex items-center gap-3 bg-vj-surface-2 p-3 rounded-vj-sm border border-vj-border">

@@ -447,7 +447,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
                         <div className="animate-in slide-in-from-left-8 duration-700 delay-200">
-                            <DetailSection title="Información General" icon={faGamepad}>
+                            <DetailSection title="Información general" icon={faGamepad}>
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between gap-4 py-3 border-b border-vj-border/60 px-2">
                                         <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider">Lanzamiento</span>
@@ -481,7 +481,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                         <div className="flex flex-col gap-8 lg:gap-10 animate-in slide-in-from-right-8 duration-700 delay-200">
                             {game.stores.length > 0 && (
-                                <DetailSection title="Tiendas Oficiales" icon={faShoppingCart}>
+                                <DetailSection title="Tiendas oficiales" icon={faShoppingCart}>
                                     <div className="flex flex-wrap gap-3">
                                         {game.stores.map(store => (
                                             <StoreButton
@@ -523,7 +523,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                         {game.pitch && (
                             <div className="lg:col-span-2 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-400">
-                                <DetailSection title="Pitch del Proyecto">
+                                <DetailSection title="Pitch del proyecto">
                                     <p className="text-vj-text-soft leading-relaxed text-base lg:text-lg italic line-clamp-[12]">
                                         {game.pitch}
                                     </p>
@@ -533,7 +533,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                         {game.links.length > 0 && (
                             <div className="lg:col-span-2 animate-in fade-in duration-1000 delay-500">
-                                <DetailSection title="Enlaces y Presencia" icon={faGlobe}>
+                                <DetailSection title="Enlaces y presencia" icon={faGlobe}>
                                     <div className="flex flex-wrap gap-3">
                                         {game.links.map(link => (
                                             <a
@@ -556,7 +556,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                     {game.screenshots && game.screenshots.length > 0 && (
                         <section className="bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj mt-12 p-6 sm:p-8 lg:p-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-600">
                             <h2 className="text-sm font-black uppercase tracking-widest text-vj-text mb-8">
-                                Galería de Capturas
+                                Galería de capturas
                             </h2>
 
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">

@@ -208,7 +208,7 @@ export const HomeLiveStreamsSection = ({
                         id="home-live-streams-heading"
                         className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight leading-[1.1] text-balance"
                     >
-                        En Vivo Ahora
+                        En vivo ahora
                     </h2>
                     <p className="text-sm sm:text-base text-vj-text-soft mt-2">
                         Creadores y desarrolladores transmitiendo en tiempo real

@@ -310,7 +310,7 @@ describe('HomePage Hub & Feature Flag Gating', () => {
             expect(getByTestId('home-blog-section')).toBeTruthy();
         });
 
-        expect(getByText('En Vivo Ahora')).toBeTruthy();
+        expect(getByText('En vivo ahora')).toBeTruthy();
         expect(getByText('Jugando Indie VE')).toBeTruthy();
         expect(getByText('Primera crónica')).toBeTruthy();
         expect(getByText('Tercera crónica')).toBeTruthy();
@@ -422,6 +422,6 @@ describe('HomePage Hub & Feature Flag Gating', () => {
 
         await waitFor(() => expect(mockUseStreamsFeed).toHaveBeenCalled());
         expect(queryByTestId('home-live-streams-section')).toBeNull();
-        expect(queryByText('En Vivo Ahora')).toBeNull();
+        expect(queryByText('En vivo ahora')).toBeNull();
     });
 });

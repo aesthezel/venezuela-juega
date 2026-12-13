@@ -812,7 +812,7 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                             id="jams-title"
                             className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-4 text-balance"
                         >
-                            Game Jams Venezuela
+                            Game jams Venezuela
                         </h1>
                         <p className="text-vj-text-soft text-base md:text-lg leading-relaxed">
                             Videojuegos desarrollados por la comunidad en maratones de 48 horas.
@@ -946,7 +946,7 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                             </div>
                             <div>
                                 <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
-                                    Jams y Eventos Finalizados
+                                    Jams y eventos finalizados
                                 </h2>
                                 <p className="text-vj-text-soft text-sm">
                                     Revive las ediciones concluidas, juegos entregados y causas apoyadas
@@ -1014,7 +1014,7 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                             </div>
                             <div>
                                 <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
-                                    Catálogo Histórico por Edición y Sedes
+                                    Catálogo histórico por edición y sedes
                                 </h2>
                                 <p className="text-vj-text-soft text-sm">
                                     Todos los prototipos y videojuegos desarrollados en eventos anteriores

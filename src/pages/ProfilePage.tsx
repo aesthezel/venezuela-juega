@@ -375,7 +375,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                         <FontAwesomeIcon icon={faUser} size="xl" />
                     </div>
                     <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
-                        Tu Perfil en Venezuela Juega
+                        Tu perfil en Venezuela Juega
                     </h1>
                     <p className="text-sm text-base-content/70 leading-relaxed">
                         Inicia sesión para configurar tu nombre de usuario, nombre y apellido, conservar tus puntos y favoritos entre dispositivos, y gestionar tus contenidos.
@@ -988,7 +988,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                     <section className="rounded-vj border border-surface-700 bg-base-200 p-6 space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-base font-black text-white">
-                                Juegos Favoritos ({favoriteGames.length})
+                                Juegos favoritos ({favoriteGames.length})
                             </h2>
                             <span className="text-xs text-base-content/60">
                                 {activityList.length} juegos visitados · {likedCount} corazones dados

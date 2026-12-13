@@ -647,7 +647,7 @@ const HighlightedStage = ({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-sm font-black text-white flex items-center gap-2">
                             <FontAwesomeIcon icon={faLayerGroup} className="text-accent-teal text-xs" aria-hidden="true" />
-                            Probar Co-Stream (2 POVs)
+                            Probar co-stream (2 POVs)
                         </h3>
                         <span className="text-xs text-base-content/60">
                             Visualiza dos creadores en paralelo o combina streams con el botón + Co-Stream

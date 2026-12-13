@@ -206,7 +206,7 @@ describe('Phase 3 Catalog, Cards, Detail & AddGame A11y safeguards', () => {
             <AddGamePage onAddNewGame={() => {}} onNavigateToCatalog={() => {}} />
         );
 
-        const h1 = getByRole('heading', { level: 1, name: 'Añadir Nuevo Juego' });
+        const h1 = getByRole('heading', { level: 1, name: 'Añadir nuevo juego' });
         expect(h1).toBeTruthy();
 
         fireEvent.input(getByLabelText('Nombre de Tienda'), { target: { value: 'Itch' } });

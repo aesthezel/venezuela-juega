@@ -658,7 +658,7 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
                                 id="charts-title"
                                 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                             >
-                                Métricas y Estadísticas
+                                Métricas y estadísticas
                             </h1>
                             <p className="text-vj-text-soft text-base md:text-lg max-w-2xl leading-relaxed">
                                 Analíticas extraídas directamente del catálogo de juegos. Observa las preferencias en plataformas, motores gráficos y el ritmo de publicación a lo largo de los años.
@@ -747,7 +747,7 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
                     {/* Origenes */}
                     <div className="xl:col-span-1 lg:col-span-1">
                         <ChartCard
-                            title="Orígen de los videojuegos"
+                            title="Origen de los videojuegos"
                             dataLabels={tableData.originRows.map(({ label }) => label)}
                             dataSeries={[{ label: 'Juegos', values: tableData.originRows.map(({ value }) => value) }]}
                         >

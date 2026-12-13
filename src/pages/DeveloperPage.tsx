@@ -213,13 +213,13 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                     </section>
                 )}
 
-                {/* ── Games Grid: Game Jams ───────────────────────────────── */}
+                {/* ── Games Grid: Game jams ───────────────────────────────── */}
                 {hasJamGames && (
                     <section className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                         <div className="flex items-center gap-3 mb-6">
                             <FontAwesomeIcon icon={faCubes} className="text-vj-yellow text-lg" aria-hidden="true" />
                             <h2 className="text-xl font-black text-vj-text uppercase tracking-wider">
-                                Game Jams
+                                Game jams
                             </h2>
                             <span className="inline-flex items-center rounded-vj-sm bg-vj-cyan text-vj-ink text-xs font-black px-2 py-0.5">{developer.jamGames.length}</span>
                         </div>
@@ -241,7 +241,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                         <div className="flex items-center gap-3 mb-4">
                             <FontAwesomeIcon icon={faUsers} className="text-vj-lime text-lg" aria-hidden="true" />
                             <h2 className="text-xl font-black text-vj-text uppercase tracking-wider">
-                                Estudios Relacionados
+                                Estudios relacionados
                             </h2>
                         </div>
                         <p className="text-vj-text-soft text-sm mb-6">

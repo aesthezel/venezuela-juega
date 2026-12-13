@@ -299,7 +299,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                             id="calendar-title"
                             className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
-                            Calendario de Eventos
+                            Calendario de eventos
                         </h1>
                         <p className="text-vj-text-soft text-base md:text-lg max-w-2xl leading-relaxed">
                             Explora las fechas de lanzamiento de los juegos venezolanos, eventos importantes de la industria, y todo el historial que ha acontecido sobre videojuegos en el país.
