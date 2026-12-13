@@ -12,6 +12,7 @@ import { faSteam, faItchIo, faPlaystation, faXbox, faGooglePlay, faApple, faMeta
 import { LinkIcon, CoverImage, StoreButton, StatusBadge, PageLayout, ScreenshotLightbox } from "@/components";
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import { useGameStats } from '@/hooks';
+import { GameLootClaimBanner } from '@/features/loot';
 import { getTrailerInfo, generateSlug } from "@/utils";
 
 interface DetailSectionProps {
@@ -377,6 +378,8 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                                     </a>
                                 </div>
                             )}
+
+                            <GameLootClaimBanner gameSlug={normalizedSlug} />
 
                             {/* Description with improved contrast */}
                             <div className="relative group animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">

@@ -731,6 +731,44 @@ emoji-picker.vj-emoji-picker {
     height: 310px;
 }
 
+/* ─── Loot 3D Idle Tap Hand Hint ─── */
+@keyframes vj-loot-hand-tap {
+    0%, 100% {
+        transform: translate3d(0, -4px, 0) rotate(-14deg) scale(1);
+    }
+    38% {
+        transform: translate3d(0, 6px, 0) rotate(-6deg) scale(0.88);
+    }
+    58% {
+        transform: translate3d(0, -4px, 0) rotate(-14deg) scale(1);
+    }
+}
+
+@keyframes vj-loot-tap-ripple {
+    0%, 36% {
+        transform: scale(0.45);
+        opacity: 0;
+    }
+    42% {
+        transform: scale(0.65);
+        opacity: 0.65;
+    }
+    92%, 100% {
+        transform: scale(1.95);
+        opacity: 0;
+    }
+}
+
+.vj-loot-hand-tap {
+    animation: vj-loot-hand-tap 1.35s ease-in-out infinite;
+    will-change: transform;
+}
+
+.vj-loot-tap-ripple {
+    animation: vj-loot-tap-ripple 1.35s ease-out infinite;
+    will-change: transform, opacity;
+}
+
 /* ─── Respect reduced-motion preferences globally ─── */
 @media (prefers-reduced-motion: reduce) {
     *,

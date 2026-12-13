@@ -126,7 +126,7 @@ export function buildCoreSubscriptionQueries(
         tables.myPatchNoteRead,
         tables.communityBanner.where((row) => row.isEnabled.eq(true)),
         ...FRONTEND_SITE_CONFIG_KEYS.map((key) => tables.siteConfig.where((row) => row.key.eq(key))),
-        ...(hasAuthToken ? [tables.myAccount] : []),
+        ...(hasAuthToken ? [tables.myAccount, tables.myLootClaims, tables.myLootMedia] : []),
     ];
 }
 
@@ -675,7 +675,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 'my_roles',
                 'community_banner WHERE is_enabled = true',
                 `site_config (${FRONTEND_SITE_CONFIG_KEYS.length} PK keys)`,
-                ...(authTokenRef.current ? ['my_account'] : []),
+                ...(authTokenRef.current ? ['my_account', 'my_loot_claims'] : []),
             ],
         });
     }, [onStatEvt, onActivityEvt, onPermissionsEvt, onSiteConfigEvt, onPublicProfileEvt, syncStats, syncActivity, syncPermissions, syncSiteConfig, syncPublicProfile]);

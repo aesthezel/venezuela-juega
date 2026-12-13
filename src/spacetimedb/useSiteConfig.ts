@@ -19,6 +19,7 @@ export const SITE_FEATURE_FLAGS = {
     XP: 'feature_xp_enabled',
     STREAMS: SITE_SECTIONS.STREAMS,
     PATCH_NOTES: 'feature_patch_notes_enabled',
+    LOOT_KEYS: 'feature_loot_keys_enabled',
 } as const;
 
 /**
@@ -29,6 +30,7 @@ export const FRONTEND_SITE_CONFIG_KEYS = [
     SITE_FEATURE_FLAGS.FIREFLIES,
     SITE_FEATURE_FLAGS.XP,
     SITE_FEATURE_FLAGS.PATCH_NOTES,
+    SITE_FEATURE_FLAGS.LOOT_KEYS,
     SITE_SECTIONS.CATALOG,
     SITE_SECTIONS.GAME_DETAIL,
     SITE_SECTIONS.JAMS,
@@ -109,8 +111,10 @@ export function useSiteConfig() {
 
     const parsedSectionStates = useMemo(() => {
         const cache = new Map<string, SectionState>();
-        for (const [key, raw] of Object.entries(siteConfigMap)) {
-            cache.set(key, parseSectionState(raw));
+        if (siteConfigMap) {
+            for (const [key, raw] of Object.entries(siteConfigMap)) {
+                cache.set(key, parseSectionState(raw));
+            }
         }
         return cache;
     }, [siteConfigMap]);
@@ -119,7 +123,7 @@ export function useSiteConfig() {
         (key: string, defaultValue = true): boolean => {
             if (!isSiteConfigLoaded) return false;
             if (bypassDisabledFeatures) return true;
-            const raw = siteConfigMap[key];
+            const raw = siteConfigMap?.[key];
             if (raw === undefined) return defaultValue;
             const parsed = parseSiteConfigValue<unknown>(raw, defaultValue);
             if (typeof parsed === 'boolean') return parsed;
@@ -144,7 +148,7 @@ export function useSiteConfig() {
 
     const announcementBanner = useMemo<AnnouncementBannerConfig>(
         () =>
-            parseSiteConfigValue<AnnouncementBannerConfig>(siteConfigMap['banner_announcement'], {
+            parseSiteConfigValue<AnnouncementBannerConfig>(siteConfigMap?.['banner_announcement'], {
                 enabled: false,
                 title: '',
                 message: '',
@@ -157,7 +161,7 @@ export function useSiteConfig() {
 
     const maintenanceMode = useMemo<MaintenanceModeConfig>(
         () =>
-            parseSiteConfigValue<MaintenanceModeConfig>(siteConfigMap['maintenance_mode'], {
+            parseSiteConfigValue<MaintenanceModeConfig>(siteConfigMap?.['maintenance_mode'], {
                 enabled: false,
                 message: '',
             }),
@@ -166,7 +170,7 @@ export function useSiteConfig() {
 
     const catalogSyncMeta = useMemo<CatalogSyncMetaConfig>(
         () =>
-            parseSiteConfigValue<CatalogSyncMetaConfig>(siteConfigMap['catalog_sync_meta'], {
+            parseSiteConfigValue<CatalogSyncMetaConfig>(siteConfigMap?.['catalog_sync_meta'], {
                 envLabel: 'production',
                 mainSheetUpdatedAtMs: 0,
                 jamsSheetUpdatedAtMs: 0,
