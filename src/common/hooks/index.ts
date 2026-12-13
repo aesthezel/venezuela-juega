@@ -9,6 +9,7 @@ export * from './FireflyContext';
 export * from './useMeasure';
 export * from './useTextLayout';
 export * from './useDevelopers';
+export * from './useSwipeGesture';
 
 // Re-export de hooks de features para backward compat
 // (antes vivían en src/hooks junto a los hooks globales)

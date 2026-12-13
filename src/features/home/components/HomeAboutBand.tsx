@@ -34,11 +34,11 @@ export const HomeAboutBand = memo(({
                     >
                         Sobre Venezuela Juega
                     </h2>
-                    <span className="px-2 py-[3px] rounded-[2px] bg-vj-hairline text-[10px] font-black uppercase tracking-[0.08em] text-vj-muted">
-                        DESDE 2020 · SIN FINES DE LUCRO
+                    <span className="px-2 py-0.5 rounded-vj-sm bg-vj-hairline text-xs font-black uppercase tracking-[0.08em] text-vj-muted">
+                        DESDE 2020
                     </span>
                 </div>
-                <p className="max-w-[600px] text-sm leading-[1.55] text-vj-text-soft">
+                <p className="max-w-[600px] text-sm sm:text-base leading-relaxed text-vj-text-soft">
                     Iniciativa sin fines de lucro que preserva la memoria del desarrollo de videojuegos en Venezuela: fichas de juegos, estudios, jams y la historia detrás de cada proyecto.
                 </p>
             </div>

@@ -6500,6 +6500,51 @@
       "origin": "Gamejam",
       "Jam_Org_UID": "9",
       "Jam_Edition": "2026"
+    },
+    {
+      "id": 145,
+      "slug": "jackachamba",
+      "title": "¡Jack'A'Chamba!",
+      "platform": [
+        "Windows"
+      ],
+      "genre": [
+        "Casual",
+        "Humor"
+      ],
+      "developers": [
+        "GustabusR",
+        "Javier.C",
+        "Nebbu00",
+        "Damián"
+      ],
+      "publishers": [],
+      "releaseDate": "No especificada",
+      "lastUpdateDate": "12/12/2026",
+      "status": "Lanzado",
+      "stores": [
+        {
+          "name": "Itch",
+          "url": "https://gustabusr.itch.io/jackachamba"
+        }
+      ],
+      "links": [],
+      "pitch": "",
+      "funding": "No aplica",
+      "engine": "No especificado",
+      "languages": [
+        "Español"
+      ],
+      "imageUrl": "",
+      "imageCover": "",
+      "imageHero": "",
+      "description": "¡Despierta Jackie, tienes que chambear! Eres un gatito que tiene múltiples trabajos en los que haces de todo para poder ganar la quincena, pagar la renta, tus necesidades y tus estudios para mejorar tus habilidades. ¡Pero ten cuidado, porque al aprender algo nuevo, olvidas algo viejo!",
+      "isHighlighted": false,
+      "highlightReason": "",
+      "screenshots": [],
+      "origin": "Gamejam",
+      "Jam_Org_UID": "7",
+      "Jam_Edition": "2026"
     }
   ],
   "jamSettings": [
@@ -6583,5 +6628,5 @@
       "UID": "9"
     }
   ],
-  "version": 1796620943700
+  "version": 1797137980633
 }

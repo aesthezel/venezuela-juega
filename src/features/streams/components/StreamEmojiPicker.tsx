@@ -103,7 +103,7 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
             role="dialog"
             aria-label="Selector de emojis y stickers del chat"
             data-testid="stream-chat-emoji-picker"
-            className="absolute bottom-full left-0 right-0 mb-2 z-40 rounded-2xl border border-surface-700 bg-base-200/98 backdrop-blur-xl shadow-2xl overflow-hidden"
+            className="absolute bottom-full left-0 right-0 mb-2 z-40 rounded-vj border border-surface-700 bg-base-200/98 backdrop-blur-xl shadow-2xl overflow-hidden"
         >
             {/* Discord-style Picker Header */}
             <div className="flex items-center justify-between gap-2 px-2.5 py-2 border-b border-surface-700 bg-base-300/50">
@@ -113,13 +113,13 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                         role="tab"
                         aria-selected={mode === 'emojis'}
                         onClick={() => setMode('emojis')}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                             mode === 'emojis'
                                 ? 'bg-accent-teal/15 text-accent-teal border border-accent-teal/40'
                                 : 'text-base-content/70 hover:text-white'
                         }`}
                     >
-                        <FontAwesomeIcon icon={faFaceSmile} className="text-[11px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faFaceSmile} className="text-xs" aria-hidden="true" />
                         <span>Emojis</span>
                     </button>
                     <button
@@ -127,13 +127,13 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                         role="tab"
                         aria-selected={mode === 'stickers'}
                         onClick={() => setMode('stickers')}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                             mode === 'stickers'
                                 ? 'bg-brand-gold/15 text-brand-gold border border-brand-gold/40'
                                 : 'text-base-content/70 hover:text-white'
                         }`}
                     >
-                        <FontAwesomeIcon icon={faNoteSticky} className="text-[11px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faNoteSticky} className="text-xs" aria-hidden="true" />
                         <span>Stickers</span>
                     </button>
                 </div>
@@ -142,7 +142,7 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                     type="button"
                     onClick={onClose}
                     aria-label="Cerrar selector de emojis"
-                    className="w-6 h-6 rounded-lg text-base-content/60 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors"
+                    className="min-w-11 min-h-11 rounded-vj-sm text-base-content/60 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                 >
                     <FontAwesomeIcon icon={faXmark} className="text-xs" aria-hidden="true" />
                 </button>
@@ -153,6 +153,11 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                     <emoji-picker
                         ref={pickerRef as any}
                         class="vj-emoji-picker"
+                        style={{
+                            '--num-columns': '6',
+                            '--emoji-size': '2rem',
+                            '--emoji-padding': '0.375rem',
+                        } as Record<string, string>}
                         locale="es"
                         data-source={SPANISH_EMOJI_DATA_URL}
                     />
@@ -163,7 +168,7 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                         <>
                             <FontAwesomeIcon icon={faNoteSticky} className="text-2xl text-brand-gold/60" aria-hidden="true" />
                             <p className="text-xs font-black text-white">Stickers de la comunidad próximamente</p>
-                            <p className="text-[11px] text-base-content/65 max-w-[230px] leading-relaxed">
+                            <p className="text-xs text-base-content/65 max-w-[230px] leading-relaxed">
                                 Muy pronto podrás enviar stickers personalizados de videojuegos venezolanos y canales verificados aquí.
                             </p>
                         </>
@@ -180,14 +185,14 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                                             url: st.url,
                                         })
                                     }
-                                    className="p-2 rounded-xl border border-surface-700 bg-base-100/70 hover:border-accent-teal/50 flex flex-col items-center gap-1 cursor-pointer"
+                                    className="min-h-11 p-2 rounded-vj-sm border border-surface-700 bg-base-100/70 hover:border-accent-teal/50 flex flex-col items-center gap-1 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <img
                                         src={st.url}
                                         alt={st.name}
                                         className="w-14 h-14 object-contain"
                                     />
-                                    <span className="text-[10px] text-base-content/75 truncate w-full">
+                                    <span className="text-xs text-base-content/75 truncate w-full">
                                         {st.name}
                                     </span>
                                 </button>

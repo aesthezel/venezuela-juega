@@ -84,9 +84,9 @@ const GameGrid = ({ games, onGameClick }: GameGridProps) => {
 
     if (games.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center h-full bg-base-300 rounded-lg p-12 text-center">
-                <h2 className="text-2xl font-bold text-white mb-2">No se encontraron juegos</h2>
-                <p className="text-base-content/70">Intenta ajustar tus filtros de búsqueda.</p>
+            <div className="flex flex-col items-center justify-center h-full bg-vj-surface border border-vj-border/60 rounded-vj p-12 text-center">
+                <h2 className="text-2xl font-bold text-vj-text mb-2">No se encontraron juegos</h2>
+                <p className="text-vj-text-soft">Intenta ajustar tus filtros de búsqueda.</p>
             </div>
         );
     }
@@ -112,7 +112,7 @@ const GameGrid = ({ games, onGameClick }: GameGridProps) => {
 
             {hasMoreGames && (
                 <div ref={loadMoreRef} className="text-center p-8">
-                    <p className="text-accent-teal">Cargando más juegos...</p>
+                    <p className="text-vj-cyan text-sm font-bold">Cargando más juegos...</p>
                 </div>
             )}
         </>

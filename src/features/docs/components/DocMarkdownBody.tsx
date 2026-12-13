@@ -37,7 +37,7 @@ function renderSectionBlock(section: DocSection): VNode {
         const safeEmbedUrl = sanitizeSafeUrl(section.embedUrl, false);
         if (!safeEmbedUrl) return <></>;
         return (
-            <div className="aspect-video w-full rounded-2xl overflow-hidden border border-surface-700 bg-base-300 my-6">
+            <div className="aspect-video w-full rounded-vj overflow-hidden border border-vj-border bg-vj-surface-2 my-6">
                 <iframe
                     src={safeEmbedUrl}
                     title={section.title || 'Contenido embebido'}
@@ -49,14 +49,14 @@ function renderSectionBlock(section: DocSection): VNode {
     }
 
     return (
-        <div className="space-y-6">{renderBlocks(buildContentBlocks(section.content || ''), new Map(), '#6366f1')}</div>
+        <div className="space-y-6">{renderBlocks(buildContentBlocks(section.content || ''), new Map(), '#22D3EE')}</div>
     );
 }
 
 function renderDocListItem(item: ListItem, index: number): VNode {
     if (typeof item === 'string') {
         return (
-            <li key={index} className="leading-[1.8] text-base-content/80">
+            <li key={index} className="text-vj-text-soft">
                 {renderRichText(item)}
             </li>
         );
@@ -64,18 +64,18 @@ function renderDocListItem(item: ListItem, index: number): VNode {
 
     const isSubOrdered = item.ordered ?? false;
     return (
-        <li key={index} className="leading-[1.8] text-base-content/80 space-y-2">
+        <li key={index} className="text-vj-text-soft space-y-2">
             <div>{renderRichText(item.text)}</div>
             {item.subItems && item.subItems.length > 0 && (
                 isSubOrdered ? (
                     <ol
-                        className="list-[lower-alpha] list-outside pl-6 space-y-2 marker:text-accent-teal/80 marker:font-semibold"
+                        className="list-[lower-alpha] list-outside pl-6 space-y-2 marker:text-vj-cyan marker:font-semibold"
                         style={{ listStyleType: 'lower-alpha' }}
                     >
                         {item.subItems.map((sub, sIdx) => renderDocListItem(sub, sIdx))}
                     </ol>
                 ) : (
-                    <ul className="list-disc list-outside pl-6 space-y-2 marker:text-accent-teal/70">
+                    <ul className="list-disc list-outside pl-6 space-y-2 marker:text-vj-cyan">
                         {item.subItems.map((sub, sIdx) => renderDocListItem(sub, sIdx))}
                     </ul>
                 )
@@ -94,7 +94,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                         <h2
                             key={idx}
                             id={id}
-                            className="scroll-mt-28 text-2xl sm:text-3xl font-black text-white pt-10 pb-2 flex items-center gap-3 border-b border-surface-700/50"
+                            className="scroll-mt-28 text-2xl sm:text-3xl font-black text-vj-text pt-10 pb-2 flex items-center gap-3 border-b border-vj-border/60"
                         >
                             <span
                                 className="flex-shrink-0 w-1 h-8 rounded-full"
@@ -110,15 +110,15 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                         <h3
                             key={idx}
                             id={id}
-                            className="scroll-mt-28 text-xl sm:text-2xl font-black text-white pt-8 flex items-baseline gap-2"
+                            className="scroll-mt-28 text-xl sm:text-2xl font-black text-vj-text pt-8 flex items-baseline gap-2"
                         >
-                            <span className="text-accent-teal text-sm font-black" aria-hidden="true">›</span>
+                            <span className="text-vj-cyan text-sm font-black" aria-hidden="true">›</span>
                             {renderRichText(block.text)}
                         </h3>
                     );
                 }
                 return (
-                    <h4 key={idx} id={id} className="scroll-mt-28 text-lg font-bold text-white pt-4">
+                    <h4 key={idx} id={id} className="scroll-mt-28 text-lg font-bold text-vj-text pt-4">
                         {renderRichText(block.text)}
                     </h4>
                 );
@@ -128,7 +128,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                 return (
                     <blockquote
                         key={idx}
-                        className="border-l-4 border-accent-teal/50 bg-base-200/60 rounded-r-2xl px-5 py-4 italic text-base-content/70"
+                        className="border-l-4 border-vj-cyan/70 bg-vj-surface rounded-r-vj px-5 py-4 italic text-vj-text-soft"
                     >
                         {renderRichText(block.lines.join('\n'))}
                     </blockquote>
@@ -136,7 +136,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
 
             case 'list':
                 return (
-                    <ul key={idx} className="list-disc list-outside pl-6 space-y-2.5 marker:text-accent-teal">
+                    <ul key={idx} className="list-disc list-outside pl-6 space-y-2.5 marker:text-vj-cyan">
                         {block.items.map((item, i) => renderDocListItem(item, i))}
                     </ul>
                 );
@@ -146,7 +146,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                     <ol
                         key={idx}
                         start={block.start}
-                        className="list-decimal list-outside pl-6 space-y-2.5 marker:text-accent-teal marker:font-bold"
+                        className="list-decimal list-outside pl-6 space-y-2.5 marker:text-vj-cyan marker:font-bold"
                     >
                         {block.items.map((item, i) => renderDocListItem(item, i))}
                     </ol>
@@ -154,14 +154,14 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
 
             case 'code':
                 return (
-                    <div key={idx} className="relative rounded-2xl overflow-hidden border border-surface-700 bg-surface-950/80">
+                    <div key={idx} className="relative rounded-vj overflow-hidden border border-vj-border bg-vj-bg-deep">
                         {block.lang && (
-                            <span className="absolute top-2 right-3 text-[10px] font-mono uppercase tracking-widest text-base-content/30">
+                            <span className="absolute top-2 right-3 text-xs font-mono uppercase tracking-widest text-vj-muted">
                                 {block.lang}
                             </span>
                         )}
-                        <pre className="p-4 pt-6 overflow-x-auto text-sm leading-relaxed">
-                            <code className="font-mono text-base-content/80">{block.code}</code>
+                        <pre className="p-4 pt-7 overflow-x-auto text-sm leading-relaxed">
+                            <code className="font-mono text-vj-text-soft">{block.code}</code>
                         </pre>
                     </div>
                 );
@@ -198,17 +198,17 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                         theme: (block.params.theme as DocSection['theme']) || 'base-100',
                     };
                     return (
-                        <section key={idx} className="rounded-2xl border border-surface-700 bg-base-200/40 p-6">
+                        <section key={idx} className="rounded-vj border border-vj-border bg-vj-surface p-6">
                             {section.badge && (
-                                <span className="text-[10px] font-black uppercase tracking-widest text-accent-teal">
+                                <span className="text-xs font-black uppercase tracking-widest text-vj-cyan">
                                     {section.badge}
                                 </span>
                             )}
                             {section.title && (
-                                <h3 className="text-xl font-black text-white mt-1 mb-3">{section.title}</h3>
+                                <h3 className="text-xl font-black text-vj-text mt-1 mb-3">{section.title}</h3>
                             )}
                             {section.subtitle && (
-                                <p className="text-sm text-base-content/50 mb-4">{section.subtitle}</p>
+                                <p className="text-sm text-vj-muted mb-4">{section.subtitle}</p>
                             )}
                             {renderSectionBlock(section)}
                         </section>
@@ -225,7 +225,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
 
             default:
                 return (
-                    <p key={idx} className="leading-[1.8] text-base-content/80">
+                    <p key={idx} className="text-vj-text-soft">
                         {renderRichText(block.lines.join(' '))}
                     </p>
                 );
@@ -234,14 +234,14 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
 }
 
 const DocMarkdownBody = ({ article }: DocMarkdownBodyProps) => {
-    const accentColor = article.accentColor || '#6366f1';
+    const accentColor = article.accentColor || '#22D3EE';
     const blocks = useMemo(() => buildContentBlocks(article.body), [article.body]);
     const headingIds = useMemo(() => resolveHeadingIds(blocks, article.toc), [blocks, article.toc]);
 
     return (
         <article
             lang="es"
-            className="flex flex-col gap-6 text-base sm:text-lg leading-relaxed text-base-content/80"
+            className="vj-prose flex flex-col gap-6"
         >
             {renderBlocks(blocks, headingIds, accentColor)}
         </article>

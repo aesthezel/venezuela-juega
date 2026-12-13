@@ -16,7 +16,7 @@ export interface PageLayoutProps {
      * (onClick, label, className) para casos particulares.
      */
     backButton?: PageLayoutBackButtonProps | boolean;
-    /** Clases extra para el <main> (ej. `relative z-10` para fondos animados). */
+    /** Clases extra para el contenedor de página (ej. `relative z-10` para fondos animados). */
     className?: string;
     id?: string;
 }
@@ -35,7 +35,7 @@ const PageLayout = ({ children, backButton, className = '', id }: PageLayoutProp
 
     return (
         <PageTransition>
-            <main id={id} className={`container mx-auto px-4 py-8 ${className}`}>
+            <div id={id} className={`container mx-auto px-4 sm:px-6 py-8 ${className}`}>
                 {backButton && (
                     <BackButton
                         onClick={backProps.onClick ?? (() => route('/'))}
@@ -45,7 +45,7 @@ const PageLayout = ({ children, backButton, className = '', id }: PageLayoutProp
                     </BackButton>
                 )}
                 {children}
-            </main>
+            </div>
         </PageTransition>
     );
 };

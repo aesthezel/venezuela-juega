@@ -206,20 +206,20 @@ const StreamParticipationPanel = ({
     return (
         <aside
             aria-label="Participación, chat temporal y preguntas y respuestas del stream"
-            className="rounded-2xl border border-surface-700 bg-base-200/90 flex flex-col overflow-visible shadow-xl"
+            className="rounded-vj border border-surface-700 bg-base-200/90 flex flex-col overflow-visible shadow-xl"
         >
             {/* Top-Level Tabs */}
             <div
                 role="tablist"
                 aria-label="Modos de interacción"
-                className="grid grid-cols-2 border-b border-surface-700 bg-base-300/40 p-1.5 gap-1.5 rounded-t-2xl"
+                className="grid grid-cols-2 border-b border-surface-700 bg-base-300/40 p-1.5 gap-1.5 rounded-t-vj"
             >
                 <button
                     type="button"
                     role="tab"
                     aria-selected={activeTab === 'participation'}
                     onClick={() => setActiveTab('participation')}
-                    className={`flex items-center justify-center gap-2 min-h-10 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    className={`flex items-center justify-center gap-2 min-h-11 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                         activeTab === 'participation'
                             ? 'bg-accent-teal/15 text-accent-teal border border-accent-teal/40'
                             : 'text-base-content/70 hover:text-white'
@@ -233,7 +233,7 @@ const StreamParticipationPanel = ({
                     role="tab"
                     aria-selected={activeTab === 'chat_pr'}
                     onClick={() => setActiveTab('chat_pr')}
-                    className={`flex items-center justify-center gap-2 min-h-10 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    className={`flex items-center justify-center gap-2 min-h-11 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                         activeTab === 'chat_pr'
                             ? 'bg-accent-teal/15 text-accent-teal border border-accent-teal/40'
                             : 'text-base-content/70 hover:text-white'
@@ -247,16 +247,16 @@ const StreamParticipationPanel = ({
             {activeTab === 'participation' ? (
                 <div className="p-4 space-y-4">
                     {/* Live Site Presence */}
-                    <div className="flex items-center justify-between gap-3 rounded-xl border border-surface-700 bg-base-100/70 px-3.5 py-2.5">
+                    <div className="flex items-center justify-between gap-3 rounded-vj-sm border border-surface-700 bg-base-100/70 px-3.5 py-2.5">
                         <div className="flex items-center gap-2.5">
-                            <span className="w-8 h-8 rounded-lg bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
+                            <span className="w-8 h-8 rounded-vj-sm bg-accent-teal/15 border border-accent-teal/30 flex items-center justify-center text-accent-teal flex-shrink-0">
                                 <FontAwesomeIcon icon={faUsers} className="text-xs" aria-hidden="true" />
                             </span>
                             <div>
                                 <p className="text-xs font-bold text-white">
                                     {coStream ? 'Sala Co-Stream en el sitio' : 'Watch-Party en el sitio'}
                                 </p>
-                                <p className="text-[11px] text-base-content/60">Espectadores viendo esta sala</p>
+                                <p className="text-xs text-base-content/60">Espectadores viendo esta sala</p>
                             </div>
                         </div>
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-base-300 text-xs font-mono font-bold text-accent-teal">
@@ -269,18 +269,18 @@ const StreamParticipationPanel = ({
                     {stream.poll && (
                         <section
                             aria-label="Encuesta en vivo"
-                            className="rounded-xl border border-surface-700 bg-base-100/60 p-3.5 space-y-3"
+                            className="rounded-vj-sm border border-surface-700 bg-base-100/60 p-3.5 space-y-3"
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <div className="space-y-0.5">
-                                    <span className="text-[11px] font-bold text-brand-gold">
+                                    <span className="text-xs font-bold text-brand-gold">
                                         Encuesta de la comunidad
                                     </span>
                                     <h3 className="text-sm font-black text-white leading-snug">
                                         {stream.poll.question}
                                     </h3>
                                 </div>
-                                <span className="text-[11px] font-mono text-base-content/60 whitespace-nowrap">
+                                <span className="text-xs font-mono text-base-content/60 whitespace-nowrap">
                                     {totalPollVotes} votos
                                 </span>
                             </div>
@@ -301,7 +301,7 @@ const StreamParticipationPanel = ({
                                             disabled={hasVoted}
                                             aria-pressed={isSelected}
                                             onClick={() => onVotePoll(stream.poll!.id, opt.id)}
-                                            className={`relative w-full text-left rounded-xl border px-3 py-2.5 overflow-hidden transition-colors ${
+                                            className={`relative w-full min-h-11 text-left rounded-vj-sm border px-3 py-2.5 overflow-hidden transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                                 isSelected
                                                     ? 'border-accent-teal bg-accent-teal/10'
                                                     : hasVoted
@@ -323,14 +323,14 @@ const StreamParticipationPanel = ({
                                                     {isSelected && (
                                                         <FontAwesomeIcon
                                                             icon={faCircleCheck}
-                                                            className="text-accent-teal text-[11px]"
+                                                            className="text-accent-teal text-xs"
                                                             aria-hidden="true"
                                                         />
                                                     )}
                                                     {opt.label}
                                                 </span>
                                                 {hasVoted && (
-                                                    <span className="font-mono text-[11px] text-base-content/80">
+                                                    <span className="font-mono text-xs text-base-content/80">
                                                         {pct}%
                                                     </span>
                                                 )}
@@ -346,7 +346,7 @@ const StreamParticipationPanel = ({
                     {(linkedGame || stream.gameSlug || stream.jamSlug) && (
                         <section
                             aria-label="Enlaces relacionados"
-                            className="rounded-xl border border-surface-700 bg-base-100/60 p-3.5 space-y-2.5"
+                            className="rounded-vj-sm border border-surface-700 bg-base-100/60 p-3.5 space-y-2.5"
                         >
                             <p className="text-xs font-bold text-base-content/75">
                                 Enlazado en Venezuela Juega
@@ -360,7 +360,7 @@ const StreamParticipationPanel = ({
                                             ? onGameClick(linkedGame)
                                             : route(`/game/${linkedGame.slug}`)
                                     }
-                                    className="w-full flex items-center gap-3 p-2.5 rounded-xl border border-surface-700 bg-base-200/80 hover:border-accent-teal/50 transition-colors text-left cursor-pointer group"
+                                    className="w-full min-h-11 flex items-center gap-3 p-2.5 rounded-vj-sm border border-surface-700 bg-base-200/80 hover:border-accent-teal/50 transition-colors text-left cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <div className="w-11 h-11 rounded-lg overflow-hidden bg-base-300 flex-shrink-0 border border-surface-700 flex items-center justify-center">
                                         {linkedGame.imageUrl ? (
@@ -377,7 +377,7 @@ const StreamParticipationPanel = ({
                                         <p className="text-xs font-black text-white group-hover:text-accent-teal truncate transition-colors">
                                             {linkedGame.title}
                                         </p>
-                                        <p className="text-[11px] text-base-content/60 truncate">
+                                        <p className="text-xs text-base-content/60 truncate">
                                             {linkedGame.developers.join(', ') || 'Catálogo nacional'}
                                         </p>
                                     </div>
@@ -386,7 +386,7 @@ const StreamParticipationPanel = ({
                                 <button
                                     type="button"
                                     onClick={() => route(`/game/${stream.gameSlug}`)}
-                                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-surface-700 bg-base-200/80 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer"
+                                    className="w-full min-h-11 flex items-center justify-between p-2.5 rounded-vj-sm border border-surface-700 bg-base-200/80 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <span>Ver juego: {stream.gameTitle || stream.gameSlug}</span>
                                     <FontAwesomeIcon icon={faGamepad} className="text-accent-teal" aria-hidden="true" />
@@ -397,7 +397,7 @@ const StreamParticipationPanel = ({
                                 <button
                                     type="button"
                                     onClick={() => route(`/jam/${stream.jamSlug}`)}
-                                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-brand-gold/35 bg-brand-gold/10 hover:bg-brand-gold/15 text-xs font-bold text-brand-gold transition-colors cursor-pointer"
+                                    className="w-full min-h-11 flex items-center justify-between p-2.5 rounded-vj-sm border border-brand-gold/35 bg-brand-gold/10 hover:bg-brand-gold/15 text-xs font-bold text-brand-gold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <span>Explorar Game Jam asociada</span>
                                     <FontAwesomeIcon icon={faRadio} aria-hidden="true" />
@@ -420,13 +420,13 @@ const StreamParticipationPanel = ({
                             role="tab"
                             aria-selected={chatPrSubTab === 'chat'}
                             onClick={() => setChatPrSubTab('chat')}
-                            className={`flex items-center justify-center gap-1 px-2 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                            className={`flex items-center justify-center gap-1 px-2 py-2 min-h-11 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                 chatPrSubTab === 'chat'
                                     ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                     : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
                             }`}
                         >
-                            <FontAwesomeIcon icon={faComments} className="text-[10px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faComments} className="text-xs" aria-hidden="true" />
                             <span className="truncate">Chat ({chatMessages.length})</span>
                         </button>
                         <button
@@ -434,13 +434,13 @@ const StreamParticipationPanel = ({
                             role="tab"
                             aria-selected={chatPrSubTab === 'pr'}
                             onClick={() => setChatPrSubTab('pr')}
-                            className={`flex items-center justify-center gap-1 px-2 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                            className={`flex items-center justify-center gap-1 px-2 py-2 min-h-11 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                 chatPrSubTab === 'pr'
                                     ? 'border-brand-gold/50 bg-brand-gold/15 text-brand-gold'
                                     : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
                             }`}
                         >
-                            <FontAwesomeIcon icon={faCircleQuestion} className="text-[10px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faCircleQuestion} className="text-xs" aria-hidden="true" />
                             <span className="truncate">P&amp;R ({visibleQuestions.length})</span>
                         </button>
                         <button
@@ -448,28 +448,28 @@ const StreamParticipationPanel = ({
                             role="tab"
                             aria-selected={chatPrSubTab === 'stream_chat'}
                             onClick={() => setChatPrSubTab('stream_chat')}
-                            className={`flex items-center justify-center gap-1 px-2 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                            className={`flex items-center justify-center gap-1 px-2 py-2 min-h-11 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                 chatPrSubTab === 'stream_chat'
                                     ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                     : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
                             }`}
                         >
-                            <FontAwesomeIcon icon={faTv} className="text-[10px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faTv} className="text-xs" aria-hidden="true" />
                             <span className="truncate">Chat stream</span>
                         </button>
                     </div>
 
                     {chatPrSubTab === 'chat' ? (
                         <section aria-label="Chat temporal de la sala" className="space-y-3">
-                            <div className="flex items-center justify-between gap-2 text-[11px] text-base-content/65 px-1">
+                            <div className="flex items-center justify-between gap-2 text-xs text-base-content/65 px-1">
                                 <span className="truncate font-semibold">
                                     {chatRoomLabel || (coStream ? 'Chat temporal · Sala Co-Stream' : 'Chat temporal del stream')}
                                 </span>
                                 <span
                                     title="Límite de 1 mensaje cada 15 segundos por participante"
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-base-300/80 border border-surface-700 font-mono text-[10px] text-accent-teal flex-shrink-0"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-base-300/80 border border-surface-700 font-mono text-xs text-accent-teal flex-shrink-0"
                                 >
-                                    <FontAwesomeIcon icon={faClock} className="text-[9px]" aria-hidden="true" />
+                                    <FontAwesomeIcon icon={faClock} className="text-xs" aria-hidden="true" />
                                     {STREAM_CHAT_RATE_LIMIT_SECONDS}s
                                 </span>
                             </div>
@@ -478,7 +478,7 @@ const StreamParticipationPanel = ({
                             <div
                                 ref={chatScrollRef}
                                 data-testid="stream-temp-chat-list"
-                                className="h-[300px] overflow-y-auto rounded-xl border border-surface-700 bg-base-100/65 p-3 space-y-2"
+                                className="h-[300px] overflow-y-auto rounded-vj border border-surface-700 bg-base-100/65 p-3 space-y-2"
                             >
                                 {chatMessages.length === 0 ? (
                                     <div className="h-full flex flex-col items-center justify-center text-center px-3 space-y-1.5">
@@ -486,7 +486,7 @@ const StreamParticipationPanel = ({
                                         <p className="text-xs font-bold text-base-content/75">
                                             Chat temporal vacío
                                         </p>
-                                        <p className="text-[11px] text-base-content/55 leading-relaxed">
+                                        <p className="text-xs text-base-content/55 leading-relaxed">
                                             Los mensajes viven solo mientras dure la transmisión (modo lento {STREAM_CHAT_RATE_LIMIT_SECONDS}s).
                                         </p>
                                     </div>
@@ -499,14 +499,14 @@ const StreamParticipationPanel = ({
                                         return (
                                             <div
                                                 key={msg.id}
-                                                className="group rounded-lg bg-base-200/75 border border-surface-700/70 px-2.5 py-2 text-xs space-y-0.5"
+                                                className="group rounded-vj-sm bg-base-200/75 border border-surface-700/70 px-2.5 py-2 text-xs space-y-0.5"
                                             >
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-bold text-accent-teal text-[11px] truncate">
+                                                    <span className="font-bold text-accent-teal text-xs truncate">
                                                         {msg.senderName}
                                                     </span>
                                                     <div className="flex items-center gap-1.5 flex-shrink-0">
-                                                        <span className="text-[10px] font-mono text-base-content/45">
+                                                        <span className="text-xs font-mono text-base-content/45">
                                                             {formatShortTime(msg.createdAt)}
                                                         </span>
                                                         {canDeleteMsg && (
@@ -514,9 +514,9 @@ const StreamParticipationPanel = ({
                                                                 type="button"
                                                                 onClick={() => onDeleteChatMessage!(msg.idBigInt)}
                                                                 aria-label="Eliminar mensaje"
-                                                                className="text-base-content/40 hover:text-error cursor-pointer transition-colors"
+                                                                className="min-w-11 min-h-11 rounded-vj-sm text-base-content/40 hover:text-error cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                                             >
-                                                                <FontAwesomeIcon icon={faTrash} className="text-[10px]" aria-hidden="true" />
+                                                                <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                                                             </button>
                                                         )}
                                                     </div>
@@ -542,7 +542,7 @@ const StreamParticipationPanel = ({
                                     <div
                                         role="dialog"
                                         aria-label="Elegir emoji de reacción"
-                                        className="absolute bottom-full right-0 mb-2 z-30 rounded-2xl border border-surface-700 bg-base-200/95 backdrop-blur-md p-2 shadow-2xl grid grid-cols-4 gap-1.5 min-w-[216px]"
+                                        className="absolute bottom-full right-0 mb-2 z-30 rounded-vj border border-surface-700 bg-base-200/95 backdrop-blur-md p-2 shadow-2xl grid grid-cols-4 gap-1.5 min-w-[216px]"
                                     >
                                         {STREAM_REACTIONS.map((item) => {
                                             const active = item.key === selectedEmojiKey;
@@ -557,7 +557,7 @@ const StreamParticipationPanel = ({
                                                         setSelectedEmojiKey(item.key);
                                                         setIsEmojiPickerOpen(false);
                                                     }}
-                                                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border transition-colors cursor-pointer ${
+                                                    className={`flex min-w-11 min-h-11 flex-col items-center justify-center py-1.5 px-1 rounded-vj-sm border transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                                         active
                                                             ? 'border-accent-teal bg-accent-teal/15'
                                                             : 'border-surface-700 bg-base-100/70 hover:border-accent-teal/50'
@@ -566,7 +566,7 @@ const StreamParticipationPanel = ({
                                                     <span className="text-lg leading-none" aria-hidden="true">
                                                         {item.emoji}
                                                     </span>
-                                                    <span className="text-[9px] font-mono text-base-content/70 mt-0.5 tabular-nums">
+                                                    <span className="text-xs font-mono text-base-content/70 mt-0.5 tabular-nums">
                                                         {count}
                                                     </span>
                                                 </button>
@@ -595,7 +595,7 @@ const StreamParticipationPanel = ({
                                                             : 'Escribe en el chat temporal…'
                                                     }
                                                     aria-label="Mensaje de chat temporal"
-                                                    className="w-full h-9 pl-3 pr-8 rounded-xl bg-base-100/80 border border-surface-700 text-xs text-white placeholder:text-base-content/45 focus:outline-none focus:border-accent-teal disabled:opacity-60"
+                                                    className="w-full min-h-11 pl-3 pr-12 rounded-vj-sm bg-base-100/80 border border-surface-700 text-xs text-white placeholder:text-base-content/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal focus:border-accent-teal disabled:opacity-60"
                                                 />
                                                 <button
                                                     type="button"
@@ -607,7 +607,7 @@ const StreamParticipationPanel = ({
                                                     aria-expanded={isChatEmojiPickerOpen}
                                                     aria-label="Abrir selector de emojis del chat"
                                                     title="Insertar emoji o sticker"
-                                                    className={`absolute right-1.5 w-6 h-6 rounded-lg flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 ${
+                                                    className={`absolute right-0.5 w-11 h-11 rounded-vj-sm flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                                         isChatEmojiPickerOpen
                                                             ? 'text-accent-teal bg-accent-teal/15'
                                                             : 'text-base-content/60 hover:text-white'
@@ -620,10 +620,10 @@ const StreamParticipationPanel = ({
                                                 type="submit"
                                                 disabled={chatBusy || chatCooldownSeconds > 0 || !chatDraft.trim()}
                                                 aria-label="Enviar mensaje al chat"
-                                                className="min-w-9 h-9 px-2.5 rounded-xl bg-accent-teal text-surface-950 font-bold text-xs flex items-center justify-center gap-1 disabled:opacity-40 cursor-pointer flex-shrink-0"
+                                                className="min-w-11 min-h-11 px-2.5 rounded-vj-sm bg-accent-teal text-surface-950 font-bold text-xs flex items-center justify-center gap-1 disabled:opacity-40 cursor-pointer flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                             >
                                                 {chatCooldownSeconds > 0 ? (
-                                                    <span className="font-mono text-[11px]">{chatCooldownSeconds}s</span>
+                                                    <span className="font-mono text-xs">{chatCooldownSeconds}s</span>
                                                 ) : (
                                                     <FontAwesomeIcon icon={faPaperPlane} className="text-xs" aria-hidden="true" />
                                                 )}
@@ -660,12 +660,12 @@ const StreamParticipationPanel = ({
                                             onClick={() => onReact(selectedReactionMeta.key)}
                                             aria-label={`Reaccionar con ${selectedReactionMeta.label} (${selectedEmojiCount})`}
                                             title={`Enviar ${selectedReactionMeta.label} (${selectedEmojiCount})`}
-                                            className="h-9 px-2.5 rounded-xl border border-brand-gold/40 bg-brand-gold/15 hover:bg-brand-gold/25 active:scale-90 transition-all flex items-center gap-1 cursor-pointer"
+                                            className="min-h-11 px-2.5 rounded-vj-sm border border-brand-gold/40 bg-brand-gold/15 hover:bg-brand-gold/25 active:scale-90 transition-all flex items-center gap-1 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                         >
                                             <span className="text-base leading-none" aria-hidden="true">
                                                 {selectedReactionMeta.emoji}
                                             </span>
-                                            <span className="text-[10px] font-mono font-bold text-brand-gold tabular-nums">
+                                            <span className="text-xs font-mono font-bold text-brand-gold tabular-nums">
                                                 {selectedEmojiCount}
                                             </span>
                                         </button>
@@ -679,11 +679,11 @@ const StreamParticipationPanel = ({
                                             aria-expanded={isEmojiPickerOpen}
                                             aria-label="Elegir emoji para reaccionar"
                                             title="Elegir emoji"
-                                            className="w-7 h-9 rounded-xl border border-surface-700 bg-base-100/80 hover:border-accent-teal/50 text-base-content/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                                            className="min-w-11 min-h-11 rounded-vj-sm border border-surface-700 bg-base-100/80 hover:border-accent-teal/50 text-base-content/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                         >
                                             <FontAwesomeIcon
                                                 icon={faChevronUp}
-                                                className={`text-[10px] transition-transform ${isEmojiPickerOpen ? 'rotate-180' : ''}`}
+                                                className={`text-xs transition-transform ${isEmojiPickerOpen ? 'rotate-180' : ''}`}
                                                 aria-hidden="true"
                                             />
                                         </button>
@@ -691,7 +691,7 @@ const StreamParticipationPanel = ({
                                 </form>
 
                                 {chatError && (
-                                    <p role="alert" className="text-[11px] text-error font-semibold">
+                                    <p role="alert" className="text-xs text-error font-semibold">
                                         {chatError}
                                     </p>
                                 )}
@@ -712,13 +712,13 @@ const StreamParticipationPanel = ({
                                         onInput={(e) => setQuestionDraft((e.target as HTMLInputElement).value)}
                                         placeholder="Haz una pregunta al streamer…"
                                         aria-label="Escribir pregunta al streamer"
-                                        className="flex-1 h-9 px-3 rounded-xl bg-base-100/80 border border-surface-700 text-xs text-white placeholder:text-base-content/45 focus:outline-none focus:border-accent-teal"
+                                        className="flex-1 min-h-11 px-3 rounded-vj-sm bg-base-100/80 border border-surface-700 text-xs text-white placeholder:text-base-content/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal focus:border-accent-teal"
                                     />
                                     <button
                                         type="submit"
                                         disabled={questionBusy || questionDraft.trim().length < 4}
                                         aria-label="Enviar pregunta"
-                                        className="w-9 h-9 rounded-xl bg-accent-teal text-surface-950 flex items-center justify-center disabled:opacity-40 cursor-pointer flex-shrink-0"
+                                        className="min-w-11 min-h-11 rounded-vj-sm bg-accent-teal text-surface-950 flex items-center justify-center disabled:opacity-40 cursor-pointer flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                     >
                                         <FontAwesomeIcon icon={faPaperPlane} className="text-xs" aria-hidden="true" />
                                     </button>
@@ -726,19 +726,19 @@ const StreamParticipationPanel = ({
                             )}
 
                             {questionError && (
-                                <p role="alert" className="text-[11px] text-error font-semibold">
+                                <p role="alert" className="text-xs text-error font-semibold">
                                     {questionError}
                                 </p>
                             )}
 
-                            <div className="h-[300px] overflow-y-auto rounded-xl border border-surface-700 bg-base-100/65 p-3 space-y-2">
+                            <div className="h-[300px] overflow-y-auto rounded-vj border border-surface-700 bg-base-100/65 p-3 space-y-2">
                                 {visibleQuestions.length === 0 ? (
                                     <div className="h-full flex flex-col items-center justify-center text-center px-3 space-y-1.5">
                                         <FontAwesomeIcon icon={faCircleQuestion} className="text-xl text-base-content/35" aria-hidden="true" />
                                         <p className="text-xs font-bold text-base-content/75">
                                             Aún no hay preguntas en P&amp;R
                                         </p>
-                                        <p className="text-[11px] text-base-content/55">
+                                        <p className="text-xs text-base-content/55">
                                             Envía una pregunta para que el streamer pueda destacarla y responderla en vivo.
                                         </p>
                                     </div>
@@ -747,7 +747,7 @@ const StreamParticipationPanel = ({
                                         {visibleQuestions.slice(0, 20).map((q) => (
                                             <li
                                                 key={q.id}
-                                                className={`rounded-xl border p-2.5 text-xs space-y-1.5 ${
+                                                className={`rounded-vj-sm border p-2.5 text-xs space-y-1.5 ${
                                                     q.status === 'highlighted'
                                                         ? 'border-brand-gold/50 bg-brand-gold/10'
                                                         : q.status === 'hidden'
@@ -756,14 +756,14 @@ const StreamParticipationPanel = ({
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-bold text-accent-teal text-[11px] truncate">
+                                                    <span className="font-bold text-accent-teal text-xs truncate">
                                                         {q.authorName}
                                                     </span>
                                                     {q.status === 'highlighted' && (
-                                                        <span className="text-[10px] font-bold text-brand-gold">Destacada</span>
+                                                        <span className="text-xs font-bold text-brand-gold">Destacada</span>
                                                     )}
                                                     {q.status === 'answered' && (
-                                                        <span className="text-[10px] font-bold text-emerald-400">Respondida</span>
+                                                        <span className="text-xs font-bold text-emerald-400">Respondida</span>
                                                     )}
                                                 </div>
                                                 <p className="text-white/90 leading-snug break-words">{q.body}</p>
@@ -773,7 +773,7 @@ const StreamParticipationPanel = ({
                                                             type="button"
                                                             onClick={() => onModerateQuestion(q.idBigInt, 'highlighted')}
                                                             title="Destacar pregunta"
-                                                            className="btn btn-ghost btn-xs h-6 px-1.5 text-[10px] text-brand-gold"
+                                                            className="btn btn-ghost btn-xs min-h-11 min-w-11 px-1.5 text-xs text-brand-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                                         >
                                                             <FontAwesomeIcon icon={faStar} aria-hidden="true" />
                                                         </button>
@@ -781,7 +781,7 @@ const StreamParticipationPanel = ({
                                                             type="button"
                                                             onClick={() => onModerateQuestion(q.idBigInt, 'answered')}
                                                             title="Marcar respondida"
-                                                            className="btn btn-ghost btn-xs h-6 px-1.5 text-[10px] text-emerald-400"
+                                                            className="btn btn-ghost btn-xs min-h-11 min-w-11 px-1.5 text-xs text-emerald-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                                         >
                                                             <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
                                                         </button>
@@ -789,7 +789,7 @@ const StreamParticipationPanel = ({
                                                             type="button"
                                                             onClick={() => onModerateQuestion(q.idBigInt, 'hidden')}
                                                             title="Ocultar pregunta"
-                                                            className="btn btn-ghost btn-xs h-6 px-1.5 text-[10px] text-base-content/55 hover:text-error"
+                                                            className="btn btn-ghost btn-xs min-h-11 min-w-11 px-1.5 text-xs text-base-content/55 hover:text-error focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                                         >
                                                             <FontAwesomeIcon icon={faEyeSlash} aria-hidden="true" />
                                                         </button>
@@ -806,7 +806,7 @@ const StreamParticipationPanel = ({
                         <section aria-label="Chat incrustado del stream" className="space-y-3">
                             {coStream && (
                                 <div className="space-y-1.5">
-                                    <p className="text-[11px] font-bold text-base-content/65">
+                                    <p className="text-xs font-bold text-base-content/65">
                                         Selecciona el chat oficial que deseas abrir:
                                     </p>
                                     <div className="grid grid-cols-2 gap-1.5">
@@ -814,7 +814,7 @@ const StreamParticipationPanel = ({
                                             type="button"
                                             aria-pressed={chatSlot === 'primary'}
                                             onClick={() => setChatSlot('primary')}
-                                            className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold truncate transition-colors cursor-pointer ${
+                                            className={`px-2.5 py-2 min-h-11 rounded-vj-sm border text-xs font-bold truncate transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                                 chatSlot === 'primary'
                                                     ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                                     : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
@@ -826,7 +826,7 @@ const StreamParticipationPanel = ({
                                             type="button"
                                             aria-pressed={chatSlot === 'secondary'}
                                             onClick={() => setChatSlot('secondary')}
-                                            className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold truncate transition-colors cursor-pointer ${
+                                            className={`px-2.5 py-2 min-h-11 rounded-vj-sm border text-xs font-bold truncate transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                                 chatSlot === 'secondary'
                                                     ? 'border-accent-teal/50 bg-accent-teal/15 text-accent-teal'
                                                     : 'border-surface-700 bg-base-100/60 text-base-content/75 hover:text-white'
@@ -845,18 +845,18 @@ const StreamParticipationPanel = ({
                                             key={activeChatParsed.chatEmbedUrl}
                                             src={activeChatParsed.chatEmbedUrl}
                                             title={`Chat en vivo de ${activeChatStream.title}`}
-                                            className="w-full h-[360px] rounded-xl border border-surface-700 bg-base-100"
+                                            className="w-full h-[360px] rounded-vj border border-surface-700 bg-base-100"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => setChatOptIn(false)}
-                                            className="btn btn-ghost btn-xs w-full text-base-content/70"
+                                            className="btn btn-ghost btn-xs w-full min-h-11 text-base-content/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                         >
                                             Ocultar chat incrustado
                                         </button>
                                     </div>
                                 ) : (
-                                    <div className="rounded-xl border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
+                                    <div className="rounded-vj border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
                                         <FontAwesomeIcon icon={faTv} className="text-2xl text-accent-teal" aria-hidden="true" />
                                         <div className="space-y-1">
                                             <h3 className="text-sm font-black text-white">
@@ -870,7 +870,7 @@ const StreamParticipationPanel = ({
                                             <button
                                                 type="button"
                                                 onClick={() => setChatOptIn(true)}
-                                                className="btn btn-primary btn-sm rounded-xl font-bold"
+                                                className="btn btn-primary btn-sm rounded-vj-sm min-h-11 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                             >
                                                 Cargar chat de {activeChatPlatformMeta.label}
                                             </button>
@@ -878,16 +878,16 @@ const StreamParticipationPanel = ({
                                                 href={activeChatParsed.canonicalUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-accent-teal hover:underline py-1"
+                                                className="inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-bold text-accent-teal hover:underline py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                             >
                                                 <span>Abrir chat en {activeChatPlatformMeta.label}</span>
-                                                <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
+                                                <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" aria-hidden="true" />
                                             </a>
                                         </div>
                                     </div>
                                 )
                             ) : (
-                                <div className="rounded-xl border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
+                                <div className="rounded-vj border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
                                     <FontAwesomeIcon icon={faTv} className="text-2xl text-base-content/45" aria-hidden="true" />
                                     <div className="space-y-1">
                                         <h3 className="text-sm font-black text-white">Chat incrustado no disponible aquí</h3>
@@ -899,10 +899,10 @@ const StreamParticipationPanel = ({
                                         href={activeChatParsed?.canonicalUrl ?? activeChatStream.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="btn btn-outline border-surface-700 btn-sm rounded-xl font-bold gap-2"
+                                        className="btn btn-outline border-surface-700 btn-sm rounded-vj-sm min-h-11 font-bold gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                     >
                                         <span>Ir a {activeChatPlatformMeta.label}</span>
-                                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-[10px]" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" aria-hidden="true" />
                                     </a>
                                 </div>
                             )}

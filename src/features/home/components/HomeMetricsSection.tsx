@@ -10,10 +10,15 @@ import {
 import type { Game } from '@/types';
 import { computeHomeMetrics } from '../homeData';
 
+/** Cantidad máxima de plataformas mostradas en el panel "Plataformas principales" (ej. 3, 5, 10). */
+export const TOP_PLATFORMS_LIMIT = 5;
+
 interface HomeMetricsSectionProps {
     games: Game[];
     jamGames: Game[];
     isLoading?: boolean;
+    /** Límite opcional para sobrescribir TOP_PLATFORMS_LIMIT dinámicamente. */
+    topPlatformsLimit?: number;
     onNavigate: (path: string) => void;
 }
 
@@ -21,9 +26,14 @@ export const HomeMetricsSection = memo(({
     games,
     jamGames,
     isLoading = false,
+    topPlatformsLimit = TOP_PLATFORMS_LIMIT,
     onNavigate,
 }: HomeMetricsSectionProps) => {
-    const metrics = useMemo(() => computeHomeMetrics(games, jamGames), [games, jamGames]);
+    const resolvedTopPlatformsLimit = Math.max(1, Math.floor(topPlatformsLimit));
+    const metrics = useMemo(
+        () => computeHomeMetrics(games, jamGames, resolvedTopPlatformsLimit),
+        [games, jamGames, resolvedTopPlatformsLimit]
+    );
 
     const kpis = [
         {
@@ -52,18 +62,25 @@ export const HomeMetricsSection = memo(({
         },
     ];
 
+    const { released, demo, inDevelopment, other } = metrics.statusSummary;
+    const catalogTotalForBar = Math.max(1, released + demo + inDevelopment + other);
+    const releasedBarPct = (released / catalogTotalForBar) * 100;
+    const demoBarPct = (demo / catalogTotalForBar) * 100;
+    const devBarPct = (inDevelopment / catalogTotalForBar) * 100;
+    const otherBarPct = (other / catalogTotalForBar) * 100;
+
     return (
         <section
             aria-labelledby="home-metrics-heading"
             data-testid="home-metrics-section"
-            className="space-y-6"
+            className="space-y-5"
         >
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-metrics-heading"
-                    className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
-                    Pulso de la industria
+                    Evolución de la industria
                 </h2>
 
                 <button
@@ -79,7 +96,7 @@ export const HomeMetricsSection = memo(({
                     <span>Ver métricas completas</span>
                     <FontAwesomeIcon
                         icon={faArrowRight}
-                        className="text-[11px] text-vj-yellow group-hover:translate-x-0.5 transition-transform"
+                        className="text-xs text-vj-yellow group-hover:translate-x-0.5 transition-transform"
                         aria-hidden="true"
                     />
                 </button>
@@ -90,13 +107,13 @@ export const HomeMetricsSection = memo(({
                 {kpis.map((kpi) => (
                     <div
                         key={kpi.label}
-                        className="rounded-vj border border-vj-border-soft bg-vj-surface p-6 flex flex-col justify-between gap-4"
+                        className="rounded-vj border border-vj-border-soft bg-vj-surface p-4 sm:p-5 flex flex-col justify-between gap-2.5"
                     >
-                        <p className={`text-4xl sm:text-5xl font-black tracking-tighter leading-none tabular-nums ${kpi.tone}`}>
+                        <p className={`text-[length:var(--vj-text-kpi)] font-black tracking-tighter leading-none tabular-nums ${kpi.tone}`}>
                             {isLoading && metrics.totalGames === 0 ? '…' : kpi.value}
                         </p>
                         <div>
-                            <span className="block text-[11px] font-black uppercase tracking-[0.09em] text-vj-muted">
+                            <span className="block text-xs font-black uppercase tracking-[0.09em] text-vj-muted">
                                 {kpi.label}
                             </span>
                             <p className="text-xs text-vj-text-dim mt-1">{kpi.hint}</p>
@@ -105,46 +122,100 @@ export const HomeMetricsSection = memo(({
                 ))}
             </div>
 
-            {/* 2 Lightweight Breakdown Panels (No Chart.js) */}
-            {(metrics.topGenres.length > 0 || metrics.topPlatforms.length > 0) && (
+            {/* 2 Lightweight Breakdown Panels (Un dueño por dato · Sin duplicar géneros) */}
+            {(metrics.catalogGames > 0 || metrics.topPlatforms.length > 0) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Top Genres */}
-                    <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 space-y-4">
-                        <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
-                                <FontAwesomeIcon
-                                    icon={faLayerGroup}
-                                    className="text-xs text-vj-muted"
-                                    aria-hidden="true"
-                                />
-                                <span>Géneros más frecuentes</span>
-                            </h3>
-                            <span className="text-[11px] text-vj-muted">Top 5</span>
+                    {/* Left Panel: Estado del catálogo (4 series que suman 100%) */}
+                    <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 flex flex-col justify-between gap-4">
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
+                                    <FontAwesomeIcon
+                                        icon={faLayerGroup}
+                                        className="text-xs text-vj-muted"
+                                        aria-hidden="true"
+                                    />
+                                    <span>Estado de los juegos</span>
+                                </h3>
+                            </div>
+
+                            <div className="flex flex-wrap items-baseline gap-1.5 text-sm font-black tabular-nums">
+                                <span className="text-xl text-vj-text">{metrics.catalogGames}</span>
+                                <span className="text-vj-muted font-normal">=</span>
+                                <span className="text-vj-cyan">{released}</span>
+                                <span className="text-vj-muted font-normal">+</span>
+                                <span className="text-vj-yellow">{demo}</span>
+                                <span className="text-vj-muted font-normal">+</span>
+                                <span className="text-vj-text-soft">{inDevelopment}</span>
+                                <span className="text-vj-muted font-normal">+</span>
+                                <span className="text-vj-muted">{other}</span>
+                            </div>
+
+                            <div
+                                className="h-2.5 w-full rounded-vj-sm bg-vj-bg-deep border border-vj-border-soft overflow-hidden flex"
+                                role="img"
+                                aria-label={`Catálogo: ${released} lanzados, ${demo} demos, ${inDevelopment} en desarrollo, ${other} sin estado`}
+                            >
+                                {released > 0 && (
+                                    <div
+                                        className="h-full bg-vj-cyan"
+                                        style={{ width: `${releasedBarPct}%` }}
+                                        title={`Lanzados: ${released}`}
+                                    />
+                                )}
+                                {demo > 0 && (
+                                    <div
+                                        className="h-full bg-vj-yellow"
+                                        style={{ width: `${demoBarPct}%` }}
+                                        title={`Demos: ${demo}`}
+                                    />
+                                )}
+                                {inDevelopment > 0 && (
+                                    <div
+                                        className="h-full bg-vj-blue"
+                                        style={{ width: `${devBarPct}%` }}
+                                        title={`En desarrollo: ${inDevelopment}`}
+                                    />
+                                )}
+                                {other > 0 && (
+                                    <div
+                                        className="h-full bg-vj-border"
+                                        style={{ width: `${otherBarPct}%` }}
+                                        title={`Sin estado: ${other}`}
+                                    />
+                                )}
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-xs font-bold text-vj-cyan tabular-nums">
+                                    <span className="w-2 h-2 rounded-full bg-vj-cyan" aria-hidden="true" />
+                                    Lanzados: {released}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-xs font-bold text-vj-yellow tabular-nums">
+                                    <span className="w-2 h-2 rounded-full bg-vj-yellow" aria-hidden="true" />
+                                    Demos: {demo}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-blue/15 border border-vj-blue/40 text-xs font-bold text-vj-text-soft tabular-nums">
+                                    <span className="w-2 h-2 rounded-full bg-vj-blue" aria-hidden="true" />
+                                    En desarrollo: {inDevelopment}
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-bg-deep/70 border border-vj-border text-xs font-bold text-vj-muted tabular-nums">
+                                    <span className="w-2 h-2 rounded-full bg-vj-border" aria-hidden="true" />
+                                    Sin estado: {other}
+                                </span>
+                            </div>
                         </div>
 
-                        <div className="space-y-3">
-                            {metrics.topGenres.map((item) => (
-                                <div key={item.name} className="space-y-1.5">
-                                    <div className="flex items-center justify-between text-xs">
-                                        <span className="font-bold text-vj-text-soft truncate">
-                                            {item.name}
-                                        </span>
-                                        <span className="font-mono font-bold text-vj-text shrink-0 tabular-nums">
-                                            {item.count}
-                                        </span>
-                                    </div>
-                                    <div className="h-1.5 rounded-[2px] bg-vj-hairline overflow-hidden">
-                                        <div
-                                            className="h-full rounded-[2px] bg-vj-muted/80 transition-all duration-500"
-                                            style={{ width: `${item.pct}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
+                        <div className="pt-3 border-t border-vj-hairline flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums">
+                            <span className="text-vj-text font-black">{metrics.totalGames}</span>
+                            <span className="text-vj-muted font-normal">=</span>
+                            <span className="text-vj-cyan">{metrics.catalogGames} catálogo</span>
+                            <span className="text-vj-muted font-normal">+</span>
+                            <span className="text-vj-magenta">{metrics.jamGamesCount} por Game Jams</span>
                         </div>
                     </div>
 
-                    {/* Catalog Status + Top Platforms */}
+                    {/* Right Panel: Plataformas principales */}
                     <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 space-y-4">
                         <div className="flex items-center justify-between gap-2">
                             <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
@@ -153,27 +224,12 @@ export const HomeMetricsSection = memo(({
                                     className="text-xs text-vj-muted"
                                     aria-hidden="true"
                                 />
-                                <span>Panorama y Plataformas</span>
+                                <span>Plataformas principales</span>
                             </h3>
-                            <span className="text-[11px] text-vj-muted">Catálogo</span>
+                            <span className="text-xs text-vj-muted">Top {resolvedTopPlatformsLimit}</span>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-300 tabular-nums">
-                                <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true" />
-                                Lanzados: {metrics.statusSummary.released}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-[11px] font-bold text-vj-yellow tabular-nums">
-                                <span className="w-2 h-2 rounded-full bg-vj-yellow" aria-hidden="true" />
-                                Demos: {metrics.statusSummary.demo}
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-blue/15 border border-vj-blue/35 text-[11px] font-bold text-blue-300 tabular-nums">
-                                <span className="w-2 h-2 rounded-full bg-vj-blue" aria-hidden="true" />
-                                En desarrollo: {metrics.statusSummary.inDevelopment}
-                            </span>
-                        </div>
-
-                        <div className="space-y-3 pt-1">
+                        <div className="space-y-3">
                             {metrics.topPlatforms.map((item) => {
                                 const breakdown = metrics.platformStatusBreakdown[item.name] || {
                                     released: 0,
@@ -186,6 +242,10 @@ export const HomeMetricsSection = memo(({
                                 const demoPct = (breakdown.demo / total) * 100;
                                 const devPct = (breakdown.inDevelopment / total) * 100;
                                 const otherPct = (breakdown.other / total) * 100;
+                                const statusLabel =
+                                    breakdown.other > 0
+                                        ? `${item.name}: ${breakdown.released} lanzados, ${breakdown.demo} demos, ${breakdown.inDevelopment} en desarrollo, ${breakdown.other} sin estado`
+                                        : `${item.name}: ${breakdown.released} lanzados, ${breakdown.demo} demos, ${breakdown.inDevelopment} en desarrollo`;
 
                                 return (
                                     <div key={item.name} className="space-y-1.5">
@@ -197,15 +257,15 @@ export const HomeMetricsSection = memo(({
                                                 {item.count}
                                             </span>
                                         </div>
-                                        <div className="h-2 rounded-[2px] bg-vj-hairline overflow-hidden">
+                                        <div className="h-2 rounded-vj-sm bg-vj-hairline overflow-hidden">
                                             <div
                                                 className="h-full flex items-stretch gap-px transition-all duration-500"
                                                 style={{ width: `${item.pct}%` }}
-                                                aria-label={`${item.name}: ${breakdown.released} lanzados, ${breakdown.demo} demos, ${breakdown.inDevelopment} en desarrollo`}
+                                                aria-label={statusLabel}
                                             >
                                                 {breakdown.released > 0 && (
                                                     <div
-                                                        className="h-full bg-emerald-400"
+                                                        className="h-full bg-vj-cyan"
                                                         style={{ width: `${releasedPct}%` }}
                                                         title={`${item.name} · Lanzados: ${breakdown.released}`}
                                                     />
@@ -226,9 +286,9 @@ export const HomeMetricsSection = memo(({
                                                 )}
                                                 {breakdown.other > 0 && (
                                                     <div
-                                                        className="h-full bg-vj-muted/45"
+                                                        className="h-full bg-vj-border"
                                                         style={{ width: `${otherPct}%` }}
-                                                        title={`${item.name} · Otros: ${breakdown.other}`}
+                                                        title={`${item.name} · Sin estado: ${breakdown.other}`}
                                                     />
                                                 )}
                                             </div>

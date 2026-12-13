@@ -99,10 +99,10 @@ const JamSchedule = ({ jam }: JamScheduleProps) => {
     };
 
     return (
-        <section ref={sectionRef} className="py-24 px-6 bg-base-100">
+        <section ref={sectionRef} className="py-24 px-6 bg-vj-bg">
             <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-20">
-                    <h2 className="text-3xl sm:text-4xl font-black text-center text-white mb-4 uppercase tracking-tight">
+                    <h2 className="text-[length:var(--vj-text-h2)] font-black text-center text-vj-text mb-4 uppercase tracking-tight">
                         CRONOGRAMA
                     </h2>
                 </div>
@@ -111,7 +111,7 @@ const JamSchedule = ({ jam }: JamScheduleProps) => {
                     {/* Línea vertical central simple */}
                     <div
                         data-schedule-line
-                        className="absolute left-1/2 top-0 bottom-0 w-[2px] bg-base-300 -translate-x-1/2 hidden md:block"
+                        className="absolute left-1/2 top-0 bottom-0 w-[2px] bg-vj-border -translate-x-1/2 hidden md:block"
                     />
 
                     <div className="flex flex-col gap-12 sm:gap-16">
@@ -126,7 +126,8 @@ const JamSchedule = ({ jam }: JamScheduleProps) => {
                                     {/* Icono central minimalista */}
                                     <div
                                         data-schedule-icon
-                                        className="relative z-10 flex items-center justify-center w-16 h-16 rounded-full bg-base-200 border-4 border-base-100 shrink-0 mb-6 md:mb-0"
+                                        className="relative z-10 flex items-center justify-center w-16 h-16 rounded-full bg-vj-surface border-4 border-vj-bg shrink-0 mb-6 md:mb-0"
+                                        aria-hidden="true"
                                     >
                                         <span className="text-2xl">{phase.icon ?? '🎯'}</span>
                                     </div>
@@ -137,18 +138,18 @@ const JamSchedule = ({ jam }: JamScheduleProps) => {
                                         data-schedule-from={isEven ? 'left' : 'right'}
                                         className="w-full md:w-5/12"
                                     >
-                                        <div className={`p-8 rounded-3xl bg-base-200/50 border border-base-300 ${isEven ? 'md:text-right' : 'md:text-left'} text-center`}>
-                                            <div className="text-base-content/50 font-mono text-sm tracking-wider mb-4">
+                                        <div className={`p-8 rounded-vj bg-vj-surface border border-vj-border/70 ${isEven ? 'md:text-right' : 'md:text-left'} text-center`}>
+                                            <div className="text-vj-muted font-mono text-sm tracking-wider mb-4">
                                                 {formatDate(phase.startDate)}
                                                 {phase.endDate && phase.endDate !== phase.startDate && (
                                                     <span> — {formatDate(phase.endDate)}</span>
                                                 )}
                                             </div>
-                                            <h3 className="text-2xl sm:text-3xl font-black text-white mb-4 tracking-tight">
+                                            <h3 className="text-2xl sm:text-3xl font-black text-vj-text mb-4 tracking-tight">
                                                 {phase.label}
                                             </h3>
                                             {phase.description && (
-                                                <p className="text-base-content/70 leading-relaxed sm:text-lg">
+                                                <p className="text-vj-text-soft leading-relaxed text-base">
                                                     {renderRichText(phase.description)}
                                                 </p>
                                             )}

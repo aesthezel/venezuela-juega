@@ -7,12 +7,14 @@ import {
     faEye,
     faFire,
     faGamepad,
+    faPause,
     faPlay,
     faStar,
     faTrophy,
     faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
+import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 import { STREAM_CATEGORIES, type StreamItem } from '../types';
 import StreamPlatformBadge from './StreamPlatformBadge';
 
@@ -44,6 +46,7 @@ const StreamsHeroSlider = ({
 }: StreamsHeroSliderProps) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
+    const [isPausedManually, setIsPausedManually] = useState(false);
 
     useEffect(() => {
         if (slides.length === 0) {
@@ -65,8 +68,17 @@ const StreamsHeroSlider = ({
         setActiveIndex((prev) => (prev + 1) % slides.length);
     }, [slides.length]);
 
+    const { swipeHandlers, dragOffset, isDragging, isTouching } = useSwipeGesture({
+        onSwipeLeft: goNext,
+        onSwipeRight: goPrev,
+        disabled: slides.length <= 1,
+        threshold: 40,
+        maxDragOffset: 100,
+        resistance: 0.45,
+    });
+
     useEffect(() => {
-        if (slides.length <= 1 || isPaused) return;
+        if (slides.length <= 1 || isPaused || isPausedManually || isTouching) return;
         if (
             typeof window !== 'undefined' &&
             typeof window.matchMedia === 'function' &&
@@ -78,7 +90,7 @@ const StreamsHeroSlider = ({
             setActiveIndex((prev) => (prev + 1) % slides.length);
         }, AUTO_ADVANCE_MS);
         return () => clearInterval(timer);
-    }, [slides.length, isPaused]);
+    }, [slides.length, isPaused, isPausedManually, isTouching]);
 
     if (slides.length === 0) return null;
 
@@ -109,7 +121,8 @@ const StreamsHeroSlider = ({
                     goNext();
                 }
             }}
-            className="relative rounded-3xl border border-surface-700 bg-base-200/80 overflow-hidden shadow-2xl"
+            {...swipeHandlers}
+            className="relative rounded-vj border border-surface-700 bg-base-200/80 overflow-hidden shadow-2xl touch-pan-y"
         >
             {/* Ambient background */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
@@ -132,7 +145,7 @@ const StreamsHeroSlider = ({
                 {/* Top Header Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-base-100/85 border border-surface-700 text-[11px] font-black text-white uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-base-100/85 border border-surface-700 text-xs font-black text-white uppercase tracking-wider">
                             <FontAwesomeIcon icon={faFire} className="text-brand-gold" aria-hidden="true" />
                             <span>Destacados y más vistos</span>
                         </span>
@@ -148,9 +161,26 @@ const StreamsHeroSlider = ({
                             </span>
                             <button
                                 type="button"
+                                onClick={() => setIsPausedManually((paused) => !paused)}
+                                aria-label={
+                                    isPausedManually
+                                        ? 'Reanudar rotación automática de transmisiones'
+                                        : 'Pausar rotación automática de transmisiones'
+                                }
+                                aria-pressed={isPausedManually}
+                                className="min-w-11 min-h-11 rounded-vj-sm border border-surface-700 bg-base-100/80 hover:border-accent-teal/60 hover:text-white text-base-content/80 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                            >
+                                <FontAwesomeIcon
+                                    icon={isPausedManually ? faPlay : faPause}
+                                    className="text-xs"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            <button
+                                type="button"
                                 onClick={goPrev}
                                 aria-label="Stream anterior"
-                                className="w-9 h-9 rounded-xl border border-surface-700 bg-base-100/80 hover:border-accent-teal/60 hover:text-white text-base-content/80 flex items-center justify-center transition-colors cursor-pointer"
+                                className="min-w-11 min-h-11 rounded-vj-sm border border-surface-700 bg-base-100/80 hover:border-accent-teal/60 hover:text-white text-base-content/80 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             >
                                 <FontAwesomeIcon icon={faChevronLeft} className="text-xs" aria-hidden="true" />
                             </button>
@@ -158,7 +188,7 @@ const StreamsHeroSlider = ({
                                 type="button"
                                 onClick={goNext}
                                 aria-label="Siguiente stream"
-                                className="w-9 h-9 rounded-xl border border-surface-700 bg-base-100/80 hover:border-accent-teal/60 hover:text-white text-base-content/80 flex items-center justify-center transition-colors cursor-pointer"
+                                className="min-w-11 min-h-11 rounded-vj-sm border border-surface-700 bg-base-100/80 hover:border-accent-teal/60 hover:text-white text-base-content/80 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             >
                                 <FontAwesomeIcon icon={faChevronRight} className="text-xs" aria-hidden="true" />
                             </button>
@@ -167,21 +197,26 @@ const StreamsHeroSlider = ({
                 </div>
 
                 {/* Active Slide Body */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                <div
+                    className={`grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center ${
+                        isDragging ? 'transition-none' : 'transition-transform duration-200'
+                    }`}
+                    style={isDragging ? { transform: `translateX(${dragOffset}px)` } : undefined}
+                >
                     {/* Left Column: Metadata & CTA */}
                     <div className="lg:col-span-7 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
                             {current.status === 'live' ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-red text-white text-[11px] font-black tracking-wide">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-red text-xs font-black tracking-wide">
                                     <span className="w-2 h-2 rounded-full bg-white animate-pulse" aria-hidden="true" />
                                     EN VIVO
                                 </span>
                             ) : current.status === 'scheduled' ? (
-                                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-[11px] font-bold">
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-xs font-bold">
                                     PROGRAMADO
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-base-300 text-base-content/80 text-[11px] font-bold">
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-base-300 text-base-content/80 text-xs font-bold">
                                     VOD
                                 </span>
                             )}
@@ -189,18 +224,18 @@ const StreamsHeroSlider = ({
                             <StreamPlatformBadge platform={current.platform} size="sm" />
 
                             {current.isHighlighted ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-gold/15 border border-brand-gold/40 text-brand-gold text-[11px] font-bold">
-                                    <FontAwesomeIcon icon={faStar} className="text-[10px]" aria-hidden="true" />
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-gold/15 border border-brand-gold/40 text-brand-gold text-xs font-bold">
+                                    <FontAwesomeIcon icon={faStar} className="text-xs" aria-hidden="true" />
                                     {current.highlightBadge || 'Destacado'}
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-teal/15 border border-accent-teal/40 text-accent-teal text-[11px] font-bold">
-                                    <FontAwesomeIcon icon={faEye} className="text-[10px]" aria-hidden="true" />
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-teal/15 border border-accent-teal/40 text-accent-teal text-xs font-bold">
+                                    <FontAwesomeIcon icon={faEye} className="text-xs" aria-hidden="true" />
                                     Más visto en la página
                                 </span>
                             )}
 
-                            <span className="px-2.5 py-1 rounded-full bg-base-100/70 border border-surface-700 text-[11px] font-semibold text-base-content/75">
+                            <span className="px-2.5 py-1 rounded-full bg-base-100/70 border border-surface-700 text-xs font-semibold text-base-content/75">
                                 {getCategoryLabel(current.category)}
                             </span>
                         </div>
@@ -255,12 +290,12 @@ const StreamsHeroSlider = ({
                                     data-testid="hero-slider-site-viewers"
                                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-teal/15 border border-accent-teal/35 text-accent-teal text-xs font-bold tabular-nums"
                                 >
-                                    <FontAwesomeIcon icon={faUsers} className="text-[11px]" aria-hidden="true" />
+                                    <FontAwesomeIcon icon={faUsers} className="text-xs" aria-hidden="true" />
                                     {siteViewers} {siteViewers === 1 ? 'visita aquí' : 'visitas aquí'}
                                 </span>
                                 {externalViewers > 0 && (
                                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-base-100/75 border border-surface-700 text-base-content/80 text-xs font-semibold tabular-nums">
-                                        <FontAwesomeIcon icon={faEye} className="text-[11px]" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={faEye} className="text-xs" aria-hidden="true" />
                                         {externalViewers.toLocaleString()} espectadores
                                     </span>
                                 )}
@@ -271,8 +306,8 @@ const StreamsHeroSlider = ({
                         {(current.tournament || linkedGame || current.gameTitle) && (
                             <div className="flex flex-wrap items-center gap-2">
                                 {current.tournament && (
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-xs font-bold">
-                                        <FontAwesomeIcon icon={faTrophy} className="text-[11px]" aria-hidden="true" />
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-vj-sm bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-xs font-bold">
+                                        <FontAwesomeIcon icon={faTrophy} className="text-xs" aria-hidden="true" />
                                         {current.tournament.name}
                                         {current.tournament.matchLabel ? ` · ${current.tournament.matchLabel}` : ''}
                                     </span>
@@ -281,14 +316,14 @@ const StreamsHeroSlider = ({
                                     <button
                                         type="button"
                                         onClick={() => onGameClick?.(linkedGame)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-base-100/80 border border-surface-700 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer"
+                                        className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1 rounded-vj-sm bg-base-100/80 border border-surface-700 hover:border-accent-teal/50 text-xs font-bold text-white transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                     >
-                                        <FontAwesomeIcon icon={faGamepad} className="text-accent-teal text-[11px]" aria-hidden="true" />
+                                        <FontAwesomeIcon icon={faGamepad} className="text-accent-teal text-xs" aria-hidden="true" />
                                         <span>{linkedGame.title}</span>
                                     </button>
                                 ) : current.gameTitle ? (
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-base-100/70 border border-surface-700 text-xs font-semibold text-base-content/80">
-                                        <FontAwesomeIcon icon={faGamepad} className="text-accent-teal text-[11px]" aria-hidden="true" />
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-vj-sm bg-base-100/70 border border-surface-700 text-xs font-semibold text-base-content/80">
+                                        <FontAwesomeIcon icon={faGamepad} className="text-accent-teal text-xs" aria-hidden="true" />
                                         <span>{current.gameTitle}</span>
                                     </span>
                                 ) : null}
@@ -301,7 +336,7 @@ const StreamsHeroSlider = ({
                                 type="button"
                                 data-testid="hero-slider-watch-btn"
                                 onClick={() => onSelectStream(current)}
-                                className="inline-flex items-center gap-2.5 min-h-11 px-6 rounded-2xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer"
+                                className="inline-flex items-center gap-2.5 min-h-11 px-6 rounded-vj-sm bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             >
                                 <FontAwesomeIcon icon={faPlay} className="text-xs" aria-hidden="true" />
                                 <span>Ver transmisión</span>
@@ -315,7 +350,7 @@ const StreamsHeroSlider = ({
                             type="button"
                             onClick={() => onSelectStream(current)}
                             aria-label={`Ver transmisión: ${current.title}`}
-                            className="group relative w-full aspect-video rounded-2xl overflow-hidden border border-surface-700/90 bg-base-100 shadow-xl text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent-teal"
+                            className="group relative w-full aspect-video rounded-vj overflow-hidden border border-surface-700/90 bg-base-100 shadow-xl text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                         >
                             {coverImageUrl ? (
                                 <img
@@ -345,7 +380,7 @@ const StreamsHeroSlider = ({
                                 className="absolute inset-0 flex items-center justify-center"
                             >
                                 <span className="w-14 h-14 rounded-full bg-accent-teal/95 text-surface-950 flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
-                                    <FontAwesomeIcon icon={faPlay} className="text-lg ml-0.5" />
+                                    <FontAwesomeIcon icon={faPlay} className="text-lg ml-0.5" aria-hidden="true" />
                                 </span>
                             </span>
 
@@ -353,7 +388,7 @@ const StreamsHeroSlider = ({
                                 <span className="text-xs font-bold text-white truncate">
                                     {linkedGame?.title || current.gameTitle || current.streamer.displayName}
                                 </span>
-                                <span className="px-2 py-0.5 rounded-md bg-black/70 text-[11px] font-bold text-accent-teal whitespace-nowrap">
+                                <span className="px-2 py-0.5 rounded-md bg-black/70 text-xs font-bold text-accent-teal whitespace-nowrap">
                                     Abrir sala
                                 </span>
                             </div>
@@ -378,7 +413,7 @@ const StreamsHeroSlider = ({
                                     role="tab"
                                     aria-selected={selected}
                                     onClick={() => setActiveIndex(idx)}
-                                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                    className={`flex min-h-11 items-center gap-2.5 p-2.5 rounded-vj-sm border text-left transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                         selected
                                             ? 'border-accent-teal bg-accent-teal/15 text-white'
                                             : 'border-surface-700/80 bg-base-100/60 text-base-content/75 hover:border-surface-500 hover:text-white'
@@ -392,7 +427,7 @@ const StreamsHeroSlider = ({
                                     />
                                     <div className="min-w-0 flex-1">
                                         <p className="text-xs font-bold truncate">{item.title}</p>
-                                        <p className="text-[10px] text-base-content/60 truncate">
+                                        <p className="text-xs text-base-content/60 truncate">
                                             {item.streamer.displayName}
                                             {item.isHighlighted ? ' · ★ Destacado' : ` · ${viewers} visitas`}
                                         </p>

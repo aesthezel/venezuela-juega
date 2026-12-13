@@ -20,7 +20,7 @@
   --color-primary: #2F6BFF;
   --color-primary-content: #F7F4FF;
   --color-secondary: #FF3B4E;
-  --color-secondary-content: #F7F4FF;
+  --color-secondary-content: #140F22;
   --color-accent: #FFD02B;
   --color-accent-content: #140F22;
 
@@ -32,7 +32,7 @@
   --color-warning: #FFD02B;
   --color-warning-content: #140F22;
   --color-error: #FF3B4E;
-  --color-error-content: #F7F4FF;
+  --color-error-content: #140F22;
 
   /* Design System Radii: 3px controls · 6px surfaces */
   --radius-selector: 3px;
@@ -73,7 +73,7 @@
 
 @theme {
   /* ─── Typography (Design System: Lato) ─── */
-  --font-sans: "Twemoji Country Flags", 'Lato', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Lato', "Twemoji Country Flags", system-ui, -apple-system, sans-serif;
 
   /* ─── Canonical Design System Tokens (vj-*) ─── */
   --color-vj-bg: #161228;
@@ -142,6 +142,7 @@
     --vj-border-soft: #FFFFFF14;
     --vj-hairline: #CDBFFF22;
     --vj-text: #F7F4FF;
+    --vj-text-contrast: #FFFFFF;
     --vj-text-soft: #D8D2EA;
     --vj-muted: #A9A0C4;
     --vj-text-dim: #9A8FB8;
@@ -164,9 +165,23 @@
     --vj-space-xl: 48px;
 
     --vj-font: 'Lato';
-    --vj-font-label: 12px;
-    --vj-font-body: 14px;
-    --vj-font-title: 24px;
+    --vj-text-xs: 0.75rem;
+    --vj-text-sm: 0.875rem;
+    --vj-text-base: 1rem;
+    --vj-text-lg: 1.125rem;
+    --vj-text-xl: 1.25rem;
+    --vj-text-2xl: 1.5rem;
+    --vj-text-3xl: 1.875rem;
+    --vj-text-display: clamp(2rem, 3.2vw, 3.25rem);
+    --vj-text-h2: clamp(1.5rem, 2.2vw, 2.25rem);
+    --vj-text-h3: clamp(1.25rem, 1.6vw, 1.5rem);
+    --vj-text-kpi: clamp(1.75rem, 2.4vw, 2.25rem);
+    --vj-text-lead: var(--vj-text-base);
+    --vj-text-ui: var(--vj-text-sm);
+    --vj-text-meta: var(--vj-text-xs);
+    --vj-font-label: var(--vj-text-xs);
+    --vj-font-body: var(--vj-text-sm);
+    --vj-font-title: var(--vj-text-2xl);
 
     --primary-glow: conic-gradient(
         from 180deg at 50% 50%,
@@ -295,6 +310,38 @@
         font-weight: 900;
         text-transform: uppercase;
         letter-spacing: 0.1em;
+    }
+
+    .vj-hit-44 {
+        position: relative;
+    }
+    .vj-hit-44::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        min-width: 44px;
+        min-height: 44px;
+        width: 100%;
+        height: 100%;
+    }
+
+    .vj-prose {
+        font-size: var(--vj-text-lead);
+        line-height: 1.65;
+        max-width: 68ch;
+        color: var(--vj-text-soft);
+    }
+
+    .vj-search-shell:has(input:focus-visible) {
+        outline: 2px solid var(--vj-text);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 4px var(--vj-ink);
+    }
+    .vj-search-shell input:focus-visible {
+        outline: none;
+        box-shadow: none;
     }
 }
 
@@ -464,7 +511,17 @@ article, .game-card-item {
     contain-intrinsic-size: 0 340px;
 }
 
-/* ─── Accessibility: skip link + visible keyboard focus ─── */
+/* ─── Accessibility: skip link + visible keyboard focus + focus not obscured ─── */
+html {
+    scroll-padding-top: calc(var(--header-height) + 16px);
+}
+
+:target,
+:focus {
+    scroll-margin-top: calc(var(--header-height) + 16px);
+    scroll-margin-bottom: 24px;
+}
+
 .skip-link {
     position: fixed;
     top: 0.75rem;
@@ -483,17 +540,24 @@ article, .game-card-item {
 .skip-link:focus,
 .skip-link:focus-visible {
     transform: translateY(0);
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--vj-text);
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--vj-ink), 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
 :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--vj-text);
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--vj-ink);
 }
 
-#main-content:focus {
-    outline: none;
+#main-content:focus-visible {
+    outline: 2px solid var(--vj-cyan);
+    outline-offset: -2px;
+}
+
+#main-content {
+    scroll-margin-top: 6rem;
 }
 
 /* ─── Logo shine: diagonal gradient sweep clipped to the logo alpha ─── */
@@ -642,7 +706,7 @@ dialog::backdrop {
 /* ─── Country Flag Emoji Polyfill & Discord-style <emoji-picker> Theme ─── */
 html,
 body {
-    font-family: "Twemoji Country Flags", var(--font-sans, system-ui, -apple-system, sans-serif);
+    font-family: var(--font-sans, 'Lato', "Twemoji Country Flags", system-ui, -apple-system, sans-serif);
 }
 
 emoji-picker.vj-emoji-picker {

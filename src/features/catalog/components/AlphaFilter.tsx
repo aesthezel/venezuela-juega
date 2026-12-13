@@ -12,13 +12,18 @@ const keys = ['#', ...letters];
 const AlphaFilter = ({ activeAlpha, onAlphaChange, className }: AlphaFilterProps) => {
   return (
     <div className={`w-full ${className || ''}`}>
-      <div className="flex flex-wrap gap-1.5 pt-1">
+      <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Filtrar por inicial del título">
         <button
           type="button"
           onClick={() => onAlphaChange(null)}
-          className={`btn btn-sm ${activeAlpha === null ? 'btn-accent text-white' : 'btn-ghost border border-surface-700'}`}
+          className={`min-h-[40px] px-3 vj-hit-44 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
+            activeAlpha === null
+              ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+              : 'bg-vj-surface-2 text-vj-text-soft border-vj-border/70 hover:border-vj-cyan hover:text-vj-text'
+          }`}
           title="Mostrar todos"
           aria-pressed={activeAlpha === null}
+          aria-label="Mostrar todos los juegos"
         >
           Todos
         </button>
@@ -28,9 +33,13 @@ const AlphaFilter = ({ activeAlpha, onAlphaChange, className }: AlphaFilterProps
             key={k}
             type="button"
             onClick={() => onAlphaChange(k)}
-            className={`btn btn-sm w-9 h-9 p-0 flex items-center justify-center ${activeAlpha === k ? 'btn-accent text-white' : 'btn-ghost border border-surface-700 hover:bg-base-200'}`}
+            className={`w-10 h-10 vj-hit-44 rounded-vj-sm border text-xs font-bold flex items-center justify-center transition-colors cursor-pointer ${
+              activeAlpha === k
+                ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                : 'bg-vj-surface-2 text-vj-text-soft border-vj-border/70 hover:border-vj-cyan hover:text-vj-text'
+            }`}
             aria-pressed={activeAlpha === k}
-            aria-label={k === '#' ? 'Títulos que comienzan con números o símbolos' : `Títulos que comienzan con ${k}`}
+            aria-label={k === '#' ? 'Filtrar juegos que empiezan por números o símbolos' : `Filtrar juegos que empiezan por ${k}`}
             title={k === '#' ? 'Números o símbolos' : k}
           >
             {k}

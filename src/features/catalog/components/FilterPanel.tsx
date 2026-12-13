@@ -32,48 +32,46 @@ interface FilterPanelProps {
     onAlphaChange: (value: string | null) => void;
 }
 
-const AccordionItem = ({ title, icon, isOpen, onClick, children, badgeCount }: { title: string; icon: any; isOpen: boolean; onClick: () => void; children: any; badgeCount?: number }) => {
+const AccordionItem = ({ id, title, icon, isOpen, onClick, children, badgeCount }: { id: string; title: string; icon: any; isOpen: boolean; onClick: () => void; children: any; badgeCount?: number }) => {
+    const contentId = `filter-section-${id}`;
     return (
-        <div className={`collapse collapse-arrow bg-base-200/50 mb-2 border border-base-300 ${isOpen ? 'collapse-open' : 'collapse-close'}`}>
+        <div className="bg-vj-surface-2/60 mb-2 border border-vj-border/60 rounded-vj overflow-hidden">
             <button
                 type="button"
-                className="collapse-title flex w-full items-center gap-3 cursor-pointer min-h-0 py-3 pl-3 text-left"
+                className="flex w-full items-center justify-between gap-3 cursor-pointer min-h-[44px] py-2.5 px-3 text-left hover:bg-vj-surface-2 transition-colors"
                 onClick={onClick}
                 aria-expanded={isOpen}
+                aria-controls={contentId}
             >
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${isOpen ? 'bg-accent-teal-dark text-white' : 'bg-transparent text-base-content/70'}`}>
-                    <FontAwesomeIcon icon={icon} className="text-sm" />
-                </div>
-                <div className="flex flex-col items-start leading-tight">
-                    <span className="text-xs font-bold uppercase tracking-[0.1em]">
-                        {title}
-                    </span>
-                    {badgeCount !== undefined && badgeCount > 0 && !isOpen && (
-                        <span className="text-xs text-accent font-bold mt-1">
-                            {badgeCount} {badgeCount === 1 ? 'seleccionado' : 'seleccionados'}
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-9 h-9 shrink-0 rounded-vj-sm flex items-center justify-center transition-colors ${isOpen ? 'bg-vj-cyan text-vj-ink' : 'bg-vj-surface text-vj-text-soft border border-vj-border/60'}`}>
+                        <FontAwesomeIcon icon={icon} className="text-sm" aria-hidden="true" />
+                    </div>
+                    <div className="flex flex-col items-start leading-tight min-w-0">
+                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-vj-text">
+                            {title}
                         </span>
-                    )}
+                        {badgeCount !== undefined && badgeCount > 0 && !isOpen && (
+                            <span className="text-xs text-vj-yellow font-bold mt-0.5">
+                                {badgeCount} {badgeCount === 1 ? 'seleccionado' : 'seleccionados'}
+                            </span>
+                        )}
+                    </div>
                 </div>
+                <FontAwesomeIcon
+                    icon={faChevronDown}
+                    aria-hidden="true"
+                    className={`text-xs text-vj-muted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-vj-cyan' : ''}`}
+                />
             </button>
 
-            <div className="collapse-content">
-                {isOpen ? children : null}
-            </div>
+            {isOpen && (
+                <div id={contentId} className="px-3 pb-3.5 pt-1">
+                    {children}
+                </div>
+            )}
         </div>
     );
-};
-
-const STATUS_COLOR_MAP: Record<string, string> = {
-    "Lanzado": "status-released",
-    "En desarrollo": "status-in-development",
-    "Pausado": "status-on-hold",
-    "Cancelado": "status-canceled",
-    "Demo": "status-demo",
-    "Prototipo": "status-prototype",
-    "Perdido": "status-lost",
-    "Acceso anticipado": "status-early",
-    "Recuperado": "status-recovered",
-    "Desconocido": "status-unknown"
 };
 
 const FilterList = ({ items, selectedItems, onToggleItem, category, onClear }: { items: string[]; selectedItems: string[]; onToggleItem: (category: string, item: string) => void; category: string; onClear: (category: string) => void }) => {
@@ -81,32 +79,37 @@ const FilterList = ({ items, selectedItems, onToggleItem, category, onClear }: {
     const selectedSet = useMemo(() => new Set(selectedItems), [selectedItems]);
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             {selectedItems.length > 0 && (
                 <div className="flex justify-end">
                     <button
+                        type="button"
                         onClick={() => onClear(category)}
-                        className="text-[10px] font-black text-secondary/80 hover:text-secondary uppercase tracking-widest transition-colors flex items-center gap-1.5"
+                        className="min-h-[36px] vj-hit-44 px-3 rounded-vj-sm text-xs font-bold text-vj-red hover:bg-vj-red/15 uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                        <FontAwesomeIcon icon={faTrash} className="text-[9px]" />
+                        <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                         Limpiar
                     </button>
                 </div>
             )}
-            <div className="max-h-60 overflow-y-auto pr-2 custom-scrollbar space-y-1">
+            <div className="max-h-60 overflow-y-auto pr-1 custom-scrollbar space-y-1">
                 {sortedItems.map(item => {
                     const isSelected = selectedSet.has(item);
                     return (
                         <label
                             key={item}
-                            className={`px-3 py-2 min-h-11 rounded-xl cursor-pointer flex items-center justify-between group/item transition-colors ${isSelected ? 'bg-accent/10 border border-accent/20' : 'hover:bg-base-300 border border-transparent'}`}
+                            className={`px-3 py-2 min-h-[44px] rounded-vj-sm cursor-pointer flex items-center justify-between gap-2 group/item transition-colors border ${
+                                isSelected
+                                    ? 'bg-vj-cyan/10 border-vj-cyan/40'
+                                    : 'hover:bg-vj-surface border-transparent'
+                            }`}
                         >
-                            <span className={`text-sm font-medium transition-colors ${isSelected ? 'text-accent font-bold' : 'text-base-content/70 group-hover/item:text-base-content'}`}>
+                            <span className={`text-sm transition-colors ${isSelected ? 'text-vj-cyan font-bold' : 'text-vj-text-soft font-medium group-hover/item:text-vj-text'}`}>
                                 {item}
                             </span>
                             <input
                                 type="checkbox"
-                                className="checkbox checkbox-accent checkbox-sm"
+                                className="checkbox checkbox-sm border-vj-border checked:bg-vj-yellow checked:text-vj-ink checked:border-vj-yellow"
                                 checked={isSelected}
                                 onChange={() => onToggleItem(category, item)}
                             />
@@ -118,29 +121,30 @@ const FilterList = ({ items, selectedItems, onToggleItem, category, onClear }: {
     );
 };
 
-const FilterButtons = ({ items, category, activeItems, onFilterChange, itemColorMap }: {
+const FilterButtons = ({ items, category, activeItems, onFilterChange }: {
     items: string[];
     category: string;
     activeItems: string[];
     onFilterChange: (category: string, value: string) => void;
-    itemColorMap?: Record<string, string>
 }) => (
     <div className="flex flex-wrap gap-2 pt-1">
         {items.map(item => {
             const isActive = activeItems.includes(item);
-            const statusColorBase = itemColorMap ? itemColorMap[item] : null;
 
             return (
                 <button
                     key={item}
+                    type="button"
                     onClick={() => onFilterChange(category, item)}
-                    className={`btn btn-sm ${isActive ? 'btn-active text-white border-transparent' : 'btn-ghost border border-surface-700'}`}
-                    style={isActive && statusColorBase ? {
-                        backgroundColor: `var(--color-${statusColorBase})`
-                    } : {}}
+                    aria-pressed={isActive}
+                    className={`min-h-[36px] vj-hit-44 px-3 py-1.5 rounded-vj-sm border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        isActive
+                            ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                            : 'bg-vj-surface text-vj-text-soft border-vj-border/70 hover:border-vj-cyan hover:text-vj-text'
+                    }`}
                 >
-                    {isActive && <FontAwesomeIcon icon={faCheck} className="opacity-70" />}
-                    {item}
+                    {isActive && <FontAwesomeIcon icon={faCheck} className="text-xs" aria-hidden="true" />}
+                    <span>{item}</span>
                 </button>
             );
         })}
@@ -187,32 +191,42 @@ const YearRangeInputs = ({ minYear, maxYear, yearRange, onYearRangeChange }: { m
     };
 
     return (
-        <div className="grid grid-cols-2 gap-4 pt-1">
-            <div className="relative group">
+        <div className="grid grid-cols-2 gap-3 pt-1">
+            <div>
+                <label
+                    htmlFor="catalog-year-min"
+                    className="block text-xs text-vj-muted font-bold uppercase tracking-wider mb-1.5"
+                >
+                    Desde
+                </label>
                 <input
+                    id="catalog-year-min"
                     type="number"
                     value={minVal}
                     onInput={(e) => setMinVal(e.currentTarget.value)}
                     onBlur={commitChanges}
                     onKeyDown={handleKeyDown}
-                    className="input input-bordered w-full text-center font-bold"
+                    className="w-full min-h-[44px] px-3 rounded-vj-sm bg-vj-surface border border-vj-border text-vj-text text-sm font-bold text-center focus:border-vj-cyan"
                     placeholder={String(minYear)}
-                    aria-label="Año mínimo"
                 />
-                <div className="absolute -top-2 left-3 bg-base-200 px-2 text-xs text-base-content/70 font-bold uppercase tracking-wider group-focus-within:text-accent transition-colors">Desde</div>
             </div>
-            <div className="relative group">
+            <div>
+                <label
+                    htmlFor="catalog-year-max"
+                    className="block text-xs text-vj-muted font-bold uppercase tracking-wider mb-1.5"
+                >
+                    Hasta
+                </label>
                 <input
+                    id="catalog-year-max"
                     type="number"
                     value={maxVal}
                     onInput={(e) => setMaxVal(e.currentTarget.value)}
                     onBlur={commitChanges}
                     onKeyDown={handleKeyDown}
-                    className="input input-bordered w-full text-center font-bold"
+                    className="w-full min-h-[44px] px-3 rounded-vj-sm bg-vj-surface border border-vj-border text-vj-text text-sm font-bold text-center focus:border-vj-cyan"
                     placeholder={String(maxYear)}
-                    aria-label="Año máximo"
                 />
-                <div className="absolute -top-2 left-3 bg-base-200 px-2 text-xs text-base-content/70 font-bold uppercase tracking-wider group-focus-within:text-accent transition-colors">Hasta</div>
             </div>
         </div>
     );
@@ -250,12 +264,11 @@ const FilterPanel = ({
         onClearAll?.();
     };
 
-    const statusColorMap = STATUS_COLOR_MAP;
-
     return (
         <div className="animate-fade-in flex flex-col">
             <div className="space-y-2 pr-1">
                 <AccordionItem
+                    id="status"
                     title="Estado de desarrollo"
                     icon={faFilter}
                     isOpen={openSection === 'status'}
@@ -267,11 +280,11 @@ const FilterPanel = ({
                         category="status"
                         activeItems={activeFilters.status || []}
                         onFilterChange={onFilterChange}
-                        itemColorMap={statusColorMap}
                     />
                 </AccordionItem>
 
                 <AccordionItem
+                    id="alpha"
                     title="Inicial del título"
                     icon={faFont}
                     isOpen={openSection === 'alpha'}
@@ -282,6 +295,7 @@ const FilterPanel = ({
                 </AccordionItem>
 
                 <AccordionItem
+                    id="genre"
                     title="Géneros"
                     icon={faTags}
                     isOpen={openSection === 'genre'}
@@ -298,6 +312,7 @@ const FilterPanel = ({
                 </AccordionItem>
 
                 <AccordionItem
+                    id="stores"
                     title="Tiendas"
                     icon={faStore}
                     isOpen={openSection === 'stores'}
@@ -314,6 +329,7 @@ const FilterPanel = ({
                 </AccordionItem>
 
                 <AccordionItem
+                    id="platform"
                     title="Plataformas"
                     icon={faDesktop}
                     isOpen={openSection === 'platform'}
@@ -330,6 +346,7 @@ const FilterPanel = ({
                 </AccordionItem>
 
                 <AccordionItem
+                    id="year"
                     title="Año de lanzamiento"
                     icon={faCalendarAlt}
                     isOpen={openSection === 'year'}
@@ -347,16 +364,19 @@ const FilterPanel = ({
 
             <div className="pt-4 mt-2">
                 <button
+                    type="button"
                     onClick={handleClearAllClick}
                     disabled={!hasActiveFilters}
-                    className="btn btn-error btn-outline btn-block"
+                    className={`min-h-[44px] w-full rounded-vj-sm border text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors ${
+                        hasActiveFilters
+                            ? 'border-vj-red/70 text-[#FF8A95] hover:bg-vj-red hover:text-vj-ink cursor-pointer'
+                            : 'border-vj-border/50 text-vj-muted opacity-60 cursor-not-allowed'
+                    }`}
                 >
-                    <FontAwesomeIcon icon={faTrash} />
+                    <FontAwesomeIcon icon={faTrash} aria-hidden="true" />
                     <span>Reiniciar todos los filtros</span>
                 </button>
             </div>
-
-
         </div>
     );
 };

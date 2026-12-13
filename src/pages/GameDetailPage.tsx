@@ -4,9 +4,8 @@ import { route } from 'preact-router';
 import { Game, GameDetailPageProps, GameOrigin } from "@/types";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-    faArrowLeft, faGamepad, faGlobe, faCog, faTimes,
-    faChevronLeft, faChevronRight, faShoppingCart,
-    faHeart as faHeartSolid, faStar as faStarSolid, faEye
+    faArrowLeft, faGamepad, faGlobe, faCog,
+    faShoppingCart, faHeart as faHeartSolid, faStar as faStarSolid, faEye
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartReg, faStar as faStarReg } from '@fortawesome/free-regular-svg-icons';
 import { faSteam, faItchIo, faPlaystation, faXbox, faGooglePlay, faApple, faMeta } from '@fortawesome/free-brands-svg-icons';
@@ -22,17 +21,17 @@ interface DetailSectionProps {
 }
 
 const DetailSection = ({ title, children, icon }: DetailSectionProps) => (
-    <div className="card bg-base-200 shadow-xl border border-base-content/5 overflow-hidden">
-        <div className="card-body">
-            <h3 className="card-title text-sm uppercase tracking-widest text-base-content mb-6 flex items-center gap-3">
-                {icon && <FontAwesomeIcon icon={icon} className="text-primary text-lg" />}
-                {title}
-            </h3>
-            <div className="text-base-content/80">
+    <section className="bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj overflow-hidden">
+        <div className="p-6 lg:p-8">
+            <h2 className="text-sm font-black uppercase tracking-widest text-vj-text mb-6 flex items-center gap-3">
+                {icon && <FontAwesomeIcon icon={icon} className="text-vj-cyan text-lg" aria-hidden="true" />}
+                <span>{title}</span>
+            </h2>
+            <div className="text-vj-text-soft">
                 {children}
             </div>
         </div>
-    </div>
+    </section>
 );
 
 const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
@@ -269,15 +268,16 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
     if (!gameSlug) {
         return (
         <PageLayout>
-                <div className="text-center">
-                    <h1 className="text-3xl font-bold text-white mb-4">Slug de juego inválido</h1>
-                    <p className="text-base-content/70 mb-6">No se proporcionó un slug de juego válido.</p>
+                <div className="text-center py-8">
+                    <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text mb-4">Slug de juego inválido</h1>
+                    <p className="text-vj-text-soft mb-6">No se proporcionó un slug de juego válido.</p>
                     <button
+                        type="button"
                         onClick={handleGoBack}
-                        className="bg-accent-teal-dark hover:bg-accent-teal-dark text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2 mx-auto"
+                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 mx-auto cursor-pointer"
                     >
-                        <FontAwesomeIcon icon={faArrowLeft} />
-                        {isJamGame ? 'Volver a Game Jams' : 'Volver al catálogo'}
+                        <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+                        <span>{isJamGame ? 'Volver a Game Jams' : 'Volver al catálogo'}</span>
                     </button>
                 </div>
         </PageLayout>
@@ -287,31 +287,37 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
     if (!game) {
         return (
         <PageLayout>
-                <div className="text-center">
-                    <h1 className="text-3xl font-bold text-white mb-4">Juego no encontrado</h1>
-                    <p className="text-base-content/70 mb-6">El juego que buscas no existe o ha sido eliminado.</p>
+                <div className="text-center py-8">
+                    <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text mb-4">Juego no encontrado</h1>
+                    <p className="text-vj-text-soft mb-6">El juego que buscas no existe o ha sido eliminado.</p>
                     <button
+                        type="button"
                         onClick={handleGoBack}
-                        className="bg-accent-teal-dark hover:bg-accent-teal-dark text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2 mx-auto"
+                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 mx-auto cursor-pointer"
                     >
-                        <FontAwesomeIcon icon={faArrowLeft} />
-                        {isJamGame ? 'Volver a Game Jams' : 'Volver al catálogo'}
+                        <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
+                        <span>{isJamGame ? 'Volver a Game Jams' : 'Volver al catálogo'}</span>
                     </button>
                 </div>
         </PageLayout>
     );
     }
 
+    const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     return (
         <>
             <PageLayout backButton={{ onClick: handleGoBack, className: 'mb-10 hover:translate-x-[-4px] transition-transform' }} className="relative z-10">
 
-                    <div className="card lg:card-side bg-base-200 shadow-2xl border border-base-content/5 mb-12 animate-in zoom-in-95 duration-700">
-                        <figure className="lg:w-[60%] relative aspect-video bg-base-300">
+                    <div className="flex flex-col lg:flex-row bg-vj-surface shadow-2xl border border-vj-border/60 rounded-vj overflow-hidden mb-12 animate-in zoom-in-95 duration-700">
+                        <figure className="lg:w-[60%] relative aspect-video bg-vj-surface-2 m-0">
                             {trailerInfo ? (
                                 trailerInfo.type === 'youtube' ? (
                                     <iframe
-                                        src={`https://www.youtube.com/embed/${trailerInfo.id}?autoplay=1&mute=1&controls=1&modestbranding=1&rel=0`}
+                                        src={`https://www.youtube.com/embed/${trailerInfo.id}?autoplay=${prefersReducedMotion ? '0' : '1'}&mute=1&controls=1&modestbranding=1&rel=0`}
                                         className="w-full h-full"
                                         allow="autoplay; encrypted-media; fullscreen"
                                         allowFullScreen
@@ -321,7 +327,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                                     <video
                                         src={trailerInfo.url}
                                         controls
-                                        autoPlay
+                                        autoPlay={!prefersReducedMotion}
                                         muted
                                         playsInline
                                         className="w-full h-full object-cover"
@@ -337,18 +343,18 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                             )}
                         </figure>
 
-                        <div className="card-body lg:w-[40%] p-6 lg:p-10 flex flex-col justify-start">
+                        <div className="lg:w-[40%] p-6 lg:p-10 flex flex-col justify-start">
                             {/* Title & Developer */}
                             <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
-                                <h1 className="card-title text-4xl lg:text-5xl font-black text-white leading-tight mb-2 tracking-tight">
+                                <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-2 tracking-tight text-balance">
                                     {game.title}
                                 </h1>
-                                <p className="text-primary font-bold tracking-wide uppercase text-xs">
+                                <p className="text-vj-cyan font-bold tracking-wide uppercase text-xs">
                                     {game.developers.map((dev, i) => (
                                         <span key={dev}>
                                             <a
                                                 href={`/developer/${generateSlug(dev)}`}
-                                                className="hover:underline hover:text-white transition-colors"
+                                                className="hover:underline hover:text-vj-yellow transition-colors"
                                             >
                                                 {dev}
                                             </a>
@@ -360,18 +366,21 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                             {primaryStore && (
                                 <div className="mb-8 animate-in fade-in slide-in-from-left-4 duration-700 delay-100">
-                                    <a href={primaryStore.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary shadow-xl shadow-primary/20 text-[11px] font-black uppercase tracking-widest px-8 hover:scale-105 transition-transform flex items-center gap-2 w-fit">
-                                        <FontAwesomeIcon icon={primaryStoreIcon} className="text-lg" />
-                                        Jugar / Obtener en {primaryStore.name}
+                                    <a
+                                        href={primaryStore.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink shadow-xl text-xs font-black uppercase tracking-wider transition-colors inline-flex items-center gap-2 w-fit"
+                                    >
+                                        <FontAwesomeIcon icon={primaryStoreIcon} className="text-base" aria-hidden="true" />
+                                        <span>Jugar / Obtener en {primaryStore.name}</span>
                                     </a>
                                 </div>
                             )}
 
                             {/* Description with improved contrast */}
                             <div className="relative group animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">
-                                <p
-                                    className="text-base-content/80 mb-8 leading-relaxed text-base lg:text-lg font-medium opacity-90 line-clamp-[10]"
-                                >
+                                <p className="text-vj-text-soft mb-8 leading-relaxed text-base lg:text-[17px] line-clamp-[10]">
                                     {game.description}
                                 </p>
                             </div>
@@ -379,37 +388,56 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                             {/* Genres */}
                             <div className="flex flex-wrap gap-2 mb-8 animate-in fade-in duration-1000 delay-300">
                                 {game.genre.map(g => (
-                                    <div key={g} className="badge badge-outline badge-lg uppercase text-xs tracking-wider font-bold opacity-80 hover:opacity-100 transition-opacity">
+                                    <span key={g} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-text-soft uppercase text-xs tracking-wider font-bold px-2.5 py-1">
                                         {g}
-                                    </div>
+                                    </span>
                                 ))}
                             </div>
 
                             {/* Status & Actions - The new interaction hub */}
                             <div className="mt-auto flex flex-col items-center sm:items-start gap-6 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-500">
-                                <StatusBadge status={game.status} size="md" variant="soft" className="uppercase tracking-widest text-xs font-bold" />
+                                <StatusBadge status={game.status} size="md" variant="soft" />
 
-                                <div className="join shadow-xl self-start bg-base-300">
+                                <div className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 shadow-xl overflow-hidden self-start divide-x divide-vj-border/60">
                                     <button
+                                        type="button"
                                         onClick={handleToggleLike}
-                                        title={hasLiked ? "Quitar me gusta" : "Me gusta"}
-                                        className="btn join-item btn-ghost border-none hover:bg-base-200"
+                                        disabled={!isReady}
+                                        aria-pressed={hasLiked}
+                                        aria-label={`${hasLiked ? 'Quitar me gusta' : 'Me gusta'} · ${totalHearts}`}
+                                        title={hasLiked ? 'Quitar me gusta' : 'Me gusta'}
+                                        className="min-h-[44px] px-4 inline-flex items-center gap-2 text-vj-text hover:bg-vj-surface transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
-                                        <FontAwesomeIcon icon={hasLiked ? faHeartSolid : faHeartReg} className={`text-lg transition-transform ${hasLiked ? "text-error scale-110" : ""}`} />
-                                        <span className="font-bold">{totalHearts}</span>
+                                        <FontAwesomeIcon
+                                            icon={hasLiked ? faHeartSolid : faHeartReg}
+                                            aria-hidden="true"
+                                            className={`text-lg transition-transform ${hasLiked ? 'text-vj-red scale-110' : 'text-vj-text-soft'}`}
+                                        />
+                                        <span className="font-bold text-sm">{totalHearts}</span>
                                     </button>
 
                                     <button
+                                        type="button"
                                         onClick={handleToggleFavorite}
-                                        title={isFavorite ? "Quitar de favoritos" : "Añadir de favoritos"}
-                                        className="btn join-item btn-ghost border-none hover:bg-base-200"
+                                        disabled={!isReady}
+                                        aria-pressed={isFavorite}
+                                        aria-label={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+                                        title={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+                                        className="min-h-[44px] px-4 inline-flex items-center justify-center text-vj-text hover:bg-vj-surface transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
-                                        <FontAwesomeIcon icon={isFavorite ? faStarSolid : faStarReg} className={`text-lg transition-transform ${isFavorite ? "text-warning scale-110" : ""}`} />
+                                        <FontAwesomeIcon
+                                            icon={isFavorite ? faStarSolid : faStarReg}
+                                            aria-hidden="true"
+                                            className={`text-lg transition-transform ${isFavorite ? 'text-vj-yellow scale-110' : 'text-vj-text-soft'}`}
+                                        />
                                     </button>
 
-                                    <div className="btn join-item btn-ghost border-none no-animation pointer-events-none text-base-content/70">
-                                        <FontAwesomeIcon icon={faEye} />
-                                        <span className="font-bold">{totalVisits}</span>
+                                    <div
+                                        className="min-h-[44px] px-4 inline-flex items-center gap-2 text-vj-muted text-sm font-bold"
+                                        aria-label={`${totalVisits} visitas`}
+                                    >
+                                        <FontAwesomeIcon icon={faEye} aria-hidden="true" />
+                                        <span>{totalVisits}</span>
                                     </div>
                                 </div>
                             </div>
@@ -417,33 +445,33 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                     </div>
 
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
                         <div className="animate-in slide-in-from-left-8 duration-700 delay-200">
-                            <DetailSection title="Información General" icon={faGamepad}>
+                            <DetailSection title="Información general" icon={faGamepad}>
                                 <div className="space-y-2">
-                                    <div className="flex items-center justify-between py-3 border-b border-base-content/10 px-2">
-                                        <span className="text-primary text-xs font-bold uppercase tracking-wider">Lanzamiento</span>
-                                        <span className="text-base-content font-bold">{game.releaseDate}</span>
+                                    <div className="flex items-center justify-between gap-4 py-3 border-b border-vj-border/60 px-2">
+                                        <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider">Lanzamiento</span>
+                                        <span className="text-vj-text font-bold text-right">{game.releaseDate}</span>
                                     </div>
                                     {game.lastUpdateDate && (
-                                        <div className="flex items-center justify-between py-3 border-b border-base-content/10 px-2">
-                                            <span className="text-primary text-xs font-bold uppercase tracking-wider">Actualización</span>
-                                            <span className="text-base-content font-bold">{game.lastUpdateDate}</span>
+                                        <div className="flex items-center justify-between gap-4 py-3 border-b border-vj-border/60 px-2">
+                                            <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider">Actualización</span>
+                                            <span className="text-vj-text font-bold text-right">{game.lastUpdateDate}</span>
                                         </div>
                                     )}
-                                    <div className="py-3 px-2">
-                                        <span className="text-primary text-xs font-bold uppercase tracking-wider block mb-4">Plataformas Disponibles</span>
+                                    <div className="py-3 px-2 border-b border-vj-border/60">
+                                        <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider block mb-3">Plataformas Disponibles</span>
                                         <div className="flex flex-wrap gap-2">
                                             {game.platform.map(platform => (
-                                                <div key={platform} className="badge badge-neutral font-bold uppercase tracking-tight">
+                                                <span key={platform} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft text-xs font-bold uppercase tracking-tight px-2.5 py-1">
                                                     {platform}
-                                                </div>
+                                                </span>
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="flex items-center justify-between py-3 border-b border-base-content/10 px-2">
-                                        <span className="text-primary text-xs font-bold uppercase tracking-wider">Distribuidores</span>
-                                        <span className="text-base-content font-bold">
+                                    <div className="flex items-center justify-between gap-4 py-3 px-2">
+                                        <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider">Distribuidores</span>
+                                        <span className="text-vj-text font-bold text-right">
                                             {game.publishers.length > 0 ? game.publishers.join(', ') : 'Desarrollo Independiente'}
                                         </span>
                                     </div>
@@ -451,14 +479,17 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                             </DetailSection>
                         </div>
 
-                        <div className="flex flex-col gap-10 animate-in slide-in-from-right-8 duration-700 delay-200">
+                        <div className="flex flex-col gap-8 lg:gap-10 animate-in slide-in-from-right-8 duration-700 delay-200">
                             {game.stores.length > 0 && (
-                                <DetailSection title="Tiendas Oficiales" icon={faShoppingCart}>
-                                    <div className="flex flex-wrap gap-4">
+                                <DetailSection title="Tiendas oficiales" icon={faShoppingCart}>
+                                    <div className="flex flex-wrap gap-3">
                                         {game.stores.map(store => (
-                                            <div key={store.name} className="hover:scale-105 transition-transform duration-300">
-                                                <StoreButton store={store} />
-                                            </div>
+                                            <StoreButton
+                                                key={store.name}
+                                                store={store}
+                                                gameSlug={game.slug}
+                                                gameTitle={game.title}
+                                            />
                                         ))}
                                     </div>
                                 </DetailSection>
@@ -466,24 +497,24 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                             <DetailSection title="Características" icon={faCog}>
                                 <div className="space-y-2">
-                                    <div className="flex items-center justify-between py-3 border-b border-base-content/10 px-2">
-                                        <span className="text-primary text-xs font-bold uppercase tracking-wider">Motor</span>
-                                        <span className="text-base-content font-bold">{game.engine}</span>
+                                    <div className="flex items-center justify-between gap-4 py-3 border-b border-vj-border/60 px-2">
+                                        <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider">Motor</span>
+                                        <span className="text-vj-text font-bold text-right">{game.engine}</span>
                                     </div>
-                                    <div className="py-3 px-2">
-                                        <span className="text-primary text-xs font-bold uppercase tracking-wider block mb-4">Idiomas</span>
+                                    <div className="py-3 px-2 border-b border-vj-border/60">
+                                        <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider block mb-3">Idiomas</span>
                                         <div className="flex flex-wrap gap-2">
                                             {game.languages.map(language => (
-                                                <div key={language} className="badge badge-neutral font-bold uppercase tracking-tight">
+                                                <span key={language} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft text-xs font-bold uppercase tracking-tight px-2.5 py-1">
                                                     {language}
-                                                </div>
+                                                </span>
                                             ))}
                                         </div>
                                     </div>
                                     {game.funding && (
-                                        <div className="flex items-center justify-between py-3 border-b border-base-content/10 px-2">
-                                            <span className="text-primary text-xs font-bold uppercase tracking-wider">Financiamiento</span>
-                                            <span className="text-base-content font-bold">{game.funding}</span>
+                                        <div className="flex items-center justify-between gap-4 py-3 px-2">
+                                            <span className="text-vj-cyan text-xs font-bold uppercase tracking-wider">Financiamiento</span>
+                                            <span className="text-vj-text font-bold text-right">{game.funding}</span>
                                         </div>
                                     )}
                                 </div>
@@ -492,8 +523,8 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                         {game.pitch && (
                             <div className="lg:col-span-2 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-400">
-                                <DetailSection title="Pitch del Proyecto">
-                                    <p className="text-base-content/70 leading-relaxed text-lg italic opacity-80 line-clamp-[12]">
+                                <DetailSection title="Pitch del proyecto">
+                                    <p className="text-vj-text-soft leading-relaxed text-base lg:text-lg italic line-clamp-[12]">
                                         {game.pitch}
                                     </p>
                                 </DetailSection>
@@ -502,17 +533,17 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                         {game.links.length > 0 && (
                             <div className="lg:col-span-2 animate-in fade-in duration-1000 delay-500">
-                                <DetailSection title="Enlaces y Presencia" icon={faGlobe}>
-                                    <div className="flex flex-wrap gap-4">
+                                <DetailSection title="Enlaces y presencia" icon={faGlobe}>
+                                    <div className="flex flex-wrap gap-3">
                                         {game.links.map(link => (
                                             <a
                                                 key={link.name}
                                                 href={link.url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="btn btn-outline hover:btn-primary text-xs uppercase tracking-wider"
+                                                className="min-h-[44px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-cyan text-vj-text text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
                                             >
-                                                {link.name}
+                                                <span>{link.name}</span>
                                                 <LinkIcon />
                                             </a>
                                         ))}
@@ -523,37 +554,35 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                     </div>
 
                     {game.screenshots && game.screenshots.length > 0 && (
-                        <div className="card bg-base-200 shadow-xl border border-base-content/5 mt-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-600">
-                            <div className="card-body p-8 lg:p-12">
-                                <h3 className="card-title text-sm uppercase tracking-widest text-base-content mb-8">
-                                    Galería de Capturas
-                                </h3>
+                        <section className="bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj mt-12 p-6 sm:p-8 lg:p-12 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-600">
+                            <h2 className="text-sm font-black uppercase tracking-widest text-vj-text mb-8">
+                                Galería de capturas
+                            </h2>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
-                                    {game.screenshots.map((shot, idx) => (
-                                        <button
-                                            key={`${shot}-${idx}`}
-                                            type="button"
-                                            onClick={() => openLightbox(idx)}
-                                            className="relative group/shot focus:outline-none overflow-hidden rounded-box border border-base-content/10 shadow-lg hover:shadow-xl transition-all"
-                                            aria-label={`Abrir captura ${idx + 1}`}
-                                        >
-                                            <img
-                                                src={shot}
-                                                alt={`Screenshot ${idx + 1}`}
-                                                className="w-full h-48 lg:h-60 object-cover cursor-zoom-in transition-transform group-hover/shot:scale-105"
-                                                loading="lazy"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover/shot:opacity-100 transition-all flex flex-col justify-end p-4">
-                                                <div className="badge badge-primary mx-auto">
-                                                    Ampliar
-                                                </div>
-                                            </div>
-                                        </button>
-                                    ))}
-                                </div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
+                                {game.screenshots.map((shot, idx) => (
+                                    <button
+                                        key={`${shot}-${idx}`}
+                                        type="button"
+                                        onClick={() => openLightbox(idx)}
+                                        className="relative group/shot overflow-hidden rounded-vj border border-vj-border/70 hover:border-vj-cyan shadow-lg hover:shadow-xl transition-all cursor-pointer"
+                                        aria-label={`Abrir captura ${idx + 1}`}
+                                    >
+                                        <img
+                                            src={shot}
+                                            alt={`Screenshot ${idx + 1}`}
+                                            className="w-full h-48 lg:h-60 object-cover transition-transform group-hover/shot:scale-105"
+                                            loading="lazy"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-vj-bg-deep/90 via-transparent to-transparent opacity-0 group-hover/shot:opacity-100 group-focus-visible/shot:opacity-100 transition-opacity flex flex-col justify-end p-4 pointer-events-none">
+                                            <span className="rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-wider px-3 py-1 mx-auto">
+                                                Ampliar
+                                            </span>
+                                        </div>
+                                    </button>
+                                ))}
                             </div>
-                        </div>
+                        </section>
                     )}
                 </PageLayout>
 

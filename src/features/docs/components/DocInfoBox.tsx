@@ -29,38 +29,38 @@ const CALLOUT_STYLES: Record<DocCalloutKind, CalloutStyle> = {
     info: {
         icon: faCircleInfo,
         label: 'Información',
-        container: 'border-accent-indigo/40 bg-accent-indigo/10',
-        iconColor: 'text-accent-indigo',
+        container: 'border-vj-cyan/45 bg-vj-cyan/10',
+        iconColor: 'text-vj-cyan',
     },
     note: {
         icon: faNoteSticky,
         label: 'Nota',
-        container: 'border-surface-400/40 bg-white/5',
-        iconColor: 'text-base-content/60',
+        container: 'border-vj-border bg-vj-surface-2/80',
+        iconColor: 'text-vj-text-soft',
     },
     tip: {
         icon: faLightbulb,
         label: 'Consejo',
-        container: 'border-accent-teal/40 bg-accent-teal/10',
-        iconColor: 'text-accent-teal',
+        container: 'border-vj-lime/45 bg-vj-lime/10',
+        iconColor: 'text-vj-lime',
     },
     warning: {
         icon: faTriangleExclamation,
         label: 'Atención',
-        container: 'border-brand-gold/40 bg-brand-gold/10',
-        iconColor: 'text-brand-gold',
+        container: 'border-vj-yellow/45 bg-vj-yellow/10',
+        iconColor: 'text-vj-yellow',
     },
     danger: {
         icon: faCircleXmark,
         label: 'Importante',
-        container: 'border-secondary/40 bg-secondary/10',
-        iconColor: 'text-secondary',
+        container: 'border-vj-red/45 bg-vj-red/15',
+        iconColor: 'text-vj-red',
     },
     success: {
         icon: faCircleCheck,
         label: 'Recomendado',
-        container: 'border-emerald-500/40 bg-emerald-500/10',
-        iconColor: 'text-emerald-400',
+        container: 'border-vj-lime/45 bg-vj-lime/10',
+        iconColor: 'text-vj-lime',
     },
 };
 
@@ -94,13 +94,13 @@ function renderCalloutBlocks(blocks: ContentBlock[]): VNode[] {
         switch (block.kind) {
             case 'header':
                 return (
-                    <h4 key={idx} className="font-black text-white text-sm">
+                    <h4 key={idx} className="font-black text-vj-text text-sm">
                         {renderRichText(block.text)}
                     </h4>
                 );
             case 'quote':
                 return (
-                    <blockquote key={idx} className="border-l-2 border-white/20 pl-3 italic opacity-90">
+                    <blockquote key={idx} className="border-l-2 border-vj-border pl-3 italic text-vj-text-soft">
                         {renderRichText(block.lines.join('\n'))}
                     </blockquote>
                 );
@@ -118,7 +118,7 @@ function renderCalloutBlocks(blocks: ContentBlock[]): VNode[] {
                 );
             case 'code':
                 return (
-                    <pre key={idx} className="bg-base-300/70 border border-base-300 rounded-xl p-3 overflow-x-auto text-xs">
+                    <pre key={idx} className="bg-vj-bg-deep border border-vj-border rounded-vj-sm p-3 overflow-x-auto text-xs text-vj-text-soft">
                         <code className="font-mono">{block.code}</code>
                     </pre>
                 );
@@ -142,15 +142,15 @@ const DocInfoBox = ({ callout }: DocInfoBoxProps) => {
         <aside
             id={callout.id}
             role="note"
-            className={`scroll-mt-24 rounded-2xl border-l-4 border border-surface-700/40 px-5 py-4 my-2 ${style.container}`}
+            className={`scroll-mt-24 rounded-vj border-l-4 border border-vj-border/60 px-5 py-4 my-2 ${style.container}`}
         >
             <div className="flex items-start gap-3">
-                <FontAwesomeIcon icon={style.icon} className={`mt-0.5 text-base ${style.iconColor}`} />
+                <FontAwesomeIcon icon={style.icon} className={`mt-0.5 text-base ${style.iconColor}`} aria-hidden="true" />
                 <div className="flex flex-col gap-2 min-w-0 flex-1 text-sm leading-relaxed">
                     {callout.title && (
-                        <p className="font-black text-white text-sm uppercase tracking-wide">{callout.title}</p>
+                        <p className="font-black text-vj-text text-sm uppercase tracking-wide">{callout.title}</p>
                     )}
-                    <div className="space-y-2 text-base-content/80">{renderCalloutBlocks(blocks)}</div>
+                    <div className="space-y-2 text-vj-text-soft">{renderCalloutBlocks(blocks)}</div>
                 </div>
             </div>
         </aside>

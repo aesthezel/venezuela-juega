@@ -10,19 +10,12 @@ interface HighlightCardProps {
 
 const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps) => {
     return (
-        <div
+        <button
+            type="button"
             onClick={() => onClick(game)}
-            className={`card shadow-xl cursor-pointer group h-full flex-shrink-0 snap-start overflow-hidden rounded-lg relative ${fullWidth ? 'w-full' : 'w-80'}`}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onClick(game);
-                }
-            }}
+            className={`relative block h-full flex-shrink-0 snap-start overflow-hidden rounded-vj shadow-xl cursor-pointer group text-left border border-vj-border/60 hover:border-vj-cyan/60 transition-all ${fullWidth ? 'w-full' : 'w-80'}`}
         >
-            <figure className="absolute inset-0 m-0 p-0 z-0 w-full h-full">
+            <span className="absolute inset-0 block z-0 w-full h-full">
                 <img
                     src={game.imageHero || game.imageCover || game.imageUrl}
                     alt={game.title}
@@ -32,43 +25,43 @@ const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps)
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-950/90 via-surface-900/40 to-transparent pointer-events-none"></div>
-            </figure>
+                <span className="absolute inset-0 block bg-gradient-to-t from-vj-bg-deep/95 via-vj-bg-deep/65 to-transparent pointer-events-none" />
+            </span>
 
-            <div className="card-body p-0 justify-end relative z-10 h-full">
-                <div className="absolute top-3 left-3 z-10">
-                    <StatusBadge status={game.status} size="md" variant="outline" className="bg-base-100/90" />
-                </div>
-                <div className="w-full px-4 pb-14 md:pb-16 text-center">
-                    <div className="flex flex-col items-center gap-1.5 md:gap-1 max-w-[92%] mx-auto">
-                        <h3 className="text-2xl md:text-3xl font-bold text-white truncate drop-shadow">
+            <span className="relative z-10 flex flex-col justify-end h-full w-full">
+                <span className="absolute top-3 left-3 z-10">
+                    <StatusBadge status={game.status} size="sm" variant="outline" className="bg-vj-bg-deep/90" />
+                </span>
+                <span className="block w-full px-4 pb-12 md:pb-14 text-center">
+                    <span className="flex flex-col items-center gap-1.5 md:gap-1 max-w-[92%] mx-auto">
+                        <span className="block max-w-full text-2xl md:text-3xl font-black text-vj-text truncate drop-shadow">
                             {game.title}
-                        </h3>
-                        <p className="text-base md:text-lg text-accent-teal truncate drop-shadow">
+                        </span>
+                        <span className="block max-w-full text-sm md:text-base font-bold text-vj-cyan truncate drop-shadow">
                             Realizado por {game.developers.join(', ')}
-                        </p>
+                        </span>
                         {game.highlightReason && (
-                            <p className="mt-1 text-base md:text-lg font-semibold text-amber-300 line-clamp-3 drop-shadow">
+                            <span className="mt-1 block text-sm md:text-base font-bold text-vj-yellow line-clamp-2 drop-shadow">
                                 {game.highlightReason}
-                            </p>
+                            </span>
                         )}
                         {game.platform?.length > 0 && (
-                            <div className="mt-2 flex flex-wrap justify-center gap-1 max-h-12 md:max-h-14 overflow-hidden">
+                            <span className="mt-1.5 flex flex-wrap justify-center gap-1.5 max-h-12 overflow-hidden">
                                 {game.platform.map((p) => (
                                     <span
                                         key={p}
-                                        className="badge badge-sm bg-black/40 text-base-content border-surface-700"
+                                        className="inline-flex items-center rounded-vj-sm bg-vj-bg-deep/90 text-vj-text-soft border border-vj-border text-xs font-bold px-2 py-0.5"
                                         title={`Disponible en ${p}`}
                                     >
                                         {p}
                                     </span>
                                 ))}
-                            </div>
+                            </span>
                         )}
-                    </div>
-                </div>
-            </div>
-        </div>
+                    </span>
+                </span>
+            </span>
+        </button>
     );
 };
 

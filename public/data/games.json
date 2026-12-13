@@ -229,7 +229,7 @@
       "GAL Ramírez"
     ],
     "releaseDate": "12/17/2022",
-    "lastUpdateDate": "11/03/2026",
+    "lastUpdateDate": "12/11/2026",
     "status": "Acceso anticipado",
     "stores": [
       {
@@ -1970,7 +1970,7 @@
       "Team Momoy"
     ],
     "releaseDate": "12/04/2026",
-    "lastUpdateDate": "12/04/2026",
+    "lastUpdateDate": "12/09/2026",
     "status": "Lanzado",
     "stores": [
       {
@@ -1992,7 +1992,7 @@
     "imageHero": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4359360/b8ffbc304209c9ed86b64c2bf01f46b1278a9258/library_hero.jpg",
     "trailerUrl": "https://video.fastly.steamstatic.com/store_trailers/4359360/2114820396/b9e7867d4c590fd589e2c4e29fb0df5de2aab8c8/1772003469/microtrailer.mp4",
     "description": "Scrappy Craft es un juego de gestión donde diriges una pequeña forja. Busca basura y combínala para crear más de 10000 armas absurdas como espadas plátano o escudos frisbee, compra mejoras, desbloquea recetas y vende tus obras a peculiares clientes como nutrias con corbata o monstruos de espagueti.",
-    "isHighlighted": true,
+    "isHighlighted": false,
     "highlightReason": "¡Ya disponible en Steam para su compra!",
     "screenshots": [
       "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4359360/b75883dc531ffb1b9f2396a3e0ef085208f4fd83/ss_b75883dc531ffb1b9f2396a3e0ef085208f4fd83.1920x1080.jpg?t=1773211083",
@@ -10155,5 +10155,416 @@
     "isHighlighted": false,
     "highlightReason": "",
     "screenshots": []
+  },
+  {
+    "id": 204,
+    "slug": "el-sonido-de-un-sueno",
+    "title": "El sonido de un sueño",
+    "platform": [
+      "Windows"
+    ],
+    "genre": [
+      "Action",
+      "Adventure",
+      "Indie",
+      "Survival Horror"
+    ],
+    "developers": [
+      "Mooneva Studio"
+    ],
+    "publishers": [
+      "Multitests Solutions LLC"
+    ],
+    "releaseDate": "8/26/2026",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Steam",
+        "url": "https://store.steampowered.com/app/4993720/El_sonido_de_un_sue%C3%B1o/"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español",
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego de terror folclórico venezolano en primera persona sin combate, inspirado en la leyenda de El Silbón en los llanos.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 205,
+    "slug": "juegavenezuela-reto-criollo",
+    "title": "JuegaVenezuela: Reto Criollo",
+    "platform": [
+      "Android"
+    ],
+    "genre": [
+      "Trivia",
+      "Educativo"
+    ],
+    "developers": [
+      "JuegaVenezuela"
+    ],
+    "publishers": [
+      "JuegaVenezuela"
+    ],
+    "releaseDate": "12/3/2026",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Play Store",
+        "url": "https://play.google.com/store/apps/details?id=com.juega.venezuela"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego de trivia sobre geografía, historia, gastronomía, modismos y cultura venezolana con modo offline.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 206,
+    "slug": "nekopirate",
+    "title": "Nekopirate",
+    "platform": [
+      "Windows"
+    ],
+    "genre": [
+      "Action",
+      "Adventure",
+      "2D Platform"
+    ],
+    "developers": [
+      "@ajordaz.games"
+    ],
+    "publishers": [
+      "@ajordaz.games"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "En desarrollo",
+    "stores": [
+      {
+        "name": "Steam",
+        "url": "https://store.steampowered.com/app/2267970/Nekopirate/"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego de plataformas de acción con más de 40 niveles ambientado en el Mar Caribe, protagonizado por la gatita pirata Nina.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 207,
+    "slug": "trapped-in-the-dollhouse",
+    "title": "Trapped in the Dollhouse",
+    "platform": [
+      "Web"
+    ],
+    "genre": [
+      "Horror",
+      "Puzzle",
+      "Escape Room"
+    ],
+    "developers": [
+      "@ajordaz.games"
+    ],
+    "publishers": [
+      "@ajordaz.games"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Escape room de terror lleno de puzles y misterios disponible gratis en Poki.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 208,
+    "slug": "chamo-style",
+    "title": "Chamo Style",
+    "platform": [
+      "Windows",
+      "Web"
+    ],
+    "genre": [
+      "Action",
+      "Point & Click"
+    ],
+    "developers": [
+      "Sudaka Games"
+    ],
+    "publishers": [
+      "Sudaka Games"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "En desarrollo",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://sudakagames.itch.io/chamo-style/devlog/1373601/gameplay-video"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego rápido point & click donde gestionas tu propia peluquería/barbería venezolana.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 209,
+    "slug": "hallaca-clicker",
+    "title": "Hallaca Clicker",
+    "platform": [
+      "Web"
+    ],
+    "genre": [
+      "Casual",
+      "Clicker"
+    ],
+    "developers": [
+      "CCCoriolis"
+    ],
+    "publishers": [
+      "CCCoriolis"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://cccoriolis.itch.io/"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "Juego clicker web con temática de hallacas creado por CCCoriolis (Edgar E. Sakellariou)."
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 210,
+    "slug": "cheesy-chess",
+    "title": "Cheesy Chess",
+    "platform": [
+      "Web"
+    ],
+    "genre": [
+      "Strategy"
+    ],
+    "developers": [
+      "CCCoriolis"
+    ],
+    "publishers": [
+      "CCCoriolis"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://cccoriolis.itch.io/"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "Juego de ajedrez web con un toque de queso creado por CCCoriolis (Edgar E. Sakellariou)."
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 211,
+    "slug": "mano-grau",
+    "title": "MANO GRAU",
+    "platform": [
+      "Roblox"
+    ],
+    "genre": [
+      "Racing",
+      "Simulator"
+    ],
+    "developers": [],
+    "publishers": [],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Tienda externa",
+        "url": "https://www.roblox.com/games/89078739184549/MANO-GRAU"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español",
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego de motopiruetas y acrobacias en Roblox con motos populares en Venezuela (Bera, Empire) y mapas inspirados en Caracas y Maracaibo.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 212,
+    "slug": "petare-venezuela",
+    "title": "Petare, Venezuela",
+    "platform": [
+      "Roblox"
+    ],
+    "genre": [
+      "Roleplay"
+    ],
+    "developers": [
+      "República Bolivariana de Venezuela"
+    ],
+    "publishers": [
+      "República Bolivariana de Venezuela"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Tienda externa",
+        "url": "https://www.roblox.com/games/80685539615512/Petare-Venezuela"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español",
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Experiencia de rol en Roblox ambientada en Petare, Caracas.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 213,
+    "slug": "veneyork",
+    "title": "VeneYork",
+    "platform": [
+      "Roblox"
+    ],
+    "genre": [
+      "Roleplay"
+    ],
+    "developers": [],
+    "publishers": [],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/12/2026",
+    "status": "Lanzado",
+    "stores": [],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "Servidor de rol venezolano en Roblox."
+    ],
+    "origin": "Desde casa"
   }
 ]

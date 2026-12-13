@@ -273,7 +273,7 @@ const Modal = ({ game, onClose }: ModalProps) => {
                                 {!embedUrl && game.description && (
                                     <div className="card bg-base-300 shadow-sm border border-base-content/5" ref={descRef}>
                                         <div className="card-body p-5 md:p-6">
-                                            <h3 className="card-title text-sm font-bold text-base-content/70 uppercase tracking-wider mb-3">Descripción General</h3>
+                                            <h3 className="card-title text-sm font-bold text-base-content/70 uppercase tracking-wider mb-3">Descripción general</h3>
                                             <div className={`text-base-content/80 text-sm md:text-base leading-relaxed whitespace-pre-wrap transition-all ${!isDescExpanded && descLineCount > 6 ? 'line-clamp-6' : ''}`}>
                                                 {game.description}
                                             </div>
@@ -348,7 +348,7 @@ const Modal = ({ game, onClose }: ModalProps) => {
 
                                 {game.links.length > 0 && (
                                     <div className="flex flex-col gap-2">
-                                        <h3 className="text-xs font-bold text-base-content/70 uppercase tracking-wider mb-1">Enlaces y Redes</h3>
+                                        <h3 className="text-xs font-bold text-base-content/70 uppercase tracking-wider mb-1">Enlaces y redes</h3>
                                         <div className="flex flex-wrap gap-2">
                                             {game.links.map(link => (
                                                 <a

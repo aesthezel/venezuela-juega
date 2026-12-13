@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, cleanup, within } from '@testing-library/preact';
+import { render, fireEvent, cleanup, within, waitFor } from '@testing-library/preact';
 import { GameStatus, type Game } from '@/types';
 
 const mockUseSpacetimeDB = vi.fn();
@@ -394,5 +394,22 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         fireEvent.input(searchInput, { target: { value: 'RPG' } });
         fireEvent.submit(searchInput.closest('form')!);
         expect(onSearch).toHaveBeenCalledWith('RPG');
+    });
+
+    it('restores focus to the search trigger after closing the Ctrl+K dialog with Escape', async () => {
+        const { getByTestId } = render(
+            <Header currentPath="/" games={SAMPLE_GAMES} jamGames={SAMPLE_JAM_GAMES} />
+        );
+        const searchInput = getByTestId('header-search-input') as HTMLInputElement;
+
+        fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+        const modal = getByTestId('header-search-modal');
+        const modalInput = within(modal).getByRole('searchbox', {
+            name: 'Buscar en el catálogo y jams',
+        });
+        await waitFor(() => expect(document.activeElement).toBe(modalInput));
+
+        fireEvent.keyDown(modalInput, { key: 'Escape' });
+        await waitFor(() => expect(document.activeElement).toBe(searchInput));
     });
 });

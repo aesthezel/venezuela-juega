@@ -30,11 +30,11 @@ const HomeCategoriesSkeleton = () => (
                 <div className="skeleton h-3 w-28 opacity-40" />
                 <div className="skeleton h-8 w-56 opacity-45" />
             </div>
-            <div className="skeleton h-11 w-40 rounded-xl opacity-40" />
+            <div className="skeleton h-11 w-40 rounded-vj-sm opacity-40" />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="skeleton h-36 rounded-2xl border border-white/10 opacity-40" />
+                <div key={i} className="skeleton h-36 rounded-vj border border-vj-border-soft opacity-40" />
             ))}
         </div>
     </section>
@@ -44,20 +44,20 @@ const HomeBlogSkeleton = () => (
     <section aria-label="Cargando artículos del blog" className="space-y-5">
         <div className="flex items-center justify-between">
             <div className="skeleton h-8 w-56 opacity-45" />
-            <div className="skeleton h-11 w-36 rounded-xl opacity-40" />
+            <div className="skeleton h-11 w-36 rounded-vj-sm opacity-40" />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-4 flex flex-col gap-4">
-                <div className="skeleton h-48 rounded-2xl opacity-45" />
-                <div className="skeleton h-48 rounded-2xl opacity-45" />
+                <div className="skeleton h-48 rounded-vj opacity-45" />
+                <div className="skeleton h-48 rounded-vj opacity-45" />
             </div>
             <div className="lg:col-span-4 space-y-4">
-                <div className="skeleton h-28 rounded-xl opacity-40" />
-                <div className="skeleton h-28 rounded-xl opacity-40" />
-                <div className="skeleton h-28 rounded-xl opacity-40" />
+                <div className="skeleton h-28 rounded-vj-sm opacity-40" />
+                <div className="skeleton h-28 rounded-vj-sm opacity-40" />
+                <div className="skeleton h-28 rounded-vj-sm opacity-40" />
             </div>
             <div className="lg:col-span-4">
-                <div className="skeleton h-full min-h-[360px] rounded-2xl opacity-45" />
+                <div className="skeleton h-full min-h-[360px] rounded-vj opacity-45" />
             </div>
         </div>
     </section>
@@ -70,11 +70,11 @@ const HomeMetricsSkeleton = () => (
                 <div className="skeleton h-3 w-32 opacity-40" />
                 <div className="skeleton h-8 w-52 opacity-45" />
             </div>
-            <div className="skeleton h-11 w-44 rounded-xl opacity-40" />
+            <div className="skeleton h-11 w-44 rounded-vj-sm opacity-40" />
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="skeleton h-28 rounded-2xl border border-white/10 opacity-40" />
+                <div key={i} className="skeleton h-28 rounded-vj border border-vj-border-soft opacity-40" />
             ))}
         </div>
     </section>

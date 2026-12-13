@@ -71,7 +71,7 @@ export const HomeCategoriesSection = memo(({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-categories-heading"
-                    className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight"
+                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
                     Catálogo de videojuegos
                 </h2>
@@ -85,7 +85,7 @@ export const HomeCategoriesSection = memo(({
                         <span>Ver todo el catálogo</span>
                         <FontAwesomeIcon
                             icon={faArrowRight}
-                            className="text-[11px] text-vj-yellow group-hover:translate-x-0.5 transition-transform"
+                            className="text-xs text-vj-yellow group-hover:translate-x-0.5 transition-transform"
                             aria-hidden="true"
                         />
                     </button>
@@ -120,7 +120,7 @@ export const HomeCategoriesSection = memo(({
                                     onError={() =>
                                         setBrokenUrls((prev) => ({ ...prev, [coverSrc]: true }))
                                     }
-                                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-70 group-hover:scale-105 transition-all duration-500"
+                                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-45 group-hover:opacity-55 group-hover:scale-105 transition-all duration-500"
                                 />
                             ) : (
                                 <div
@@ -136,7 +136,8 @@ export const HomeCategoriesSection = memo(({
                             <div
                                 className="pointer-events-none absolute inset-0"
                                 style={{
-                                    background: `linear-gradient(160deg, ${preset.accentFrom}14 0%, rgba(13,10,25,0.26) 48%, rgba(13,10,25,0.62) 100%)`,
+                                    background:
+                                        'linear-gradient(165deg, rgba(13,10,25,0.62) 0%, rgba(13,10,25,0.52) 45%, rgba(13,10,25,0.86) 100%)',
                                 }}
                                 aria-hidden="true"
                             />
@@ -150,7 +151,7 @@ export const HomeCategoriesSection = memo(({
 
                             <div className="relative z-10 flex items-baseline gap-1.5">
                                 <span
-                                    className="text-4xl sm:text-5xl font-black tracking-tighter leading-none tabular-nums text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] group-hover:scale-[1.03] origin-left transition-transform duration-300"
+                                    className="text-[length:var(--vj-text-kpi)] font-black tracking-tighter leading-none tabular-nums text-vj-text drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] group-hover:scale-[1.03] origin-left transition-transform duration-300"
                                     style={{
                                         textShadow: `0 6px 20px ${preset.accentFrom}45`,
                                     }}
@@ -160,7 +161,7 @@ export const HomeCategoriesSection = memo(({
                             </div>
 
                             <div className="relative z-10 mt-5">
-                                <h3 className="text-xs sm:text-sm font-black uppercase tracking-[0.06em] text-white leading-snug drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)] group-hover:text-accent-teal transition-colors">
+                                <h3 className="text-xs sm:text-sm font-black uppercase tracking-[0.06em] text-vj-text leading-snug drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)] group-hover:text-vj-cyan transition-colors">
                                     {preset.label}
                                 </h3>
                             </div>
@@ -171,8 +172,8 @@ export const HomeCategoriesSection = memo(({
 
             {catalogEnabled && topGenres.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-base-content/55 mr-1">
-                        <FontAwesomeIcon icon={faTags} className="text-[11px]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-vj-muted mr-1">
+                        <FontAwesomeIcon icon={faTags} className="text-xs" aria-hidden="true" />
                         <span>Explorar por género:</span>
                     </span>
                     {topGenres.map(({ genre, count }) => (
@@ -180,10 +181,10 @@ export const HomeCategoriesSection = memo(({
                             key={genre}
                             type="button"
                             onClick={() => onSelectGenre(genre)}
-                            className="min-h-[32px] px-2.5 py-1 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-bold text-vj-text-soft hover:text-vj-text inline-flex items-center gap-2 transition-colors cursor-pointer"
+                            className="vj-hit-44 min-h-[36px] px-3 py-1.5 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-bold text-vj-text-soft hover:text-vj-text inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer"
                         >
                             <span>{genre}</span>
-                            <span className="text-[11px] font-bold text-vj-muted tabular-nums">
+                            <span className="text-xs font-bold text-vj-muted tabular-nums">
                                 {count}
                             </span>
                         </button>

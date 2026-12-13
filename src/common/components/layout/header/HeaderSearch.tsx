@@ -36,7 +36,11 @@ export const HeaderSearch = memo(({
     onEnsureJamData,
 }: HeaderSearchProps) => {
     const triggerInputRef = useRef<HTMLInputElement | null>(null);
+    const mobileBtnRef = useRef<HTMLButtonElement | null>(null);
     const modalInputRef = useRef<HTMLInputElement | null>(null);
+    const modalBoxRef = useRef<HTMLDivElement | null>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
+    const suppressNextFocusOpenRef = useRef(false);
 
     const [query, setQuery] = useState('');
     const [scope, setScope] = useState<SearchScope>('all');
@@ -46,13 +50,43 @@ export const HeaderSearch = memo(({
     const normalizedQuery = query.trim().toLowerCase();
 
     const openModal = useCallback(() => {
+        if (!isOpen && typeof document !== 'undefined') {
+            const activeElement = document.activeElement as HTMLElement | null;
+            if (activeElement === document.body) {
+                previousFocusRef.current =
+                    [triggerInputRef.current, mobileBtnRef.current].find(
+                        (element) => element?.getClientRects().length
+                    ) ??
+                    triggerInputRef.current ??
+                    mobileBtnRef.current;
+            } else {
+                previousFocusRef.current = activeElement;
+            }
+        }
         setIsOpen(true);
         if (jamGames.length === 0) onEnsureJamData?.();
-    }, [jamGames.length, onEnsureJamData]);
+    }, [isOpen, jamGames.length, onEnsureJamData]);
 
-    const closeModal = useCallback(() => {
+    const closeModal = useCallback((restoreFocus = true) => {
         setIsOpen(false);
         setActiveIndex(-1);
+        if (restoreFocus) {
+            const target = previousFocusRef.current;
+            previousFocusRef.current = null;
+            if (target && typeof target.focus === 'function') {
+                if (target === triggerInputRef.current) {
+                    suppressNextFocusOpenRef.current = true;
+                }
+                window.requestAnimationFrame(() => {
+                    target.focus();
+                    window.setTimeout(() => {
+                        suppressNextFocusOpenRef.current = false;
+                    }, 0);
+                });
+            }
+        } else {
+            previousFocusRef.current = null;
+        }
     }, []);
 
     // Global Ctrl+K / Cmd+K shortcut to open search modal
@@ -71,7 +105,7 @@ export const HeaderSearch = memo(({
         return () => document.removeEventListener('keydown', handleGlobalKey);
     }, [isOpen, openModal, closeModal]);
 
-    // Focus modal input and lock body scroll when modal opens
+    // Focus modal input, trap Tab focus, and lock body scroll when modal opens
     useEffect(() => {
         if (!isOpen) return;
         const { overflow } = document.body.style;
@@ -81,17 +115,43 @@ export const HeaderSearch = memo(({
             modalInputRef.current?.focus();
         });
 
-        const handleEsc = (event: KeyboardEvent) => {
+        const handleModalKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                closeModal();
+                closeModal(true);
+                return;
+            }
+            if (event.key === 'Tab' && modalBoxRef.current) {
+                const focusables = Array.from(
+                    modalBoxRef.current.querySelectorAll<HTMLElement>(
+                        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+                    )
+                ).filter((el) => el.getAttribute('aria-hidden') !== 'true');
+
+                if (focusables.length === 0) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                const active = document.activeElement as HTMLElement | null;
+
+                if (!active || !modalBoxRef.current.contains(active)) {
+                    event.preventDefault();
+                    (event.shiftKey ? last : first).focus();
+                    return;
+                }
+                if (event.shiftKey && active === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && active === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
             }
         };
-        document.addEventListener('keydown', handleEsc);
+        document.addEventListener('keydown', handleModalKeyDown);
 
         return () => {
             window.cancelAnimationFrame(frame);
-            document.removeEventListener('keydown', handleEsc);
+            document.removeEventListener('keydown', handleModalKeyDown);
             document.body.style.overflow = overflow;
         };
     }, [isOpen, closeModal]);
@@ -156,7 +216,7 @@ export const HeaderSearch = memo(({
             event?.preventDefault();
             const trimmed = query.trim();
             if (!trimmed) return;
-            closeModal();
+            closeModal(false);
             onSubmitSearch(trimmed);
         },
         [query, closeModal, onSubmitSearch]
@@ -164,7 +224,7 @@ export const HeaderSearch = memo(({
 
     const handlePickGame = useCallback(
         (game: Game) => {
-            closeModal();
+            closeModal(false);
             setQuery('');
             onSelectGame(game);
         },
@@ -209,11 +269,14 @@ export const HeaderSearch = memo(({
                 if (e.target === e.currentTarget) closeModal();
             }}
         >
-            <div className="w-full max-w-2xl rounded-vj bg-vj-surface border border-vj-border shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[80vh]">
+            <div
+                ref={modalBoxRef}
+                className="w-full max-w-2xl rounded-vj bg-vj-surface border border-vj-border shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[80vh]"
+            >
                 {/* Modal Search Input Header */}
                 <form
                     onSubmit={handleSubmit}
-                    className="flex items-center gap-3 px-4 h-14 border-b border-vj-hairline bg-vj-bg-deep/70 shrink-0"
+                    className="vj-search-shell flex items-center gap-3 px-4 h-14 border-b border-vj-hairline bg-vj-bg-deep/70 shrink-0"
                 >
                     <FontAwesomeIcon
                         icon={faSearch}
@@ -228,7 +291,7 @@ export const HeaderSearch = memo(({
                         onKeyDown={handleKeyDown}
                         placeholder="Buscar videojuegos, estudios, géneros, motores o jams…"
                         aria-label="Buscar en el catálogo y jams"
-                        className="w-full bg-transparent text-sm sm:text-base text-vj-text placeholder:text-vj-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                        className="w-full bg-transparent text-sm sm:text-base text-vj-text placeholder:text-vj-muted [&::-webkit-search-cancel-button]:hidden"
                     />
                     {query.length > 0 && (
                         <button
@@ -238,16 +301,16 @@ export const HeaderSearch = memo(({
                                 modalInputRef.current?.focus();
                             }}
                             aria-label="Limpiar búsqueda"
-                            className="p-1.5 rounded-vj-sm text-vj-muted hover:text-vj-text hover:bg-vj-surface-2 transition-colors cursor-pointer"
+                            className="min-h-[36px] min-w-[36px] px-2.5 inline-flex items-center justify-center rounded-vj-sm text-vj-muted hover:text-vj-text hover:bg-vj-surface-2 transition-colors cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faTimes} className="text-xs" aria-hidden="true" />
                         </button>
                     )}
                     <button
                         type="button"
-                        onClick={closeModal}
+                        onClick={() => closeModal(true)}
                         aria-label="Cerrar buscador"
-                        className="px-2 py-1 rounded-[2px] border border-vj-border bg-vj-surface text-[10px] font-black uppercase tracking-wider text-vj-muted hover:text-vj-text hover:border-vj-yellow transition-colors cursor-pointer shrink-0"
+                        className="min-h-[36px] px-3 rounded-vj-sm border border-vj-border bg-vj-surface text-xs font-black uppercase tracking-wider text-vj-muted hover:text-vj-text hover:border-vj-yellow transition-colors cursor-pointer shrink-0"
                     >
                         ESC
                     </button>
@@ -255,7 +318,7 @@ export const HeaderSearch = memo(({
 
                 {/* Scope Filter Tabs */}
                 <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-vj-hairline bg-vj-surface shrink-0">
-                    <div className="flex items-center gap-1.5" role="tablist" aria-label="Filtrar búsqueda">
+                    <div className="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Filtrar búsqueda">
                         {(
                             [
                                 { id: 'all', label: 'Todos' },
@@ -271,7 +334,7 @@ export const HeaderSearch = memo(({
                                     role="tab"
                                     aria-selected={active}
                                     onClick={() => setScope(tab.id)}
-                                    className={`px-2.5 py-1 rounded-vj-sm text-[11px] font-bold transition-colors cursor-pointer ${
+                                    className={`min-h-[36px] px-3 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer ${
                                         active
                                             ? 'bg-vj-yellow text-vj-ink font-black'
                                             : 'bg-vj-bg-deep/50 text-vj-muted hover:text-vj-text border border-vj-hairline'
@@ -284,7 +347,7 @@ export const HeaderSearch = memo(({
                     </div>
 
                     {normalizedQuery.length > 0 && (
-                        <span className="text-[11px] text-vj-muted tabular-nums">
+                        <span className="text-xs text-vj-muted tabular-nums shrink-0">
                             {matches.length} {matches.length === 1 ? 'resultado' : 'resultados'}
                         </span>
                     )}
@@ -298,7 +361,7 @@ export const HeaderSearch = memo(({
                     className="overflow-y-auto custom-scrollbar flex-1 divide-y divide-vj-hairline"
                 >
                     {normalizedQuery.length === 0 && (
-                        <div className="px-4 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-vj-muted bg-vj-bg-deep/35">
+                        <div className="px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-vj-muted bg-vj-bg-deep/35">
                             Destacados para explorar
                         </div>
                     )}
@@ -318,11 +381,11 @@ export const HeaderSearch = memo(({
                                     aria-selected={isActive}
                                     onClick={() => handlePickGame(game)}
                                     onMouseEnter={() => setActiveIndex(index)}
-                                    className={`w-full px-4 py-3 flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
+                                    className={`w-full min-h-[44px] px-4 py-3 flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
                                         isActive ? 'bg-vj-surface-2' : 'hover:bg-vj-surface-2/70'
                                     }`}
                                 >
-                                    <div className="w-16 h-11 rounded-[3px] overflow-hidden bg-vj-bg-deep border border-vj-hairline shrink-0 flex items-center justify-center">
+                                    <div className="w-16 h-11 rounded-vj-sm overflow-hidden bg-vj-bg-deep border border-vj-hairline shrink-0 flex items-center justify-center">
                                         {coverSrc ? (
                                             <img
                                                 src={coverSrc}
@@ -345,7 +408,7 @@ export const HeaderSearch = memo(({
                                                 {game.title}
                                             </span>
                                             {isJam && (
-                                                <span className="px-1.5 py-[1px] rounded-[2px] bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow text-[9px] font-black uppercase tracking-wider shrink-0">
+                                                <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow text-xs font-black uppercase tracking-wider shrink-0">
                                                     JAM
                                                 </span>
                                             )}
@@ -358,12 +421,12 @@ export const HeaderSearch = memo(({
 
                                     <div className="hidden sm:flex flex-col items-end gap-0.5 shrink-0 text-right">
                                         {primaryPlatform && (
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-vj-text-soft">
+                                            <span className="text-xs font-black uppercase tracking-wider text-vj-text-soft">
                                                 {primaryPlatform}
                                             </span>
                                         )}
                                         {year && (
-                                            <span className="text-[11px] text-vj-text-dim tabular-nums">
+                                            <span className="text-xs text-vj-text-dim tabular-nums">
                                                 {year}
                                             </span>
                                         )}
@@ -385,7 +448,7 @@ export const HeaderSearch = memo(({
 
                 {/* Modal Footer */}
                 <div className="px-4 py-2.5 border-t border-vj-hairline bg-vj-bg-deep/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                    <span className="hidden sm:inline text-[11px] text-vj-muted">
+                    <span className="hidden sm:inline text-xs text-vj-muted">
                         ↑↓ navegar · Enter seleccionar · Esc cerrar
                     </span>
 
@@ -393,13 +456,13 @@ export const HeaderSearch = memo(({
                         <button
                             type="button"
                             onClick={() => handleSubmit()}
-                            className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-vj-sm bg-vj-yellow hover:bg-[#ffda54] text-vj-ink text-xs font-black uppercase tracking-[0.04em] transition-colors cursor-pointer"
+                            className="ml-auto min-h-[40px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-vj-sm bg-vj-yellow hover:brightness-105 text-vj-ink text-xs font-black uppercase tracking-[0.04em] transition-all cursor-pointer"
                         >
                             <span>Ver todos en el catálogo</span>
-                            <FontAwesomeIcon icon={faArrowRight} className="text-[10px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />
                         </button>
                     ) : (
-                        <span className="ml-auto text-[11px] text-vj-muted">
+                        <span className="ml-auto text-xs text-vj-muted">
                             {games.length + jamGames.length} títulos indexados
                         </span>
                     )}
@@ -417,7 +480,7 @@ export const HeaderSearch = memo(({
                     aria-label="Buscar en Venezuela Juega"
                     onSubmit={handleSubmit}
                     onClick={openModal}
-                    className="group flex items-center h-10 px-3.5 gap-2.5 rounded-vj-sm bg-vj-bg-deep/95 hover:bg-vj-bg-deep border border-vj-border hover:border-vj-yellow/75 focus-within:border-vj-yellow shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] transition-all cursor-text"
+                    className="vj-search-shell group flex items-center h-11 px-3.5 gap-2.5 rounded-vj-sm bg-vj-bg-deep/95 hover:bg-vj-bg-deep border border-vj-border hover:border-vj-yellow/75 focus-within:border-vj-yellow shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] transition-all cursor-text"
                 >
                     <FontAwesomeIcon
                         icon={faSearch}
@@ -432,16 +495,21 @@ export const HeaderSearch = memo(({
                             setQuery((e.currentTarget as HTMLInputElement).value);
                             openModal();
                         }}
-                        onFocus={openModal}
+                        onFocus={() => {
+                            if (suppressNextFocusOpenRef.current) {
+                                suppressNextFocusOpenRef.current = false;
+                                return;
+                            }
+                            openModal();
+                        }}
                         onKeyDown={handleKeyDown}
                         placeholder="Buscar juegos, estudios, jams…"
                         aria-label="Buscar juegos, estudios o jams"
                         aria-haspopup="dialog"
-                        aria-expanded={isOpen}
                         data-testid="header-search-input"
-                        className="w-full bg-transparent text-[13px] font-medium text-vj-text placeholder:text-vj-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                        className="w-full bg-transparent text-[13px] font-medium text-vj-text placeholder:text-vj-muted [&::-webkit-search-cancel-button]:hidden"
                     />
-                    <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-[2px] border border-vj-border bg-vj-surface text-[10px] font-black text-vj-muted shrink-0">
+                    <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-vj-sm border border-vj-border bg-vj-surface text-xs font-black text-vj-muted shrink-0">
                         Ctrl K
                     </kbd>
                 </form>
@@ -449,10 +517,11 @@ export const HeaderSearch = memo(({
 
             {/* Compact Mobile Search Button */}
             <button
+                ref={mobileBtnRef}
                 type="button"
                 onClick={openModal}
                 aria-label="Abrir buscador"
-                className="md:hidden w-10 h-10 flex items-center justify-center rounded-vj-sm bg-vj-bg-deep border border-vj-border hover:border-vj-yellow text-vj-yellow transition-colors cursor-pointer shrink-0"
+                className="md:hidden w-11 h-11 flex items-center justify-center rounded-vj-sm bg-vj-bg-deep border border-vj-border hover:border-vj-yellow text-vj-yellow transition-colors cursor-pointer shrink-0"
             >
                 <FontAwesomeIcon icon={faSearch} className="text-sm" aria-hidden="true" />
             </button>

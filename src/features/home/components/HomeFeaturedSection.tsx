@@ -44,7 +44,7 @@ export const HomeFeaturedSection = memo(({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-featured-heading"
-                    className="text-2xl sm:text-3xl font-bold text-vj-text tracking-tight"
+                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
                     Destacados del catálogo
                 </h2>
@@ -120,7 +120,7 @@ export const HomeFeaturedSection = memo(({
                                     )}
 
                                     {game.isHighlighted && (
-                                        <span className="absolute top-2.5 left-2.5 px-2 py-[3px] rounded-[2px] bg-vj-yellow text-vj-ink text-[10px] font-black uppercase tracking-[0.08em]">
+                                        <span className="absolute top-2.5 left-2.5 px-2 py-[3px] rounded-[2px] bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-[0.08em]">
                                             Destacado
                                         </span>
                                     )}
@@ -136,7 +136,7 @@ export const HomeFeaturedSection = memo(({
                                         </p>
                                     </div>
 
-                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-vj-hairline text-[10px] font-black uppercase tracking-[0.06em] text-vj-muted">
+                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-vj-hairline text-xs font-black uppercase tracking-[0.06em] text-vj-muted">
                                         <span className="truncate">{primaryPlatform}</span>
                                         {releaseYear && (
                                             <span className="tabular-nums text-vj-text-dim shrink-0">

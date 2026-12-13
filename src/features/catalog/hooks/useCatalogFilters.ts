@@ -1,5 +1,6 @@
 import { useCallback, useReducer, useMemo } from 'preact/hooks';
 import { Game } from '@/types';
+import { buildGameSearchIndex, IndexedGame, searchIndexedGames } from '@/utils';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -65,10 +66,10 @@ export function filterReducer(state: FilterState, action: FilterAction): FilterS
 
 // ─── Pure filtering logic ────────────────────────────────────────────────────
 
-function applyFilters(games: Game[], state: FilterState): Game[] {
+function applyFilters(games: Game[], searchIndex: IndexedGame[], state: FilterState): Game[] {
     const { searchTerm, activeFilters, yearRange, isYearFilterManuallySet } = state;
-    const s = searchTerm.trim().toLowerCase();
-    const hasSearch = s !== '';
+    const trimmedSearch = searchTerm.trim();
+    const hasSearch = trimmedSearch !== '';
     const statusSet = activeFilters.status.length > 0 ? new Set(activeFilters.status) : null;
     const genreSet = activeFilters.genre.length > 0 ? new Set(activeFilters.genre) : null;
     const platformSet = activeFilters.platform.length > 0 ? new Set(activeFilters.platform) : null;
@@ -92,15 +93,27 @@ function applyFilters(games: Game[], state: FilterState): Game[] {
         return games;
     }
 
-    return games.filter((game: Game) => {
-        if (hasSearch) {
-            const matchesSearch =
-                game.title.toLowerCase().includes(s) ||
-                game.developers.some((dev: string) => dev.toLowerCase().includes(s)) ||
-                game.description.toLowerCase().includes(s);
-            if (!matchesSearch) return false;
-        }
+    // When searching, rank candidates by accent-insensitive + fuzzy relevance first
+    const candidateGames = hasSearch
+        ? searchIndexedGames(searchIndex, trimmedSearch, {
+              includeDescription: true,
+              allowFuzzy: true,
+          }).map((m) => m.game)
+        : games;
 
+    if (
+        !statusSet &&
+        !genreSet &&
+        !platformSet &&
+        !storeSet &&
+        !originSet &&
+        !requireHighlighted &&
+        !filterByYear
+    ) {
+        return candidateGames;
+    }
+
+    return candidateGames.filter((game: Game) => {
         if (statusSet && !statusSet.has(game.status)) return false;
         if (genreSet && !game.genre.some((g: string) => genreSet.has(g))) return false;
         if (platformSet && !game.platform.some((p: string) => platformSet.has(p))) return false;
@@ -144,7 +157,11 @@ export interface CatalogFiltersResult {
 export function useCatalogFilters(games: Game[]): CatalogFiltersResult {
     const [state, dispatch] = useReducer(filterReducer, INITIAL_FILTER_STATE);
 
-    const filteredGames = useMemo(() => applyFilters(games, state), [games, state]);
+    const searchIndex = useMemo(() => buildGameSearchIndex(games), [games]);
+    const filteredGames = useMemo(
+        () => applyFilters(games, searchIndex, state),
+        [games, searchIndex, state]
+    );
 
     const { allGenres, allPlatforms, allStores, allOrigins, minYear, maxYear } = useMemo(() => {
         const currentYear = new Date().getFullYear();

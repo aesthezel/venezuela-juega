@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBullhorn, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
@@ -26,28 +27,91 @@ export const PatchNotesButton = () => {
         [unreadPatches]
     );
 
-    if (!enabled) return null;
-
     const showToast =
+        enabled &&
         !isModalOpen &&
         latestUnreadPatch !== null &&
         toastDismissedId !== latestUnreadPatch.id;
 
-    const handleOpenModal = () => {
+    const handleOpenModal = useCallback(() => {
         setUnreadSnapshotIds(new Set(unreadIdSet));
         setIsModalOpen(true);
         if (unreadCount > 0) {
             markAllAsSeen();
         }
-    };
+    }, [unreadIdSet, unreadCount, markAllAsSeen]);
 
-    const handleDismissToast = (e: MouseEvent) => {
-        e.stopPropagation();
+    const dismissToast = useCallback(() => {
         if (latestUnreadPatch) {
             setToastDismissedId(latestUnreadPatch.id);
         }
         markAllAsSeen();
-    };
+    }, [latestUnreadPatch, markAllAsSeen]);
+
+    const handleDismissToast = useCallback(
+        (e: MouseEvent) => {
+            e.stopPropagation();
+            dismissToast();
+        },
+        [dismissToast]
+    );
+
+    useEffect(() => {
+        if (!showToast) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                dismissToast();
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [showToast, dismissToast]);
+
+    if (!enabled) return null;
+
+    const toastNode =
+        showToast && latestUnreadPatch ? (
+            <div
+                data-testid="patch-notes-toast"
+                role="status"
+                aria-live="polite"
+                className="fixed bottom-4 right-4 z-[70] w-[min(320px,calc(100vw-2rem))] rounded-vj border border-vj-yellow/45 bg-vj-surface/95 p-3.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-fade-in-fast"
+            >
+                <div className="flex items-start justify-between gap-2">
+                    <button
+                        type="button"
+                        onClick={handleOpenModal}
+                        className="min-w-0 flex-1 text-left space-y-1 cursor-pointer group rounded-vj-sm"
+                    >
+                        <span className="flex items-center gap-1.5">
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-vj-yellow animate-pulse" aria-hidden="true" />
+                            <span className="text-xs font-black uppercase tracking-wider text-vj-yellow">
+                                Nueva actualización · {latestUnreadPatch.version}
+                            </span>
+                        </span>
+                        <span className="block text-xs font-bold text-vj-text line-clamp-2 group-hover:text-vj-yellow transition-colors">
+                            {latestUnreadPatch.title}
+                        </span>
+                        {latestUnreadPatch.summary && (
+                            <span className="block text-xs text-vj-text-soft line-clamp-2 leading-snug">
+                                {latestUnreadPatch.summary}
+                            </span>
+                        )}
+                        <span className="inline-block pt-1 text-xs font-black text-vj-yellow group-hover:underline">
+                            Ver notas del parche →
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleDismissToast}
+                        aria-label="Descartar aviso de actualización"
+                        className="vj-hit-44 w-9 h-9 rounded-vj-sm flex items-center justify-center text-vj-muted hover:text-vj-text hover:bg-vj-surface-2 transition-colors flex-shrink-0 cursor-pointer"
+                    >
+                        <FontAwesomeIcon icon={faXmark} className="text-xs" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+        ) : null;
 
     return (
         <>
@@ -66,68 +130,27 @@ export const PatchNotesButton = () => {
                             ? `Abrir notas de actualización (${unreadCount} sin leer)`
                             : 'Abrir notas de actualización'
                     }
-                    className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-all border cursor-pointer ${
+                    className={`relative w-11 h-11 rounded-vj-sm flex items-center justify-center transition-all border cursor-pointer ${
                         unreadCount > 0
-                            ? 'bg-brand-gold/15 border-brand-gold/40 text-brand-gold hover:bg-brand-gold/25 shadow-[0_0_16px_rgba(242,182,61,0.2)]'
-                            : 'bg-white/5 border-white/10 text-base-content/70 hover:text-white hover:bg-white/10'
+                            ? 'bg-vj-yellow/15 border-vj-yellow/45 text-vj-yellow hover:bg-vj-yellow/25 shadow-[0_0_16px_rgba(255,208,43,0.18)]'
+                            : 'bg-vj-bg-deep/50 border-vj-border text-vj-muted hover:text-vj-text hover:bg-vj-surface-2 hover:border-vj-yellow/60'
                     }`}
                 >
-                    <FontAwesomeIcon icon={faBullhorn} className="text-sm" />
+                    <FontAwesomeIcon icon={faBullhorn} className="text-sm" aria-hidden="true" />
                     {unreadCount > 0 && (
                         <span
                             data-testid="patch-notes-unread-dot"
-                            className="absolute -top-1 -right-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-brand-gold px-1 text-[9px] font-black text-surface-950 shadow"
+                            className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-vj-sm bg-vj-yellow px-1 text-xs font-black leading-none text-vj-ink shadow tabular-nums"
                         >
                             {unreadCount > 9 ? '9+' : unreadCount}
                         </span>
                     )}
                 </button>
-
-                {/* Toast anclado al megáfono cuando hay un parche nuevo */}
-                {showToast && latestUnreadPatch && (
-                    <div
-                        data-testid="patch-notes-toast"
-                        role="status"
-                        onClick={handleOpenModal}
-                        className="absolute left-0 top-full mt-3 z-[70] w-64 sm:w-72 rounded-2xl border border-brand-gold/35 bg-surface-950/95 p-3.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl cursor-pointer group hover:border-brand-gold/60 transition-all"
-                    >
-                        {/* Flecha hacia el megáfono */}
-                        <div
-                            aria-hidden="true"
-                            className="absolute -top-1.5 left-3.5 w-3 h-3 rotate-45 border-l border-t border-brand-gold/35 bg-surface-950"
-                        />
-                        <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 space-y-1">
-                                <div className="flex items-center gap-1.5">
-                                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand-gold animate-pulse" />
-                                    <span className="text-[10px] font-black uppercase tracking-wider text-brand-gold">
-                                        Nueva actualización · {latestUnreadPatch.version}
-                                    </span>
-                                </div>
-                                <p className="text-xs font-bold text-white line-clamp-2 group-hover:text-accent-teal transition-colors">
-                                    {latestUnreadPatch.title}
-                                </p>
-                                {latestUnreadPatch.summary && (
-                                    <p className="text-[11px] text-base-content/65 line-clamp-2 leading-snug">
-                                        {latestUnreadPatch.summary}
-                                    </p>
-                                )}
-                                <span className="inline-block pt-1 text-[10px] font-black text-accent-teal group-hover:underline">
-                                    Ver notas del parche →
-                                </span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={handleDismissToast}
-                                aria-label="Descartar aviso de actualización"
-                                className="w-6 h-6 rounded-lg flex items-center justify-center text-base-content/50 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0 cursor-pointer"
-                            >
-                                <FontAwesomeIcon icon={faXmark} className="text-xs" />
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
+
+            {toastNode && typeof document !== 'undefined'
+                ? createPortal(toastNode, document.body)
+                : toastNode}
 
             <PatchNotesModal
                 isOpen={isModalOpen}

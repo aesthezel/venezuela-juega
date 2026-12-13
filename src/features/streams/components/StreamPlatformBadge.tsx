@@ -54,14 +54,14 @@ const StreamPlatformBadge = ({
             <span
                 title={meta.label}
                 aria-label={meta.label}
-                className={`inline-flex items-center justify-center rounded-lg border ${boxSize} ${meta.badgeClasses} ${className}`}
+                className={`inline-flex items-center justify-center rounded-vj-sm border ${boxSize} ${meta.badgeClasses} ${className}`}
             >
                 <StreamPlatformIcon platform={platform} className={size === 'md' ? 'w-4 h-4' : 'w-3 h-3'} />
             </span>
         );
     }
 
-    const padding = size === 'md' ? 'px-3 py-1 text-xs gap-2' : 'px-2.5 py-0.5 text-[11px] gap-1.5';
+    const padding = size === 'md' ? 'px-3 py-1 text-xs gap-2' : 'px-2.5 py-0.5 text-xs gap-1.5';
 
     return (
         <span

@@ -31,8 +31,12 @@ describe('promoBannersConfig helpers', () => {
     it('computes high-contrast CTA text color for light and dark hex accents', () => {
         expect(getContrastTextColor('#FFD02B')).toBe('#0D0A19');
         expect(getContrastTextColor('#22D3EE')).toBe('#0D0A19');
-        expect(getContrastTextColor('#5865F2')).toBe('#F7F5FF');
-        expect(getContrastTextColor('#FF203A')).toBe('#F7F5FF');
+        expect(getContrastTextColor('#F245C0')).toBe('#0D0A19');
+        expect(getContrastTextColor('#FF3B4E')).toBe('#0D0A19');
+        expect(getContrastTextColor('#FF203A')).toBe('#0D0A19');
+        expect(getContrastTextColor('#5B1E52')).toBe('#FFFFFF');
+        expect(getContrastTextColor('#5865F2')).toBe('#FFFFFF');
+        expect(getContrastTextColor('#3B1E6E')).toBe('#FFFFFF');
     });
 
     it('falls back to Discord + Instagram defaults when unseeded and hides when seeded with 0 rows', () => {
@@ -138,6 +142,12 @@ describe('HomeCommunityBanner live SpacetimeDB integration', () => {
         const link = getByRole('link', { name: /Ir a TikTok/i });
         expect(link.getAttribute('href')).toBe('https://www.tiktok.com/@venezuelajuega');
         expect(link.getAttribute('target')).toBe('_blank');
+
+        // Explicit pause/play toggle for WCAG 2.2.2 compliance
+        const pauseBtn = getByLabelText('Pausar banners de comunidad');
+        expect(pauseBtn.getAttribute('aria-pressed')).toBe('false');
+        fireEvent.click(pauseBtn);
+        expect(getByLabelText('Reanudar banners de comunidad').getAttribute('aria-pressed')).toBe('true');
     });
 
     it('renders all active banners side-by-side when layoutMode is grid', () => {

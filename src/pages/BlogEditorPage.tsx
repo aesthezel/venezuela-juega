@@ -72,11 +72,11 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
 
     if ((isLoading && isEditing && !existingPost) || (isEditing && existingPost && !canEditThis && isLoadingDetails)) {
         return (
-            <div className="min-h-screen bg-base-100">
-                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse">
-                    <div className="h-10 w-1/3 rounded-2xl bg-base-200/60" />
-                    <div className="h-16 rounded-2xl bg-base-200/50" />
-                    <div className="h-96 rounded-3xl bg-base-200/40" />
+            <div className="min-h-screen bg-vj-bg">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse motion-reduce:animate-none">
+                    <div className="h-10 w-1/3 rounded-vj bg-vj-surface" />
+                    <div className="h-16 rounded-vj bg-vj-surface" />
+                    <div className="h-96 rounded-vj bg-vj-surface" />
                 </div>
             </div>
         );
@@ -84,12 +84,12 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
 
     if (isEditing && !existingPost) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 text-center px-6 gap-5">
-                <h1 className="text-3xl font-black text-white">Artículo no encontrado</h1>
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-5">
+                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Artículo no encontrado</h1>
                 <button
                     type="button"
                     onClick={() => route('/blog')}
-                    className="inline-flex items-center justify-center min-h-11 px-6 rounded-2xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-sm hover:brightness-110 transition-all cursor-pointer"
                 >
                     Volver al Blog
                 </button>
@@ -99,9 +99,9 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
 
     if ((!isEditing && !canCreate) || (isEditing && !canEditThis)) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 text-center px-6 gap-5">
-                <h1 className="text-3xl font-black text-white">Permiso requerido</h1>
-                <p className="text-sm text-base-content/65 max-w-md leading-relaxed">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-5">
+                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Permiso requerido</h1>
+                <p className="text-sm text-vj-text-soft max-w-md leading-relaxed">
                     {isEditing
                         ? 'Solo el autor, los editores asignados y los editores autorizados pueden editar este artículo.'
                         : 'Solo los autores autorizados pueden crear nuevos artículos.'}
@@ -109,7 +109,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
                 <button
                     type="button"
                     onClick={() => route('/blog')}
-                    className="inline-flex items-center justify-center min-h-11 px-6 rounded-2xl bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-sm hover:brightness-110 transition-all cursor-pointer"
                 >
                     Volver al Blog
                 </button>
@@ -118,42 +118,42 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
     }
 
     return (
-        <div className="min-h-screen bg-base-100 text-base-content">
+        <div className="min-h-screen bg-vj-bg text-vj-text">
             {/* Cabecera amplia inspirada en Docs */}
-            <header className="relative overflow-hidden border-b border-surface-700">
+            <section aria-labelledby="blog-editor-title" className="relative overflow-hidden border-b border-vj-border">
                 <div
                     className="absolute inset-0 pointer-events-none"
                     style={{
                         background:
-                            'radial-gradient(ellipse 65% 60% at 15% 0%, rgba(0,161,133,0.16) 0%, transparent 65%), radial-gradient(ellipse 45% 50% at 85% 20%, rgba(99,102,241,0.12) 0%, transparent 70%)',
+                            'radial-gradient(ellipse 65% 60% at 15% 0%, rgba(34,211,238,0.12) 0%, transparent 65%), radial-gradient(ellipse 45% 50% at 85% 20%, rgba(255,208,43,0.10) 0%, transparent 70%)',
                     }}
                 />
                 <div className="relative max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-7 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-2 text-xs text-base-content/55">
+                        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-2 text-xs text-vj-muted">
                             <a
                                 href="/"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     route('/');
                                 }}
-                                className="hover:text-white transition-colors"
+                                className="hover:text-vj-text transition-colors vj-hit-44 inline-flex items-center"
                             >
                                 Inicio
                             </a>
-                            <FontAwesomeIcon icon={faChevronRight} className="text-[9px] opacity-50" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faChevronRight} className="text-xs text-vj-muted" aria-hidden="true" />
                             <a
                                 href="/blog"
                                 onClick={(e) => {
                                     e.preventDefault();
                                     route('/blog');
                                 }}
-                                className="hover:text-white transition-colors"
+                                className="hover:text-vj-text transition-colors vj-hit-44 inline-flex items-center"
                             >
                                 Blog
                             </a>
-                            <FontAwesomeIcon icon={faChevronRight} className="text-[9px] opacity-50" aria-hidden="true" />
-                            <span className="text-base-content/85 font-semibold">
+                            <FontAwesomeIcon icon={faChevronRight} className="text-xs text-vj-muted" aria-hidden="true" />
+                            <span className="text-vj-text font-semibold">
                                 {existingPost ? 'Editar artículo' : 'Nuevo artículo'}
                             </span>
                         </nav>
@@ -161,33 +161,33 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
                         <button
                             type="button"
                             onClick={handleCancel}
-                            className="inline-flex items-center gap-2 min-h-9 px-3.5 rounded-xl border border-surface-700 bg-base-200/70 text-xs font-bold text-base-content/80 hover:text-white hover:border-surface-500 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-2 min-h-[40px] vj-hit-44 px-3.5 rounded-vj-sm border border-vj-border bg-vj-surface text-xs font-bold text-vj-text-soft hover:text-vj-text hover:border-vj-text-soft/45 transition-colors cursor-pointer"
                         >
-                            <FontAwesomeIcon icon={faArrowLeft} className="text-[10px]" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faArrowLeft} className="text-xs" aria-hidden="true" />
                             <span>{existingPost ? 'Volver al artículo' : 'Volver al Blog'}</span>
                         </button>
                     </div>
 
                     <div className="flex items-center gap-4">
                         <div
-                            className="hidden sm:flex w-12 h-12 rounded-2xl items-center justify-center border border-accent-teal/40 bg-accent-teal/15 text-accent-teal flex-shrink-0"
+                            className="hidden sm:flex w-12 h-12 rounded-vj items-center justify-center border border-vj-cyan/40 bg-vj-cyan/15 text-vj-cyan flex-shrink-0"
                             aria-hidden="true"
                         >
                             <FontAwesomeIcon icon={faPenNib} className="text-lg" />
                         </div>
                         <div className="min-w-0">
-                            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight text-balance">
+                            <h1 id="blog-editor-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance">
                                 {existingPost ? `Editando: ${existingPost.title}` : 'Crear nuevo artículo'}
                             </h1>
-                            <p className="text-sm text-base-content/60 mt-0.5">
+                            <p className="text-sm text-vj-text-soft mt-0.5">
                                 Edita por bloques estructurados con atajos de Markdown, panel lateral flotante y vista previa en vivo.
                             </p>
                         </div>
                     </div>
                 </div>
-            </header>
+            </section>
 
-            <main id="main-content" className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-7 pb-20">
+            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-7 pb-20">
                 <BlogBlockEditor
                     key={existingPost ? existingPost.id : 'new'}
                     initialPost={existingPost}
@@ -201,7 +201,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
                     onRemoveEditor={removeEditor}
                     onCancel={handleCancel}
                 />
-            </main>
+            </div>
         </div>
     );
 };

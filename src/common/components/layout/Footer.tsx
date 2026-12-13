@@ -58,6 +58,13 @@ const Footer = () => {
         route(path);
     };
 
+    const handleInternalLinkClick = (event: MouseEvent, path: string) => {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+            event.preventDefault();
+            handleInternalNav(path);
+        }
+    };
+
     const handleSubscribe = async (event: Event) => {
         event.preventDefault();
         if (submitState === 'submitting') return;
@@ -124,25 +131,25 @@ const Footer = () => {
                         <button
                             type="button"
                             onClick={() => handleInternalNav('/')}
-                            className="inline-flex items-center hover:opacity-90 transition-opacity cursor-pointer"
+                            className="inline-flex items-center min-h-[44px] px-1 rounded-vj-sm hover:opacity-90 transition-opacity cursor-pointer"
                             aria-label="Ir al inicio de Venezuela Juega"
                         >
                             <img
                                 src={LOGO_URL}
                                 alt="Venezuela Juega"
-                                width="1000"
-                                height="1000"
+                                width="1480"
+                                height="984"
                                 loading="lazy"
                                 decoding="async"
                                 className="h-8 w-auto object-contain"
                             />
                         </button>
 
-                        <p className="text-[13px] leading-relaxed text-vj-muted max-w-xs">
+                        <p className="text-sm leading-relaxed text-vj-text-soft max-w-xs">
                             El archivo vivo del desarrollo de videojuegos en Venezuela. Hecho por y para la comunidad.
                         </p>
 
-                        <div className="flex items-center gap-2 pt-1">
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
                             {SOCIAL_LINKS.map((social) => (
                                 <a
                                     key={social.label}
@@ -150,7 +157,7 @@ const Footer = () => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label={social.label}
-                                    className="inline-flex items-center justify-center w-9 h-9 rounded-vj-sm border border-vj-hairline bg-vj-surface/50 hover:bg-vj-surface-2 hover:border-vj-yellow text-vj-muted hover:text-vj-text transition-colors"
+                                    className="inline-flex items-center justify-center w-11 h-11 rounded-vj-sm border border-vj-hairline bg-vj-surface/50 hover:bg-vj-surface-2 hover:border-vj-yellow text-vj-muted hover:text-vj-text transition-colors"
                                 >
                                     <FontAwesomeIcon icon={social.icon} className="h-4 w-4" aria-hidden="true" />
                                 </a>
@@ -161,48 +168,48 @@ const Footer = () => {
                     {/* Navigation Columns */}
                     <div className="lg:col-span-5 grid grid-cols-3 gap-6">
                         <div className="space-y-3">
-                            <h3 className="text-[11px] font-black uppercase tracking-[0.12em] text-vj-text">
+                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
                                 Explorar
-                            </h3>
-                            <ul className="space-y-2 text-[13px]">
+                            </h2>
+                            <ul className="space-y-1 text-sm">
                                 {EXPLORE_LINKS.map((link) => (
                                     <li key={link.label}>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleInternalNav(link.path)}
-                                            className="text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                        <a
+                                            href={link.path}
+                                            onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                            className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
                                         >
                                             {link.label}
-                                        </button>
+                                        </a>
                                     </li>
                                 ))}
                             </ul>
                         </div>
 
                         <div className="space-y-3">
-                            <h3 className="text-[11px] font-black uppercase tracking-[0.12em] text-vj-text">
+                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
                                 Comunidad
-                            </h3>
-                            <ul className="space-y-2 text-[13px]">
+                            </h2>
+                            <ul className="space-y-1 text-sm">
                                 {COMMUNITY_LINKS.map((link) => (
                                     <li key={link.label}>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleInternalNav(link.path)}
-                                            className="text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                        <a
+                                            href={link.path}
+                                            onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                            className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
                                         >
                                             {link.label}
-                                        </button>
+                                        </a>
                                     </li>
                                 ))}
                             </ul>
                         </div>
 
                         <div className="space-y-3">
-                            <h3 className="text-[11px] font-black uppercase tracking-[0.12em] text-vj-text">
+                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
                                 Acerca de
-                            </h3>
-                            <ul className="space-y-2 text-[13px]">
+                            </h2>
+                            <ul className="space-y-1 text-sm">
                                 {ABOUT_LINKS.map((link) => (
                                     <li key={link.label}>
                                         {'href' in link ? (
@@ -210,18 +217,18 @@ const Footer = () => {
                                                 href={link.href}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-vj-muted hover:text-vj-yellow transition-colors"
+                                                className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
                                             >
                                                 {link.label}
                                             </a>
                                         ) : (
-                                            <button
-                                                type="button"
-                                                onClick={() => handleInternalNav(link.path)}
-                                                className="text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                            <a
+                                                href={link.path}
+                                                onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                                className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
                                             >
                                                 {link.label}
-                                            </button>
+                                            </a>
                                         )}
                                     </li>
                                 ))}
@@ -231,9 +238,9 @@ const Footer = () => {
 
                     {/* Newsletter Box */}
                     <div className="lg:col-span-3 space-y-3">
-                        <h3 className="text-[15px] font-bold text-vj-text leading-snug">
+                        <h2 className="text-[15px] font-bold text-vj-text leading-snug">
                             Recibe los nuevos lanzamientos en tu correo
-                        </h3>
+                        </h2>
                         <p className="text-xs text-vj-muted">
                             Un correo al mes. Solo juegos venezolanos.
                         </p>
@@ -246,32 +253,46 @@ const Footer = () => {
                                 ¡Gracias! Guardamos tu correo para avisarte de los próximos lanzamientos.
                             </p>
                         ) : (
-                            <form onSubmit={handleSubscribe} noValidate className="flex flex-col sm:flex-row lg:flex-col gap-2">
-                                <input
-                                    type="email"
-                                    required
-                                    disabled={submitState === 'submitting'}
-                                    value={email}
-                                    onInput={(e) => {
-                                        setEmail((e.currentTarget as HTMLInputElement).value);
-                                        if (submitState === 'error') {
-                                            setSubmitState('idle');
-                                            setErrorMsg(null);
-                                        }
-                                    }}
-                                    placeholder="tu@correo.com"
-                                    aria-label="Correo electrónico para novedades"
-                                    className="h-9 px-3 rounded-vj-sm bg-vj-surface border border-vj-border focus:border-vj-yellow text-[13px] text-vj-text placeholder:text-vj-muted focus:outline-none w-full disabled:opacity-60"
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={submitState === 'submitting'}
-                                    className="h-9 px-4 rounded-vj-sm bg-vj-yellow hover:bg-[#ffda54] text-vj-ink text-xs font-black uppercase tracking-[0.06em] transition-colors cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                            <form onSubmit={handleSubscribe} noValidate className="flex flex-col gap-2">
+                                <label
+                                    htmlFor="footer-newsletter-email"
+                                    className="block text-xs font-bold text-vj-text-soft"
                                 >
-                                    {submitState === 'submitting' ? 'Guardando…' : 'Suscribirme'}
-                                </button>
+                                    Correo electrónico para novedades
+                                </label>
+                                <div className="flex flex-col sm:flex-row lg:flex-col gap-2">
+                                    <input
+                                        id="footer-newsletter-email"
+                                        type="email"
+                                        required
+                                        disabled={submitState === 'submitting'}
+                                        value={email}
+                                        onInput={(e) => {
+                                            setEmail((e.currentTarget as HTMLInputElement).value);
+                                            if (submitState === 'error') {
+                                                setSubmitState('idle');
+                                                setErrorMsg(null);
+                                            }
+                                        }}
+                                        placeholder="tu@correo.com"
+                                        aria-invalid={submitState === 'error' ? 'true' : undefined}
+                                        aria-describedby={errorMsg ? 'footer-newsletter-error' : undefined}
+                                        className="h-11 px-3 rounded-vj-sm bg-vj-surface border border-vj-border focus:border-vj-yellow text-sm text-vj-text placeholder:text-vj-muted w-full disabled:opacity-60"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={submitState === 'submitting'}
+                                        className="h-11 px-4 rounded-vj-sm bg-vj-yellow hover:brightness-105 text-vj-ink text-xs font-black uppercase tracking-[0.06em] transition-all cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                                    >
+                                        {submitState === 'submitting' ? 'Guardando…' : 'Suscribirme'}
+                                    </button>
+                                </div>
                                 {errorMsg && (
-                                    <p role="alert" className="text-xs font-semibold text-vj-red">
+                                    <p
+                                        id="footer-newsletter-error"
+                                        role="alert"
+                                        className="text-xs font-semibold text-vj-red"
+                                    >
                                         {errorMsg}
                                     </p>
                                 )}
@@ -298,25 +319,25 @@ const Footer = () => {
                     </a>
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
-                    <button
-                        type="button"
-                        onClick={() => handleInternalNav('/about')}
-                        className="hover:text-vj-text transition-colors cursor-pointer"
+                    <a
+                        href="/about"
+                        onClick={(e) => handleInternalLinkClick(e, '/about')}
+                        className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
                     >
                         Créditos
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => handleInternalNav('/charts')}
-                        className="hover:text-vj-text transition-colors cursor-pointer"
+                    </a>
+                    <a
+                        href="/charts"
+                        onClick={(e) => handleInternalLinkClick(e, '/charts')}
+                        className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
                     >
                         Estado del archivo
-                    </button>
+                    </a>
                     <a
                         href="https://github.com/aesthezel/venezuela-juega"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover:text-vj-text transition-colors"
+                        className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
                     >
                         Código abierto
                     </a>

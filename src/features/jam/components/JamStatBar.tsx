@@ -19,6 +19,12 @@ const JamStatBar = ({ jam }: JamStatBarProps) => {
     useEffect(() => {
         const el = sectionRef.current;
         if (!el) return;
+        const reducedMotion =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+
         const ctx = gsap.context(() => {
             gsap.from('.jam-stat-item', {
                 y: 40,
@@ -42,14 +48,14 @@ const JamStatBar = ({ jam }: JamStatBarProps) => {
     ].filter(Boolean) as { value: number; label: string }[];
 
     return (
-        <div ref={sectionRef} className="py-12 bg-base-200 border-y border-base-300">
-            <div className="stats stats-vertical sm:stats-horizontal shadow w-full max-w-3xl mx-auto bg-base-200">
+        <div ref={sectionRef} className="py-12 px-4 bg-vj-bg-deep border-y border-vj-border">
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-vj-border shadow-xl w-full max-w-3xl mx-auto bg-vj-surface border border-vj-border rounded-vj overflow-hidden">
                 {items.map(({ value, label }) => (
-                    <div key={label} className="stat jam-stat-item text-center">
-                        <div className="stat-value text-secondary text-4xl font-black">
+                    <div key={label} className="jam-stat-item p-6 text-center">
+                        <div className="text-vj-yellow text-4xl font-black tabular-nums">
                             {value.toLocaleString()}+
                         </div>
-                        <div className="stat-label uppercase tracking-widest text-xs">{label}</div>
+                        <div className="uppercase tracking-widest text-xs font-bold text-vj-muted mt-1">{label}</div>
                     </div>
                 ))}
             </div>

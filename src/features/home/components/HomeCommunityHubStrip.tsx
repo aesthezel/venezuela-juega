@@ -74,16 +74,16 @@ export const HomeCommunityHubStrip = memo(({
             </h2>
             {/* Card 1: Calendar */}
             {showCalendarCard && (
-                <div className="rounded-2xl border border-white/[0.08] bg-base-200/60 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div className="rounded-vj border border-vj-border bg-vj-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-4">
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                                <span className="w-9 h-9 rounded-xl bg-brand-gold/15 border border-brand-gold/30 text-brand-gold flex items-center justify-center shrink-0">
+                                <span className="w-9 h-9 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow flex items-center justify-center shrink-0">
                                     <FontAwesomeIcon icon={faCalendarAlt} className="text-sm" aria-hidden="true" />
                                 </span>
                                 <div>
-                                    <h3 className="text-base font-black text-white">Calendario</h3>
-                                    <p className="text-xs text-base-content/60">
+                                    <h3 className="text-base font-black text-vj-text">Calendario</h3>
+                                    <p className="text-xs text-vj-muted">
                                         Lanzamientos recientes y próximos
                                     </p>
                                 </div>
@@ -103,16 +103,16 @@ export const HomeCommunityHubStrip = memo(({
                                                     : '/calendar'
                                             )
                                         }
-                                        className="w-full p-2.5 rounded-xl bg-surface-900/70 hover:bg-surface-800 border border-white/[0.06] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
+                                        className="w-full min-h-[44px] px-3 py-2 rounded-vj-sm bg-vj-surface-2 hover:bg-vj-surface-2/80 border border-vj-border hover:border-vj-cyan/45 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
                                     >
-                                        <span className="text-xs font-bold text-white truncate group-hover:text-accent-teal transition-colors">
+                                        <span className="text-xs font-bold text-vj-text truncate group-hover:text-vj-cyan transition-colors">
                                             {game.title}
                                         </span>
                                         <span
-                                            className={`shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                            className={`shrink-0 px-2 py-0.5 rounded-vj-sm text-xs font-bold border ${
                                                 isUpcoming
-                                                    ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-                                                    : 'bg-white/[0.05] border-white/10 text-base-content/70'
+                                                    ? 'bg-vj-lime/15 border-vj-lime/40 text-vj-lime'
+                                                    : 'bg-vj-bg-deep border-vj-border text-vj-text-soft'
                                             }`}
                                         >
                                             {formatShortReleaseDate(date)}
@@ -121,7 +121,7 @@ export const HomeCommunityHubStrip = memo(({
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-xs text-base-content/60">
+                            <p className="text-xs text-vj-muted">
                                 Consulta la línea temporal de estrenos de estudios venezolanos.
                             </p>
                         )}
@@ -130,12 +130,12 @@ export const HomeCommunityHubStrip = memo(({
                     <button
                         type="button"
                         onClick={() => onNavigate('/calendar')}
-                        className="min-h-[42px] w-full px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer group"
+                        className="min-h-[44px] w-full px-4 py-2 rounded-vj-sm bg-vj-surface-2 hover:border-vj-yellow/50 border border-vj-border text-xs font-bold text-vj-text flex items-center justify-center gap-2 transition-colors cursor-pointer group"
                     >
                         <span>Abrir calendario</span>
                         <FontAwesomeIcon
                             icon={faArrowRight}
-                            className="text-[10px] text-brand-gold group-hover:translate-x-0.5 transition-transform"
+                            className="text-xs text-vj-yellow group-hover:translate-x-0.5 transition-transform"
                             aria-hidden="true"
                         />
                     </button>
@@ -144,17 +144,17 @@ export const HomeCommunityHubStrip = memo(({
 
             {/* Card 2: Resources / Docs */}
             {showDocsCard && (
-                <div className="rounded-2xl border border-white/[0.08] bg-base-200/60 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div className="rounded-vj border border-vj-border bg-vj-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-4">
                         <div className="flex items-center gap-2.5">
-                            <span className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+                            <span className="w-9 h-9 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-vj-cyan flex items-center justify-center shrink-0">
                                 <FontAwesomeIcon icon={faBookOpen} className="text-sm" aria-hidden="true" />
                             </span>
                             <div>
-                                <h3 className="text-base font-black text-white">
+                                <h3 className="text-base font-black text-vj-text">
                                     Recursos para creadores
                                 </h3>
-                                <p className="text-xs text-base-content/60">
+                                <p className="text-xs text-vj-muted">
                                     Guías legales, negocio y pipeline
                                 </p>
                             </div>
@@ -167,20 +167,20 @@ export const HomeCommunityHubStrip = memo(({
                                         key={doc.slug}
                                         type="button"
                                         onClick={() => onNavigate(`/docs/${doc.slug}`)}
-                                        className="w-full p-2.5 rounded-xl bg-surface-900/70 hover:bg-surface-800 border border-white/[0.06] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
+                                        className="w-full min-h-[44px] px-3 py-2 rounded-vj-sm bg-vj-surface-2 hover:bg-vj-surface-2/80 border border-vj-border hover:border-vj-cyan/45 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer group"
                                     >
-                                        <span className="text-xs font-bold text-white truncate group-hover:text-primary transition-colors">
+                                        <span className="text-xs font-bold text-vj-text truncate group-hover:text-vj-cyan transition-colors">
                                             {doc.title}
                                         </span>
-                                        <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold text-base-content/55">
-                                            <FontAwesomeIcon icon={faClock} className="text-[9px]" aria-hidden="true" />
+                                        <span className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-vj-muted">
+                                            <FontAwesomeIcon icon={faClock} className="text-xs" aria-hidden="true" />
                                             {doc.readingTime ?? 5}m
                                         </span>
                                     </button>
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-xs text-base-content/60">
+                            <p className="text-xs text-vj-muted">
                                 Documentación abierta para estudios y equipos independientes.
                             </p>
                         )}
@@ -189,12 +189,12 @@ export const HomeCommunityHubStrip = memo(({
                     <button
                         type="button"
                         onClick={() => onNavigate('/docs')}
-                        className="min-h-[42px] w-full px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer group"
+                        className="min-h-[44px] w-full px-4 py-2 rounded-vj-sm bg-vj-surface-2 hover:border-vj-cyan/50 border border-vj-border text-xs font-bold text-vj-text flex items-center justify-center gap-2 transition-colors cursor-pointer group"
                     >
                         <span>Explorar recursos</span>
                         <FontAwesomeIcon
                             icon={faArrowRight}
-                            className="text-[10px] text-primary group-hover:translate-x-0.5 transition-transform"
+                            className="text-xs text-vj-cyan group-hover:translate-x-0.5 transition-transform"
                             aria-hidden="true"
                         />
                     </button>
@@ -203,23 +203,23 @@ export const HomeCommunityHubStrip = memo(({
 
             {/* Card 3: Initiative & Add Game */}
             {showAboutCard && (
-                <div className="rounded-2xl border border-white/[0.08] bg-gradient-to-br from-accent-teal/[0.1] via-base-200/70 to-base-300/60 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div className="rounded-vj border border-vj-border bg-gradient-to-br from-vj-cyan/10 via-vj-surface to-vj-surface-2 p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-3">
                         <div className="flex items-center gap-2.5">
-                            <span className="w-9 h-9 rounded-xl bg-accent-teal/15 border border-accent-teal/30 text-accent-teal flex items-center justify-center shrink-0">
+                            <span className="w-9 h-9 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-vj-cyan flex items-center justify-center shrink-0">
                                 <FontAwesomeIcon icon={faInfoCircle} className="text-sm" aria-hidden="true" />
                             </span>
                             <div>
-                                <h3 className="text-base font-black text-white">
+                                <h3 className="text-base font-black text-vj-text">
                                     Sobre Venezuela Juega
                                 </h3>
-                                <p className="text-xs text-base-content/60">
+                                <p className="text-xs text-vj-muted">
                                     Archivo comunitario desde 2020
                                 </p>
                             </div>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-vj-text-soft leading-relaxed">
                             Iniciativa sin fines de lucro que preserva la memoria histórica del desarrollo de videojuegos en Venezuela. ¿Falta tu proyecto o estudio?
                         </p>
                     </div>
@@ -229,7 +229,7 @@ export const HomeCommunityHubStrip = memo(({
                             <button
                                 type="button"
                                 onClick={() => onNavigate('/about')}
-                                className="flex-1 min-w-[140px] min-h-[42px] px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-surface-2 hover:border-vj-text-soft/45 border border-vj-border text-xs font-bold text-vj-text flex items-center justify-center gap-2 transition-colors cursor-pointer"
                             >
                                 <span>Conoce la iniciativa</span>
                             </button>
@@ -238,9 +238,9 @@ export const HomeCommunityHubStrip = memo(({
                             <button
                                 type="button"
                                 onClick={() => onNavigate('/add-game')}
-                                className="flex-1 min-w-[140px] min-h-[42px] px-4 py-2 rounded-xl bg-accent-teal hover:bg-accent-teal-dark text-surface-950 hover:text-white text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-yellow hover:brightness-110 text-vj-ink text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer"
                             >
-                                <FontAwesomeIcon icon={faPlus} className="text-[11px]" aria-hidden="true" />
+                                <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                 <span>Añadir juego</span>
                             </button>
                         )}

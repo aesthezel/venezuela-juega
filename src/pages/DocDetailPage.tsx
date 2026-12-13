@@ -142,13 +142,18 @@ const DocDetailPage = ({ docSlug }: DocDetailPageProps) => {
 
     if (!doc) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-base-100 text-center px-6 gap-6 pt-24">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-6 pt-24">
                 <span className="text-6xl" aria-hidden="true">📚</span>
-                <h1 className="text-3xl font-black text-white">Recurso no encontrado</h1>
-                <p className="text-base-content/60">
-                    El documento <code className="text-secondary">{docSlug}</code> no existe o aún no está publicado.
+                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Recurso no encontrado</h1>
+                <p className="text-vj-text-soft">
+                    El documento <code className="text-vj-cyan">{docSlug}</code> no existe o aún no está publicado.
                 </p>
-                <a href="/docs" className="btn btn-secondary">Ver todos los recursos</a>
+                <a
+                    href="/docs"
+                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center transition-colors"
+                >
+                    Ver todos los recursos
+                </a>
             </div>
         );
     }
