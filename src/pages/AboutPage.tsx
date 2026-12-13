@@ -66,10 +66,9 @@ const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
                     <div className="flex-1">
                         <h1
                             id="about-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-3 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
-                            Sobre
-                            <span className="text-vj-yellow"> Venezuela Juega</span>
+                            Sobre Venezuela Juega
                         </h1>
                         <p className="text-vj-text-soft text-base md:text-lg max-w-2xl leading-relaxed">
                             Conoce la iniciativa, los colaboradores y el propósito detrás de la base de datos de videojuegos venezolanos más completa.

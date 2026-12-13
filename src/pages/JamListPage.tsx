@@ -426,8 +426,8 @@ const EditionSection = ({
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 flex-wrap">
-                        <h2 className="text-2xl md:text-3xl font-black text-vj-text">
-                            Edición <span className="text-vj-yellow">{edition.year}</span>
+                        <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
+                            Edición {edition.year}
                         </h2>
                         <div className="flex items-center gap-2">
                             <span className="inline-flex items-center gap-1.5 bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow text-xs font-bold px-3 py-1 rounded-vj-sm">
@@ -810,12 +810,9 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                     <div className="max-w-3xl">
                         <h1
                             id="jams-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-4 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-4 text-balance"
                         >
-                            Game Jams
-                            <span className="text-vj-yellow">
-                                {' '}Venezuela
-                            </span>
+                            Game Jams Venezuela
                         </h1>
                         <p className="text-vj-text-soft text-base md:text-lg leading-relaxed">
                             Videojuegos desarrollados por la comunidad en maratones de 48 horas.
@@ -948,8 +945,8 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                                 <FontAwesomeIcon icon={faTrophy} className="text-lg" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight">
-                                    Jams y Eventos <span className="text-vj-muted">Finalizados</span>
+                                <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
+                                    Jams y Eventos Finalizados
                                 </h2>
                                 <p className="text-vj-text-soft text-sm">
                                     Revive las ediciones concluidas, juegos entregados y causas apoyadas
@@ -1016,8 +1013,8 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                                 <FontAwesomeIcon icon={faGamepad} className="text-lg" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight">
-                                    Catálogo Histórico por <span className="text-vj-yellow">Edición y Sedes</span>
+                                <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
+                                    Catálogo Histórico por Edición y Sedes
                                 </h2>
                                 <p className="text-vj-text-soft text-sm">
                                     Todos los prototipos y videojuegos desarrollados en eventos anteriores

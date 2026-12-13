@@ -43,8 +43,8 @@ const NotFoundPage = ({ games = [], onGameClick }: NotFoundPageProps) => {
                         </div>
 
                         <div className="space-y-3">
-                            <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text tracking-tight">
-                                Ups... Esta ubicación <span className="text-vj-yellow">no existe</span>
+                            <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
+                                Ups... Esta ubicación no existe
                             </h1>
                             <p className="text-vj-text-soft text-lg max-w-md mx-auto leading-relaxed">
                                 Parece que te has perdido de camino a Delta Amacuro. Pero no te preocupes, hay muchos juegos más por explorar.

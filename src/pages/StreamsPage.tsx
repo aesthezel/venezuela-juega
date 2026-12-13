@@ -421,7 +421,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                             </span>
                         )}
                     </div>
-                    <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight text-balance">
+                    <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
                         Transmisiones en vivo
                     </h1>
                     <p className="text-sm sm:text-base text-base-content/75 leading-relaxed text-pretty">
@@ -550,7 +550,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
             <section aria-labelledby="streams-directory-heading" className="space-y-6 pt-4 border-t border-surface-700/70">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
-                        <h2 id="streams-directory-heading" className="text-2xl sm:text-3xl font-black text-white">
+                        <h2 id="streams-directory-heading" className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
                             Explorar transmisiones
                         </h2>
                         <p className="text-xs sm:text-sm text-base-content/65">

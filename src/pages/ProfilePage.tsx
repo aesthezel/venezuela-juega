@@ -374,7 +374,9 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                     <div className="mx-auto w-16 h-16 rounded-vj bg-accent-teal-dark/20 border border-accent-teal-dark/40 flex items-center justify-center text-accent-teal">
                         <FontAwesomeIcon icon={faUser} size="xl" />
                     </div>
-                    <h1 className="text-3xl font-black text-white">Tu Perfil en Venezuela Juega</h1>
+                    <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
+                        Tu Perfil en Venezuela Juega
+                    </h1>
                     <p className="text-sm text-base-content/70 leading-relaxed">
                         Inicia sesión para configurar tu nombre de usuario, nombre y apellido, conservar tus puntos y favoritos entre dispositivos, y gestionar tus contenidos.
                     </p>

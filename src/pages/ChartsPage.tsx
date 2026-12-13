@@ -656,10 +656,9 @@ const ChartsPage = ({ games, onNavigateToCatalog, onGameClick }: ChartsPageProps
                         <div className="flex-1">
                             <h1
                                 id="charts-title"
-                                className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-3 text-balance"
+                                className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                             >
-                                Métricas y
-                                <span className="text-vj-yellow"> Estadísticas</span>
+                                Métricas y Estadísticas
                             </h1>
                             <p className="text-vj-text-soft text-base md:text-lg max-w-2xl leading-relaxed">
                                 Analíticas extraídas directamente del catálogo de juegos. Observa las preferencias en plataformas, motores gráficos y el ritmo de publicación a lo largo de los años.

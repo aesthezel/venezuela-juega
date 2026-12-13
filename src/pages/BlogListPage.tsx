@@ -137,12 +137,9 @@ const BlogListPage = (_props: BlogListPageProps) => {
                     <div className="max-w-3xl">
                         <h1
                             id="blog-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] text-balance mb-4"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance mb-4"
                         >
-                            Blog de la
-                            <span className="text-vj-cyan">
-                                {' '}Comunidad
-                            </span>
+                            Blog de la Comunidad
                         </h1>
                         <p className="text-vj-text-soft text-base md:text-lg leading-relaxed text-pretty">
                             Noticias, devlogs, entrevistas y análisis de la industria de videojuegos en Venezuela.

@@ -44,7 +44,7 @@ export const HomeFeaturedSection = memo(({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-featured-heading"
-                    className="text-2xl sm:text-3xl font-bold text-vj-text tracking-tight"
+                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
                 >
                     Destacados del catálogo
                 </h2>

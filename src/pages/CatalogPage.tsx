@@ -115,12 +115,9 @@ const CatalogPage = ({
                     <div className="max-w-3xl">
                         <h1
                             id="catalog-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-3 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
-                            Catálogo de{' '}
-                            <span className="text-vj-yellow">
-                                Videojuegos
-                            </span>
+                            Catálogo de Videojuegos
                         </h1>
                         <p className="text-vj-text-soft text-sm md:text-base leading-relaxed">
                             Explora, filtra y descubre títulos creados por estudios y desarrolladores venezolanos.

@@ -309,7 +309,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     <span>{submitMessage || 'Error al enviar el juego. Inténtalo de nuevo.'}</span>
                 </div>
             )}
-            <h1 className="text-[length:var(--vj-text-h2)] font-black mb-6 text-vj-text text-balance">
+            <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-6 text-balance">
                 Añadir Nuevo Juego
             </h1>
             <form onSubmit={handleSubmit} noValidate className="space-y-8">

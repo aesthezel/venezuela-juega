@@ -97,12 +97,9 @@ const DocsListPage = (_props: DocsListPageProps) => {
                     <div className="max-w-3xl">
                         <h1
                             id="docs-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] mb-4 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-4 text-balance"
                         >
-                            Recursos
-                            <span className="text-vj-cyan">
-                                {' '}para creadores
-                            </span>
+                            Recursos para creadores
                         </h1>
                         <p className="text-vj-text-soft text-base md:text-lg leading-relaxed">
                             Documentos, guías y papers sobre la industria de videojuegos en Venezuela:
