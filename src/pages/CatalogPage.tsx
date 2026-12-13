@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import {
     Highlights,
@@ -10,8 +10,20 @@ import {
 } from '@/components';
 import { CatalogPageProps, ViewMode } from '@/types';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { normalizeFirstAlphaChar } from '@/utils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter, faGamepad, faGrip, faList, faPlus, faTags, faTimes, faUsers } from '@fortawesome/free-solid-svg-icons';
+import {
+    faFilter,
+    faGamepad,
+    faGrip,
+    faList,
+    faPlus,
+    faRotateLeft,
+    faSearch,
+    faTags,
+    faTimes,
+    faUsers,
+} from '@fortawesome/free-solid-svg-icons';
 
 const CatalogPage = ({
     games,
@@ -69,6 +81,47 @@ const CatalogPage = ({
     }, [activeFilters, yearRange, minYear, maxYear]);
 
     const hasActiveFilters = activeFilterCount > 0;
+    const trimmedSearch = searchTerm.trim();
+    const hasActiveSearch = trimmedSearch.length > 0;
+    const hasSyncedUrlRef = useRef(false);
+
+    // Sync initial `?q=` query parameter from URL on mount
+    useEffect(() => {
+        if (typeof window === 'undefined' || hasSyncedUrlRef.current) return;
+        hasSyncedUrlRef.current = true;
+        const params = new URLSearchParams(window.location.search);
+        const initialQuery = params.get('q')?.trim();
+        if (initialQuery && initialQuery !== searchTerm) {
+            onSearchChange(initialQuery);
+        }
+    }, [onSearchChange, searchTerm]);
+
+    // Keep `?q=` URL parameter in sync with current search term
+    useEffect(() => {
+        if (typeof window === 'undefined' || !hasSyncedUrlRef.current) return;
+        const url = new URL(window.location.href);
+        const currentQ = url.searchParams.get('q') || '';
+        if (trimmedSearch === currentQ) return;
+
+        if (trimmedSearch) {
+            url.searchParams.set('q', trimmedSearch);
+        } else {
+            url.searchParams.delete('q');
+        }
+        window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }, [trimmedSearch]);
+
+    // Clear alphabetical filter when user starts searching so results aren't hidden silently
+    useEffect(() => {
+        if (hasActiveSearch && alpha !== null) {
+            setAlpha(null);
+        }
+    }, [hasActiveSearch, alpha]);
+
+    const handleClearEverything = () => {
+        setAlpha(null);
+        onClearAllFilters();
+    };
 
     const uniqueDevsCount = useMemo(
         () => new Set(games.flatMap((g) => g.developers || []).filter(Boolean)).size,
@@ -89,14 +142,8 @@ const CatalogPage = ({
 
     const alphaFilteredGames = useMemo(() => {
         if (!alpha) return filteredGames;
-        const normalizeFirstChar = (title: string) => {
-            const trimmed = (title || '').trim();
-            if (!trimmed) return '';
-            const first = trimmed[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            return first.toUpperCase();
-        };
         return filteredGames.filter((g) => {
-            const character = normalizeFirstChar(g.title);
+            const character = normalizeFirstAlphaChar(g.title);
             const isLetter = /^[A-Z]$/.test(character);
             if (alpha === '#') return !isLetter;
             return character === alpha;
@@ -229,17 +276,19 @@ const CatalogPage = ({
                         </div>
                     </div>
 
-                    <div className="mb-12 space-y-12">
-                        {isLoading ? (
-                            <div className="flex gap-4 overflow-hidden py-4">
-                                {[1, 2, 3, 4].map((i) => (
-                                    <div key={i} className="skeleton rounded-vj bg-vj-surface-2/80 h-60 w-80 shrink-0"></div>
-                                ))}
-                            </div>
-                        ) : (
-                            <Highlights games={games} onGameClick={onGameClick} />
-                        )}
-                    </div>
+                    {!hasActiveSearch && (
+                        <div className="mb-12 space-y-12">
+                            {isLoading ? (
+                                <div className="flex gap-4 overflow-hidden py-4">
+                                    {[1, 2, 3, 4].map((i) => (
+                                        <div key={i} className="skeleton rounded-vj bg-vj-surface-2/80 h-60 w-80 shrink-0"></div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <Highlights games={games} onGameClick={onGameClick} />
+                            )}
+                        </div>
+                    )}
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 relative">
                         {isDesktopViewport && (
@@ -367,6 +416,65 @@ const CatalogPage = ({
                                 </div>
                             ) : (
                                 <>
+                                    <div role="status" aria-live="polite" className="sr-only">
+                                        {alphaFilteredGames.length}{' '}
+                                        {alphaFilteredGames.length === 1 ? 'juego encontrado' : 'juegos encontrados'}
+                                        {hasActiveSearch ? ` para ${trimmedSearch}` : ''}
+                                    </div>
+
+                                    {(hasActiveSearch || hasActiveFilters || alpha !== null) && (
+                                        <div
+                                            aria-label="Filtros y búsqueda activos"
+                                            className="mb-6 flex flex-wrap items-center justify-between gap-2.5 bg-vj-surface border border-vj-border/70 rounded-vj px-4 py-3"
+                                        >
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                {hasActiveSearch && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-vj-sm bg-vj-surface-2 border border-vj-cyan/60 pl-2.5 pr-1 py-1 text-xs font-bold text-vj-text">
+                                                        <FontAwesomeIcon icon={faSearch} className="text-vj-cyan text-xs" aria-hidden="true" />
+                                                        <span>«{trimmedSearch}»</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => onSearchChange('')}
+                                                            className="w-7 h-7 rounded-vj-sm hover:bg-vj-surface text-vj-muted hover:text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                                                            aria-label={`Quitar búsqueda ${trimmedSearch}`}
+                                                        >
+                                                            <FontAwesomeIcon icon={faTimes} aria-hidden="true" />
+                                                        </button>
+                                                    </span>
+                                                )}
+
+                                                {alpha !== null && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-vj-sm bg-vj-surface-2 border border-vj-yellow/60 pl-2.5 pr-1 py-1 text-xs font-bold text-vj-text">
+                                                        <span>Letra: {alpha}</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setAlpha(null)}
+                                                            className="w-7 h-7 rounded-vj-sm hover:bg-vj-surface text-vj-muted hover:text-vj-text flex items-center justify-center transition-colors cursor-pointer"
+                                                            aria-label={`Quitar filtro alfabético ${alpha}`}
+                                                        >
+                                                            <FontAwesomeIcon icon={faTimes} aria-hidden="true" />
+                                                        </button>
+                                                    </span>
+                                                )}
+
+                                                {hasActiveFilters && (
+                                                    <span className="inline-flex items-center rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black px-2.5 py-1.5">
+                                                        {activeFilterCount} {activeFilterCount === 1 ? 'filtro activo' : 'filtros activos'}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={handleClearEverything}
+                                                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-vj-sm bg-vj-surface-2 hover:border-vj-yellow border border-vj-border text-xs font-bold text-vj-text-soft hover:text-vj-text transition-colors cursor-pointer"
+                                            >
+                                                <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
+                                                <span>Limpiar todo</span>
+                                            </button>
+                                        </div>
+                                    )}
+
                                     <div className="lg:hidden mb-6 flex justify-between items-center text-sm bg-vj-surface p-3.5 rounded-vj border border-vj-border/60">
                                         <span className="text-vj-text-soft font-medium">
                                             {alphaFilteredGames.length} juegos encontrados
@@ -378,7 +486,47 @@ const CatalogPage = ({
                                         )}
                                     </div>
 
-                                    {viewMode === 'grid' ? (
+                                    {alphaFilteredGames.length === 0 ? (
+                                        <div
+                                            role="status"
+                                            className="flex flex-col items-center justify-center bg-vj-surface border border-vj-border/60 rounded-vj p-10 md:p-12 text-center space-y-4"
+                                        >
+                                            <h3 className="text-xl md:text-2xl font-black text-vj-text">
+                                                {hasActiveSearch
+                                                    ? `No encontramos juegos para «${trimmedSearch}»`
+                                                    : 'No se encontraron juegos'}
+                                            </h3>
+                                            <p className="text-sm text-vj-text-soft max-w-md">
+                                                {hasActiveSearch && hasActiveFilters
+                                                    ? 'Prueba quitando algunos filtros activos o buscando con otras palabras, estudio o género.'
+                                                    : 'Intenta ajustar tus términos de búsqueda o limpiar los filtros activos.'}
+                                            </p>
+                                            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={handleClearEverything}
+                                                    className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+                                                >
+                                                    <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
+                                                    <span>Limpiar búsqueda y filtros</span>
+                                                </button>
+                                                {hasActiveSearch && hasActiveFilters && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const saved = searchTerm;
+                                                            setAlpha(null);
+                                                            onClearAllFilters();
+                                                            onSearchChange(saved);
+                                                        }}
+                                                        className="min-h-[44px] px-4 rounded-vj-sm bg-vj-surface-2 hover:border-vj-cyan border border-vj-border text-vj-text text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                                                    >
+                                                        <span>Mantener búsqueda sin filtros</span>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ) : viewMode === 'grid' ? (
                                         <GameGrid games={alphaFilteredGames} onGameClick={onGameClick} />
                                     ) : (
                                         <GameList games={alphaFilteredGames} onGameClick={onGameClick} />

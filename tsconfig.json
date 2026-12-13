@@ -30,5 +30,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "App.tsx", "vite-env.d.ts", "src/**/*.ts", "src/**/*.tsx"]
+  "include": ["src", "test/catalogSearch.test.tsx", "App.tsx", "vite-env.d.ts", "src/**/*.ts", "src/**/*.tsx"]
 }

@@ -3,6 +3,7 @@ import { useMemo, useState, useEffect } from 'preact/hooks';
 import { RoutableProps, route } from 'preact-router';
 import { Game } from '@/types';
 import { SearchBar, AlphaFilter, PageLayout } from '@/components';
+import { buildGameSearchIndex, normalizeFirstAlphaChar, searchIndexedGames } from '@/utils';
 import { getActiveJams } from '@/features/jam/registry';
 import type { JamEvent } from '@/features/jam/types';
 import GameCard from '@/features/jam/components/JamGameCard';
@@ -680,36 +681,29 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
             '¡Game Jams realizadas en Venezuela! Participa en jams en curso, hackathons activos y explora el catálogo histórico de videojuegos realizados en jams.';
     }, []);
 
+    const jamSearchIndex = useMemo(() => buildGameSearchIndex(games), [games]);
+
     // Filter historical games
     const filteredGames = useMemo(() => {
-        let result = games;
+        const trimmed = searchTerm.trim();
+        let result = trimmed.length >= 2
+            ? searchIndexedGames(jamSearchIndex, trimmed, {
+                  includeDescription: true,
+                  allowFuzzy: true,
+              }).map((m) => m.game)
+            : games;
 
         if (activeAlpha) {
-            const normalizeFirstChar = (title: string) => {
-                const trimmed = (title || '').trim();
-                if (!trimmed) return '';
-                const first = trimmed[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                return first.toUpperCase();
-            };
             result = result.filter((g) => {
-                const character = normalizeFirstChar(g.title);
+                const character = normalizeFirstAlphaChar(g.title);
                 const isLetter = /^[A-Z]$/.test(character);
                 if (activeAlpha === '#') return !isLetter;
                 return character === activeAlpha;
             });
         }
 
-        if (searchTerm.trim().length >= 2) {
-            const searchLower = searchTerm.toLowerCase();
-            result = result.filter(
-                (g) =>
-                    g.title.toLowerCase().includes(searchLower) ||
-                    g.developers.some((dev) => dev.toLowerCase().includes(searchLower))
-            );
-        }
-
         return result;
-    }, [games, activeAlpha, searchTerm]);
+    }, [games, jamSearchIndex, activeAlpha, searchTerm]);
 
     // Group historical games into editions & venues
     const processedEditions = useMemo(() => {
@@ -977,6 +971,7 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                                         onSearchChange={setSearchTerm}
                                         games={games}
                                         onSelectGame={onGameClick || (() => { })}
+                                        recentStorageKey="vj:jams:recent-searches"
                                         renderSuggestionSubtitle={(game: JamGame) => {
                                             const setting = settings?.find((s) => s.UID === game.Jam_Org_UID);
                                             const venue = setting?.Venue || 'Sede';
