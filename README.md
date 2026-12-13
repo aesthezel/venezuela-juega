@@ -11,28 +11,30 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - **Modo responsivo**: Optimizado para dispositivos móviles y escritorio
 
 ## 🛠️ Tecnologías utilizadas
-### Librerías principales
-- **Preact** 10.22.1
-- **SpacetimeDB** 2.16.3
-- **TypeScript** 5.8.2
-- **Preact Router** 4.1.2
-- **Vite** 6.2.0
-- **GSAP** 3.13.0
-
-### Librerías anexadas estáticas
-- **Tailwind CSS** 4.3.0
-- **DaisyUI** 5.5.19
-- **Chart.js** 4.5.1
-- **Bootstrap Icons** 1.13.1
-- **FullCalendar** 6.1.15
-
-### Librerías extras
+### Aplicación y datos
+- **Preact** 10.29.8
+- **Preact Router** 4.1.2 y **Preact Signals** 2.11.4
+- **SpacetimeDB** 2.17.0
+- **TypeScript** 5.8.3
+- **Vite** 6.4.2
 - **Papa Parse** 5.5.3
-- **Dotenv** 17.3.1
-- **FontAwesome** 7.0.0
-- **Vitest** 3.2.4
-- **Happy DOM** 18.0.1
+- **oidc-client-ts** 3.5.0
+
+### Interfaz y visualización
+- **Tailwind CSS** 4.3.0 y **DaisyUI** 5.5.19
+- **GSAP** 3.15.0
+- **Chart.js** 4.5.1
+- **FullCalendar** 6.1.20
+- **Font Awesome** 7.2.0
+- **Emoji Picker Element** 1.30.0
 - **Pretext** 0.0.4
+
+### Desarrollo y pruebas
+- **Vitest** 3.2.4
+- **Testing Library para Preact** 3.2.4
+- **Happy DOM** 18.0.1
+- **tsx** 4.23.15
+- **Dotenv** 17.4.2
 
 ## 🚀 Funcionalidades del sitio web
 
@@ -123,6 +125,7 @@ Este repositorio sirve como una aplicación web que se despliega en [venezuelaju
 - [x] Secciones dinámicas y desactivación y activación de características.
 - [x] Sistema de streams
 - [x] Notas de parche del sitio web
+- [x] Renovación visual estilo más fresco y moderno
 - [ ] Agregar sistema de links extras
 - [ ] Agregar sistema de redes sociales
 - [ ] Conexión a API de IGDB o similar
