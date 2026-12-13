@@ -33,6 +33,18 @@ export type AdminGameSubmissions = __Infer<typeof AdminGameSubmissions>;
 export const AdminJamCollections = __t.object("AdminJamCollections", {});
 export type AdminJamCollections = __Infer<typeof AdminJamCollections>;
 
+export const AdminLootCampaigns = __t.object("AdminLootCampaigns", {});
+export type AdminLootCampaigns = __Infer<typeof AdminLootCampaigns>;
+
+export const AdminLootClaims = __t.object("AdminLootClaims", {});
+export type AdminLootClaims = __Infer<typeof AdminLootClaims>;
+
+export const AdminLootKeyDrops = __t.object("AdminLootKeyDrops", {});
+export type AdminLootKeyDrops = __Infer<typeof AdminLootKeyDrops>;
+
+export const AdminLootMedia = __t.object("AdminLootMedia", {});
+export type AdminLootMedia = __Infer<typeof AdminLootMedia>;
+
 export const AdminNewsletterSubscribers = __t.object("AdminNewsletterSubscribers", {});
 export type AdminNewsletterSubscribers = __Infer<typeof AdminNewsletterSubscribers>;
 
@@ -281,6 +293,90 @@ export const JamCollectionSource = __t.object("JamCollectionSource", {
 });
 export type JamCollectionSource = __Infer<typeof JamCollectionSource>;
 
+export const LootCampaign = __t.object("LootCampaign", {
+  id: __t.u64(),
+  scope: __t.string(),
+  slug: __t.string(),
+  name: __t.string(),
+  description: __t.string(),
+  isActive: __t.bool(),
+  createdBy: __t.identity(),
+  updatedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type LootCampaign = __Infer<typeof LootCampaign>;
+
+export const LootDropMedia = __t.object("LootDropMedia", {
+  dropId: __t.u64(),
+  scope: __t.string(),
+  claimerIdHex: __t.string(),
+  prizeLogoUrl: __t.string(),
+  updatedAt: __t.u64(),
+});
+export type LootDropMedia = __Infer<typeof LootDropMedia>;
+
+export const LootDropSlot = __t.object("LootDropSlot", {
+  dropId: __t.u64(),
+  hostGameSlug: __t.string(),
+  status: __t.string(),
+  expiresAtMs: __t.u64(),
+  teaserLabel: __t.string(),
+  clicksRequired: __t.u8(),
+  updatedAt: __t.u64(),
+});
+export type LootDropSlot = __Infer<typeof LootDropSlot>;
+
+export const LootKeyClaim = __t.object("LootKeyClaim", {
+  id: __t.u64(),
+  scope: __t.string(),
+  dropId: __t.u64(),
+  hostGameSlug: __t.string(),
+  hostGameTitle: __t.string(),
+  claimerId: __t.identity(),
+  claimerName: __t.string(),
+  prizeTitle: __t.string(),
+  prizeImageUrl: __t.string(),
+  serialKey: __t.string(),
+  redeemPlatform: __t.string(),
+  redeemUrl: __t.string(),
+  claimMessage: __t.string(),
+  cardColor: __t.string(),
+  clicksRequired: __t.u8(),
+  expiresAtMs: __t.u64(),
+  claimedAt: __t.u64(),
+  openedAt: __t.u64(),
+});
+export type LootKeyClaim = __Infer<typeof LootKeyClaim>;
+
+export const LootKeyDrop = __t.object("LootKeyDrop", {
+  id: __t.u64(),
+  scope: __t.string(),
+  hostGameSlug: __t.string(),
+  hostGameTitle: __t.string(),
+  prizeTitle: __t.string(),
+  prizeImageUrl: __t.string(),
+  serialKey: __t.string(),
+  redeemPlatform: __t.string(),
+  redeemUrl: __t.string(),
+  claimMessage: __t.string(),
+  cardColor: __t.string(),
+  teaserLabel: __t.string(),
+  campaignLabel: __t.string(),
+  clicksRequired: __t.u8(),
+  isEnabled: __t.bool(),
+  status: __t.string(),
+  expiresAtMs: __t.u64(),
+  claimedByHex: __t.string(),
+  claimedByName: __t.string(),
+  claimedAt: __t.u64(),
+  createdBy: __t.identity(),
+  updatedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type LootKeyDrop = __Infer<typeof LootKeyDrop>;
+
 export const MyAccount = __t.object("MyAccount", {});
 export type MyAccount = __Infer<typeof MyAccount>;
 
@@ -292,6 +388,12 @@ export type MyBlogActivity = __Infer<typeof MyBlogActivity>;
 
 export const MyGameSubmissions = __t.object("MyGameSubmissions", {});
 export type MyGameSubmissions = __Infer<typeof MyGameSubmissions>;
+
+export const MyLootClaims = __t.object("MyLootClaims", {});
+export type MyLootClaims = __Infer<typeof MyLootClaims>;
+
+export const MyLootMedia = __t.object("MyLootMedia", {});
+export type MyLootMedia = __Infer<typeof MyLootMedia>;
 
 export const MyPatchNoteRead = __t.object("MyPatchNoteRead", {});
 export type MyPatchNoteRead = __Infer<typeof MyPatchNoteRead>;

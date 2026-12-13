@@ -254,6 +254,13 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
             ? 'account'
             : activeTab;
 
+    useEffect(() => {
+        const activeBtn = profileTabRefs.current[resolvedTab];
+        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+    }, [resolvedTab]);
+
     const profileTabs: Array<{ id: ProfileTab; label: string; icon: typeof faUser }> = [
         { id: 'account', label: 'Cuenta y Perfil', icon: faUser },
         { id: 'favorites', label: `Favoritos (${favoriteGames.length})`, icon: faStar },
@@ -423,12 +430,12 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         <span className="font-mono text-accent-teal font-bold">@{handle}</span>
                                     )}
                                     {roleLabel && (
-                                        <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-base-content/80 font-semibold">
+                                        <span className="inline-block px-3 py-1 rounded-vj-sm border border-vj-border/70 bg-vj-surface-2/80 text-vj-text-soft font-semibold leading-snug">
                                             {roleLabel}
                                         </span>
                                     )}
                                 </div>
-                                {authUser?.email && (
+                                {authUser?.email && !handle && !displayName && (
                                     <p className="text-xs text-base-content/60 truncate">{authUser.email}</p>
                                 )}
                             </div>
@@ -436,7 +443,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
 
                         {/* Level & XP Box */}
                         {xpEnabled && (
-                            <div className="rounded-vj border border-surface-700 bg-base-100/50 px-5 py-3.5 min-w-[200px] space-y-1.5">
+                            <div className="rounded-vj border border-surface-700 bg-base-100/50 px-5 py-3.5 min-w-[200px] space-y-2">
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="font-black uppercase tracking-wider text-accent-teal">
                                         Nivel {xpState.level}
@@ -446,36 +453,43 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                     </span>
                                 </div>
                                 <progress className="progress progress-accent w-full h-2" value={progress} max="100" />
-                                <div className="text-xs text-vj-muted">
-                                    {favoriteGames.length} favoritos · {likedCount} likes
-                                </div>
                             </div>
                         )}
                     </div>
                 </section>
 
-                {/* Navigation Tabs (only show sections the user has access to) */}
-                <div className="flex flex-wrap gap-2 border-b border-surface-700 pb-3" role="tablist" aria-label="Secciones del perfil">
-                    {profileTabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            id={`profile-tab-${tab.id}`}
-                            type="button"
-                            role="tab"
-                            aria-selected={resolvedTab === tab.id}
-                            aria-controls={resolvedTab === tab.id ? `profile-panel-${tab.id}` : undefined}
-                            tabIndex={resolvedTab === tab.id ? 0 : -1}
-                            ref={(element) => {
-                                if (element) profileTabRefs.current[tab.id] = element;
-                            }}
-                            onClick={() => setActiveTab(tab.id)}
-                            onKeyDown={(event) => handleProfileTabKeyDown(event, tab.id)}
-                            className={`btn btn-sm min-h-11 rounded-vj-sm font-bold gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${resolvedTab === tab.id ? 'btn-primary' : 'btn-ghost text-base-content/70'}`}
-                        >
-                            <FontAwesomeIcon icon={tab.icon} className="text-xs" aria-hidden="true" />
-                            {tab.label}
-                        </button>
-                    ))}
+                {/* Navigation Tabs (single-row horizontal swipeable pills on mobile, wrapped on desktop) */}
+                <div className="relative">
+                    <div
+                        className="flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-2 border-b border-surface-700 pb-3 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:mx-0 sm:px-0"
+                        role="tablist"
+                        aria-label="Secciones del perfil"
+                    >
+                        {profileTabs.map((tab) => (
+                            <button
+                                key={tab.id}
+                                id={`profile-tab-${tab.id}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={resolvedTab === tab.id}
+                                aria-controls={resolvedTab === tab.id ? `profile-panel-${tab.id}` : undefined}
+                                tabIndex={resolvedTab === tab.id ? 0 : -1}
+                                ref={(element) => {
+                                    if (element) profileTabRefs.current[tab.id] = element;
+                                }}
+                                onClick={() => setActiveTab(tab.id)}
+                                onKeyDown={(event) => handleProfileTabKeyDown(event, tab.id)}
+                                className={`btn btn-sm min-h-11 flex-shrink-0 snap-center whitespace-nowrap rounded-vj-pill sm:rounded-vj-sm font-bold gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
+                                    resolvedTab === tab.id
+                                        ? 'btn-primary'
+                                        : 'btn-ghost border border-vj-border/60 bg-vj-surface/70 text-base-content/75 hover:bg-vj-surface-2 sm:border-transparent sm:bg-transparent'
+                                }`}
+                            >
+                                <FontAwesomeIcon icon={tab.icon} className="text-xs" aria-hidden="true" />
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
                 <div
