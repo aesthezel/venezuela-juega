@@ -21,6 +21,7 @@ import {
     faFloppyDisk,
     faArrowUpRightFromSquare,
     faTowerBroadcast,
+    faGift,
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
@@ -40,13 +41,17 @@ import {
     getStreamKindLabel,
     getStreamPlatformMeta,
 } from '@/features/streams';
+import {
+    ProfileLootRewardsSection,
+    useMyLootClaims,
+} from '@/features/loot';
 
 interface ProfilePageProps extends RoutableProps {
     games?: Game[];
     url?: string;
 }
 
-type ProfileTab = 'account' | 'favorites' | 'history' | 'streamer' | 'content' | 'permissions';
+type ProfileTab = 'account' | 'favorites' | 'history' | 'rewards' | 'streamer' | 'content' | 'permissions';
 
 const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     backoffice_access_panel: { label: 'Panel Administrativo', desc: 'Acceso al backoffice de administración.' },
@@ -68,6 +73,8 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     streams_manage_any: { label: 'Gestor de Streams', desc: 'Administrar transmisiones y torneos en la plataforma.' },
     streams_highlight_session: { label: 'Curador de Streams', desc: 'Destacar streams y torneos en el escenario principal.' },
     streams_moderate_interactions: { label: 'Moderador de Streams', desc: 'Moderar encuestas, preguntas y reacciones en vivo.' },
+    loot_view_drops: { label: 'Visor de Sorteos y Keys', desc: 'Consultar drops ocultos y ganadores de cajas misteriosas.' },
+    loot_manage_drops: { label: 'Gestor de Sorteos y Keys', desc: 'Crear, configurar y activar cajas misteriosas con keys de juegos.' },
 };
 
 const QUICK_PLATFORMS = ['Itch.io', 'GitHub', 'Twitch', 'Kick', 'YouTube', 'X', 'Instagram', 'Web'] as const;
@@ -85,6 +92,7 @@ function readTabFromSearch(search?: string): ProfileTab {
     if (
         tab === 'favorites' ||
         tab === 'history' ||
+        tab === 'rewards' ||
         tab === 'streamer' ||
         tab === 'content' ||
         tab === 'permissions'
@@ -109,6 +117,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     } = useSpacetimeDB();
 
     const { posts } = useBlogFeed();
+    const { claims: myLootClaims, markClaimOpened } = useMyLootClaims();
 
     const [activeTab, setActiveTab] = useState<ProfileTab>(() => readTabFromSearch());
     const [xpState, setXpState] = useState<{ xp: number; level: number }>({ xp: 0, level: 1 });
@@ -236,6 +245,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
     const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
     const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
+    const lootEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.LOOT_KEYS, true);
 
     const canWriteBlog = myPermissions.has(BLOG_PERMISSIONS.BLOG_WRITE_POST);
     const canEditAnyBlog = myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
@@ -244,10 +254,16 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
         myPermissions.has(STREAM_PERMISSIONS.STREAMS_PUBLISH_CHANNEL) ||
         myPermissions.has(STREAM_PERMISSIONS.STREAMS_MANAGE_ANY);
     const hasStreamerAccess = streamsEnabled && canPublishStream;
+    const hasRewardsTab = lootEnabled && myLootClaims.length > 0;
+    const unopenedLootCount = useMemo(
+        () => myLootClaims.filter((c) => c.openedAtMs === 0).length,
+        [myLootClaims]
+    );
     const hasSpecialPermissions = myPermissions.size > 0;
 
     // Ensure activeTab is always valid for the user's current permissions
     const resolvedTab: ProfileTab =
+        (activeTab === 'rewards' && !hasRewardsTab) ||
         (activeTab === 'content' && !hasContentAccess) ||
         (activeTab === 'streamer' && !hasStreamerAccess) ||
         (activeTab === 'permissions' && !hasSpecialPermissions)
@@ -265,6 +281,18 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
         { id: 'account', label: 'Cuenta y Perfil', icon: faUser },
         { id: 'favorites', label: `Favoritos (${favoriteGames.length})`, icon: faStar },
         { id: 'history', label: `Historial (${visitedGames.length})`, icon: faClockRotateLeft },
+        ...(hasRewardsTab
+            ? [
+                  {
+                      id: 'rewards' as const,
+                      label:
+                          unopenedLootCount > 0
+                              ? `Premios (${unopenedLootCount})`
+                              : 'Premios',
+                      icon: faGift,
+                  },
+              ]
+            : []),
         ...(hasStreamerAccess
             ? [{ id: 'streamer' as const, label: 'Mi Canal de Stream', icon: faTowerBroadcast }]
             : []),
@@ -1130,6 +1158,14 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             </div>
                         )}
                     </section>
+                )}
+
+                {/* Tab 2c: Loot Rewards & Keys */}
+                {resolvedTab === 'rewards' && hasRewardsTab && (
+                    <ProfileLootRewardsSection
+                        claims={myLootClaims}
+                        onMarkOpened={markClaimOpened}
+                    />
                 )}
 
                 {/* Tab 3: Contenidos (only rendered if user has content permissions) */}

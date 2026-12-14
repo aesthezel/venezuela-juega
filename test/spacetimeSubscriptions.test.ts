@@ -58,14 +58,18 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(roleSql[1]).toContain("'blog_author'");
     });
 
-    it('keeps game_stats and firefly as full-table subscriptions and gates my_account on auth', () => {
+    it('keeps game_stats and firefly as full-table subscriptions and gates my_account and my_loot_claims on auth', () => {
         const guestSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
         expect(guestSql).toContain('SELECT * FROM "game_stats"');
         expect(guestSql).toContain('SELECT * FROM "firefly"');
         expect(guestSql).not.toContain('SELECT * FROM "my_account"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_loot_claims"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_loot_media"');
 
         const authSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, true));
         expect(authSql).toContain('SELECT * FROM "my_account"');
+        expect(authSql).toContain('SELECT * FROM "my_loot_claims"');
+        expect(authSql).toContain('SELECT * FROM "my_loot_media"');
     });
 
     it('filters blog_post by indexed status and author_id according to user role', () => {

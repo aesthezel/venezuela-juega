@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import { SITE_FEATURE_FLAGS, SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { useMyLootClaims } from '@/features/loot';
 import { Game } from '@/types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -9,6 +10,7 @@ import {
     faStar,
     faClose,
     faClockRotateLeft,
+    faGift,
     faUserPen,
     faPlus,
     faRightToBracket,
@@ -254,6 +256,12 @@ const UserProfile = (_props: UserProfileProps) => {
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
     const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
     const addGameEnabled = isFeatureEnabled(SITE_SECTIONS.ADD_GAME, true);
+    const lootKeysEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.LOOT_KEYS, true);
+    const { claims: myLootClaims } = useMyLootClaims();
+    const unopenedLootCount = useMemo(
+        () => myLootClaims.filter((c) => c.openedAtMs === 0).length,
+        [myLootClaims]
+    );
 
     const canWriteBlog = blogEnabled && Boolean(myPermissions?.has('blog_write_post'));
     const canPublishStream =
@@ -562,6 +570,40 @@ const UserProfile = (_props: UserProfileProps) => {
                                         />
                                     </span>
                                 </button>
+
+                                {lootKeysEnabled && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleNavigate('/profile?tab=rewards')}
+                                        className="w-full min-h-[40px] flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-vj-sm hover:bg-vj-surface-2 transition-colors text-left cursor-pointer group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <FontAwesomeIcon
+                                                icon={faGift}
+                                                className="w-3.5 text-xs text-vj-yellow flex-shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <span className="text-xs font-semibold text-vj-text-soft group-hover:text-vj-text truncate">
+                                                Premios y recompensas
+                                            </span>
+                                        </span>
+                                        <span className="flex items-center gap-1.5 flex-shrink-0">
+                                            {unopenedLootCount > 0 && (
+                                                <span
+                                                    data-testid="user-profile-unopened-loot-badge"
+                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-bg-deep/70 text-xs font-bold text-vj-yellow leading-none tabular-nums"
+                                                >
+                                                    {unopenedLootCount}
+                                                </span>
+                                            )}
+                                            <FontAwesomeIcon
+                                                icon={faChevronRight}
+                                                className="text-xs text-vj-muted group-hover:text-vj-text transition-colors"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                    </button>
+                                )}
 
                                 <button
                                     type="button"
