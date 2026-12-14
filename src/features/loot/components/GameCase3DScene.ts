@@ -171,6 +171,8 @@ export class GameCase3DScene {
     private loadedCoverImg: HTMLImageElement | null = null;
     private loadedLogoImg: HTMLImageElement | null = null;
     private loadedBrandLogoImg: HTMLImageElement | null = null;
+    private loadedMysteryCoverImg: HTMLImageElement | null = null;
+    private mysteryChargeProgress = 0;
 
     private burstPoints: THREE.Points;
     private burstMaterial: THREE.PointsMaterial;
@@ -370,6 +372,7 @@ export class GameCase3DScene {
             this.loadRemoteDiscLogo(options.prizeLogoUrl);
         }
         this.loadBrandLogo();
+        this.loadMysteryCoverArt();
 
         // Radial glow halo behind the case (pulses on each mystery tap)
         const backGlowTex = this.createBackGlowTexture();
@@ -705,11 +708,65 @@ export class GameCase3DScene {
         }
     }
 
+    private loadMysteryCoverArt(): void {
+        if (typeof Image === 'undefined') return;
+        const img = new Image();
+        img.onload = () => {
+            if (this.disposed) return;
+            this.loadedMysteryCoverImg = img;
+            this.renderMysteryTexture(this.mysteryChargeProgress);
+            this.mysteryTexture.needsUpdate = true;
+        };
+        img.src = resolvePublicAssetUrl('images/loot-mystery-cover.webp');
+    }
+
     private renderMysteryTexture(crackProgress: number): void {
+        this.mysteryChargeProgress = crackProgress;
         const ctx = this.mysteryCtx;
         const w = this.mysteryCanvas.width;
         const h = this.mysteryCanvas.height;
         const accentStyle = this.accentColor.getStyle();
+
+        if (this.loadedMysteryCoverImg) {
+            ctx.fillStyle = '#161228';
+            ctx.fillRect(0, 0, w, h);
+            try {
+                drawCoverImageCoverFit(ctx, this.loadedMysteryCoverImg, 0, 0, w, h);
+            } catch {
+                /* fallback to solid fill if drawing fails */
+            }
+
+            // Subtle energy shimmer as the player taps toward reveal
+            if (crackProgress > 0) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.globalAlpha = Math.min(0.32, crackProgress * 0.3);
+                const pulse = ctx.createRadialGradient(
+                    w * 0.5,
+                    h * 0.46,
+                    24,
+                    w * 0.5,
+                    h * 0.46,
+                    520
+                );
+                pulse.addColorStop(0, accentStyle);
+                pulse.addColorStop(0.55, '#22D3EE');
+                pulse.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = pulse;
+                ctx.fillRect(0, 0, w, h);
+                ctx.restore();
+            }
+
+            // Subtle paper edge crease highlight along spine side
+            const spineCrease = ctx.createLinearGradient(0, 0, 28, 0);
+            spineCrease.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
+            spineCrease.addColorStop(0.45, 'rgba(255, 255, 255, 0.08)');
+            spineCrease.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = spineCrease;
+            ctx.fillRect(0, 0, 28, h);
+            return;
+        }
+
         const whiteStyle = new THREE.Color(0xffffff).getStyle();
         const brightIndigo = new THREE.Color(0x2c2344).getStyle();
         const deepViolet = new THREE.Color(0x1c1533).getStyle();

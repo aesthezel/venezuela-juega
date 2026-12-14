@@ -106,34 +106,21 @@ const FallbackGameCase2D = ({
                     type="button"
                     onClick={onCaseClick}
                     aria-label={`Tocar carcasa misteriosa (${clicks} de ${clicksRequired})`}
-                    className="group relative w-60 sm:w-72 aspect-[2.1/2.95] rounded-vj border-2 bg-vj-surface-2/95 shadow-2xl flex flex-col items-center justify-between p-5 transition-transform active:scale-95 hover:scale-[1.03] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
+                    className="group relative w-60 sm:w-72 aspect-[2/3] rounded-vj border-2 bg-vj-surface-2/95 overflow-hidden shadow-2xl flex flex-col items-center justify-end transition-transform active:scale-95 hover:scale-[1.03] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
                     style={{ borderColor: accentColor }}
                 >
-                    <div
-                        className="w-full py-1.5 rounded-vj-sm text-vj-ink font-black text-xs uppercase tracking-widest text-center"
-                        style={{ backgroundColor: accentColor }}
-                    >
-                        Venezuela Juega · Loot
-                    </div>
-                    <div className="flex flex-col items-center gap-3 my-auto">
-                        <div
-                            className="w-24 h-24 rounded-full border-2 flex items-center justify-center text-5xl font-black text-vj-text shadow-lg"
-                            style={{
-                                borderColor: accentColor,
-                                backgroundColor: 'color-mix(in srgb, var(--loot-accent) 18%, transparent)',
-                            }}
-                        >
-                            ?
-                        </div>
-                        <div className="text-sm font-black uppercase tracking-wide text-vj-text text-center">
-                            {teaserLabel}
-                        </div>
+                    <img
+                        src={`${import.meta.env.BASE_URL}images/loot-mystery-cover.webp`}
+                        alt={teaserLabel}
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div className="relative z-10 w-full bg-vj-bg-deep/80 backdrop-blur-sm px-4 py-2.5 text-center space-y-0.5">
                         <div className="text-xs font-bold text-vj-cyan">
                             Brillo: {progressPct}%
                         </div>
-                    </div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-vj-muted">
-                        Toca para desbloquear tu premio
+                        <div className="text-xs font-bold uppercase tracking-wider text-vj-text-soft">
+                            Toca para desbloquear tu premio
+                        </div>
                     </div>
                 </button>
             ) : isOpen ? (
