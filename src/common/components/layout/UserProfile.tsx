@@ -646,16 +646,12 @@ const UserProfile = (_props: UserProfileProps) => {
 
                     {/* Compact Footer */}
                     {isAuthenticated && (
-                        <div className="px-3 py-2 border-t border-vj-hairline bg-vj-bg-deep/30 flex items-center justify-between">
-                            <span className="flex items-center gap-1.5 text-xs text-vj-lime font-bold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-vj-lime" aria-hidden="true" />
-                                Sesión activa
-                            </span>
+                        <div className="px-3 py-2 border-t border-vj-hairline bg-vj-bg-deep/30 flex items-center justify-end">
                             <button
                                 type="button"
                                 onClick={handleLogout}
                                 disabled={authBusy}
-                                className="btn btn-ghost min-h-[36px] px-2.5 rounded-vj-sm text-xs text-vj-text-soft hover:text-vj-red gap-1.5 font-bold"
+                                className="btn btn-ghost w-full min-h-[36px] px-2.5 rounded-vj-sm text-xs text-vj-text-soft hover:text-vj-red gap-1.5 font-bold"
                             >
                                 <FontAwesomeIcon icon={faRightFromBracket} aria-hidden="true" />
                                 {authBusy ? 'Cerrando…' : 'Cerrar sesión'}
