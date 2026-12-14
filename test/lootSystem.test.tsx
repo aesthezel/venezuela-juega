@@ -283,4 +283,22 @@ describe('Loot Keys & 3D Unboxing System', () => {
         fireEvent.click(getByRole('button', { name: 'Mostrar key' }));
         expect(onMarkOpened).toHaveBeenCalledWith(101n);
     });
+
+    it('hides GameLootClaimBanner when authenticated user lacks loot_claim_drops permission', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            isAuthenticated: true,
+            myPermissions: new Set<string>(),
+        });
+        mockUseGameLootDrop.mockReturnValue({
+            activeSlot: SAMPLE_SLOT,
+            myClaimForGame: null,
+            claiming: false,
+            claimError: null,
+            claimDrop: vi.fn(),
+            markClaimOpened: vi.fn(),
+        });
+
+        const { container } = render(<GameLootClaimBanner gameSlug="araya-demo" />);
+        expect(container.textContent).toBe('');
+    });
 });

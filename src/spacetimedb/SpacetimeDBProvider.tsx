@@ -478,6 +478,13 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 for (const p of perms) next.add(p);
             }
         }
+        // Usuarios autenticados sin rol explícito heredan los permisos del rol base `user`
+        if (nextRoles.size === 0 && authTokenRef.current) {
+            const defaultPerms = rolesBySlug.get('user');
+            if (defaultPerms) {
+                for (const p of defaultPerms) next.add(p);
+            }
+        }
         setMyRoles((prev) => (areStringSetsEqual(prev, nextRoles) ? prev : nextRoles));
         for (const r of c.db.myPermissions.iter()) {
             const row = r as Record<string, unknown>;
@@ -685,13 +692,18 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         [myRoles]
     );
 
-    // Suscripción reactiva y puntual a `rbac_role` por PK (`slug`) solo para los roles
-    // asignados en `myRoles` (0 consultas para invitados/usuarios sin roles).
+    // Suscripción reactiva y puntual a `rbac_role` por PK (`slug`) para los roles asignados
+    // en `myRoles` (o el rol por defecto `user` para usuarios autenticados sin rol explícito).
     useEffect(() => {
-        if (!isConnected || !connInst || !tablesRef || myRoles.size === 0) return;
-
+        if (!isConnected || !connInst || !tablesRef) return;
         const activeConn = connInst;
-        const roleQueries = buildRbacRoleSubscriptionQueries(tablesRef, myRoles);
+        const effectiveSlugs =
+            myRoles.size > 0
+                ? myRoles
+                : authTokenRef.current
+                  ? ['user']
+                  : [];
+        const roleQueries = buildRbacRoleSubscriptionQueries(tablesRef, effectiveSlugs);
         if (roleQueries.length === 0) return;
 
         let disposed = false;

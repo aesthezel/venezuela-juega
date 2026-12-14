@@ -10176,7 +10176,7 @@
       "Multitests Solutions LLC"
     ],
     "releaseDate": "8/26/2026",
-    "lastUpdateDate": "12/12/2026",
+    "lastUpdateDate": "11/09/2026",
     "status": "Lanzado",
     "stores": [
       {
@@ -10192,13 +10192,25 @@
       "Español",
       "Inglés"
     ],
-    "imageUrl": "",
-    "imageCover": "",
-    "imageHero": "",
+    "imageUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/36a3659ada52179eb9b9f8b27a4222519663010a/capsule_231x87.jpg",
+    "imageCover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/435df20f8bd8f2b27e3376e676578313ab86fbb9/library_capsule.jpg",
+    "imageHero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/89ad98593f833a8b4c35b6772f7f4fab923520de/library_hero.jpg",
+    "trailerUrl": "https://video.akamai.steamstatic.com/store_trailers/257381106/movie_max.mp4",
     "description": "Juego de terror folclórico venezolano en primera persona sin combate, inspirado en la leyenda de El Silbón en los llanos.",
     "isHighlighted": false,
     "highlightReason": "",
-    "screenshots": [],
+    "screenshots": [
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/5f46e8716ef0c01f02cdcd37f50ffe20ac7f6d32/ss_5f46e8716ef0c01f02cdcd37f50ffe20ac7f6d32.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/baaf05da710387c5706e43cfb1a21572d424f593/ss_baaf05da710387c5706e43cfb1a21572d424f593.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/b54900dbadc8ff25de895cfff67864dd005a647a/ss_b54900dbadc8ff25de895cfff67864dd005a647a.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/8c5656b3ef3a25427c615ac85fa029523c4e8bc2/ss_8c5656b3ef3a25427c615ac85fa029523c4e8bc2.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/07d22595addbd04d67f923ea6fbe89d53090af7d/ss_07d22595addbd04d67f923ea6fbe89d53090af7d.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/eee17e6ebeb264c1d01e1321f3fa38d335695457/ss_eee17e6ebeb264c1d01e1321f3fa38d335695457.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/e71d55de0a899bf212e106be588d672b64c188c9/ss_e71d55de0a899bf212e106be588d672b64c188c9.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/94da4470454e8b7456d8a7c309d4fa2d443ae433/ss_94da4470454e8b7456d8a7c309d4fa2d443ae433.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/32646718a12833c7e33e3befba731a6e5df5f54d/ss_32646718a12833c7e33e3befba731a6e5df5f54d.1920x1080.jpg?t=1794935960",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993720/2d27694683c16eb6dd8ec6d5034b20bc788e2886/ss_2d27694683c16eb6dd8ec6d5034b20bc788e2886.1920x1080.jpg?t=1794935960"
+    ],
     "origin": "Desde casa"
   },
   {
@@ -10234,13 +10246,20 @@
     "languages": [
       "Español"
     ],
-    "imageUrl": "",
-    "imageCover": "",
-    "imageHero": "",
+    "imageUrl": "https://play-lh.googleusercontent.com/qkhweJOJuZaDBWju-rk_O079LX9Oca483kMwxQr_maRrHeLv0cYXGwj_s_tPVaWEuAOP02axk72uHxb_Kei3Qg=s0-br30",
+    "imageCover": "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
+    "imageHero": "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
     "description": "Juego de trivia sobre geografía, historia, gastronomía, modismos y cultura venezolana con modo offline.",
     "isHighlighted": false,
     "highlightReason": "",
-    "screenshots": [],
+    "screenshots": [
+      "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
+      "https://play-lh.googleusercontent.com/co2XsIU4Ryy2OHyqu_52atqDxhuJp7b1goYwOx1EEZPgp2GuQKm3fXW7GaZm3XIvNJx8w5RL-Yh7_WaPzFjGGw-0=w1280-h720",
+      "https://play-lh.googleusercontent.com/co2XsIU4Ryy2OHyqu_52atqDxhuJp7b1goYwOx1EEZPgp2GuQKm3fXW7GaZm3XIvNJx8w5RL-Yh7_WaPzFjGGw=w1280-h720",
+      "https://play-lh.googleusercontent.com/Z-qi7vANhs9yUYQLPatqRtKLdc5dXiD3fv0d-2RiMqmfTU6uJQJt_aTZ6as-ASGit8OXyjJ6dU7SvH-CAzfL-1=w1280-h720",
+      "https://play-lh.googleusercontent.com/Z-qi7vANhs9yUYQLPatqRtKLdc5dXiD3fv0d-2RiMqmfTU6uJQJt_aTZ6as-ASGit8OXyjJ6dU7SvH-CAzfL=w1280-h720",
+      "https://play-lh.googleusercontent.com/MOL5APBhhIFxA5ObPwaVO8wpLOPV34PdAmmnZwfrH8PiFtu_Lo4PmNd3OgWqXTXaAQ9nUGYutMUQkTPeJQx0zQ-2=w1280-h720"
+    ],
     "origin": "Desde casa"
   },
   {
@@ -10277,13 +10296,20 @@
     "languages": [
       "Inglés"
     ],
-    "imageUrl": "",
-    "imageCover": "",
-    "imageHero": "",
+    "imageUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/capsule_231x87.jpg",
+    "imageCover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/library_600x900.jpg",
+    "imageHero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/library_hero.jpg",
+    "trailerUrl": "https://video.akamai.steamstatic.com/store_trailers/256935249/movie_max.mp4",
     "description": "Juego de plataformas de acción con más de 40 niveles ambientado en el Mar Caribe, protagonizado por la gatita pirata Nina.",
     "isHighlighted": false,
     "highlightReason": "",
-    "screenshots": [],
+    "screenshots": [
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/ss_502e4ed561911eb2c249875d0b7a36d4b55f1cfe.1920x1080.jpg?t=1732627533",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/ss_dc070ee426b7bf07fbeda2397346e672c98658fc.1920x1080.jpg?t=1732627533",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/ss_4a6b9251e292b0cec2f8b35bdfe133485f6392ea.1920x1080.jpg?t=1732627533",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/ss_4feedeab9796e0e13e8707d73f0336fc94f095c2.1920x1080.jpg?t=1732627533",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2267970/ss_002fd690aa8dad145ea21580a891cab2ab269ca4.1920x1080.jpg?t=1732627533"
+    ],
     "origin": "Desde casa"
   },
   {
@@ -10356,9 +10382,9 @@
     "languages": [
       "Inglés"
     ],
-    "imageUrl": "",
-    "imageCover": "",
-    "imageHero": "",
+    "imageUrl": "https://img.itch.zone/aW1nLzI1NDQ1OTQ1LnBuZw==/original/S05bLg.png",
+    "imageCover": "https://img.itch.zone/aW1nLzI1NDQ1OTQ1LnBuZw==/original/S05bLg.png",
+    "imageHero": "https://img.itch.zone/aW1nLzI1NDQ1OTQ1LnBuZw==/original/S05bLg.png",
     "description": "Juego rápido point & click donde gestionas tu propia peluquería/barbería venezolana.",
     "isHighlighted": false,
     "highlightReason": "",

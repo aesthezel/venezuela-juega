@@ -43,6 +43,7 @@ import AdminDeleteLootCampaignReducer from "./admin_delete_loot_campaign_reducer
 import AdminDeleteLootClaimReducer from "./admin_delete_loot_claim_reducer";
 import AdminDeleteLootDropReducer from "./admin_delete_loot_drop_reducer";
 import AdminDeleteNewsletterSubscriberReducer from "./admin_delete_newsletter_subscriber_reducer";
+import AdminRevokeLootMagicLinkReducer from "./admin_revoke_loot_magic_link_reducer";
 import AdminSetLootCampaignEnabledReducer from "./admin_set_loot_campaign_enabled_reducer";
 import AdminSetLootDropEnabledReducer from "./admin_set_loot_drop_enabled_reducer";
 import AdminUpdateBlogStatusReducer from "./admin_update_blog_status_reducer";
@@ -50,9 +51,11 @@ import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
 import AdminUpdateLootCampaignReducer from "./admin_update_loot_campaign_reducer";
 import AdminUpdateLootDropReducer from "./admin_update_loot_drop_reducer";
 import AdminUpdateNewsletterSubscriberReducer from "./admin_update_newsletter_subscriber_reducer";
+import AdminUpsertLootMagicLinkReducer from "./admin_upsert_loot_magic_link_reducer";
 import AssignUserRoleReducer from "./assign_user_role_reducer";
 import CancelCatalogSyncJobReducer from "./cancel_catalog_sync_job_reducer";
 import ClaimGuestProgressReducer from "./claim_guest_progress_reducer";
+import ClaimLootByMagicLinkReducer from "./claim_loot_by_magic_link_reducer";
 import ClaimLootDropForGameReducer from "./claim_loot_drop_for_game_reducer";
 import CloseStreamPollReducer from "./close_stream_poll_reducer";
 import CreateBlogCommentReducer from "./create_blog_comment_reducer";
@@ -138,6 +141,7 @@ import AdminJamCollectionsRow from "./admin_jam_collections_table";
 import AdminLootCampaignsRow from "./admin_loot_campaigns_table";
 import AdminLootClaimsRow from "./admin_loot_claims_table";
 import AdminLootKeyDropsRow from "./admin_loot_key_drops_table";
+import AdminLootMagicLinksRow from "./admin_loot_magic_links_table";
 import AdminLootMediaRow from "./admin_loot_media_table";
 import AdminNewsletterSubscribersRow from "./admin_newsletter_subscribers_table";
 import AdminSyncJobsRow from "./admin_sync_jobs_table";
@@ -612,6 +616,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, AdminLootKeyDropsRow),
+  adminLootMagicLinks: __table({
+    name: 'admin_loot_magic_links',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminLootMagicLinksRow),
   adminLootMedia: __table({
     name: 'admin_loot_media',
     indexes: [
@@ -730,6 +741,7 @@ const reducersSchema = __reducers(
   __reducerSchema("admin_delete_loot_claim", AdminDeleteLootClaimReducer),
   __reducerSchema("admin_delete_loot_drop", AdminDeleteLootDropReducer),
   __reducerSchema("admin_delete_newsletter_subscriber", AdminDeleteNewsletterSubscriberReducer),
+  __reducerSchema("admin_revoke_loot_magic_link", AdminRevokeLootMagicLinkReducer),
   __reducerSchema("admin_set_loot_campaign_enabled", AdminSetLootCampaignEnabledReducer),
   __reducerSchema("admin_set_loot_drop_enabled", AdminSetLootDropEnabledReducer),
   __reducerSchema("admin_update_blog_status", AdminUpdateBlogStatusReducer),
@@ -737,9 +749,11 @@ const reducersSchema = __reducers(
   __reducerSchema("admin_update_loot_campaign", AdminUpdateLootCampaignReducer),
   __reducerSchema("admin_update_loot_drop", AdminUpdateLootDropReducer),
   __reducerSchema("admin_update_newsletter_subscriber", AdminUpdateNewsletterSubscriberReducer),
+  __reducerSchema("admin_upsert_loot_magic_link", AdminUpsertLootMagicLinkReducer),
   __reducerSchema("assign_user_role", AssignUserRoleReducer),
   __reducerSchema("cancel_catalog_sync_job", CancelCatalogSyncJobReducer),
   __reducerSchema("claim_guest_progress", ClaimGuestProgressReducer),
+  __reducerSchema("claim_loot_by_magic_link", ClaimLootByMagicLinkReducer),
   __reducerSchema("claim_loot_drop_for_game", ClaimLootDropForGameReducer),
   __reducerSchema("close_stream_poll", CloseStreamPollReducer),
   __reducerSchema("create_blog_comment", CreateBlogCommentReducer),
@@ -880,6 +894,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "admin_loot_claims": Omit<typeof tablesSchema.schemaType.tables["adminLootClaims"], "accessorName"> & { readonly accessorName: "admin_loot_claims" };
     /** @deprecated Use `adminLootKeyDrops` instead. This alias will be removed in the next major version. */
     readonly "admin_loot_key_drops": Omit<typeof tablesSchema.schemaType.tables["adminLootKeyDrops"], "accessorName"> & { readonly accessorName: "admin_loot_key_drops" };
+    /** @deprecated Use `adminLootMagicLinks` instead. This alias will be removed in the next major version. */
+    readonly "admin_loot_magic_links": Omit<typeof tablesSchema.schemaType.tables["adminLootMagicLinks"], "accessorName"> & { readonly accessorName: "admin_loot_magic_links" };
     /** @deprecated Use `adminLootMedia` instead. This alias will be removed in the next major version. */
     readonly "admin_loot_media": Omit<typeof tablesSchema.schemaType.tables["adminLootMedia"], "accessorName"> & { readonly accessorName: "admin_loot_media" };
     /** @deprecated Use `adminNewsletterSubscribers` instead. This alias will be removed in the next major version. */
@@ -957,6 +973,7 @@ const tableAccessorAliases = {
   "admin_loot_campaigns": "adminLootCampaigns",
   "admin_loot_claims": "adminLootClaims",
   "admin_loot_key_drops": "adminLootKeyDrops",
+  "admin_loot_magic_links": "adminLootMagicLinks",
   "admin_loot_media": "adminLootMedia",
   "admin_newsletter_subscribers": "adminNewsletterSubscribers",
   "admin_sync_jobs": "adminSyncJobs",
@@ -1052,6 +1069,8 @@ export type Tables = __TablesBase & {
   readonly "admin_loot_claims": __TablesBase["adminLootClaims"];
   /** @deprecated Use `adminLootKeyDrops` instead. This alias will be removed in the next major version. */
   readonly "admin_loot_key_drops": __TablesBase["adminLootKeyDrops"];
+  /** @deprecated Use `adminLootMagicLinks` instead. This alias will be removed in the next major version. */
+  readonly "admin_loot_magic_links": __TablesBase["adminLootMagicLinks"];
   /** @deprecated Use `adminLootMedia` instead. This alias will be removed in the next major version. */
   readonly "admin_loot_media": __TablesBase["adminLootMedia"];
   /** @deprecated Use `adminNewsletterSubscribers` instead. This alias will be removed in the next major version. */

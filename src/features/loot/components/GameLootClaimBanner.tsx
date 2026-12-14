@@ -39,9 +39,12 @@ function formatShortExpiry(expiresAtMs: number): string {
 }
 
 export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
-    const { isAuthenticated } = useSpacetimeDB();
+    const { isAuthenticated, myPermissions } = useSpacetimeDB();
     const { isFeatureEnabled } = useSiteConfig();
     const lootEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.LOOT_KEYS, true);
+    const canClaimLoot =
+        isAuthenticated &&
+        (myPermissions ? myPermissions.has('loot_claim_drops') : true);
 
     const {
         activeSlot,
@@ -50,7 +53,7 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
         claimError,
         claimDrop,
         markClaimOpened,
-    } = useGameLootDrop(gameSlug, lootEnabled);
+    } = useGameLootDrop(gameSlug, lootEnabled && canClaimLoot);
 
     const [ModalComponent, setModalComponent] = useState<LootBoxModalComponent | null>(null);
     const [activeModalClaim, setActiveModalClaim] = useState<LootClaimItem | null>(null);
@@ -61,7 +64,7 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
         return null;
     }
 
-    if (!activeSlot && !myClaimForGame && !claimError) {
+    if ((!activeSlot || !canClaimLoot) && !myClaimForGame && !claimError) {
         return null;
     }
 
@@ -139,7 +142,7 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
                             </span>
                         </button>
                     </div>
-                ) : activeSlot ? (
+                ) : activeSlot && canClaimLoot ? (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1 min-w-0">
                             <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-vj-yellow">

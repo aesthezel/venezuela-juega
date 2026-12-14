@@ -35,6 +35,7 @@ const AuthCallbackPage = lazy(() => import('@/pages/AuthCallbackPage'));
 const AuthSilentCallbackPage = lazy(() => import('@/pages/AuthSilentCallbackPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
 const StreamsPage = lazy(() => import('@/pages/StreamsPage'));
+const MagicLootClaimPage = lazy(() => import('@/pages/MagicLootClaimPage'));
 
 import { SpacetimeDBProvider } from '@/spacetimedb/SpacetimeDBProvider';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
@@ -577,6 +578,8 @@ const App = () => {
                                             notFound={notFoundElement}
                                             render={(routeProps) => <ProfilePage {...routeProps} games={allGames} />}
                                         />
+                                        <MagicLootClaimPage path="/claim/:token" />
+                                        <MagicLootClaimPage path="/loot/:token" />
                                         <AuthCallbackPage path="/auth/callback" />
                                         <AuthSilentCallbackPage path="/auth/silent-callback" />
                                         <NotFoundPage default games={games} onGameClick={handleOpenModal} />

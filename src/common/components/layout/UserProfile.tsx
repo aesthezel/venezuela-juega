@@ -237,14 +237,14 @@ const UserProfile = (_props: UserProfileProps) => {
         const labels = new Set<string>();
         if (myPermissions) {
             myPermissions.forEach((perm) => {
-                if (perm === 'backoffice_access_panel') return;
+                if (perm === 'backoffice_access_panel' || perm === 'loot_claim_drops') return;
                 labels.add(PERMISSION_LABELS[perm] ?? 'Acceso especial');
             });
         }
         if (authUser?.roles) {
             authUser.roles.forEach((role) => {
                 const key = role.trim().toLowerCase();
-                if (!key) return;
+                if (!key || key === 'user') return;
                 labels.add(ROLE_LABELS[key] ?? PERMISSION_LABELS[key] ?? role);
             });
         }

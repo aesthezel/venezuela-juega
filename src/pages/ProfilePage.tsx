@@ -73,6 +73,7 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     streams_manage_any: { label: 'Gestor de Streams', desc: 'Administrar transmisiones y torneos en la plataforma.' },
     streams_highlight_session: { label: 'Curador de Streams', desc: 'Destacar streams y torneos en el escenario principal.' },
     streams_moderate_interactions: { label: 'Moderador de Streams', desc: 'Moderar encuestas, preguntas y reacciones en vivo.' },
+    loot_claim_drops: { label: 'Participante de Sorteos y Keys', desc: 'Ver y reclamar cajas misteriosas ocultas en fichas de videojuegos.' },
     loot_view_drops: { label: 'Visor de Sorteos y Keys', desc: 'Consultar drops ocultos y ganadores de cajas misteriosas.' },
     loot_manage_drops: { label: 'Gestor de Sorteos y Keys', desc: 'Crear, configurar y activar cajas misteriosas con keys de juegos.' },
 };
@@ -259,7 +260,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
         () => myLootClaims.filter((c) => c.openedAtMs === 0).length,
         [myLootClaims]
     );
-    const hasSpecialPermissions = myPermissions.size > 0;
+    const hasSpecialPermissions = Array.from(myPermissions).some((p) => p !== 'loot_claim_drops');
 
     // Ensure activeTab is always valid for the user's current permissions
     const resolvedTab: ProfileTab =

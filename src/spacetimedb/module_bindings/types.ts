@@ -42,6 +42,9 @@ export type AdminLootClaims = __Infer<typeof AdminLootClaims>;
 export const AdminLootKeyDrops = __t.object("AdminLootKeyDrops", {});
 export type AdminLootKeyDrops = __Infer<typeof AdminLootKeyDrops>;
 
+export const AdminLootMagicLinks = __t.object("AdminLootMagicLinks", {});
+export type AdminLootMagicLinks = __Infer<typeof AdminLootMagicLinks>;
+
 export const AdminLootMedia = __t.object("AdminLootMedia", {});
 export type AdminLootMedia = __Infer<typeof AdminLootMedia>;
 
@@ -376,6 +379,18 @@ export const LootKeyDrop = __t.object("LootKeyDrop", {
   updatedAt: __t.u64(),
 });
 export type LootKeyDrop = __Infer<typeof LootKeyDrop>;
+
+export const LootMagicLink = __t.object("LootMagicLink", {
+  dropId: __t.u64(),
+  scope: __t.string(),
+  token: __t.string(),
+  recipientHint: __t.string(),
+  isActive: __t.bool(),
+  createdBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type LootMagicLink = __Infer<typeof LootMagicLink>;
 
 export const MyAccount = __t.object("MyAccount", {});
 export type MyAccount = __Infer<typeof MyAccount>;
