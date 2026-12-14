@@ -33,6 +33,9 @@ export type AdminGameSubmissions = __Infer<typeof AdminGameSubmissions>;
 export const AdminJamCollections = __t.object("AdminJamCollections", {});
 export type AdminJamCollections = __Infer<typeof AdminJamCollections>;
 
+export const AdminLootCampaigns = __t.object("AdminLootCampaigns", {});
+export type AdminLootCampaigns = __Infer<typeof AdminLootCampaigns>;
+
 export const AdminLootClaims = __t.object("AdminLootClaims", {});
 export type AdminLootClaims = __Infer<typeof AdminLootClaims>;
 
@@ -289,6 +292,20 @@ export const JamCollectionSource = __t.object("JamCollectionSource", {
   updatedAt: __t.u64(),
 });
 export type JamCollectionSource = __Infer<typeof JamCollectionSource>;
+
+export const LootCampaign = __t.object("LootCampaign", {
+  id: __t.u64(),
+  scope: __t.string(),
+  slug: __t.string(),
+  name: __t.string(),
+  description: __t.string(),
+  isActive: __t.bool(),
+  createdBy: __t.identity(),
+  updatedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type LootCampaign = __Infer<typeof LootCampaign>;
 
 export const LootDropMedia = __t.object("LootDropMedia", {
   dropId: __t.u64(),

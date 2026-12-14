@@ -37,13 +37,17 @@ import {
 import AddBlogEditorReducer from "./add_blog_editor_reducer";
 import AdminAddNewsletterSubscriberReducer from "./admin_add_newsletter_subscriber_reducer";
 import AdminAdjustUserProfileReducer from "./admin_adjust_user_profile_reducer";
+import AdminCreateLootCampaignReducer from "./admin_create_loot_campaign_reducer";
 import AdminCreateLootDropReducer from "./admin_create_loot_drop_reducer";
+import AdminDeleteLootCampaignReducer from "./admin_delete_loot_campaign_reducer";
+import AdminDeleteLootClaimReducer from "./admin_delete_loot_claim_reducer";
 import AdminDeleteLootDropReducer from "./admin_delete_loot_drop_reducer";
 import AdminDeleteNewsletterSubscriberReducer from "./admin_delete_newsletter_subscriber_reducer";
 import AdminSetLootCampaignEnabledReducer from "./admin_set_loot_campaign_enabled_reducer";
 import AdminSetLootDropEnabledReducer from "./admin_set_loot_drop_enabled_reducer";
 import AdminUpdateBlogStatusReducer from "./admin_update_blog_status_reducer";
 import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
+import AdminUpdateLootCampaignReducer from "./admin_update_loot_campaign_reducer";
 import AdminUpdateLootDropReducer from "./admin_update_loot_drop_reducer";
 import AdminUpdateNewsletterSubscriberReducer from "./admin_update_newsletter_subscriber_reducer";
 import AssignUserRoleReducer from "./assign_user_role_reducer";
@@ -131,6 +135,7 @@ import AdminAuditFeedRow from "./admin_audit_feed_table";
 import AdminCatalogGamesRow from "./admin_catalog_games_table";
 import AdminGameSubmissionsRow from "./admin_game_submissions_table";
 import AdminJamCollectionsRow from "./admin_jam_collections_table";
+import AdminLootCampaignsRow from "./admin_loot_campaigns_table";
 import AdminLootClaimsRow from "./admin_loot_claims_table";
 import AdminLootKeyDropsRow from "./admin_loot_key_drops_table";
 import AdminLootMediaRow from "./admin_loot_media_table";
@@ -586,6 +591,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, AdminJamCollectionsRow),
+  adminLootCampaigns: __table({
+    name: 'admin_loot_campaigns',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminLootCampaignsRow),
   adminLootClaims: __table({
     name: 'admin_loot_claims',
     indexes: [
@@ -712,13 +724,17 @@ const reducersSchema = __reducers(
   __reducerSchema("add_blog_editor", AddBlogEditorReducer),
   __reducerSchema("admin_add_newsletter_subscriber", AdminAddNewsletterSubscriberReducer),
   __reducerSchema("admin_adjust_user_profile", AdminAdjustUserProfileReducer),
+  __reducerSchema("admin_create_loot_campaign", AdminCreateLootCampaignReducer),
   __reducerSchema("admin_create_loot_drop", AdminCreateLootDropReducer),
+  __reducerSchema("admin_delete_loot_campaign", AdminDeleteLootCampaignReducer),
+  __reducerSchema("admin_delete_loot_claim", AdminDeleteLootClaimReducer),
   __reducerSchema("admin_delete_loot_drop", AdminDeleteLootDropReducer),
   __reducerSchema("admin_delete_newsletter_subscriber", AdminDeleteNewsletterSubscriberReducer),
   __reducerSchema("admin_set_loot_campaign_enabled", AdminSetLootCampaignEnabledReducer),
   __reducerSchema("admin_set_loot_drop_enabled", AdminSetLootDropEnabledReducer),
   __reducerSchema("admin_update_blog_status", AdminUpdateBlogStatusReducer),
   __reducerSchema("admin_update_game_stats", AdminUpdateGameStatsReducer),
+  __reducerSchema("admin_update_loot_campaign", AdminUpdateLootCampaignReducer),
   __reducerSchema("admin_update_loot_drop", AdminUpdateLootDropReducer),
   __reducerSchema("admin_update_newsletter_subscriber", AdminUpdateNewsletterSubscriberReducer),
   __reducerSchema("assign_user_role", AssignUserRoleReducer),
@@ -858,6 +874,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "admin_game_submissions": Omit<typeof tablesSchema.schemaType.tables["adminGameSubmissions"], "accessorName"> & { readonly accessorName: "admin_game_submissions" };
     /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
     readonly "admin_jam_collections": Omit<typeof tablesSchema.schemaType.tables["adminJamCollections"], "accessorName"> & { readonly accessorName: "admin_jam_collections" };
+    /** @deprecated Use `adminLootCampaigns` instead. This alias will be removed in the next major version. */
+    readonly "admin_loot_campaigns": Omit<typeof tablesSchema.schemaType.tables["adminLootCampaigns"], "accessorName"> & { readonly accessorName: "admin_loot_campaigns" };
     /** @deprecated Use `adminLootClaims` instead. This alias will be removed in the next major version. */
     readonly "admin_loot_claims": Omit<typeof tablesSchema.schemaType.tables["adminLootClaims"], "accessorName"> & { readonly accessorName: "admin_loot_claims" };
     /** @deprecated Use `adminLootKeyDrops` instead. This alias will be removed in the next major version. */
@@ -936,6 +954,7 @@ const tableAccessorAliases = {
   "admin_catalog_games": "adminCatalogGames",
   "admin_game_submissions": "adminGameSubmissions",
   "admin_jam_collections": "adminJamCollections",
+  "admin_loot_campaigns": "adminLootCampaigns",
   "admin_loot_claims": "adminLootClaims",
   "admin_loot_key_drops": "adminLootKeyDrops",
   "admin_loot_media": "adminLootMedia",
@@ -1027,6 +1046,8 @@ export type Tables = __TablesBase & {
   readonly "admin_game_submissions": __TablesBase["adminGameSubmissions"];
   /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
   readonly "admin_jam_collections": __TablesBase["adminJamCollections"];
+  /** @deprecated Use `adminLootCampaigns` instead. This alias will be removed in the next major version. */
+  readonly "admin_loot_campaigns": __TablesBase["adminLootCampaigns"];
   /** @deprecated Use `adminLootClaims` instead. This alias will be removed in the next major version. */
   readonly "admin_loot_claims": __TablesBase["adminLootClaims"];
   /** @deprecated Use `adminLootKeyDrops` instead. This alias will be removed in the next major version. */
