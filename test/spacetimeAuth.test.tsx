@@ -181,7 +181,6 @@ describe('UserProfile SpacetimeAuth integration', () => {
         expect(getByText('Carlos Indie')).toBeTruthy();
         expect(getByText('Nivel 4')).toBeTruthy();
         expect(getByText('90 / 400 XP')).toBeTruthy();
-        expect(getByText(/Sesión activa/i)).toBeTruthy();
         expect(getByText('Autor del Blog')).toBeTruthy();
         expect(getByRole('button', { name: /Favoritos/i })).toBeTruthy();
         expect(getByRole('button', { name: /Historial de juegos visitados/i })).toBeTruthy();

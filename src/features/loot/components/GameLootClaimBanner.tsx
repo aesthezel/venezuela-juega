@@ -147,7 +147,7 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
                                 <span>¡Encontraste una {activeSlot.teaserLabel}!</span>
                             </div>
                             <p className="text-xs text-vj-text-soft leading-relaxed">
-                                Hay una key de videojuego escondida aquí. Reclámala antes de que alguien más se la lleve.
+                                Hay una copia virtual de un videojuego escondida aquí. Reclámala antes de que alguien más se la lleve.
                             </p>
                             {activeSlot.expiresAtMs > 0 && (
                                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-vj-cyan">

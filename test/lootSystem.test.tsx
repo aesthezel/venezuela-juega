@@ -164,7 +164,7 @@ describe('Loot Keys & 3D Unboxing System', () => {
 
         // Stage 3: Disc Ready
         const extractDiscBtn = await waitFor(() =>
-            screen.getByRole('button', { name: /Extraer disco y revelar KEY/i })
+            screen.getByRole('button', { name: /Extraer disco y revelar código/i })
         );
         fireEvent.click(extractDiscBtn);
 
@@ -174,7 +174,7 @@ describe('Loot Keys & 3D Unboxing System', () => {
         expect(screen.getByText('¡Gracias por asistir a la charla!')).toBeTruthy();
         expect(onMarkOpened).toHaveBeenCalledWith(101n);
 
-        fireEvent.click(screen.getByRole('button', { name: /Copiar KEY/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Copiar código/i }));
         await waitFor(() => {
             expect(mockWriteText).toHaveBeenCalledWith('STEAM-ABCD-9999');
         });

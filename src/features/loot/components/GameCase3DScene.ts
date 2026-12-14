@@ -1115,7 +1115,7 @@ export class GameCase3DScene {
             ctx.save();
             ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
             ctx.beginPath();
-            ctx.roundRect(cx - 185, 695, 370, 60, 30);
+            ctx.roundRect(cx - 185, 760, 370, 60, 30);
             ctx.fill();
             ctx.strokeStyle = accentStyle;
             ctx.lineWidth = 3;
@@ -1124,13 +1124,13 @@ export class GameCase3DScene {
             ctx.fillStyle = accentStyle;
             ctx.textAlign = 'center';
             ctx.font = '900 32px Lato, system-ui, sans-serif';
-            ctx.fillText(this.platformLabel.toUpperCase(), cx, 736);
+            ctx.fillText(this.platformLabel.toUpperCase(), cx, 800);
 
             ctx.fillStyle = '#F7F4FF';
             ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
             ctx.shadowBlur = 8;
             ctx.font = '800 24px Lato, system-ui, sans-serif';
-            ctx.fillText('VENEZUELA JUEGA · SERIAL KEY DISC', cx, 815);
+            ctx.fillText('VENEZUELA JUEGA · COPIA VIRTUAL', cx, 875);
             ctx.restore();
         }
 
@@ -1284,8 +1284,8 @@ export class GameCase3DScene {
             wrapCanvasText(ctx, this.claimMessage, 320, 430, 490, 42, 7);
 
             ctx.fillStyle = '#22D3EE';
-            ctx.font = '800 25px Lato, system-ui, sans-serif';
-            ctx.fillText('EXTRAE EL DISCO PARA VER TU KEY', 320, 845);
+            ctx.font = '800 16px Lato, system-ui, sans-serif';
+            ctx.fillText('CLIC AL DISCO PARA VER TU LLAVE DE CANJEO', 320, 845);
         }
         return this.createCanvasTex(canvas);
     }

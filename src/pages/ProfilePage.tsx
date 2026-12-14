@@ -287,8 +287,8 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                       id: 'rewards' as const,
                       label:
                           unopenedLootCount > 0
-                              ? `Mis Premios (${unopenedLootCount})`
-                              : 'Mis Premios',
+                              ? `Premios (${unopenedLootCount})`
+                              : 'Premios',
                       icon: faGift,
                   },
               ]

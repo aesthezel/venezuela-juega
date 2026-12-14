@@ -610,7 +610,7 @@ export const LootBoxModal = ({
                             style={{ backgroundColor: accentColor }}
                         >
                             <FontAwesomeIcon icon={faCompactDisc} aria-hidden="true" />
-                            <span>Extraer disco y revelar KEY</span>
+                            <span>Extraer disco y revelar código</span>
                         </button>
                     )}
                 </div>
@@ -638,7 +638,7 @@ export const LootBoxModal = ({
                                             <span>{platformMeta.label}</span>
                                         </span>
                                         <span className="inline-flex items-center px-2.5 py-1 rounded-vj-sm border border-vj-border bg-vj-surface-2 text-xs font-bold text-vj-cyan">
-                                            Key desbloqueada
+                                            Llave de desbloqueo
                                         </span>
                                     </div>
                                     {expirationLabel && (
@@ -680,7 +680,7 @@ export const LootBoxModal = ({
                                             icon={copied ? faCheck : faCopy}
                                             aria-hidden="true"
                                         />
-                                        <span>{copied ? '¡KEY copiada!' : 'Copiar KEY'}</span>
+                                        <span>{copied ? '¡Código copiado!' : 'Copiar código'}</span>
                                     </button>
                                 </div>
 

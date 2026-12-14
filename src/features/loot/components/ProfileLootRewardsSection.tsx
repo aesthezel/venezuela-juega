@@ -96,7 +96,7 @@ export const ProfileLootRewardsSection = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-base font-black text-white flex items-center gap-2">
                         <FontAwesomeIcon icon={faGift} className="text-vj-yellow" aria-hidden="true" />
-                        <span>Mis Premios y Keys ({claims.length})</span>
+                        <span>Mis premios ({claims.length})</span>
                     </h2>
                     <span className="text-xs text-vj-muted">
                         Cajas misteriosas desbloqueadas en sorteos y fichas del catálogo
