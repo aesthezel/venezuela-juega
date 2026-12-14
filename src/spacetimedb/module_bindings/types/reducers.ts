@@ -12,6 +12,7 @@ import AdminAdjustUserProfileReducer from "../admin_adjust_user_profile_reducer"
 import AdminCreateLootCampaignReducer from "../admin_create_loot_campaign_reducer";
 import AdminCreateLootDropReducer from "../admin_create_loot_drop_reducer";
 import AdminDeleteLootCampaignReducer from "../admin_delete_loot_campaign_reducer";
+import AdminDeleteLootClaimReducer from "../admin_delete_loot_claim_reducer";
 import AdminDeleteLootDropReducer from "../admin_delete_loot_drop_reducer";
 import AdminDeleteNewsletterSubscriberReducer from "../admin_delete_newsletter_subscriber_reducer";
 import AdminSetLootCampaignEnabledReducer from "../admin_set_loot_campaign_enabled_reducer";
@@ -96,6 +97,7 @@ export type AdminAdjustUserProfileParams = __Infer<typeof AdminAdjustUserProfile
 export type AdminCreateLootCampaignParams = __Infer<typeof AdminCreateLootCampaignReducer>;
 export type AdminCreateLootDropParams = __Infer<typeof AdminCreateLootDropReducer>;
 export type AdminDeleteLootCampaignParams = __Infer<typeof AdminDeleteLootCampaignReducer>;
+export type AdminDeleteLootClaimParams = __Infer<typeof AdminDeleteLootClaimReducer>;
 export type AdminDeleteLootDropParams = __Infer<typeof AdminDeleteLootDropReducer>;
 export type AdminDeleteNewsletterSubscriberParams = __Infer<typeof AdminDeleteNewsletterSubscriberReducer>;
 export type AdminSetLootCampaignEnabledParams = __Infer<typeof AdminSetLootCampaignEnabledReducer>;

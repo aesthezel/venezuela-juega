@@ -40,6 +40,7 @@ import AdminAdjustUserProfileReducer from "./admin_adjust_user_profile_reducer";
 import AdminCreateLootCampaignReducer from "./admin_create_loot_campaign_reducer";
 import AdminCreateLootDropReducer from "./admin_create_loot_drop_reducer";
 import AdminDeleteLootCampaignReducer from "./admin_delete_loot_campaign_reducer";
+import AdminDeleteLootClaimReducer from "./admin_delete_loot_claim_reducer";
 import AdminDeleteLootDropReducer from "./admin_delete_loot_drop_reducer";
 import AdminDeleteNewsletterSubscriberReducer from "./admin_delete_newsletter_subscriber_reducer";
 import AdminSetLootCampaignEnabledReducer from "./admin_set_loot_campaign_enabled_reducer";
@@ -726,6 +727,7 @@ const reducersSchema = __reducers(
   __reducerSchema("admin_create_loot_campaign", AdminCreateLootCampaignReducer),
   __reducerSchema("admin_create_loot_drop", AdminCreateLootDropReducer),
   __reducerSchema("admin_delete_loot_campaign", AdminDeleteLootCampaignReducer),
+  __reducerSchema("admin_delete_loot_claim", AdminDeleteLootClaimReducer),
   __reducerSchema("admin_delete_loot_drop", AdminDeleteLootDropReducer),
   __reducerSchema("admin_delete_newsletter_subscriber", AdminDeleteNewsletterSubscriberReducer),
   __reducerSchema("admin_set_loot_campaign_enabled", AdminSetLootCampaignEnabledReducer),
