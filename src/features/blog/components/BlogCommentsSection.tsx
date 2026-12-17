@@ -13,6 +13,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { renderRichText } from '@/common/markdown';
 import type { RenderRichTextOptions } from '@/common/markdown';
+import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import {
     BlogCommentNode,
     BlogPostView,
@@ -68,6 +69,7 @@ const CommentItem = memo(
         onDelete,
     }: CommentItemProps) => {
         const { comment, replies } = node;
+        const toast = useToast();
         const [isReplying, setIsReplying] = useState(false);
         const [replyText, setReplyText] = useState('');
         const [isEditing, setIsEditing] = useState(false);
@@ -89,8 +91,11 @@ const CommentItem = memo(
                 await onReply(replyText.trim(), comment.idBigInt);
                 setReplyText('');
                 setIsReplying(false);
+                toast.success('Respuesta publicada.', { title: 'Comentario enviado' });
             } catch (error) {
-                setErr(error instanceof Error ? error.message : String(error));
+                const cleanErr = formatFormErrorMessage(error, 'No se pudo publicar la respuesta.');
+                setErr(cleanErr);
+                toast.error(cleanErr, { title: 'Error al responder' });
             } finally {
                 setBusy(false);
             }
@@ -104,8 +109,11 @@ const CommentItem = memo(
             try {
                 await onUpdate(comment.idBigInt, editText.trim());
                 setIsEditing(false);
+                toast.success('Comentario actualizado.', { title: 'Cambios guardados' });
             } catch (error) {
-                setErr(error instanceof Error ? error.message : String(error));
+                const cleanErr = formatFormErrorMessage(error, 'No se pudo editar el comentario.');
+                setErr(cleanErr);
+                toast.error(cleanErr, { title: 'Error al editar' });
             } finally {
                 setBusy(false);
             }
@@ -117,8 +125,11 @@ const CommentItem = memo(
             setErr(null);
             try {
                 await onDelete(comment.idBigInt);
+                toast.info('Comentario eliminado.', { title: 'Eliminado' });
             } catch (error) {
-                setErr(error instanceof Error ? error.message : String(error));
+                const cleanErr = formatFormErrorMessage(error, 'No se pudo eliminar el comentario.');
+                setErr(cleanErr);
+                toast.error(cleanErr, { title: 'Error al eliminar' });
                 setBusy(false);
             }
         };
@@ -322,6 +333,7 @@ const BlogCommentsSection = ({
     onUpdateComment,
     onDeleteComment,
 }: BlogCommentsSectionProps) => {
+    const toast = useToast();
     const [newBody, setNewBody] = useState('');
     const [showPreview, setShowPreview] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -345,13 +357,16 @@ const BlogCommentsSection = ({
                 await onCreateComment(newBody.trim(), 0n);
                 setNewBody('');
                 setShowPreview(false);
+                toast.success('Tu comentario fue publicado.', { title: 'Comentario enviado' });
             } catch (err) {
-                setError(err instanceof Error ? err.message : String(err));
+                const cleanErr = formatFormErrorMessage(err, 'No se pudo publicar tu comentario.');
+                setError(cleanErr);
+                toast.error(cleanErr, { title: 'Error al comentar' });
             } finally {
                 setSubmitting(false);
             }
         },
-        [newBody, submitting, onCreateComment]
+        [newBody, submitting, onCreateComment, toast]
     );
 
     return (

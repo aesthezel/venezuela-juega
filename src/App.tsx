@@ -5,7 +5,7 @@ import { Router, route, type RoutableProps } from 'preact-router';
 import { Game } from '@/types';
 import { useMetadata, useCatalogFilters } from '@/hooks';
 import { FireflyProvider } from '@/common/hooks/FireflyContext';
-import { Header, LoadingSpinner, Footer, ScrollToTop } from '@/components';
+import { Header, LoadingSpinner, Footer, ScrollToTop, ToastProvider } from '@/components';
 import type { CatalogFilterPreset } from '@/common/components/layout/Header';
 import { SiteAnnouncementBanner, SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
 import { SiteMaintenanceGate } from '@/common/components/layout/SiteMaintenanceGate';
@@ -357,6 +357,7 @@ const App = () => {
 
     return (
         <SpacetimeDBProvider>
+            <ToastProvider>
             <FireflyProvider currentPath={currentPath}>
                 <AppShell>
                     {/* Deep Layers & Backoffice Runtime Config */}
@@ -607,6 +608,7 @@ const App = () => {
                     </SiteMaintenanceGate>
                 </AppShell>
             </FireflyProvider>
+            </ToastProvider>
         </SpacetimeDBProvider>
     );
 };

@@ -32,6 +32,7 @@ import {
 } from '../urlParser';
 import { useStreamsFeed } from '../hooks/useStreamsFeed';
 import StreamPlatformBadge from './StreamPlatformBadge';
+import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 
 interface StreamerProfileManagerProps {
     games?: Game[];
@@ -47,6 +48,7 @@ const StreamerProfileManager = ({
     games = [],
     detectedSocialStreams = [],
 }: StreamerProfileManagerProps) => {
+    const toast = useToast();
     const {
         streams,
         myStreams,
@@ -149,7 +151,13 @@ const StreamerProfileManager = ({
 
     const handleSaveChannel = async (e: Event) => {
         e.preventDefault();
-        if (channelBusy || !parsedChannelPreview) return;
+        if (channelBusy) return;
+        if (!parsedChannelPreview) {
+            const msg = 'Ingresa una URL válida de Twitch, YouTube o Kick para registrar tu canal.';
+            setError(msg);
+            toast.warning(msg, { title: 'URL de canal inválida' });
+            return;
+        }
         setChannelBusy(true);
         setFeedback(null);
         setError(null);
@@ -159,11 +167,15 @@ const StreamerProfileManager = ({
                 displayName: channelName.trim() || parsedChannelPreview.displayIdentifier,
                 defaultCategory: channelCategory,
             });
-            setFeedback('Canal de streaming registrado en SpacetimeDB.');
+            const msg = 'Canal de streaming registrado en SpacetimeDB.';
+            setFeedback(msg);
+            toast.success(msg, { title: 'Canal registrado' });
             setChannelUrl('');
             setChannelName('');
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo registrar el canal.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error al registrar canal' });
         } finally {
             setChannelBusy(false);
         }
@@ -179,9 +191,13 @@ const StreamerProfileManager = ({
                 displayName: item.parsed.displayIdentifier,
                 defaultCategory: 'venezuelan-games',
             });
-            setFeedback(`Canal ${item.parsed.displayIdentifier} registrado correctamente.`);
+            const msg = `Canal ${item.parsed.displayIdentifier} registrado correctamente.`;
+            setFeedback(msg);
+            toast.success(msg, { title: 'Canal registrado' });
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo registrar el canal.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error al registrar canal' });
         } finally {
             setChannelBusy(false);
         }
@@ -198,7 +214,13 @@ const StreamerProfileManager = ({
 
     const handleSaveSession = async (e: Event) => {
         e.preventDefault();
-        if (sessionBusy || !parsedSessionPreview) return;
+        if (sessionBusy) return;
+        if (!parsedSessionPreview) {
+            const msg = 'Ingresa una URL de transmisión válida antes de guardar la sesión.';
+            setError(msg);
+            toast.warning(msg, { title: 'URL de stream inválida' });
+            return;
+        }
         setSessionBusy(true);
         setFeedback(null);
         setError(null);
@@ -242,14 +264,16 @@ const StreamerProfileManager = ({
                 tournament,
                 scheduledStartAtMs,
             });
-            setFeedback(
-                editingSessionId
-                    ? 'Sesión de stream actualizada en tiempo real.'
-                    : 'Sesión de stream publicada en Venezuela Juega.'
-            );
+            const msg = editingSessionId
+                ? 'Sesión de stream actualizada en tiempo real.'
+                : 'Sesión de stream publicada en Venezuela Juega.';
+            setFeedback(msg);
+            toast.success(msg, { title: editingSessionId ? 'Stream actualizado' : 'Stream publicado' });
             resetSessionForm();
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo guardar la sesión de stream.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error al guardar stream' });
         } finally {
             setSessionBusy(false);
         }
@@ -260,21 +284,30 @@ const StreamerProfileManager = ({
         setError(null);
         try {
             await updateSessionStatus(sessionId, status);
-            setFeedback(
+            const msg =
                 status === 'live'
                     ? '¡Tu transmisión ya figura EN VIVO en /streams!'
                     : status === 'offline'
                     ? 'Transmisión marcada como finalizada.'
-                    : `Estado actualizado a ${status.toUpperCase()}.`
-            );
+                    : `Estado actualizado a ${status.toUpperCase()}.`;
+            setFeedback(msg);
+            toast.success(msg, { title: 'Estado actualizado' });
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo actualizar el estado.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error de estado' });
         }
     };
 
     const handleCreateCostream = async (e: Event) => {
         e.preventDefault();
-        if (costreamBusy || !costreamHostSessionId) return;
+        if (costreamBusy) return;
+        if (!costreamHostSessionId) {
+            const msg = 'Selecciona una sesión anfitriona para crear la sala Co-Stream.';
+            setError(msg);
+            toast.warning(msg, { title: 'Falta sesión anfitriona' });
+            return;
+        }
         setCostreamBusy(true);
         setFeedback(null);
         setError(null);
@@ -286,10 +319,14 @@ const StreamerProfileManager = ({
                 gameTitle: hostSession?.gameTitle ?? '',
                 hostStreamSessionId: BigInt(costreamHostSessionId),
             });
-            setFeedback('Sala Co-Stream creada. Ahora puedes invitar a otro streamer.');
+            const msg = 'Sala Co-Stream creada. Ahora puedes invitar a otro streamer.';
+            setFeedback(msg);
+            toast.success(msg, { title: 'Co-Stream creado' });
             setCostreamTitle('');
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo crear la sala Co-Stream.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error en Co-Stream' });
         } finally {
             setCostreamBusy(false);
         }
@@ -301,10 +338,14 @@ const StreamerProfileManager = ({
         setError(null);
         try {
             await inviteToCostream(roomId, BigInt(inviteTargetSessionId));
-            setFeedback('Invitación de Co-Stream enviada. Esperando aceptación mutua.');
+            const msg = 'Invitación de Co-Stream enviada. Esperando aceptación mutua.';
+            setFeedback(msg);
+            toast.success(msg, { title: 'Invitación enviada' });
             setInviteTargetSessionId('');
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo enviar la invitación.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error al invitar' });
         }
     };
 
@@ -313,9 +354,13 @@ const StreamerProfileManager = ({
         setError(null);
         try {
             await respondCostreamInvite(roomId, accept);
-            setFeedback(accept ? '¡Invitación Co-Stream aceptada!' : 'Invitación rechazada.');
+            const msg = accept ? '¡Invitación Co-Stream aceptada!' : 'Invitación rechazada.';
+            setFeedback(msg);
+            toast.info(msg, { title: 'Co-Stream' });
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo responder a la invitación.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error en invitación' });
         }
     };
 

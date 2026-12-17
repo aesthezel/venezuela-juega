@@ -10,12 +10,14 @@ import {
     useBlogPostDetails,
 } from '@/features/blog';
 import type { UpsertPostInput } from '@/features/blog';
+import { useToast } from '@/common/components/ui/Toast';
 
 interface BlogEditorPageProps extends RoutableProps {
     blogSlug?: string;
 }
 
 const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
+    const toast = useToast();
     const {
         postsById,
         postsBySlug,
@@ -58,12 +60,18 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
         async (input: UpsertPostInput) => {
             if (existingPost) {
                 await updatePost(existingPost.idBigInt, input);
+                toast.success(`"${input.title}" se actualizó correctamente.`, {
+                    title: 'Artículo actualizado',
+                });
             } else {
                 await createPost(input);
+                toast.success(`"${input.title}" se creó correctamente.`, {
+                    title: 'Artículo guardado',
+                });
             }
             route(`/blog/${input.slug}`);
         },
-        [existingPost, updatePost, createPost]
+        [existingPost, updatePost, createPost, toast]
     );
 
     const handleCancel = useCallback(() => {

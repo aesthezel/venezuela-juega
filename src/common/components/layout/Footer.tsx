@@ -4,6 +4,7 @@ import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub, faTwitter, faYoutube, faInstagram, faTiktok } from '@fortawesome/free-brands-svg-icons';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import { trackNav } from '@/utils/analytics';
 
 export function isValidNewsletterEmail(raw: string): boolean {
@@ -49,6 +50,7 @@ const ABOUT_LINKS = [
 
 const Footer = () => {
     const { connection, isConnected } = useSpacetimeDB();
+    const toast = useToast();
     const [email, setEmail] = useState('');
     const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -71,8 +73,10 @@ const Footer = () => {
 
         const trimmed = email.trim().toLowerCase();
         if (!isValidNewsletterEmail(trimmed)) {
+            const msg = 'Ingresa un correo electrónico válido.';
             setSubmitState('error');
-            setErrorMsg('Ingresa un correo electrónico válido.');
+            setErrorMsg(msg);
+            toast.warning(msg, { title: 'Correo inválido' });
             return;
         }
 
@@ -87,8 +91,10 @@ const Footer = () => {
         } | null)?.reducers;
 
         if (!connection || !isConnected || typeof reducers?.subscribeNewsletter !== 'function') {
+            const msg = 'Conectando con el servidor, intenta nuevamente en un momento.';
             setSubmitState('error');
-            setErrorMsg('Conectando con el servidor, intenta nuevamente en un momento.');
+            setErrorMsg(msg);
+            toast.warning(msg, { title: 'Sin conexión' });
             return;
         }
 
@@ -106,11 +112,17 @@ const Footer = () => {
             });
             setSubmitState('success');
             setEmail('');
+            toast.success('¡Gracias! Guardamos tu correo para avisarte de los próximos lanzamientos.', {
+                title: 'Suscripción confirmada',
+            });
         } catch (err) {
-            const rawMsg = err instanceof Error ? err.message : String(err);
-            const cleaned = rawMsg.replace(/^SenderError:\s*/i, '').trim();
+            const cleaned = formatFormErrorMessage(
+                err,
+                'No se pudo guardar tu correo. Intenta nuevamente.'
+            );
             setSubmitState('error');
-            setErrorMsg(cleaned || 'No se pudo guardar tu correo. Intenta nuevamente.');
+            setErrorMsg(cleaned);
+            toast.error(cleaned, { title: 'Error al suscribirte' });
         }
     };
 

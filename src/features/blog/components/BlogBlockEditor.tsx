@@ -29,6 +29,7 @@ import {
     faSliders,
 } from '@fortawesome/free-solid-svg-icons';
 import { BLOG_CATEGORIES } from '../categories';
+import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import {
     BlogCalloutKind,
     BlogContentDocument,
@@ -229,6 +230,7 @@ const BlogBlockEditor = ({
     onCancel,
 }: BlogBlockEditorProps) => {
     const formPrefix = useId();
+    const toast = useToast();
     const initialBlocks = useMemo<BlogParagraphBlock[]>(
         () =>
             initialPost?.content.blocks.length
@@ -573,6 +575,12 @@ const BlogBlockEditor = ({
     const handleSave = async (e: Event) => {
         e.preventDefault();
         if (saving) return;
+        if (!title.trim()) {
+            const msg = 'El título del artículo es obligatorio.';
+            setError(msg);
+            toast.warning(msg, { title: 'Falta el título' });
+            return;
+        }
         setSaving(true);
         setError(null);
 
@@ -593,21 +601,33 @@ const BlogBlockEditor = ({
                 content: { version: 1, blocks },
             });
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo guardar el artículo.');
+            setError(cleanErr);
+            toast.error(cleanErr, { title: 'Error al guardar artículo' });
             setSaving(false);
         }
     };
 
     const handleAddEditorSubmit = async (e: Event) => {
         e.preventDefault();
-        if (!onAddEditor || !newEditorHex.trim()) return;
+        if (!onAddEditor) return;
+        if (!newEditorHex.trim()) {
+            const msg = 'Ingresa el identificador del editor antes de agregarlo.';
+            setEditorMsg(msg);
+            toast.warning(msg, { title: 'Campo obligatorio' });
+            return;
+        }
         setEditorMsg(null);
         try {
             await onAddEditor(newEditorHex.trim(), newEditorRole);
             setNewEditorHex('');
-            setEditorMsg('Editor agregado correctamente.');
+            const msg = 'Editor agregado correctamente.';
+            setEditorMsg(msg);
+            toast.success(msg, { title: 'Editor agregado' });
         } catch (err) {
-            setEditorMsg(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(err, 'No se pudo agregar al editor.');
+            setEditorMsg(cleanErr);
+            toast.error(cleanErr, { title: 'Error al agregar editor' });
         }
     };
 

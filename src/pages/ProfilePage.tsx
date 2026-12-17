@@ -24,6 +24,7 @@ import {
     faGift,
 } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '@/components';
+import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { Game } from '@/types';
@@ -243,6 +244,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     );
 
     const { isFeatureEnabled } = useSiteConfig();
+    const toast = useToast();
     const blogEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.BLOG, true);
     const xpEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.XP, true);
     const streamsEnabled = isFeatureEnabled(SITE_FEATURE_FLAGS.STREAMS, true);
@@ -333,14 +335,18 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const handleAddSocial = () => {
         const rawUrl = newUrl.trim();
         if (!rawUrl) {
-            setSocialErr('Ingresa una URL para añadir el enlace.');
+            const msg = 'Ingresa una URL para añadir el enlace.';
+            setSocialErr(msg);
+            toast.warning(msg, { title: 'Enlace incompleto' });
             return;
         }
         const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
         try {
             new URL(normalizedUrl);
         } catch {
-            setSocialErr('Ingresa una URL válida (por ejemplo, https://itch.io/tu-perfil).');
+            const msg = 'Ingresa una URL válida (por ejemplo, https://itch.io/tu-perfil).';
+            setSocialErr(msg);
+            toast.warning(msg, { title: 'URL inválida' });
             return;
         }
         const platform = newPlatform.trim() || 'Web';
@@ -348,6 +354,10 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
         setNewPlatform('');
         setNewUrl('');
         setSocialErr(null);
+        toast.info(`Enlace de ${platform} añadido. Recuerda guardar los cambios del perfil.`, {
+            title: 'Enlace añadido',
+            duration: 3500,
+        });
     };
 
     const handleRemoveSocial = (idx: number) => {
@@ -369,25 +379,46 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     const handleSaveAccount = async (e: Event) => {
         e.preventDefault();
         if (!connection || saving) return;
-        setSaving(true);
-        setSaveMsg(null);
-        setSaveErr(null);
 
+        const cleanHandle = handle.trim();
         const cleanFirst = firstName.trim();
         const cleanLast = lastName.trim();
         const computedDisplay =
             displayName.trim() || [cleanFirst, cleanLast].filter(Boolean).join(' ').trim();
 
+        if (cleanHandle.length < 3) {
+            setTouched((prev) => ({ ...prev, handle: true }));
+            const msg =
+                cleanHandle.length === 0
+                    ? 'El nombre de usuario es obligatorio.'
+                    : 'El nombre de usuario debe tener al menos 3 caracteres.';
+            setSaveErr(msg);
+            toast.warning(msg, { title: 'Revisa los datos obligatorios' });
+            return;
+        }
+
+        if (!computedDisplay) {
+            setTouched((prev) => ({ ...prev, displayName: true }));
+            const msg = 'El nombre visible es obligatorio.';
+            setSaveErr(msg);
+            toast.warning(msg, { title: 'Revisa los datos obligatorios' });
+            return;
+        }
+
+        setSaving(true);
+        setSaveMsg(null);
+        setSaveErr(null);
+
         const nextMeta: Record<string, unknown> = {
             ...existingMeta,
             firstName: cleanFirst,
             lastName: cleanLast,
-            nickname: handle.trim().toLowerCase(),
+            nickname: cleanHandle.toLowerCase(),
         };
 
         try {
             await connection.reducers.upsertPublicProfile({
-                handle: handle.trim().toLowerCase(),
+                handle: cleanHandle.toLowerCase(),
                 displayName: computedDisplay,
                 avatarUrl: avatarUrl.trim(),
                 bio: bio.trim(),
@@ -395,9 +426,16 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                 socialsJson: JSON.stringify(socials),
                 metadataJson: JSON.stringify(nextMeta),
             });
-            setSaveMsg('Los datos de tu perfil se guardaron correctamente.');
+            const msg = 'Los datos de tu perfil se guardaron correctamente.';
+            setSaveMsg(msg);
+            toast.success(msg, { title: 'Perfil actualizado' });
         } catch (err) {
-            setSaveErr(err instanceof Error ? err.message : String(err));
+            const cleanErr = formatFormErrorMessage(
+                err,
+                'No se pudieron guardar los cambios de tu perfil.'
+            );
+            setSaveErr(cleanErr);
+            toast.error(cleanErr, { title: 'Error al guardar perfil' });
         } finally {
             setSaving(false);
         }

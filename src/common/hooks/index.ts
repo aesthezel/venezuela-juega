@@ -10,6 +10,7 @@ export * from './useMeasure';
 export * from './useTextLayout';
 export * from './useDevelopers';
 export * from './useSwipeGesture';
+export { useToast, ToastProvider, formatFormErrorMessage } from '@/common/components/ui/Toast';
 
 // Re-export de hooks de features para backward compat
 // (antes vivían en src/hooks junto a los hooks globales)
