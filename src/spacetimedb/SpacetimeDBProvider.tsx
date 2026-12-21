@@ -11,21 +11,27 @@ import {
 } from './config';
 import { FRONTEND_SITE_CONFIG_KEYS } from './useSiteConfig';
 import {
+    AUTH_EXPLICIT_LOGOUT_KEY,
+    AUTH_RENEW_LEAD_TIME_SECONDS,
     AuthUserInfo,
     clearLocalAuthSession,
     clearPendingGuestClaim,
     completeSpacetimeAuthCallback,
     extractAuthUserInfo,
     generateClaimSecret,
+    getOidcUserStorageKey,
     getStoredAuthUser,
     getUserManager,
+    hasExplicitlyLoggedOut,
     readPendingGuestClaim,
+    recordSessionActivity,
+    renewAuthSession,
     savePendingGuestClaim,
     startSpacetimeAuthLogin,
 } from './auth';
 import { generateSlug } from '@/utils/gameUtils';
 import { trace, traceTableCounts, measureSync, countEvent } from './debug/sdbTrace';
-import { getSpacetimeDBRetryDelay } from './connectionRetry';
+import { getSpacetimeDBRetryDelay, isSpacetimeDBTokenAuthError } from './connectionRetry';
 
 /** Minimal interface for SpacetimeDB identity objects returned by the SDK. */
 interface SdbIdentity {
@@ -303,6 +309,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const connectionRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const connectionGenerationRef = useRef(0);
     const previousSessionSubRef = useRef<string | null>(authSessionSub);
+    const clearedInvalidGuestTokenRef = useRef(false);
+    const retriedOidc401Ref = useRef(false);
 
     const applyOidcUser = useCallback((user: User | null) => {
         const info = extractAuthUserInfo(user);
@@ -344,20 +352,30 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
         let mounted = true;
         const manager = getUserManager();
+        const isInteractiveCallback =
+            typeof window !== 'undefined' && window.location.pathname === '/auth/callback';
 
-        getStoredAuthUser()
-            .then((user) => {
-                if (!mounted) return;
-                applyOidcUser(user);
-            })
-            .finally(() => {
-                if (mounted) setIsAuthLoading(false);
-            });
+        if (isInteractiveCallback) {
+            // Avoid racing AuthCallbackPage's signinRedirectCallback(), but STILL attach
+            // lifecycle/resume/storage listeners so the SPA tab stays protected after route().
+            setIsAuthLoading(false);
+        } else {
+            getStoredAuthUser()
+                .then((user) => {
+                    if (!mounted) return;
+                    applyOidcUser(user);
+                })
+                .finally(() => {
+                    if (mounted) setIsAuthLoading(false);
+                });
+        }
 
         if (!manager) return () => { mounted = false; };
 
         const handleUserLoaded = (user: User) => {
             if (!mounted) return;
+            recordSessionActivity(user);
+            retriedOidc401Ref.current = false;
             applyOidcUser(user);
             setAuthError(null);
         };
@@ -366,25 +384,122 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             applyOidcUser(null);
         };
         const handleTokenExpired = () => {
-            if (!mounted) return;
-            manager.signinSilent()
-                .then((user) => {
-                    if (mounted) applyOidcUser(user);
+            if (!mounted || hasExplicitlyLoggedOut()) return;
+            renewAuthSession({ allowIframeFallback: true })
+                .then(({ user, terminal }) => {
+                    if (!mounted) return;
+                    if (user) {
+                        applyOidcUser(user);
+                        setAuthError(null);
+                    } else if (terminal) {
+                        applyOidcUser(null);
+                    }
+                    // On transient network/timeout failures, keep current session state so
+                    // tab resume / online events recover automatically without dropping login.
                 })
                 .catch(() => {
-                    if (mounted) applyOidcUser(null);
+                    /* keep current state on transient failure */
                 });
+        };
+        const handleSilentRenewError = (err: Error) => {
+            console.warn('[SpacetimeAuth] Silent renew failed:', err);
+        };
+
+        const checkSessionOnResume = () => {
+            if (!mounted || hasExplicitlyLoggedOut()) return;
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+            manager
+                .getUser()
+                .then((current) => {
+                    if (!mounted) return;
+                    if (!current) {
+                        // Recover automatically from cache / IdP cookie if session was retained (<7d).
+                        return getStoredAuthUser().then((recovered) => {
+                            if (mounted && recovered) {
+                                applyOidcUser(recovered);
+                                setAuthError(null);
+                            }
+                        });
+                    }
+                    const expiresIn =
+                        typeof current.expires_in === 'number' ? current.expires_in : Infinity;
+                    if (
+                        current.expired ||
+                        !current.id_token ||
+                        expiresIn <= AUTH_RENEW_LEAD_TIME_SECONDS
+                    ) {
+                        return renewAuthSession({ allowIframeFallback: true }).then(
+                            ({ user, terminal }) => {
+                                if (!mounted) return;
+                                if (user) {
+                                    applyOidcUser(user);
+                                    setAuthError(null);
+                                } else if (terminal) {
+                                    applyOidcUser(null);
+                                }
+                            }
+                        );
+                    }
+                    // Sync token if another tab renewed it while this tab was backgrounded.
+                    applyOidcUser(current);
+                })
+                .catch(() => {
+                    /* keep current state on transient resume check errors */
+                });
+        };
+
+        const oidcStorageKey = getOidcUserStorageKey();
+        const handleStorageChange = (event: StorageEvent) => {
+            if (!mounted) return;
+            if (event.key === AUTH_EXPLICIT_LOGOUT_KEY && event.newValue === '1') {
+                applyOidcUser(null);
+                return;
+            }
+            if (event.key === oidcStorageKey || event.key === null) {
+                manager
+                    .getUser()
+                    .then((updated) => {
+                        if (!mounted) return;
+                        if (updated && !updated.expired && updated.id_token) {
+                            applyOidcUser(updated);
+                        } else if (hasExplicitlyLoggedOut()) {
+                            applyOidcUser(null);
+                        }
+                    })
+                    .catch(() => {
+                        /* ignore storage sync error */
+                    });
+            }
         };
 
         manager.events.addUserLoaded(handleUserLoaded);
         manager.events.addUserUnloaded(handleUserUnloaded);
         manager.events.addAccessTokenExpired(handleTokenExpired);
+        manager.events.addSilentRenewError(handleSilentRenewError);
+
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', checkSessionOnResume);
+        }
+        if (typeof window !== 'undefined') {
+            window.addEventListener('online', checkSessionOnResume);
+            window.addEventListener('focus', checkSessionOnResume);
+            window.addEventListener('storage', handleStorageChange);
+        }
 
         return () => {
             mounted = false;
             manager.events.removeUserLoaded(handleUserLoaded);
             manager.events.removeUserUnloaded(handleUserUnloaded);
             manager.events.removeAccessTokenExpired(handleTokenExpired);
+            manager.events.removeSilentRenewError(handleSilentRenewError);
+            if (typeof document !== 'undefined') {
+                document.removeEventListener('visibilitychange', checkSessionOnResume);
+            }
+            if (typeof window !== 'undefined') {
+                window.removeEventListener('online', checkSessionOnResume);
+                window.removeEventListener('focus', checkSessionOnResume);
+                window.removeEventListener('storage', handleStorageChange);
+            }
         };
     }, [applyOidcUser]);
 
@@ -857,6 +972,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         });
                         hasConnectedOnceRef.current = true;
                         connectionRetryAttemptRef.current = 0;
+                        clearedInvalidGuestTokenRef.current = false;
+                        retriedOidc401Ref.current = false;
                         if (connectionRetryTimerRef.current !== null) {
                             clearTimeout(connectionRetryTimerRef.current);
                             connectionRetryTimerRef.current = null;
@@ -887,6 +1004,50 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         setIsConnected(false);
                         // Preserve last known siteConfig / permissions / profile during transient
                         // reconnects (stale-while-reconnecting) so routes and forms never unmount.
+
+                        // Recover from stale/invalid JWTs (401 Unauthorized) instead of retrying forever.
+                        if (effectiveToken && isSpacetimeDBTokenAuthError(err)) {
+                            if (targetAuthToken) {
+                                if (!retriedOidc401Ref.current) {
+                                    retriedOidc401Ref.current = true;
+                                    console.warn('[SpacetimeDB] OIDC token rejected (401); renewing session silently before reconnecting.');
+                                    void renewAuthSession({ allowIframeFallback: true, force: true })
+                                        .then(({ user, terminal }) => {
+                                            if (cancelled) return;
+                                            if (user?.id_token) {
+                                                applyOidcUser(user);
+                                                connectionRetryAttemptRef.current = 0;
+                                                setConnectionRetryTick((tick) => tick + 1);
+                                            } else if (terminal) {
+                                                console.warn('[SpacetimeDB] OIDC session expired terminally; falling back to guest.');
+                                                applyOidcUser(null);
+                                            } else {
+                                                scheduleRetry();
+                                            }
+                                        })
+                                        .catch(() => {
+                                            if (!cancelled) scheduleRetry();
+                                        });
+                                    return;
+                                }
+                                scheduleRetry();
+                                return;
+                            }
+                            if (!clearedInvalidGuestTokenRef.current) {
+                                clearedInvalidGuestTokenRef.current = true;
+                                console.warn('[SpacetimeDB] Stale guest token rejected (401); clearing token and reconnecting.');
+                                try {
+                                    localStorage.removeItem(AUTH_TOKEN_KEY);
+                                } catch {
+                                    /* ignore storage errors */
+                                }
+                                connectionRetryAttemptRef.current = 0;
+                                if (!cancelled) {
+                                    setConnectionRetryTick((tick) => tick + 1);
+                                }
+                                return;
+                            }
+                        }
 
                         scheduleRetry();
                     })
@@ -957,7 +1118,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 clearTimeout(handle);
             }
         };
-    }, [setup, isAuthLoading, authSessionSub, connectionRetryTick]);
+    }, [setup, isAuthLoading, authSessionSub, connectionRetryTick, applyOidcUser]);
 
     useEffect(() => () => {
         if (connectionRetryTimerRef.current !== null) {
@@ -1039,7 +1200,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const logout = useCallback(async () => {
         setAuthError(null);
         clearPendingGuestClaim();
-        await clearLocalAuthSession();
+        await clearLocalAuthSession({ explicit: true });
         setAuthUser(null);
         setAuthToken(null);
     }, []);

@@ -15,6 +15,8 @@ Bienvenido a la documentación técnica y de usuario del proyecto **Venezuela Ju
 9.  **[Enrutamiento SPA (GitHub Pages)](github-pages-spa.md)**: Explicación del workaround para deep-linking y manejo de errores 404.
 10. **[Stack Tecnológico](technical-stack.md)**: Herramientas, librerías y estructura del código fuente.
 11. **[Feature de Streams y Esports](streams-feature.md)**: Reproductor multiplataforma (YouTube, Twitch, Kick), Highlighted Streams, compatibilidad entre secciones y arquitectura SpacetimeDB propuesta.
+12. **[Reactividad SpacetimeDB](spacetimedb-reactivity.md)**: Patrón de proveedor centralizado, aislamiento de actividad y UI optimista.
+13. **[SpacetimeAuth y Sesiones Persistentes](spacetimeauth-sessions.md)**: Retención de 7 días, silent login serializado entre pestañas, auto-login por caché y recuperación ante errores 401.
 
 ---
 

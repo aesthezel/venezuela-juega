@@ -81,8 +81,8 @@ export default defineConfig({
                     if (id.includes('@fullcalendar')) {
                         return 'fullcalendar';
                     }
-                    // ── Charts library ───────────────────────────────────────
-                    if (id.includes('chart.js')) {
+                    // ── Charts library (Apache ECharts + ZRender) ────────────
+                    if (id.includes('echarts') || id.includes('zrender')) {
                         return 'charts';
                     }
                     // ── GSAP animation engine ─────────────────────────────────

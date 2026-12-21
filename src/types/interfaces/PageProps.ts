@@ -1,4 +1,4 @@
-import { Game } from './Game';
+import { Game, JamGame, JamSettingRow } from './Game';
 
 
 
@@ -16,8 +16,12 @@ export interface CalendarPageProps {
 export interface ChartsPageProps {
     /** The path for routing purposes */
     path?: string;
-    /** List of games to display in the charts */
+    /** Combined list of games to display in the charts */
     games: Game[];
+    /** Optional Game Jam games list for explicit catalog vs jam segmentation */
+    jamGames?: JamGame[];
+    /** Optional Game Jam venue settings for regional/event breakdown */
+    jamSettings?: JamSettingRow[];
     /** Function to handle navigation back to the catalog */
     onNavigateToCatalog: () => void;
     /** Function to handle clicking on a game in the charts */

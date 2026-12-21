@@ -42,6 +42,10 @@ export const SPACETIMEAUTH_POST_LOGOUT_REDIRECT_URI = (
     (typeof window !== 'undefined' ? `${window.location.origin}/` : '')
 ).trim();
 
+export const AUTH_SESSION_MIN_RETENTION_DAYS = 7;
+export const AUTH_SESSION_MIN_RETENTION_MS =
+    AUTH_SESSION_MIN_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+
 export const isSpacetimeAuthConfigured = Boolean(SPACETIMEAUTH_CLIENT_ID);
 
 

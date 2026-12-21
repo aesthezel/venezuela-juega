@@ -513,7 +513,16 @@ const App = () => {
                                             sectionLabel="Métricas"
                                             allowBeforeConfigLoaded
                                             notFound={notFoundElement}
-                                            render={(routeProps) => <ChartsPage {...routeProps} games={allGames} onNavigateToCatalog={navigateToHome} onGameClick={handleOpenModal} />}
+                                            render={(routeProps) => (
+                                                <ChartsPage
+                                                    {...routeProps}
+                                                    games={allGames}
+                                                    jamGames={jamGames}
+                                                    jamSettings={jamSettings}
+                                                    onNavigateToCatalog={navigateToHome}
+                                                    onGameClick={handleOpenModal}
+                                                />
+                                            )}
                                         />
                                         <SectionRoute
                                             path="/game/:gameSlug"

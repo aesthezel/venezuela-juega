@@ -14,6 +14,7 @@ Use **npm**: `npm install`, `npm run dev`, `npm run build`
 Follow the canonical rules for database logic and client SDK:
 - **General Rules:** See [.agents/rules/spacetimedb.md](.agents/rules/spacetimedb.md)
 - **TypeScript SDK:** See [.agents/rules/spacetimedb-typescript.md](.agents/rules/spacetimedb-typescript.md)
+- **Auth & Silent Login Rules:** See [.agents/rules/spacetimeauth-session.md](.agents/rules/spacetimeauth-session.md) (architecture doc: [docs/frontend/spacetimeauth-sessions.md](docs/frontend/spacetimeauth-sessions.md))
 
 ### Reactividad Estable y Reconexión (Obligatorio en Frontend y Backoffice)
 Para evitar desmontajes de rutas o reinicios de formularios ante eventos de SpacetimeDB o renovaciones OIDC:

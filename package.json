@@ -1,7 +1,7 @@
 {
   "name": "venezuela-juega",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -26,9 +26,9 @@
     "@fullcalendar/interaction": "^6.1.15",
     "@fullcalendar/react": "^6.1.15",
     "@preact/signals": "^2.11.4",
-    "chart.js": "^4.5.1",
     "country-flag-emoji-polyfill": "^0.1.10",
     "daisyui": "^5.5.19",
+    "echarts": "^6.1.0",
     "emoji-picker-element": "^1.30.0",
     "gsap": "^3.13.0",
     "oidc-client-ts": "^3.5.0",
