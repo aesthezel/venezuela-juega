@@ -132,7 +132,19 @@ export function buildCoreSubscriptionQueries(
         tables.myPatchNoteRead,
         tables.communityBanner.where((row) => row.isEnabled.eq(true)),
         ...FRONTEND_SITE_CONFIG_KEYS.map((key) => tables.siteConfig.where((row) => row.key.eq(key))),
-        ...(hasAuthToken ? [tables.myAccount, tables.myLootClaims, tables.myLootMedia] : []),
+        ...(hasAuthToken
+            ? [
+                  tables.myAccount,
+                  tables.myLootClaims,
+                  tables.myLootMedia,
+                  tables.myDeveloperAssignments,
+                  tables.myDeveloperClaims,
+                  tables.myDeveloperEditRequests,
+                  tables.myDeveloperStudioMemberships,
+                  tables.myDeveloperStudios,
+                  tables.myDeveloperStudioGames,
+              ]
+            : []),
     ];
 }
 

@@ -27,6 +27,18 @@ export type AdminAuditLog = __Infer<typeof AdminAuditLog>;
 export const AdminCatalogGames = __t.object("AdminCatalogGames", {});
 export type AdminCatalogGames = __Infer<typeof AdminCatalogGames>;
 
+export const AdminDeveloperAssignments = __t.object("AdminDeveloperAssignments", {});
+export type AdminDeveloperAssignments = __Infer<typeof AdminDeveloperAssignments>;
+
+export const AdminDeveloperClaims = __t.object("AdminDeveloperClaims", {});
+export type AdminDeveloperClaims = __Infer<typeof AdminDeveloperClaims>;
+
+export const AdminDeveloperEditRequests = __t.object("AdminDeveloperEditRequests", {});
+export type AdminDeveloperEditRequests = __Infer<typeof AdminDeveloperEditRequests>;
+
+export const AdminDeveloperStudioMembers = __t.object("AdminDeveloperStudioMembers", {});
+export type AdminDeveloperStudioMembers = __Infer<typeof AdminDeveloperStudioMembers>;
+
 export const AdminGameSubmissions = __t.object("AdminGameSubmissions", {});
 export type AdminGameSubmissions = __Infer<typeof AdminGameSubmissions>;
 
@@ -223,6 +235,124 @@ export const CommunityBanner = __t.object("CommunityBanner", {
 });
 export type CommunityBanner = __Infer<typeof CommunityBanner>;
 
+export const DeveloperAuthorshipClaim = __t.object("DeveloperAuthorshipClaim", {
+  id: __t.u64(),
+  scope: __t.string(),
+  requesterId: __t.identity(),
+  requesterName: __t.string(),
+  requesterEmail: __t.string(),
+  gameUid: __t.string(),
+  sheetKind: __t.string(),
+  gameSlug: __t.string(),
+  gameTitle: __t.string(),
+  claimRole: __t.string(),
+  proofLinksJson: __t.string(),
+  message: __t.string(),
+  status: __t.string(),
+  reviewNotes: __t.string(),
+  reviewedBy: __t.identity(),
+  assignedRoleGranted: __t.bool(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+  claimedStudioName: __t.string(),
+  claimedStudioUid: __t.string(),
+  linkedStudioUid: __t.string(),
+});
+export type DeveloperAuthorshipClaim = __Infer<typeof DeveloperAuthorshipClaim>;
+
+export const DeveloperGameAssignment = __t.object("DeveloperGameAssignment", {
+  id: __t.u64(),
+  assignmentKey: __t.string(),
+  scope: __t.string(),
+  userId: __t.identity(),
+  gameUid: __t.string(),
+  sheetKind: __t.string(),
+  gameSlug: __t.string(),
+  gameTitle: __t.string(),
+  roleInGame: __t.string(),
+  isActive: __t.bool(),
+  sourceClaimId: __t.u64(),
+  assignedBy: __t.identity(),
+  notes: __t.string(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type DeveloperGameAssignment = __Infer<typeof DeveloperGameAssignment>;
+
+export const DeveloperGameEditRequest = __t.object("DeveloperGameEditRequest", {
+  id: __t.u64(),
+  scope: __t.string(),
+  developerId: __t.identity(),
+  developerName: __t.string(),
+  catalogGameId: __t.u64(),
+  gameUid: __t.string(),
+  sheetKind: __t.string(),
+  gameSlug: __t.string(),
+  gameTitle: __t.string(),
+  baseSnapshotJson: __t.string(),
+  proposedRecordJson: __t.string(),
+  changedFieldsJson: __t.string(),
+  changeSummary: __t.string(),
+  status: __t.string(),
+  reviewNotes: __t.string(),
+  reviewedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type DeveloperGameEditRequest = __Infer<typeof DeveloperGameEditRequest>;
+
+export const DeveloperStudio = __t.object("DeveloperStudio", {
+  uid: __t.string(),
+  handle: __t.string(),
+  name: __t.string(),
+  normalizedName: __t.string(),
+  studioKind: __t.string(),
+  bio: __t.string(),
+  logoUrl: __t.string(),
+  bannerUrl: __t.string(),
+  websiteUrl: __t.string(),
+  country: __t.string(),
+  socialsJson: __t.string(),
+  sourceAliasesJson: __t.string(),
+  isVerified: __t.bool(),
+  createdBy: __t.identity(),
+  updatedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type DeveloperStudio = __Infer<typeof DeveloperStudio>;
+
+export const DeveloperStudioGame = __t.object("DeveloperStudioGame", {
+  id: __t.u64(),
+  linkKey: __t.string(),
+  studioUid: __t.string(),
+  gameUid: __t.string(),
+  sheetKind: __t.string(),
+  gameSlug: __t.string(),
+  gameTitle: __t.string(),
+  creditRole: __t.string(),
+  linkedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type DeveloperStudioGame = __Infer<typeof DeveloperStudioGame>;
+
+export const DeveloperStudioMember = __t.object("DeveloperStudioMember", {
+  id: __t.u64(),
+  membershipKey: __t.string(),
+  scope: __t.string(),
+  studioUid: __t.string(),
+  userId: __t.identity(),
+  memberRole: __t.string(),
+  isActive: __t.bool(),
+  sourceClaimId: __t.u64(),
+  addedBy: __t.identity(),
+  notes: __t.string(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type DeveloperStudioMember = __Infer<typeof DeveloperStudioMember>;
+
 export const Firefly = __t.object("Firefly", {
   playerId: __t.identity(),
   x: __t.f32(),
@@ -398,8 +528,29 @@ export type MyAccount = __Infer<typeof MyAccount>;
 export const MyActivity = __t.object("MyActivity", {});
 export type MyActivity = __Infer<typeof MyActivity>;
 
+export const MyAssignedCatalogGames = __t.object("MyAssignedCatalogGames", {});
+export type MyAssignedCatalogGames = __Infer<typeof MyAssignedCatalogGames>;
+
 export const MyBlogActivity = __t.object("MyBlogActivity", {});
 export type MyBlogActivity = __Infer<typeof MyBlogActivity>;
+
+export const MyDeveloperAssignments = __t.object("MyDeveloperAssignments", {});
+export type MyDeveloperAssignments = __Infer<typeof MyDeveloperAssignments>;
+
+export const MyDeveloperClaims = __t.object("MyDeveloperClaims", {});
+export type MyDeveloperClaims = __Infer<typeof MyDeveloperClaims>;
+
+export const MyDeveloperEditRequests = __t.object("MyDeveloperEditRequests", {});
+export type MyDeveloperEditRequests = __Infer<typeof MyDeveloperEditRequests>;
+
+export const MyDeveloperStudioGames = __t.object("MyDeveloperStudioGames", {});
+export type MyDeveloperStudioGames = __Infer<typeof MyDeveloperStudioGames>;
+
+export const MyDeveloperStudioMemberships = __t.object("MyDeveloperStudioMemberships", {});
+export type MyDeveloperStudioMemberships = __Infer<typeof MyDeveloperStudioMemberships>;
+
+export const MyDeveloperStudios = __t.object("MyDeveloperStudios", {});
+export type MyDeveloperStudios = __Infer<typeof MyDeveloperStudios>;
 
 export const MyGameSubmissions = __t.object("MyGameSubmissions", {});
 export type MyGameSubmissions = __Infer<typeof MyGameSubmissions>;

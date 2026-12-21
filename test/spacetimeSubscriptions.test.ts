@@ -65,11 +65,25 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(guestSql).not.toContain('SELECT * FROM "my_account"');
         expect(guestSql).not.toContain('SELECT * FROM "my_loot_claims"');
         expect(guestSql).not.toContain('SELECT * FROM "my_loot_media"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_developer_assignments"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_developer_claims"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_developer_edit_requests"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_developer_studio_memberships"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_developer_studios"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_developer_studio_games"');
+        expect(guestSql).not.toContain('SELECT * FROM "my_assigned_catalog_games"');
 
         const authSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, true));
         expect(authSql).toContain('SELECT * FROM "my_account"');
         expect(authSql).toContain('SELECT * FROM "my_loot_claims"');
         expect(authSql).toContain('SELECT * FROM "my_loot_media"');
+        expect(authSql).toContain('SELECT * FROM "my_developer_assignments"');
+        expect(authSql).toContain('SELECT * FROM "my_developer_claims"');
+        expect(authSql).toContain('SELECT * FROM "my_developer_edit_requests"');
+        expect(authSql).toContain('SELECT * FROM "my_developer_studio_memberships"');
+        expect(authSql).toContain('SELECT * FROM "my_developer_studios"');
+        expect(authSql).toContain('SELECT * FROM "my_developer_studio_games"');
+        expect(authSql).not.toContain('SELECT * FROM "my_assigned_catalog_games"');
     });
 
     it('filters blog_post by indexed status and author_id according to user role', () => {

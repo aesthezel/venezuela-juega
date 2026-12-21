@@ -37,23 +37,37 @@ import {
 import AddBlogEditorReducer from "./add_blog_editor_reducer";
 import AdminAddNewsletterSubscriberReducer from "./admin_add_newsletter_subscriber_reducer";
 import AdminAdjustUserProfileReducer from "./admin_adjust_user_profile_reducer";
+import AdminApproveDeveloperGameEditReducer from "./admin_approve_developer_game_edit_reducer";
+import AdminAssignGameToDeveloperReducer from "./admin_assign_game_to_developer_reducer";
+import AdminAssignStudioMemberReducer from "./admin_assign_studio_member_reducer";
 import AdminCreateLootCampaignReducer from "./admin_create_loot_campaign_reducer";
 import AdminCreateLootDropReducer from "./admin_create_loot_drop_reducer";
 import AdminDeleteLootCampaignReducer from "./admin_delete_loot_campaign_reducer";
 import AdminDeleteLootClaimReducer from "./admin_delete_loot_claim_reducer";
 import AdminDeleteLootDropReducer from "./admin_delete_loot_drop_reducer";
 import AdminDeleteNewsletterSubscriberReducer from "./admin_delete_newsletter_subscriber_reducer";
+import AdminLinkGameToStudioReducer from "./admin_link_game_to_studio_reducer";
+import AdminRejectDeveloperGameEditReducer from "./admin_reject_developer_game_edit_reducer";
+import AdminReviewDeveloperClaimReducer from "./admin_review_developer_claim_reducer";
+import AdminRevokeDeveloperGameAssignmentReducer from "./admin_revoke_developer_game_assignment_reducer";
 import AdminRevokeLootMagicLinkReducer from "./admin_revoke_loot_magic_link_reducer";
+import AdminRevokeStudioMemberReducer from "./admin_revoke_studio_member_reducer";
 import AdminSetLootCampaignEnabledReducer from "./admin_set_loot_campaign_enabled_reducer";
 import AdminSetLootDropEnabledReducer from "./admin_set_loot_drop_enabled_reducer";
+import AdminSyncStudiosFromCatalogReducer from "./admin_sync_studios_from_catalog_reducer";
+import AdminUnlinkGameFromStudioReducer from "./admin_unlink_game_from_studio_reducer";
 import AdminUpdateBlogStatusReducer from "./admin_update_blog_status_reducer";
+import AdminUpdateDeveloperEditDraftReducer from "./admin_update_developer_edit_draft_reducer";
 import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
 import AdminUpdateLootCampaignReducer from "./admin_update_loot_campaign_reducer";
 import AdminUpdateLootDropReducer from "./admin_update_loot_drop_reducer";
 import AdminUpdateNewsletterSubscriberReducer from "./admin_update_newsletter_subscriber_reducer";
+import AdminUpsertDeveloperStudioReducer from "./admin_upsert_developer_studio_reducer";
 import AdminUpsertLootMagicLinkReducer from "./admin_upsert_loot_magic_link_reducer";
 import AssignUserRoleReducer from "./assign_user_role_reducer";
 import CancelCatalogSyncJobReducer from "./cancel_catalog_sync_job_reducer";
+import CancelDeveloperAuthorshipClaimReducer from "./cancel_developer_authorship_claim_reducer";
+import CancelDeveloperGameEditReducer from "./cancel_developer_game_edit_reducer";
 import ClaimGuestProgressReducer from "./claim_guest_progress_reducer";
 import ClaimLootByMagicLinkReducer from "./claim_loot_by_magic_link_reducer";
 import ClaimLootDropForGameReducer from "./claim_loot_drop_for_game_reducer";
@@ -97,6 +111,8 @@ import SetPatchNoteStatusReducer from "./set_patch_note_status_reducer";
 import SetStreamHighlightReducer from "./set_stream_highlight_reducer";
 import SetUserPermissionReducer from "./set_user_permission_reducer";
 import SetUserPermissionBySubjectReducer from "./set_user_permission_by_subject_reducer";
+import SubmitDeveloperAuthorshipClaimReducer from "./submit_developer_authorship_claim_reducer";
+import SubmitDeveloperGameEditReducer from "./submit_developer_game_edit_reducer";
 import SubmitGameProposalReducer from "./submit_game_proposal_reducer";
 import SubmitStreamQuestionReducer from "./submit_stream_question_reducer";
 import SubscribeNewsletterReducer from "./subscribe_newsletter_reducer";
@@ -110,6 +126,7 @@ import UpdateCatalogCronConfigReducer from "./update_catalog_cron_config_reducer
 import UpdateCommunityBannerReducer from "./update_community_banner_reducer";
 import UpdateCommunityBannersSettingsReducer from "./update_community_banners_settings_reducer";
 import UpdateFireflyReducer from "./update_firefly_reducer";
+import UpdateMyDeveloperStudioProfileReducer from "./update_my_developer_studio_profile_reducer";
 import UpdatePatchNoteReducer from "./update_patch_note_reducer";
 import UpdateStreamSessionStatusReducer from "./update_stream_session_status_reducer";
 import UpdateSubmissionDraftReducer from "./update_submission_draft_reducer";
@@ -136,6 +153,10 @@ import * as TriggerStaticBuildDispatchProcedure from "./trigger_static_build_dis
 // Import all table schema definitions
 import AdminAuditFeedRow from "./admin_audit_feed_table";
 import AdminCatalogGamesRow from "./admin_catalog_games_table";
+import AdminDeveloperAssignmentsRow from "./admin_developer_assignments_table";
+import AdminDeveloperClaimsRow from "./admin_developer_claims_table";
+import AdminDeveloperEditRequestsRow from "./admin_developer_edit_requests_table";
+import AdminDeveloperStudioMembersRow from "./admin_developer_studio_members_table";
 import AdminGameSubmissionsRow from "./admin_game_submissions_table";
 import AdminJamCollectionsRow from "./admin_jam_collections_table";
 import AdminLootCampaignsRow from "./admin_loot_campaigns_table";
@@ -153,12 +174,21 @@ import BlogPostRow from "./blog_post_table";
 import BlogPostEditorRow from "./blog_post_editor_table";
 import BlogPostStatsRow from "./blog_post_stats_table";
 import CommunityBannerRow from "./community_banner_table";
+import DeveloperStudioRow from "./developer_studio_table";
+import DeveloperStudioGameRow from "./developer_studio_game_table";
 import FireflyRow from "./firefly_table";
 import GameStatsRow from "./game_stats_table";
 import LootDropSlotRow from "./loot_drop_slot_table";
 import MyAccountRow from "./my_account_table";
 import MyActivityRow from "./my_activity_table";
+import MyAssignedCatalogGamesRow from "./my_assigned_catalog_games_table";
 import MyBlogActivityRow from "./my_blog_activity_table";
+import MyDeveloperAssignmentsRow from "./my_developer_assignments_table";
+import MyDeveloperClaimsRow from "./my_developer_claims_table";
+import MyDeveloperEditRequestsRow from "./my_developer_edit_requests_table";
+import MyDeveloperStudioGamesRow from "./my_developer_studio_games_table";
+import MyDeveloperStudioMembershipsRow from "./my_developer_studio_memberships_table";
+import MyDeveloperStudiosRow from "./my_developer_studios_table";
 import MyGameSubmissionsRow from "./my_game_submissions_table";
 import MyLootClaimsRow from "./my_loot_claims_table";
 import MyLootMediaRow from "./my_loot_media_table";
@@ -276,6 +306,51 @@ const tablesSchema = __schema({
       { name: 'community_banner_slug_key', constraint: 'unique', columns: ['slug'] },
     ],
   }, CommunityBannerRow),
+  developerStudio: __table({
+    name: 'developer_studio',
+    indexes: [
+      { accessor: 'handle', name: 'developer_studio_handle_idx_btree', algorithm: 'btree', columns: [
+        'handle',
+      ] },
+      { accessor: 'dev_studio_verified_idx', name: 'developer_studio_is_verified_idx_btree', algorithm: 'btree', columns: [
+        'isVerified',
+      ] },
+      { accessor: 'dev_studio_norm_name_idx', name: 'developer_studio_normalized_name_idx_btree', algorithm: 'btree', columns: [
+        'normalizedName',
+      ] },
+      { accessor: 'uid', name: 'developer_studio_uid_idx_btree', algorithm: 'btree', columns: [
+        'uid',
+      ] },
+    ],
+    constraints: [
+      { name: 'developer_studio_handle_key', constraint: 'unique', columns: ['handle'] },
+      { name: 'developer_studio_uid_key', constraint: 'unique', columns: ['uid'] },
+    ],
+  }, DeveloperStudioRow),
+  developerStudioGame: __table({
+    name: 'developer_studio_game',
+    indexes: [
+      { accessor: 'dev_studio_game_slug_idx', name: 'developer_studio_game_game_slug_idx_btree', algorithm: 'btree', columns: [
+        'gameSlug',
+      ] },
+      { accessor: 'dev_studio_game_uid_idx', name: 'developer_studio_game_game_uid_idx_btree', algorithm: 'btree', columns: [
+        'gameUid',
+      ] },
+      { accessor: 'id', name: 'developer_studio_game_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'link_key', name: 'developer_studio_game_link_key_idx_btree', algorithm: 'btree', columns: [
+        'linkKey',
+      ] },
+      { accessor: 'dev_studio_game_studio_idx', name: 'developer_studio_game_studio_uid_idx_btree', algorithm: 'btree', columns: [
+        'studioUid',
+      ] },
+    ],
+    constraints: [
+      { name: 'developer_studio_game_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'developer_studio_game_link_key_key', constraint: 'unique', columns: ['linkKey'] },
+    ],
+  }, DeveloperStudioGameRow),
   firefly: __table({
     name: 'firefly',
     indexes: [
@@ -581,6 +656,34 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, AdminCatalogGamesRow),
+  adminDeveloperAssignments: __table({
+    name: 'admin_developer_assignments',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminDeveloperAssignmentsRow),
+  adminDeveloperClaims: __table({
+    name: 'admin_developer_claims',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminDeveloperClaimsRow),
+  adminDeveloperEditRequests: __table({
+    name: 'admin_developer_edit_requests',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminDeveloperEditRequestsRow),
+  adminDeveloperStudioMembers: __table({
+    name: 'admin_developer_studio_members',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminDeveloperStudioMembersRow),
   adminGameSubmissions: __table({
     name: 'admin_game_submissions',
     indexes: [
@@ -679,6 +782,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyActivityRow),
+  myAssignedCatalogGames: __table({
+    name: 'my_assigned_catalog_games',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyAssignedCatalogGamesRow),
   myBlogActivity: __table({
     name: 'my_blog_activity',
     indexes: [
@@ -686,6 +796,48 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyBlogActivityRow),
+  myDeveloperAssignments: __table({
+    name: 'my_developer_assignments',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyDeveloperAssignmentsRow),
+  myDeveloperClaims: __table({
+    name: 'my_developer_claims',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyDeveloperClaimsRow),
+  myDeveloperEditRequests: __table({
+    name: 'my_developer_edit_requests',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyDeveloperEditRequestsRow),
+  myDeveloperStudioGames: __table({
+    name: 'my_developer_studio_games',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyDeveloperStudioGamesRow),
+  myDeveloperStudioMemberships: __table({
+    name: 'my_developer_studio_memberships',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyDeveloperStudioMembershipsRow),
+  myDeveloperStudios: __table({
+    name: 'my_developer_studios',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyDeveloperStudiosRow),
   myGameSubmissions: __table({
     name: 'my_game_submissions',
     indexes: [
@@ -735,23 +887,37 @@ const reducersSchema = __reducers(
   __reducerSchema("add_blog_editor", AddBlogEditorReducer),
   __reducerSchema("admin_add_newsletter_subscriber", AdminAddNewsletterSubscriberReducer),
   __reducerSchema("admin_adjust_user_profile", AdminAdjustUserProfileReducer),
+  __reducerSchema("admin_approve_developer_game_edit", AdminApproveDeveloperGameEditReducer),
+  __reducerSchema("admin_assign_game_to_developer", AdminAssignGameToDeveloperReducer),
+  __reducerSchema("admin_assign_studio_member", AdminAssignStudioMemberReducer),
   __reducerSchema("admin_create_loot_campaign", AdminCreateLootCampaignReducer),
   __reducerSchema("admin_create_loot_drop", AdminCreateLootDropReducer),
   __reducerSchema("admin_delete_loot_campaign", AdminDeleteLootCampaignReducer),
   __reducerSchema("admin_delete_loot_claim", AdminDeleteLootClaimReducer),
   __reducerSchema("admin_delete_loot_drop", AdminDeleteLootDropReducer),
   __reducerSchema("admin_delete_newsletter_subscriber", AdminDeleteNewsletterSubscriberReducer),
+  __reducerSchema("admin_link_game_to_studio", AdminLinkGameToStudioReducer),
+  __reducerSchema("admin_reject_developer_game_edit", AdminRejectDeveloperGameEditReducer),
+  __reducerSchema("admin_review_developer_claim", AdminReviewDeveloperClaimReducer),
+  __reducerSchema("admin_revoke_developer_game_assignment", AdminRevokeDeveloperGameAssignmentReducer),
   __reducerSchema("admin_revoke_loot_magic_link", AdminRevokeLootMagicLinkReducer),
+  __reducerSchema("admin_revoke_studio_member", AdminRevokeStudioMemberReducer),
   __reducerSchema("admin_set_loot_campaign_enabled", AdminSetLootCampaignEnabledReducer),
   __reducerSchema("admin_set_loot_drop_enabled", AdminSetLootDropEnabledReducer),
+  __reducerSchema("admin_sync_studios_from_catalog", AdminSyncStudiosFromCatalogReducer),
+  __reducerSchema("admin_unlink_game_from_studio", AdminUnlinkGameFromStudioReducer),
   __reducerSchema("admin_update_blog_status", AdminUpdateBlogStatusReducer),
+  __reducerSchema("admin_update_developer_edit_draft", AdminUpdateDeveloperEditDraftReducer),
   __reducerSchema("admin_update_game_stats", AdminUpdateGameStatsReducer),
   __reducerSchema("admin_update_loot_campaign", AdminUpdateLootCampaignReducer),
   __reducerSchema("admin_update_loot_drop", AdminUpdateLootDropReducer),
   __reducerSchema("admin_update_newsletter_subscriber", AdminUpdateNewsletterSubscriberReducer),
+  __reducerSchema("admin_upsert_developer_studio", AdminUpsertDeveloperStudioReducer),
   __reducerSchema("admin_upsert_loot_magic_link", AdminUpsertLootMagicLinkReducer),
   __reducerSchema("assign_user_role", AssignUserRoleReducer),
   __reducerSchema("cancel_catalog_sync_job", CancelCatalogSyncJobReducer),
+  __reducerSchema("cancel_developer_authorship_claim", CancelDeveloperAuthorshipClaimReducer),
+  __reducerSchema("cancel_developer_game_edit", CancelDeveloperGameEditReducer),
   __reducerSchema("claim_guest_progress", ClaimGuestProgressReducer),
   __reducerSchema("claim_loot_by_magic_link", ClaimLootByMagicLinkReducer),
   __reducerSchema("claim_loot_drop_for_game", ClaimLootDropForGameReducer),
@@ -795,6 +961,8 @@ const reducersSchema = __reducers(
   __reducerSchema("set_stream_highlight", SetStreamHighlightReducer),
   __reducerSchema("set_user_permission", SetUserPermissionReducer),
   __reducerSchema("set_user_permission_by_subject", SetUserPermissionBySubjectReducer),
+  __reducerSchema("submit_developer_authorship_claim", SubmitDeveloperAuthorshipClaimReducer),
+  __reducerSchema("submit_developer_game_edit", SubmitDeveloperGameEditReducer),
   __reducerSchema("submit_game_proposal", SubmitGameProposalReducer),
   __reducerSchema("submit_stream_question", SubmitStreamQuestionReducer),
   __reducerSchema("subscribe_newsletter", SubscribeNewsletterReducer),
@@ -808,6 +976,7 @@ const reducersSchema = __reducers(
   __reducerSchema("update_community_banner", UpdateCommunityBannerReducer),
   __reducerSchema("update_community_banners_settings", UpdateCommunityBannersSettingsReducer),
   __reducerSchema("update_firefly", UpdateFireflyReducer),
+  __reducerSchema("update_my_developer_studio_profile", UpdateMyDeveloperStudioProfileReducer),
   __reducerSchema("update_patch_note", UpdatePatchNoteReducer),
   __reducerSchema("update_stream_session_status", UpdateStreamSessionStatusReducer),
   __reducerSchema("update_submission_draft", UpdateSubmissionDraftReducer),
@@ -846,6 +1015,10 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "blog_post_stats": Omit<typeof tablesSchema.schemaType.tables["blogPostStats"], "accessorName"> & { readonly accessorName: "blog_post_stats" };
     /** @deprecated Use `communityBanner` instead. This alias will be removed in the next major version. */
     readonly "community_banner": Omit<typeof tablesSchema.schemaType.tables["communityBanner"], "accessorName"> & { readonly accessorName: "community_banner" };
+    /** @deprecated Use `developerStudio` instead. This alias will be removed in the next major version. */
+    readonly "developer_studio": Omit<typeof tablesSchema.schemaType.tables["developerStudio"], "accessorName"> & { readonly accessorName: "developer_studio" };
+    /** @deprecated Use `developerStudioGame` instead. This alias will be removed in the next major version. */
+    readonly "developer_studio_game": Omit<typeof tablesSchema.schemaType.tables["developerStudioGame"], "accessorName"> & { readonly accessorName: "developer_studio_game" };
     /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
     readonly "game_stats": Omit<typeof tablesSchema.schemaType.tables["gameStats"], "accessorName"> & { readonly accessorName: "game_stats" };
     /** @deprecated Use `lootDropSlot` instead. This alias will be removed in the next major version. */
@@ -884,6 +1057,14 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "admin_audit_feed": Omit<typeof tablesSchema.schemaType.tables["adminAuditFeed"], "accessorName"> & { readonly accessorName: "admin_audit_feed" };
     /** @deprecated Use `adminCatalogGames` instead. This alias will be removed in the next major version. */
     readonly "admin_catalog_games": Omit<typeof tablesSchema.schemaType.tables["adminCatalogGames"], "accessorName"> & { readonly accessorName: "admin_catalog_games" };
+    /** @deprecated Use `adminDeveloperAssignments` instead. This alias will be removed in the next major version. */
+    readonly "admin_developer_assignments": Omit<typeof tablesSchema.schemaType.tables["adminDeveloperAssignments"], "accessorName"> & { readonly accessorName: "admin_developer_assignments" };
+    /** @deprecated Use `adminDeveloperClaims` instead. This alias will be removed in the next major version. */
+    readonly "admin_developer_claims": Omit<typeof tablesSchema.schemaType.tables["adminDeveloperClaims"], "accessorName"> & { readonly accessorName: "admin_developer_claims" };
+    /** @deprecated Use `adminDeveloperEditRequests` instead. This alias will be removed in the next major version. */
+    readonly "admin_developer_edit_requests": Omit<typeof tablesSchema.schemaType.tables["adminDeveloperEditRequests"], "accessorName"> & { readonly accessorName: "admin_developer_edit_requests" };
+    /** @deprecated Use `adminDeveloperStudioMembers` instead. This alias will be removed in the next major version. */
+    readonly "admin_developer_studio_members": Omit<typeof tablesSchema.schemaType.tables["adminDeveloperStudioMembers"], "accessorName"> & { readonly accessorName: "admin_developer_studio_members" };
     /** @deprecated Use `adminGameSubmissions` instead. This alias will be removed in the next major version. */
     readonly "admin_game_submissions": Omit<typeof tablesSchema.schemaType.tables["adminGameSubmissions"], "accessorName"> & { readonly accessorName: "admin_game_submissions" };
     /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
@@ -912,8 +1093,22 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "my_account": Omit<typeof tablesSchema.schemaType.tables["myAccount"], "accessorName"> & { readonly accessorName: "my_account" };
     /** @deprecated Use `myActivity` instead. This alias will be removed in the next major version. */
     readonly "my_activity": Omit<typeof tablesSchema.schemaType.tables["myActivity"], "accessorName"> & { readonly accessorName: "my_activity" };
+    /** @deprecated Use `myAssignedCatalogGames` instead. This alias will be removed in the next major version. */
+    readonly "my_assigned_catalog_games": Omit<typeof tablesSchema.schemaType.tables["myAssignedCatalogGames"], "accessorName"> & { readonly accessorName: "my_assigned_catalog_games" };
     /** @deprecated Use `myBlogActivity` instead. This alias will be removed in the next major version. */
     readonly "my_blog_activity": Omit<typeof tablesSchema.schemaType.tables["myBlogActivity"], "accessorName"> & { readonly accessorName: "my_blog_activity" };
+    /** @deprecated Use `myDeveloperAssignments` instead. This alias will be removed in the next major version. */
+    readonly "my_developer_assignments": Omit<typeof tablesSchema.schemaType.tables["myDeveloperAssignments"], "accessorName"> & { readonly accessorName: "my_developer_assignments" };
+    /** @deprecated Use `myDeveloperClaims` instead. This alias will be removed in the next major version. */
+    readonly "my_developer_claims": Omit<typeof tablesSchema.schemaType.tables["myDeveloperClaims"], "accessorName"> & { readonly accessorName: "my_developer_claims" };
+    /** @deprecated Use `myDeveloperEditRequests` instead. This alias will be removed in the next major version. */
+    readonly "my_developer_edit_requests": Omit<typeof tablesSchema.schemaType.tables["myDeveloperEditRequests"], "accessorName"> & { readonly accessorName: "my_developer_edit_requests" };
+    /** @deprecated Use `myDeveloperStudioGames` instead. This alias will be removed in the next major version. */
+    readonly "my_developer_studio_games": Omit<typeof tablesSchema.schemaType.tables["myDeveloperStudioGames"], "accessorName"> & { readonly accessorName: "my_developer_studio_games" };
+    /** @deprecated Use `myDeveloperStudioMemberships` instead. This alias will be removed in the next major version. */
+    readonly "my_developer_studio_memberships": Omit<typeof tablesSchema.schemaType.tables["myDeveloperStudioMemberships"], "accessorName"> & { readonly accessorName: "my_developer_studio_memberships" };
+    /** @deprecated Use `myDeveloperStudios` instead. This alias will be removed in the next major version. */
+    readonly "my_developer_studios": Omit<typeof tablesSchema.schemaType.tables["myDeveloperStudios"], "accessorName"> & { readonly accessorName: "my_developer_studios" };
     /** @deprecated Use `myGameSubmissions` instead. This alias will be removed in the next major version. */
     readonly "my_game_submissions": Omit<typeof tablesSchema.schemaType.tables["myGameSubmissions"], "accessorName"> & { readonly accessorName: "my_game_submissions" };
     /** @deprecated Use `myLootClaims` instead. This alias will be removed in the next major version. */
@@ -949,6 +1144,8 @@ const tableAccessorAliases = {
   "blog_post_editor": "blogPostEditor",
   "blog_post_stats": "blogPostStats",
   "community_banner": "communityBanner",
+  "developer_studio": "developerStudio",
+  "developer_studio_game": "developerStudioGame",
   "game_stats": "gameStats",
   "loot_drop_slot": "lootDropSlot",
   "patch_note": "patchNote",
@@ -968,6 +1165,10 @@ const tableAccessorAliases = {
   "user_public_profile": "userPublicProfile",
   "admin_audit_feed": "adminAuditFeed",
   "admin_catalog_games": "adminCatalogGames",
+  "admin_developer_assignments": "adminDeveloperAssignments",
+  "admin_developer_claims": "adminDeveloperClaims",
+  "admin_developer_edit_requests": "adminDeveloperEditRequests",
+  "admin_developer_studio_members": "adminDeveloperStudioMembers",
   "admin_game_submissions": "adminGameSubmissions",
   "admin_jam_collections": "adminJamCollections",
   "admin_loot_campaigns": "adminLootCampaigns",
@@ -982,7 +1183,14 @@ const tableAccessorAliases = {
   "admin_users": "adminUsers",
   "my_account": "myAccount",
   "my_activity": "myActivity",
+  "my_assigned_catalog_games": "myAssignedCatalogGames",
   "my_blog_activity": "myBlogActivity",
+  "my_developer_assignments": "myDeveloperAssignments",
+  "my_developer_claims": "myDeveloperClaims",
+  "my_developer_edit_requests": "myDeveloperEditRequests",
+  "my_developer_studio_games": "myDeveloperStudioGames",
+  "my_developer_studio_memberships": "myDeveloperStudioMemberships",
+  "my_developer_studios": "myDeveloperStudios",
   "my_game_submissions": "myGameSubmissions",
   "my_loot_claims": "myLootClaims",
   "my_loot_media": "myLootMedia",
@@ -1021,6 +1229,10 @@ export type Tables = __TablesBase & {
   readonly "blog_post_stats": __TablesBase["blogPostStats"];
   /** @deprecated Use `communityBanner` instead. This alias will be removed in the next major version. */
   readonly "community_banner": __TablesBase["communityBanner"];
+  /** @deprecated Use `developerStudio` instead. This alias will be removed in the next major version. */
+  readonly "developer_studio": __TablesBase["developerStudio"];
+  /** @deprecated Use `developerStudioGame` instead. This alias will be removed in the next major version. */
+  readonly "developer_studio_game": __TablesBase["developerStudioGame"];
   /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
   readonly "game_stats": __TablesBase["gameStats"];
   /** @deprecated Use `lootDropSlot` instead. This alias will be removed in the next major version. */
@@ -1059,6 +1271,14 @@ export type Tables = __TablesBase & {
   readonly "admin_audit_feed": __TablesBase["adminAuditFeed"];
   /** @deprecated Use `adminCatalogGames` instead. This alias will be removed in the next major version. */
   readonly "admin_catalog_games": __TablesBase["adminCatalogGames"];
+  /** @deprecated Use `adminDeveloperAssignments` instead. This alias will be removed in the next major version. */
+  readonly "admin_developer_assignments": __TablesBase["adminDeveloperAssignments"];
+  /** @deprecated Use `adminDeveloperClaims` instead. This alias will be removed in the next major version. */
+  readonly "admin_developer_claims": __TablesBase["adminDeveloperClaims"];
+  /** @deprecated Use `adminDeveloperEditRequests` instead. This alias will be removed in the next major version. */
+  readonly "admin_developer_edit_requests": __TablesBase["adminDeveloperEditRequests"];
+  /** @deprecated Use `adminDeveloperStudioMembers` instead. This alias will be removed in the next major version. */
+  readonly "admin_developer_studio_members": __TablesBase["adminDeveloperStudioMembers"];
   /** @deprecated Use `adminGameSubmissions` instead. This alias will be removed in the next major version. */
   readonly "admin_game_submissions": __TablesBase["adminGameSubmissions"];
   /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
@@ -1087,8 +1307,22 @@ export type Tables = __TablesBase & {
   readonly "my_account": __TablesBase["myAccount"];
   /** @deprecated Use `myActivity` instead. This alias will be removed in the next major version. */
   readonly "my_activity": __TablesBase["myActivity"];
+  /** @deprecated Use `myAssignedCatalogGames` instead. This alias will be removed in the next major version. */
+  readonly "my_assigned_catalog_games": __TablesBase["myAssignedCatalogGames"];
   /** @deprecated Use `myBlogActivity` instead. This alias will be removed in the next major version. */
   readonly "my_blog_activity": __TablesBase["myBlogActivity"];
+  /** @deprecated Use `myDeveloperAssignments` instead. This alias will be removed in the next major version. */
+  readonly "my_developer_assignments": __TablesBase["myDeveloperAssignments"];
+  /** @deprecated Use `myDeveloperClaims` instead. This alias will be removed in the next major version. */
+  readonly "my_developer_claims": __TablesBase["myDeveloperClaims"];
+  /** @deprecated Use `myDeveloperEditRequests` instead. This alias will be removed in the next major version. */
+  readonly "my_developer_edit_requests": __TablesBase["myDeveloperEditRequests"];
+  /** @deprecated Use `myDeveloperStudioGames` instead. This alias will be removed in the next major version. */
+  readonly "my_developer_studio_games": __TablesBase["myDeveloperStudioGames"];
+  /** @deprecated Use `myDeveloperStudioMemberships` instead. This alias will be removed in the next major version. */
+  readonly "my_developer_studio_memberships": __TablesBase["myDeveloperStudioMemberships"];
+  /** @deprecated Use `myDeveloperStudios` instead. This alias will be removed in the next major version. */
+  readonly "my_developer_studios": __TablesBase["myDeveloperStudios"];
   /** @deprecated Use `myGameSubmissions` instead. This alias will be removed in the next major version. */
   readonly "my_game_submissions": __TablesBase["myGameSubmissions"];
   /** @deprecated Use `myLootClaims` instead. This alias will be removed in the next major version. */

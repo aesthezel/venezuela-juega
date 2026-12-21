@@ -13,6 +13,7 @@ import { LinkIcon, CoverImage, StoreButton, StatusBadge, PageLayout, ScreenshotL
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import { useGameStats } from '@/hooks';
 import { GameLootClaimBanner } from '@/features/loot';
+import { DeveloperGameBar } from '@/features/developer';
 import { getTrailerInfo, generateSlug } from "@/utils";
 
 interface DetailSectionProps {
@@ -312,6 +313,8 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
     return (
         <>
             <PageLayout backButton={{ onClick: handleGoBack, className: 'mb-10 hover:translate-x-[-4px] transition-transform' }} className="relative z-10">
+
+                    <DeveloperGameBar game={game} />
 
                     <div className="flex flex-col lg:flex-row bg-vj-surface shadow-2xl border border-vj-border/60 rounded-vj overflow-hidden mb-12 animate-in zoom-in-95 duration-700">
                         <figure className="lg:w-[60%] relative aspect-video bg-vj-surface-2 m-0">

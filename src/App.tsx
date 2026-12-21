@@ -19,6 +19,7 @@ import type { CategoryPreset } from '@/features/catalog/components/hero';
 
 // Heavy pages — code-split and loaded only when their route is visited
 const GameDetailPage = lazy(() => import('@/pages/GameDetailPage'));
+const GameEditPage = lazy(() => import('@/pages/GameEditPage'));
 const ChartsPage = lazy(() => import('@/pages/ChartsPage'));
 const CalendarPage = lazy(() => import('@/pages/CalendarPage'));
 const AddGamePage = lazy(() => import('@/pages/AddGamePage'));
@@ -523,6 +524,22 @@ const App = () => {
                                                     onGameClick={handleOpenModal}
                                                 />
                                             )}
+                                        />
+                                        <SectionRoute
+                                            path="/game/:gameSlug/edit"
+                                            sectionKey={SITE_SECTIONS.GAME_DETAIL}
+                                            sectionLabel="Editar Juego"
+                                            allowBeforeConfigLoaded
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <GameEditPage {...routeProps} games={allGames} />}
+                                        />
+                                        <SectionRoute
+                                            path="/games/:gameSlug/edit"
+                                            sectionKey={SITE_SECTIONS.GAME_DETAIL}
+                                            sectionLabel="Editar Juego"
+                                            allowBeforeConfigLoaded
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <GameEditPage {...routeProps} games={allGames} />}
                                         />
                                         <SectionRoute
                                             path="/game/:gameSlug"

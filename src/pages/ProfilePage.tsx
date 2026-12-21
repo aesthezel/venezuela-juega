@@ -46,13 +46,18 @@ import {
     ProfileLootRewardsSection,
     useMyLootClaims,
 } from '@/features/loot';
+import {
+    DEVELOPER_PERMISSIONS,
+    DeveloperProfilePanel,
+    useDeveloperWorkspace,
+} from '@/features/developer';
 
 interface ProfilePageProps extends RoutableProps {
     games?: Game[];
     url?: string;
 }
 
-type ProfileTab = 'account' | 'favorites' | 'history' | 'rewards' | 'streamer' | 'content' | 'permissions';
+type ProfileTab = 'account' | 'favorites' | 'history' | 'rewards' | 'developer' | 'streamer' | 'content' | 'permissions';
 
 const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     backoffice_access_panel: { label: 'Panel Administrativo', desc: 'Acceso al backoffice de administración.' },
@@ -77,6 +82,8 @@ const PERMISSION_INFO: Record<string, { label: string; desc: string }> = {
     loot_claim_drops: { label: 'Participante de Sorteos y Keys', desc: 'Ver y reclamar cajas misteriosas ocultas en fichas de videojuegos.' },
     loot_view_drops: { label: 'Visor de Sorteos y Keys', desc: 'Consultar drops ocultos y ganadores de cajas misteriosas.' },
     loot_manage_drops: { label: 'Gestor de Sorteos y Keys', desc: 'Crear, configurar y activar cajas misteriosas con keys de juegos.' },
+    developer_edit_assigned_games: { label: 'Desarrollador de Juegos', desc: 'Editar los juegos asignados y enviar cambios a revisión desde el sitio web.' },
+    developer_manage_authorship: { label: 'Gestor de Autoría', desc: 'Analizar peticiones de autoría, asignar juegos a desarrolladores y revisar cambios.' },
 };
 
 const QUICK_PLATFORMS = ['Itch.io', 'GitHub', 'Twitch', 'Kick', 'YouTube', 'X', 'Instagram', 'Web'] as const;
@@ -95,6 +102,7 @@ function readTabFromSearch(search?: string): ProfileTab {
         tab === 'favorites' ||
         tab === 'history' ||
         tab === 'rewards' ||
+        tab === 'developer' ||
         tab === 'streamer' ||
         tab === 'content' ||
         tab === 'permissions'
@@ -120,6 +128,13 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
 
     const { posts } = useBlogFeed();
     const { claims: myLootClaims, markClaimOpened } = useMyLootClaims();
+    const {
+        assignments: myDevAssignments,
+        claims: myDevClaims,
+        editRequests: myDevEdits,
+        studioMemberships: myDevStudioMemberships = [],
+        pendingEditsCount: myDevPendingEditsCount,
+    } = useDeveloperWorkspace({ includeCatalogRecords: false });
 
     const [activeTab, setActiveTab] = useState<ProfileTab>(() => readTabFromSearch());
     const [xpState, setXpState] = useState<{ xp: number; level: number }>({ xp: 0, level: 1 });
@@ -258,6 +273,13 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
         myPermissions.has(STREAM_PERMISSIONS.STREAMS_MANAGE_ANY);
     const hasStreamerAccess = streamsEnabled && canPublishStream;
     const hasRewardsTab = lootEnabled && myLootClaims.length > 0;
+    const hasDeveloperTab =
+        Boolean(myPermissions?.has?.(DEVELOPER_PERMISSIONS.EDIT_ASSIGNED_GAMES)) ||
+        myDevAssignments.length > 0 ||
+        myDevStudioMemberships.length > 0 ||
+        myDevClaims.length > 0 ||
+        myDevEdits.length > 0 ||
+        activeTab === 'developer';
     const unopenedLootCount = useMemo(
         () => myLootClaims.filter((c) => c.openedAtMs === 0).length,
         [myLootClaims]
@@ -267,6 +289,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
     // Ensure activeTab is always valid for the user's current permissions
     const resolvedTab: ProfileTab =
         (activeTab === 'rewards' && !hasRewardsTab) ||
+        (activeTab === 'developer' && !hasDeveloperTab) ||
         (activeTab === 'content' && !hasContentAccess) ||
         (activeTab === 'streamer' && !hasStreamerAccess) ||
         (activeTab === 'permissions' && !hasSpecialPermissions)
@@ -293,6 +316,18 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                               ? `Premios (${unopenedLootCount})`
                               : 'Premios',
                       icon: faGift,
+                  },
+              ]
+            : []),
+        ...(hasDeveloperTab
+            ? [
+                  {
+                      id: 'developer' as const,
+                      label:
+                          myDevPendingEditsCount > 0
+                              ? `Mis Juegos (${myDevPendingEditsCount})`
+                              : 'Mis Juegos',
+                      icon: faGamepad,
                   },
               ]
             : []),
@@ -1276,6 +1311,11 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             </div>
                         )}
                     </section>
+                )}
+
+                {/* Tab Developer: Mis Juegos */}
+                {resolvedTab === 'developer' && hasDeveloperTab && (
+                    <DeveloperProfilePanel games={games} />
                 )}
 
                 {/* Tab Streamer: Mi Canal de Stream (only rendered if user has streams_publish_channel) */}
