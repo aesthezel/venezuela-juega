@@ -197,6 +197,7 @@ import MyPermissionsRow from "./my_permissions_table";
 import MyRolesRow from "./my_roles_table";
 import PatchNoteRow from "./patch_note_table";
 import ProfileRow from "./profile_table";
+import PublicClaimedGamesRow from "./public_claimed_games_table";
 import RbacRoleRow from "./rbac_role_table";
 import SiteConfigRow from "./site_config_table";
 import StreamChatMessageRow from "./stream_chat_message_table";
@@ -880,6 +881,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyRolesRow),
+  publicClaimedGames: __table({
+    name: 'public_claimed_games',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, PublicClaimedGamesRow),
 });
 
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
@@ -1121,6 +1129,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "my_permissions": Omit<typeof tablesSchema.schemaType.tables["myPermissions"], "accessorName"> & { readonly accessorName: "my_permissions" };
     /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
     readonly "my_roles": Omit<typeof tablesSchema.schemaType.tables["myRoles"], "accessorName"> & { readonly accessorName: "my_roles" };
+    /** @deprecated Use `publicClaimedGames` instead. This alias will be removed in the next major version. */
+    readonly "public_claimed_games": Omit<typeof tablesSchema.schemaType.tables["publicClaimedGames"], "accessorName"> & { readonly accessorName: "public_claimed_games" };
   };
 };
 
@@ -1197,6 +1207,7 @@ const tableAccessorAliases = {
   "my_patch_note_read": "myPatchNoteRead",
   "my_permissions": "myPermissions",
   "my_roles": "myRoles",
+  "public_claimed_games": "publicClaimedGames",
 } as const;
 
 function __withTableAccessorAliases<T extends object>(target: T, freeze = false): T {
@@ -1335,6 +1346,8 @@ export type Tables = __TablesBase & {
   readonly "my_permissions": __TablesBase["myPermissions"];
   /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
   readonly "my_roles": __TablesBase["myRoles"];
+  /** @deprecated Use `publicClaimedGames` instead. This alias will be removed in the next major version. */
+  readonly "public_claimed_games": __TablesBase["publicClaimedGames"];
 };
 
 /** The tables available in this remote SpacetimeDB module. Each table reference doubles as a query builder. */

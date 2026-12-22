@@ -132,6 +132,7 @@ export function useDeveloperWorkspace(options?: UseDeveloperWorkspaceOptions) {
     const [studioGames, setStudioGames] = useState<DeveloperStudioGameItem[]>([]);
     const [assignedCatalogGames, setAssignedCatalogGames] = useState<AssignedCatalogGameItem[]>([]);
     const [catalogRecordsReady, setCatalogRecordsReady] = useState(false);
+    const [claimedGameKeys, setClaimedGameKeys] = useState<string[]>([]);
 
     const lastSubRef = useRef<string | null>(null);
     const sessionKey = isAuthenticated ? (authUser?.sub ?? '__auth__') : null;
@@ -156,6 +157,7 @@ export function useDeveloperWorkspace(options?: UseDeveloperWorkspaceOptions) {
                 setStudioGames([]);
                 setAssignedCatalogGames([]);
                 setCatalogRecordsReady(false);
+                setClaimedGameKeys([]);
             }
         }
     }, [sessionKey]);
@@ -406,6 +408,94 @@ export function useDeveloperWorkspace(options?: UseDeveloperWorkspaceOptions) {
     }, [connection, isConnected, isAuthenticated]);
 
     useEffect(() => {
+        if (!isAuthenticated || !connection || !isConnected) {
+            return;
+        }
+
+        const db = connection.db as unknown as {
+            publicClaimedGames?: GenericTableHandle;
+        };
+        if (!db.publicClaimedGames) {
+            return;
+        }
+
+        let disposed = false;
+        let rafId: number | null = null;
+        let subHandle: SubscriptionHandle | null = null;
+
+        const readClaimedGames = () => {
+            if (disposed || !db.publicClaimedGames) return;
+            const keys = new Set<string>();
+            for (const row of db.publicClaimedGames.iter()) {
+                const uid = String(row.gameUid ?? '').trim().toLowerCase();
+                const sheet = String(row.sheetKind ?? 'main').trim().toLowerCase() === 'jams' ? 'jams' : 'main';
+                const slug = String(row.gameSlug ?? '').trim().toLowerCase();
+                if (uid) keys.add(`uid:${uid}`);
+                if (slug) keys.add(`slug:${sheet}:${slug}`);
+            }
+            const next = Array.from(keys).sort();
+            setClaimedGameKeys((prev) => {
+                if (prev.length === next.length && prev.every((v, i) => v === next[i])) {
+                    return prev;
+                }
+                return next;
+            });
+        };
+
+        const scheduleRead = () => {
+            if (disposed) return;
+            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                if (rafId === null) {
+                    rafId = window.requestAnimationFrame(() => {
+                        rafId = null;
+                        readClaimedGames();
+                    });
+                }
+            } else {
+                readClaimedGames();
+            }
+        };
+
+        readClaimedGames();
+        db.publicClaimedGames.onInsert(scheduleRead);
+        db.publicClaimedGames.onUpdate(scheduleRead);
+        db.publicClaimedGames.onDelete(scheduleRead);
+
+        try {
+            subHandle = connection
+                .subscriptionBuilder()
+                .onApplied(() => {
+                    if (!disposed) readClaimedGames();
+                })
+                .onError(() => {
+                    /* ignore if view is not yet published on remote server */
+                })
+                .subscribe(['SELECT * FROM public_claimed_games']);
+        } catch {
+            /* ignore */
+        }
+
+        return () => {
+            disposed = true;
+            if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(rafId);
+            }
+            try {
+                subHandle?.unsubscribe?.();
+            } catch {
+                /* ignore */
+            }
+            try {
+                db.publicClaimedGames?.removeOnInsert(scheduleRead);
+                db.publicClaimedGames?.removeOnUpdate(scheduleRead);
+                db.publicClaimedGames?.removeOnDelete(scheduleRead);
+            } catch {
+                /* ignore */
+            }
+        };
+    }, [isAuthenticated, connection, isConnected]);
+
+    useEffect(() => {
         if (!includeCatalogRecords || !isAuthenticated || !connection || !isConnected) {
             return;
         }
@@ -576,6 +666,21 @@ export function useDeveloperWorkspace(options?: UseDeveloperWorkspaceOptions) {
             return null;
         },
         [findAssignmentForGame, studioGames, studiosByUid, membershipsByStudioUid]
+    );
+
+    const claimedGameKeySet = useMemo(() => new Set(claimedGameKeys), [claimedGameKeys]);
+
+    const isGameClaimedByAnyUser = useCallback(
+        (game: Game): boolean => {
+            if (findEditAccessForGame(game)) return true;
+            const uid = game.uid?.trim().toLowerCase();
+            if (uid && claimedGameKeySet.has(`uid:${uid}`)) return true;
+            const sheetKind = inferGameSheetKind(game);
+            const slug = game.slug.trim().toLowerCase();
+            if (slug && claimedGameKeySet.has(`slug:${sheetKind}:${slug}`)) return true;
+            return false;
+        },
+        [findEditAccessForGame, claimedGameKeySet]
     );
 
     const editableGamesSummary = useMemo<EditableGameSummaryItem[]>(() => {
@@ -775,6 +880,7 @@ export function useDeveloperWorkspace(options?: UseDeveloperWorkspaceOptions) {
         pendingEditsCount,
         findAssignmentForGame,
         findEditAccessForGame,
+        isGameClaimedByAnyUser,
         findLatestClaimForGame,
         findPendingEditForGame,
         findAssignedCatalogRowForGame,

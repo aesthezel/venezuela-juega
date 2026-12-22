@@ -628,6 +628,17 @@ export const Profile = __t.object("Profile", {
 });
 export type Profile = __Infer<typeof Profile>;
 
+export const PublicClaimedGame = __t.object("PublicClaimedGame", {
+  gameKey: __t.string(),
+  gameUid: __t.string(),
+  sheetKind: __t.string(),
+  gameSlug: __t.string(),
+});
+export type PublicClaimedGame = __Infer<typeof PublicClaimedGame>;
+
+export const PublicClaimedGames = __t.object("PublicClaimedGames", {});
+export type PublicClaimedGames = __Infer<typeof PublicClaimedGames>;
+
 export const RbacRole = __t.object("RbacRole", {
   slug: __t.string(),
   label: __t.string(),

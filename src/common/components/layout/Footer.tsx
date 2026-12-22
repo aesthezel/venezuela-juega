@@ -1,9 +1,11 @@
 import { memo } from 'preact/compat';
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub, faTwitter, faYoutube, faInstagram, faTiktok } from '@fortawesome/free-brands-svg-icons';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { SITE_SECTIONS, useSiteConfig, type SectionState } from '@/spacetimedb/useSiteConfig';
+import type { SiteSectionKey } from '@/spacetimedb/siteSections';
 import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import { trackNav } from '@/utils/analytics';
 
@@ -27,33 +29,98 @@ const SOCIAL_LINKS = [
     { href: 'https://www.tiktok.com/@venezuelajuega', label: 'Perfil de TikTok', icon: faTiktok },
 ] as const;
 
-const EXPLORE_LINKS = [
-    { label: 'Catálogo', path: '/games' },
-    { label: 'Lanzamientos', path: '/calendar' },
-    { label: 'Game Jams', path: '/jams' },
-    { label: 'Métricas', path: '/charts' },
-] as const;
+type FooterInternalLink = {
+    label: string;
+    path: string;
+    sectionKey: SiteSectionKey;
+};
 
-const COMMUNITY_LINKS = [
-    { label: 'Blog', path: '/blog' },
-    { label: 'Streams', path: '/streams' },
-    { label: 'Recursos', path: '/docs' },
-    { label: 'Añadir juego', path: '/add-game' },
-] as const;
+type FooterExternalLink = {
+    label: string;
+    href: string;
+};
 
-const ABOUT_LINKS = [
-    { label: 'La iniciativa', path: '/about' },
-    { label: 'Créditos', path: '/about' },
-    { label: 'Calendario', path: '/calendar' },
+type FooterLink = FooterInternalLink | FooterExternalLink;
+
+type ResolvedFooterLink =
+    | FooterExternalLink
+    | (FooterInternalLink & { state: SectionState });
+
+const EXPLORE_LINKS: readonly FooterInternalLink[] = [
+    { label: 'Catálogo', path: '/games', sectionKey: SITE_SECTIONS.CATALOG },
+    { label: 'Lanzamientos', path: '/calendar', sectionKey: SITE_SECTIONS.CALENDAR },
+    { label: 'Game Jams', path: '/jams', sectionKey: SITE_SECTIONS.JAMS },
+    { label: 'Métricas', path: '/charts', sectionKey: SITE_SECTIONS.CHARTS },
+];
+
+const COMMUNITY_LINKS: readonly FooterInternalLink[] = [
+    { label: 'Blog', path: '/blog', sectionKey: SITE_SECTIONS.BLOG },
+    { label: 'Streams', path: '/streams', sectionKey: SITE_SECTIONS.STREAMS },
+    { label: 'Recursos', path: '/docs', sectionKey: SITE_SECTIONS.DOCS },
+    { label: 'Añadir juego', path: '/add-game', sectionKey: SITE_SECTIONS.ADD_GAME },
+];
+
+const ABOUT_LINKS: readonly FooterLink[] = [
+    { label: 'La iniciativa', path: '/about', sectionKey: SITE_SECTIONS.ABOUT },
+    { label: 'Créditos', path: '/about', sectionKey: SITE_SECTIONS.ABOUT },
+    { label: 'Calendario', path: '/calendar', sectionKey: SITE_SECTIONS.CALENDAR },
     { label: 'GitHub', href: 'https://github.com/aesthezel/venezuela-juega' },
+];
+
+const BOTTOM_LINKS: readonly FooterLink[] = [
+    { label: 'Créditos', path: '/about', sectionKey: SITE_SECTIONS.ABOUT },
+    { label: 'Estado del archivo', path: '/charts', sectionKey: SITE_SECTIONS.CHARTS },
+    { label: 'Código abierto', href: 'https://github.com/aesthezel/venezuela-juega' },
+];
+
+const FOOTER_COLUMNS = [
+    { title: 'Explorar', links: EXPLORE_LINKS },
+    { title: 'Comunidad', links: COMMUNITY_LINKS },
+    { title: 'Acerca de', links: ABOUT_LINKS },
 ] as const;
 
 const Footer = () => {
     const { connection, isConnected } = useSpacetimeDB();
+    const { getSectionState, isSiteConfigLoaded } = useSiteConfig();
     const toast = useToast();
     const [email, setEmail] = useState('');
     const [submitState, setSubmitState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+    const resolveLinks = (links: readonly FooterLink[]): ResolvedFooterLink[] =>
+        links.flatMap((link): ResolvedFooterLink[] => {
+            if ('href' in link) {
+                return [link];
+            }
+            const state = isSiteConfigLoaded
+                ? getSectionState(link.sectionKey)
+                : { status: 'disabled' as const, message: '' };
+            if (state.status === 'disabled') {
+                return [];
+            }
+            return [{ ...link, state }];
+        });
+
+    const visibleColumns = useMemo(
+        () =>
+            FOOTER_COLUMNS.map((col) => ({
+                title: col.title,
+                links: resolveLinks(col.links),
+            })).filter((col) => col.links.length > 0),
+        [getSectionState, isSiteConfigLoaded]
+    );
+
+    const visibleBottomLinks = useMemo(
+        () => resolveLinks(BOTTOM_LINKS),
+        [getSectionState, isSiteConfigLoaded]
+    );
+
+    const columnsGridClass =
+        visibleColumns.length === 1
+            ? 'grid-cols-1'
+            : visibleColumns.length === 2
+              ? 'grid-cols-2'
+              : 'grid-cols-3';
 
     const handleInternalNav = (path: string) => {
         trackNav(path, 'footer');
@@ -178,75 +245,78 @@ const Footer = () => {
                     </div>
 
                     {/* Navigation Columns */}
-                    <div className="lg:col-span-5 grid grid-cols-3 gap-6">
-                        <div className="space-y-3">
-                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
-                                Explorar
-                            </h2>
-                            <ul className="space-y-1 text-sm">
-                                {EXPLORE_LINKS.map((link) => (
-                                    <li key={link.label}>
-                                        <a
-                                            href={link.path}
-                                            onClick={(e) => handleInternalLinkClick(e, link.path)}
-                                            className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
-                                        >
-                                            {link.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
+                    {!isSiteConfigLoaded ? (
+                        <div
+                            className="lg:col-span-5 grid grid-cols-3 gap-6"
+                            aria-busy="true"
+                            aria-label="Cargando enlaces del pie de página"
+                        >
+                            {FOOTER_COLUMNS.map((col) => (
+                                <div key={col.title} className="space-y-3">
+                                    <div className="skeleton h-3 w-20 rounded-vj-sm opacity-35" />
+                                    <div className="space-y-2.5 pt-1">
+                                        <div className="skeleton h-4 w-24 rounded-vj-sm opacity-25" />
+                                        <div className="skeleton h-4 w-20 rounded-vj-sm opacity-25" />
+                                        <div className="skeleton h-4 w-24 rounded-vj-sm opacity-25" />
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-
-                        <div className="space-y-3">
-                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
-                                Comunidad
-                            </h2>
-                            <ul className="space-y-1 text-sm">
-                                {COMMUNITY_LINKS.map((link) => (
-                                    <li key={link.label}>
-                                        <a
-                                            href={link.path}
-                                            onClick={(e) => handleInternalLinkClick(e, link.path)}
-                                            className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
-                                        >
-                                            {link.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
+                    ) : (
+                        <div className={`lg:col-span-5 grid ${columnsGridClass} gap-6`}>
+                            {visibleColumns.map((col) => (
+                                <div key={col.title} className="space-y-3">
+                                    <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
+                                        {col.title}
+                                    </h2>
+                                    <ul className="space-y-1 text-sm">
+                                        {col.links.map((link) => {
+                                            if ('href' in link) {
+                                                return (
+                                                    <li key={link.label}>
+                                                        <a
+                                                            href={link.href}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
+                                                        >
+                                                            {link.label}
+                                                        </a>
+                                                    </li>
+                                                );
+                                            }
+                                            const isMaintenance = link.state.status === 'maintenance';
+                                            return (
+                                                <li key={link.label}>
+                                                    <a
+                                                        href={link.path}
+                                                        onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                                        title={isMaintenance ? 'En mantenimiento' : undefined}
+                                                        className={`vj-hit-44 inline-flex items-center gap-1.5 py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors ${
+                                                            isMaintenance ? 'opacity-80' : ''
+                                                        }`}
+                                                    >
+                                                        <span>{link.label}</span>
+                                                        {isMaintenance && (
+                                                            <>
+                                                                <span className="sr-only">(en mantenimiento)</span>
+                                                                <span
+                                                                    aria-hidden="true"
+                                                                    className="rounded-vj-sm bg-vj-yellow px-1 py-0.5 text-[10px] font-black uppercase leading-none tracking-wider text-vj-ink"
+                                                                >
+                                                                    WIP
+                                                                </span>
+                                                            </>
+                                                        )}
+                                                    </a>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            ))}
                         </div>
-
-                        <div className="space-y-3">
-                            <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
-                                Acerca de
-                            </h2>
-                            <ul className="space-y-1 text-sm">
-                                {ABOUT_LINKS.map((link) => (
-                                    <li key={link.label}>
-                                        {'href' in link ? (
-                                            <a
-                                                href={link.href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
-                                            >
-                                                {link.label}
-                                            </a>
-                                        ) : (
-                                            <a
-                                                href={link.path}
-                                                onClick={(e) => handleInternalLinkClick(e, link.path)}
-                                                className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors"
-                                            >
-                                                {link.label}
-                                            </a>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
+                    )}
 
                     {/* Newsletter Box */}
                     <div className="lg:col-span-3 space-y-3">
@@ -331,28 +401,46 @@ const Footer = () => {
                     </a>
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
-                    <a
-                        href="/about"
-                        onClick={(e) => handleInternalLinkClick(e, '/about')}
-                        className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
-                    >
-                        Créditos
-                    </a>
-                    <a
-                        href="/charts"
-                        onClick={(e) => handleInternalLinkClick(e, '/charts')}
-                        className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
-                    >
-                        Estado del archivo
-                    </a>
-                    <a
-                        href="https://github.com/aesthezel/venezuela-juega"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
-                    >
-                        Código abierto
-                    </a>
+                    {visibleBottomLinks.map((link) => {
+                        if ('href' in link) {
+                            return (
+                                <a
+                                    key={link.label}
+                                    href={link.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="vj-hit-44 inline-flex items-center py-1 min-h-[32px] hover:text-vj-text transition-colors"
+                                >
+                                    {link.label}
+                                </a>
+                            );
+                        }
+                        const isMaintenance = link.state.status === 'maintenance';
+                        return (
+                            <a
+                                key={link.label}
+                                href={link.path}
+                                onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                title={isMaintenance ? 'En mantenimiento' : undefined}
+                                className={`vj-hit-44 inline-flex items-center gap-1.5 py-1 min-h-[32px] hover:text-vj-text transition-colors ${
+                                    isMaintenance ? 'opacity-80' : ''
+                                }`}
+                            >
+                                <span>{link.label}</span>
+                                {isMaintenance && (
+                                    <>
+                                        <span className="sr-only">(en mantenimiento)</span>
+                                        <span
+                                            aria-hidden="true"
+                                            className="rounded-vj-sm bg-vj-yellow px-1 py-0.5 text-[10px] font-black uppercase leading-none tracking-wider text-vj-ink"
+                                        >
+                                            WIP
+                                        </span>
+                                    </>
+                                )}
+                            </a>
+                        );
+                    })}
                 </div>
             </div>
         </footer>

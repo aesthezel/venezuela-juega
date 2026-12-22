@@ -4,14 +4,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronUp } from '@fortawesome/free-solid-svg-icons';
 
 const SCROLL_SHOW_THRESHOLD = 300;
-const FOOTER_OFFSET = 128; // Diferencia en px entre bottom-6 (24px) y bottom-38 (152px)
 
 const ScrollToTop = () => {
     const [visible, setVisible] = useState(false);
-    const [isScrollingUp, setIsScrollingUp] = useState(false);
-    const [isAtBottom, setIsAtBottom] = useState(false);
-    const lastScrollY = useRef(0);
-    const stateRef = useRef({ visible: false, isScrollingUp: false, isAtBottom: false });
+    const visibleRef = useRef(false);
 
     useEffect(() => {
         let rafId: number | null = null;
@@ -21,32 +17,9 @@ const ScrollToTop = () => {
             const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
             const isVisibleNow = y > SCROLL_SHOW_THRESHOLD;
 
-            let nextUp = stateRef.current.isScrollingUp;
-            let nextBottom = false;
-
-            if (isVisibleNow) {
-                nextBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 60;
-                if (Math.abs(y - lastScrollY.current) > 5) {
-                    nextUp = y < lastScrollY.current;
-                }
-            } else {
-                nextUp = false;
-                nextBottom = false;
-            }
-
-            lastScrollY.current = y <= 0 ? 0 : y;
-
-            if (stateRef.current.visible !== isVisibleNow) {
-                stateRef.current.visible = isVisibleNow;
+            if (visibleRef.current !== isVisibleNow) {
+                visibleRef.current = isVisibleNow;
                 setVisible(isVisibleNow);
-            }
-            if (stateRef.current.isScrollingUp !== nextUp) {
-                stateRef.current.isScrollingUp = nextUp;
-                setIsScrollingUp(nextUp);
-            }
-            if (stateRef.current.isAtBottom !== nextBottom) {
-                stateRef.current.isAtBottom = nextBottom;
-                setIsAtBottom(nextBottom);
             }
         };
 
@@ -65,20 +38,9 @@ const ScrollToTop = () => {
         };
     }, []);
 
-    // El botón sube si estamos haciendo scroll up (aparece el footer) o al final de la página
-    const shouldMoveUp = isScrollingUp || isAtBottom;
-    const mobileTargetY = visible ? (shouldMoveUp ? -FOOTER_OFFSET : 0) : 20;
-
-    const desktopStyle = {
+    const sharedStyle = {
         opacity: visible ? 1 : 0,
         transform: `translateY(${visible ? 0 : 20}px) scale(${visible ? 1 : 0.95})`,
-        pointerEvents: visible ? 'auto' : 'none',
-        transition: 'opacity 300ms ease, transform 300ms ease',
-    } as const;
-
-    const mobileStyle = {
-        opacity: visible ? 1 : 0,
-        transform: `translateY(${mobileTargetY}px) scale(${visible ? 1 : 0.95})`,
         pointerEvents: visible ? 'auto' : 'none',
         transition: 'opacity 300ms ease, transform 300ms ease',
     } as const;
@@ -94,8 +56,8 @@ const ScrollToTop = () => {
                 type="button"
                 onClick={scrollToTop}
                 aria-label="Ir arriba"
-                className="hidden md:flex fixed right-10 bottom-30 z-[70] w-14 h-14 rounded-full bg-base-300/80 backdrop-blur-md border border-surface-700 shadow-2xl items-center justify-center group hover:border-accent-teal-dark/50 hover:bg-base-300/90"
-                style={desktopStyle}
+                className="hidden md:flex fixed right-8 bottom-8 z-[70] w-14 h-14 rounded-full bg-base-300/80 backdrop-blur-md border border-surface-700 shadow-2xl items-center justify-center group hover:border-accent-teal-dark/50 hover:bg-base-300/90 cursor-pointer"
+                style={sharedStyle}
             >
                 <FontAwesomeIcon
                     icon={faChevronUp}
@@ -104,10 +66,9 @@ const ScrollToTop = () => {
             </button>
 
             {/* ── Mobile Version (Horizontal Bar) ── */}
-            {/* Mantenemos bottom-6 fijo y usamos GSAP 'y' para desplazarlo hacia arriba si hace falta */}
             <div
-                className="md:hidden fixed bottom-6 left-4 right-4 z-[10]"
-                style={mobileStyle}
+                className="md:hidden fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-4 right-4 z-[10]"
+                style={sharedStyle}
             >
                 <button
                     type="button"

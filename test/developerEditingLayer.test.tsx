@@ -83,6 +83,7 @@ function baseWorkspace(overrides: Record<string, unknown> = {}) {
         pendingEditsCount: 0,
         findAssignmentForGame: () => null,
         findEditAccessForGame: () => null,
+        isGameClaimedByAnyUser: () => false,
         findLatestClaimForGame: () => null,
         findPendingEditForGame: () => null,
         findAssignedCatalogRowForGame: () => null,
@@ -135,6 +136,20 @@ describe('Developer editing layer', () => {
         );
         expect(user.getByTestId('developer-game-bar-claim')).toBeTruthy();
         expect(user.getByRole('button', { name: /Solicitar autoría/i })).toBeTruthy();
+        cleanup();
+
+        // Hide claim announcement when another user is already assigned to the game
+        mockUseDeveloperWorkspace.mockReturnValue(
+            baseWorkspace({
+                isGameClaimedByAnyUser: () => true,
+            })
+        );
+        const claimed = render(
+            <ToastProvider>
+                <DeveloperGameBar game={SAMPLE_GAME} />
+            </ToastProvider>
+        );
+        expect(claimed.queryByTestId('developer-game-bar-claim')).toBeNull();
     });
 
     it('shows inherited edit access via linked studio on DeveloperGameBar', () => {

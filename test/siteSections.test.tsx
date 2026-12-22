@@ -17,6 +17,7 @@ vi.mock('@/features/jam/registry', () => ({
 }));
 
 import Header from '@/common/components/layout/Header';
+import Footer from '@/common/components/layout/Footer';
 import SectionMaintenancePage from '@/common/components/layout/SectionMaintenancePage';
 import {
     SITE_SECTIONS,
@@ -152,5 +153,73 @@ describe('Modular site sections (site_config)', () => {
             />
         );
         expect(queryByText('Volver al inicio')).toBeNull();
+    });
+
+    it('hides disabled section links in Footer until site config loads, shows WIP in maintenance, and respects Super Admin bypass', () => {
+        mockUseSpacetimeDB.mockReturnValue({
+            connection: null,
+            isConnected: false,
+            siteConfigMap: {},
+            isSiteConfigLoaded: false,
+        });
+        const loadingFooter = render(<Footer />);
+        expect(loadingFooter.queryByRole('link', { name: 'Catálogo' })).toBeNull();
+        expect(loadingFooter.queryByRole('link', { name: 'Blog' })).toBeNull();
+        expect(loadingFooter.queryByRole('link', { name: 'Estado del archivo' })).toBeNull();
+        expect(loadingFooter.queryByRole('link', { name: 'Código abierto' })).toBeTruthy();
+        cleanup();
+
+        mockUseSpacetimeDB.mockReturnValue({
+            connection: null,
+            isConnected: true,
+            siteConfigMap: {
+                [SITE_SECTIONS.BLOG]: 'false',
+                [SITE_SECTIONS.STREAMS]: JSON.stringify({ status: 'disabled', message: '' }),
+                [SITE_SECTIONS.DOCS]: 'false',
+                [SITE_SECTIONS.ADD_GAME]: 'false',
+                [SITE_SECTIONS.CHARTS]: JSON.stringify({ status: 'disabled', message: '' }),
+                [SITE_SECTIONS.CALENDAR]: JSON.stringify({
+                    status: 'maintenance',
+                    message: 'Actualizando calendario',
+                }),
+            },
+            isSiteConfigLoaded: true,
+        });
+        const visitorFooter = render(<Footer />);
+        // Entire Comunidad column is hidden when all its sections are disabled
+        expect(visitorFooter.queryByText('Comunidad')).toBeNull();
+        expect(visitorFooter.queryByRole('link', { name: 'Blog' })).toBeNull();
+        expect(visitorFooter.queryByRole('link', { name: 'Streams' })).toBeNull();
+        expect(visitorFooter.queryByRole('link', { name: 'Recursos' })).toBeNull();
+        expect(visitorFooter.queryByRole('link', { name: 'Añadir juego' })).toBeNull();
+        // Disabled Charts hidden in both Explorar and bottom bar
+        expect(visitorFooter.queryByRole('link', { name: 'Métricas' })).toBeNull();
+        expect(visitorFooter.queryByRole('link', { name: 'Estado del archivo' })).toBeNull();
+        // Enabled sections remain visible
+        expect(visitorFooter.queryByRole('link', { name: 'Catálogo' })).toBeTruthy();
+        // Maintenance section remains visible with accessible maintenance indicator
+        expect(
+            visitorFooter.queryByRole('link', { name: /Lanzamientos.*en mantenimiento/i })
+        ).toBeTruthy();
+        expect(
+            visitorFooter.queryByRole('link', { name: /Calendario.*en mantenimiento/i })
+        ).toBeTruthy();
+        cleanup();
+
+        mockUseSpacetimeDB.mockReturnValue({
+            connection: null,
+            isConnected: true,
+            siteConfigMap: {
+                [SITE_SECTIONS.BLOG]: 'false',
+                [SITE_SECTIONS.CHARTS]: 'false',
+            },
+            isSiteConfigLoaded: true,
+            myRoles: new Set(['superadmin']),
+            visitorPreviewMode: false,
+        });
+        const adminFooter = render(<Footer />);
+        expect(adminFooter.queryByRole('link', { name: 'Blog' })).toBeTruthy();
+        expect(adminFooter.queryByRole('link', { name: 'Métricas' })).toBeTruthy();
+        expect(adminFooter.queryByRole('link', { name: 'Estado del archivo' })).toBeTruthy();
     });
 });

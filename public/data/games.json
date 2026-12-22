@@ -229,7 +229,7 @@
       "GAL Ramírez"
     ],
     "releaseDate": "12/17/2022",
-    "lastUpdateDate": "12/11/2026",
+    "lastUpdateDate": "12/14/2026",
     "status": "Acceso anticipado",
     "stores": [
       {
@@ -576,7 +576,7 @@
       "Aender Lara"
     ],
     "releaseDate": "8/5/2026",
-    "lastUpdateDate": "10/28/2026",
+    "lastUpdateDate": "12/15/2026",
     "status": "En desarrollo",
     "stores": [
       {
@@ -629,7 +629,7 @@
       "Blackwing Games"
     ],
     "releaseDate": "4/4/2025",
-    "lastUpdateDate": "10/1/2026",
+    "lastUpdateDate": "12/15/2026",
     "status": "Acceso anticipado",
     "stores": [
       {
@@ -2659,7 +2659,7 @@
       "Let's Talk Media"
     ],
     "releaseDate": "7/9/2025",
-    "lastUpdateDate": "10/9/2025",
+    "lastUpdateDate": "12/18/2026",
     "status": "Lanzado",
     "stores": [
       {
@@ -10158,6 +10158,7 @@
   },
   {
     "id": 204,
+    "uid": "vj_maa3tyxycypd8jz9",
     "slug": "el-sonido-de-un-sueno",
     "title": "El sonido de un sueño",
     "platform": [
@@ -10215,6 +10216,7 @@
   },
   {
     "id": 205,
+    "uid": "vj_maa3tyxymghrc8cb",
     "slug": "juegavenezuela-reto-criollo",
     "title": "JuegaVenezuela: Reto Criollo",
     "platform": [
@@ -10247,8 +10249,8 @@
       "Español"
     ],
     "imageUrl": "https://play-lh.googleusercontent.com/qkhweJOJuZaDBWju-rk_O079LX9Oca483kMwxQr_maRrHeLv0cYXGwj_s_tPVaWEuAOP02axk72uHxb_Kei3Qg=s0-br30",
-    "imageCover": "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
-    "imageHero": "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
+    "imageCover": "https://play-lh.googleusercontent.com/qkhweJOJuZaDBWju-rk_O079LX9Oca483kMwxQr_maRrHeLv0cYXGwj_s_tPVaWEuAOP02axk72uHxb_Kei3Qg=s0-br30",
+    "imageHero": "https://play-lh.googleusercontent.com/qkhweJOJuZaDBWju-rk_O079LX9Oca483kMwxQr_maRrHeLv0cYXGwj_s_tPVaWEuAOP02axk72uHxb_Kei3Qg=s0-br30",
     "description": "Juego de trivia sobre geografía, historia, gastronomía, modismos y cultura venezolana con modo offline.",
     "isHighlighted": false,
     "highlightReason": "",
@@ -10264,6 +10266,7 @@
   },
   {
     "id": 206,
+    "uid": "vj_maa3tyxym80rf0fv",
     "slug": "nekopirate",
     "title": "Nekopirate",
     "platform": [
@@ -10314,6 +10317,7 @@
   },
   {
     "id": 207,
+    "uid": "vj_maa3tyxy7sjramtn",
     "slug": "trapped-in-the-dollhouse",
     "title": "Trapped in the Dollhouse",
     "platform": [
@@ -10350,6 +10354,7 @@
   },
   {
     "id": 208,
+    "uid": "vj_maa3tyxyx6vhy615",
     "slug": "chamo-style",
     "title": "Chamo Style",
     "platform": [
@@ -10393,6 +10398,7 @@
   },
   {
     "id": 209,
+    "uid": "vj_maa3tyxyxcxt77e6",
     "slug": "hallaca-clicker",
     "title": "Hallaca Clicker",
     "platform": [
@@ -10437,6 +10443,7 @@
   },
   {
     "id": 210,
+    "uid": "vj_maa3tyxy52rwfv0m",
     "slug": "cheesy-chess",
     "title": "Cheesy Chess",
     "platform": [
@@ -10480,6 +10487,7 @@
   },
   {
     "id": 211,
+    "uid": "vj_maa3tyxyqhejw9cr",
     "slug": "mano-grau",
     "title": "MANO GRAU",
     "platform": [
@@ -10519,6 +10527,7 @@
   },
   {
     "id": 212,
+    "uid": "vj_maa3tyxypv87m47q",
     "slug": "petare-venezuela",
     "title": "Petare, Venezuela",
     "platform": [
@@ -10561,6 +10570,7 @@
   },
   {
     "id": 213,
+    "uid": "vj_maa3tyxyzxm45hdv",
     "slug": "veneyork",
     "title": "VeneYork",
     "platform": [
@@ -10591,6 +10601,481 @@
     "screenshots": [
       "Servidor de rol venezolano en Roblox."
     ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 214,
+    "uid": "vj_ma0n1npsdkqbfcwv",
+    "slug": "gimme-a-deadly-chicha",
+    "title": "Gimme a Deadly Chicha",
+    "platform": [
+      "itch.io"
+    ],
+    "genre": [
+      "Psx",
+      "horror",
+      "terror",
+      "survival"
+    ],
+    "developers": [
+      "TridiTG_GAMES"
+    ],
+    "publishers": [
+      "TRIDITG_GAMES"
+    ],
+    "releaseDate": "12/13/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://justblendout.itch.io/gimme-a-deadly-chicha"
+      }
+    ],
+    "links": [],
+    "pressKitUrl": "https://justblendout.itch.io/gimme-a-deadly-chicha",
+    "pitch": "Juego de terror estilo psx-retro ambientado en Venezuela",
+    "funding": "Propio",
+    "engine": "Unity",
+    "languages": [
+      "Español",
+      "ingles",
+      "portugues",
+      "ruso",
+      "aleman"
+    ],
+    "imageUrl": "https://img.itch.zone/aW1nLzMzNjk4NjczLmdpZg==/315x250%23c/bd6XVt.gif",
+    "imageCover": "https://img.itch.zone/aW1nLzMzNjMwMDIzLmdpZg==/original/SYvuFj.gif",
+    "imageHero": "https://img.itch.zone/aW1nLzMzNjMwMDIzLmdpZg==/original/SYvuFj.gif",
+    "trailerUrl": "https://www.youtube.com/watch?v=ZyKLqo2O4mg",
+    "description": "Eres un chamo que a las 3:08AM Busca comida y tras no lograrlo terminas en un puesto de chicha, pero el que atiende no es alguien normal, todo se tuerce y debes sobrevivir",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": []
+  },
+  {
+    "id": 215,
+    "uid": "vj_maa3tyxy6g8rgjd5",
+    "slug": "knock-time",
+    "title": "Knock Time",
+    "platform": [
+      "Windows"
+    ],
+    "genre": [
+      "Action",
+      "Beat 'em up"
+    ],
+    "developers": [
+      "Nabodev"
+    ],
+    "publishers": [
+      "Stuck Pixel Studio"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/17/2026",
+    "status": "En desarrollo",
+    "stores": [
+      {
+        "name": "Steam",
+        "url": "https://store.steampowered.com/app/5393460/Knock_Time/"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español",
+      "Inglés"
+    ],
+    "imageUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/1ed6bc7f1f915078d603ab6b31f60d051b2dbc28/capsule_231x87.jpg",
+    "imageCover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/905b87c538b3bc224c0ad9d59a531211dab05647/library_capsule.jpg",
+    "imageHero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/b2aefdeb6b7ebb0127f7fc26142cf582c52bc3b2/library_hero.jpg",
+    "description": "Beat 'em up 2D creado originalmente para Game Boy Advance y en camino a PC, protagonizado por un boxeador que recorre las calles de Venezuela para rescatar a su hermano periodista.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/094db3c068c8965c142b3a5a5099c302204e2abf/ss_094db3c068c8965c142b3a5a5099c302204e2abf.1920x1080.jpg?t=1792773145",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/159df8f4cfc280b384aabca20c75b0eeb88cac16/ss_159df8f4cfc280b384aabca20c75b0eeb88cac16.1920x1080.jpg?t=1792773145",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/fb6c8a5c3149e3bf9d052d0ffb453cde6911905a/ss_fb6c8a5c3149e3bf9d052d0ffb453cde6911905a.1920x1080.jpg?t=1792773145",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/ab09855d1b9d8dfa5954b679574642fa5869fd5e/ss_ab09855d1b9d8dfa5954b679574642fa5869fd5e.1920x1080.jpg?t=1792773145",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/73f1e9cc47fb62e5a6ea396d7bb4cc3afda6bdd0/ss_73f1e9cc47fb62e5a6ea396d7bb4cc3afda6bdd0.1920x1080.jpg?t=1792773145",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5393460/b3ada32ddca0544e046ba806e9137c79a5cdb867/ss_b3ada32ddca0544e046ba806e9137c79a5cdb867.1920x1080.jpg?t=1792773145"
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 216,
+    "uid": "vj_maa3tyxyjnbkhecf",
+    "slug": "capicu",
+    "title": "Capicú",
+    "platform": [
+      "Windows"
+    ],
+    "genre": [
+      "Adventure",
+      "Platform"
+    ],
+    "developers": [
+      "Esthefania Morantes"
+    ],
+    "publishers": [
+      "Esthefania Morantes"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/17/2026",
+    "status": "En desarrollo",
+    "stores": [
+      {
+        "name": "Steam",
+        "url": "https://store.steampowered.com/app/5039840/"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Inglés",
+      "Español"
+    ],
+    "imageUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/4ba602547493993a852deab114e919f1066234c2/capsule_231x87.jpg",
+    "imageCover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/d3699e5306eb6e894d2c3340d75986d51bde0513/library_capsule.jpg",
+    "imageHero": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/a684d614048671bea9c91f1b87a7ca9423ae9556/library_hero.jpg",
+    "trailerUrl": "https://video.akamai.steamstatic.com/store_trailers/257401374/movie_max.mp4",
+    "description": "Plataformas narrativo 2.5D con mecánicas de yoyo sobre memorias autobiográficas de crecer en Venezuela, con diálogos basados en gaitas y escenas navideñas criollas.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/f26389f48a804deaeab6bec8d67c3f6e7ec007d9/ss_f26389f48a804deaeab6bec8d67c3f6e7ec007d9.1920x1080.jpg?t=1791845157",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/82bd4f102208ada5e7130944aefc4d5d2e0878dc/ss_82bd4f102208ada5e7130944aefc4d5d2e0878dc.1920x1080.jpg?t=1791845157",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/29dd78411d5041611fbfd63183939a7d2ed2c24a/ss_29dd78411d5041611fbfd63183939a7d2ed2c24a.1920x1080.jpg?t=1791845157",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/73b5d1b7b408743509e9c0b7c9b2d1f1aed01d1f/ss_73b5d1b7b408743509e9c0b7c9b2d1f1aed01d1f.1920x1080.jpg?t=1791845157",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5039840/35cb669f2d8868bdc1984f49f4eb59c18a989ac9/ss_35cb669f2d8868bdc1984f49f4eb59c18a989ac9.1920x1080.jpg?t=1791845157"
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 217,
+    "uid": "vj_maa3tyxy0zx7zxnb",
+    "slug": "neon-grid-td",
+    "title": "Neon Grid TD",
+    "platform": [
+      "Web"
+    ],
+    "genre": [
+      "Tower Defense",
+      "Strategy"
+    ],
+    "developers": [
+      "PulseGrid Games Studio"
+    ],
+    "publishers": [
+      "PulseGrid Games Studio"
+    ],
+    "releaseDate": "12/5/2026",
+    "lastUpdateDate": "12/17/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://pulsegrid-game-studio.itch.io/neon-grid-td"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español",
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego de defensa de núcleo por oleadas (tower defense) con estética neón y jefes multietapa, publicado por un desarrollador independiente desde Venezuela.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 218,
+    "uid": "vj_maa3tyxyhnr7cp3h",
+    "slug": "trivia-venezuela",
+    "title": "Trivia Venezuela",
+    "platform": [
+      "Android"
+    ],
+    "genre": [
+      "Trivia",
+      "Educativo"
+    ],
+    "developers": [],
+    "publishers": [],
+    "releaseDate": "12/1/2026",
+    "lastUpdateDate": "12/17/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Play Store",
+        "url": "https://play.google.com/store/apps/details?id=com.triviatricolor.venezuela.juego"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "https://play-lh.googleusercontent.com/cMQl9R4w0edhWBpSkRD8G32EVrH-P3z0rT2WV-jFyRnGmjKcqqr_R5o2fx71xHdRPwuhjYOrrtkK9VkpFsyepnI=s0-br30",
+    "imageCover": "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
+    "imageHero": "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
+    "description": "Juego de trivia y adivinanzas sobre gastronomía, geografía, historia y modismos venezolanos, con modo solitario y multijugador local familiar.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "https://play-lh.googleusercontent.com/OBVqgRK7eerY0GPfK8AOzitu5oE9ecC6kG4kURTCb1K41gpqVsN0WjmJwJh-wX8vILzpcc1kYHt56aLN2g=w1280-h720",
+      "https://play-lh.googleusercontent.com/ow8cFw9bLGQBo6ksbG9Oo5lRawN_lBpM6MpgsTjRRPZLq67rt_YPRoy9nybxjmEkg71XHp8zefvzq_1BgUJ-1Xs-0=w1280-h720",
+      "https://play-lh.googleusercontent.com/ow8cFw9bLGQBo6ksbG9Oo5lRawN_lBpM6MpgsTjRRPZLq67rt_YPRoy9nybxjmEkg71XHp8zefvzq_1BgUJ-1Xs=w1280-h720",
+      "https://play-lh.googleusercontent.com/SDHkhZZ0moUAQVrDgQDKniQPUpboBAlLVRHF-Pyg9mH0uo9nfXHTfVyBsZgG8UPzDMbNi_BW9PfFCDCQFpUBfw-1=w1280-h720",
+      "https://play-lh.googleusercontent.com/SDHkhZZ0moUAQVrDgQDKniQPUpboBAlLVRHF-Pyg9mH0uo9nfXHTfVyBsZgG8UPzDMbNi_BW9PfFCDCQFpUBfw=w1280-h720",
+      "https://play-lh.googleusercontent.com/oBoFJcpGp55jlF40-UQ462zxZOoh2BOFE09ECxa50X7rdlonX4U-KCegKuYvc6w_fEh_L1KJhiOpwWB1Qnh0QA-2=w1280-h720"
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 219,
+    "uid": "vj_maa3tyxy8w6kxmc5",
+    "slug": "venezuela-car-audio-10",
+    "title": "Venezuela Car Audio 1.0",
+    "platform": [
+      "Roblox"
+    ],
+    "genre": [
+      "Simulator",
+      "Casual"
+    ],
+    "developers": [],
+    "publishers": [],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/17/2026",
+    "status": "En desarrollo",
+    "stores": [
+      {
+        "name": "Tienda externa",
+        "url": "https://www.roblox.com/es/games/84274809546558/Venezuela-Car-Audio-1-0"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Experiencia de Car Audio y Open Show en Roblox con mapas inspirados en Caracas, Valencia y las playas de Vargas.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 220,
+    "uid": "vj_maa3tyxy5mtt0ey4",
+    "slug": "umi-30th-anniversary",
+    "title": "Umi 30th Anniversary",
+    "platform": [
+      "Commodore 64"
+    ],
+    "genre": [
+      "Action",
+      "Arcade"
+    ],
+    "developers": [
+      "KabutoCoder"
+    ],
+    "publishers": [
+      "KabutoCoder"
+    ],
+    "releaseDate": "12/20/2026",
+    "lastUpdateDate": "12/20/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://kabutocoder.itch.io/umi30th"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Inglés"
+    ],
+    "imageUrl": "https://img.itch.zone/aW1nLzM0MDAzNzU4LmpwZWc=/original/xnGUen.jpeg",
+    "imageCover": "https://img.itch.zone/aW1nLzM0MDAzNzU4LmpwZWc=/original/xnGUen.jpeg",
+    "imageHero": "https://img.itch.zone/aW1nLzM0MDAzNzU4LmpwZWc=/original/xnGUen.jpeg",
+    "description": "Juego homebrew para Commodore 64 (PAL/NTSC) creado por KabutoCoder para celebrar el 30.º aniversario de Umi. Incluye cuatro mundos distintos (Jungle, Ice, Farm y Beach) de seis niveles cada uno con mecánicas estilo arcade donde Umi se transforma para rescatar a sus amigos y restaurar la luz en los reinos.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zNDIxNjQ2Mi5wbmc=/original/fVbbbZ.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU0Mi5wbmc=/original/hDSKb4.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zNDAzMTgxOC5wbmc=/original/YH9kif.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzUzOC5wbmc=/original/Ti0TuY.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU0MS5wbmc=/original/o5z4eG.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU0My5wbmc=/original/eJQ6ZI.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zNDAzMTgxNi5wbmc=/original/m4u8SB.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzUzOS5wbmc=/original/XuWgDx.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU0MC5wbmc=/original/rIutOv.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU3OC5wbmc=/original/ub%2FKB0.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zNDAzMTgxOS5wbmc=/original/CJ8JpL.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU3OS5wbmc=/original/DVwBoZ.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU4MS5wbmc=/original/riFkY%2B.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU4Mi5wbmc=/original/TixsfM.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zNDAzMTgxNy5wbmc=/original/q%2BKGNk.png",
+      "https://img.itch.zone/aW1hZ2UvNTYxMzE3OC8zMzkwMzU4MC5wbmc=/original/gr01bC.png"
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 221,
+    "slug": "mazinger-rescue-c64-palntsc",
+    "title": "Mazinger Rescue (C64 PAL/NTSC)",
+    "platform": [
+      "Commodore 64"
+    ],
+    "genre": [
+      "Arcade"
+    ],
+    "developers": [
+      "KabutoCoder",
+      "Adrián Bonnette",
+      "Narciso Quintana",
+      "Dirk Roosen",
+      "Pedro Urán",
+      "Hernán \"H\" Beroldo"
+    ],
+    "publishers": [
+      "KabutoCoder"
+    ],
+    "releaseDate": "4/1/2026",
+    "lastUpdateDate": "12/21/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Itch",
+        "url": "https://kabutocoder.itch.io/mazingerrescue"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español",
+      "Inglés"
+    ],
+    "imageUrl": "https://img.itch.zone/aW1nLzI2MjcwNjA4LnBuZw==/original/gO2ZXI.png",
+    "imageCover": "https://img.itch.zone/aW1nLzI2MjcwNjA4LnBuZw==/original/gO2ZXI.png",
+    "imageHero": "https://img.itch.zone/aW1nLzI2MjcwNjA4LnBuZw==/original/gO2ZXI.png",
+    "trailerUrl": "https://www.youtube.com/watch?v=5qVmwh-SmJs",
+    "description": "Juego homebrew arcade para Commodore 64 (PAL/NTSC), secuela de Dr. Hell Invasion, donde piloteas el Hover Pilder cargando dinamita para liberar a Mazinger Z en menos de 10 minutos.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjI3MDQ2My5wbmc=/original/AGRRut.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjM0MDkzMS5wbmc=/original/6FUmdk.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjM0MDkzMy5wbmc=/original/m%2BwUvf.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjMwODk5MC5wbmc=/original/%2BreJJW.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjMwODk4Ny5wbmc=/original/F%2B7EJV.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjMwODk5MS5wbmc=/original/GzOOU7.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjMwODk4OC5wbmc=/original/mpOIDr.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjMwODk5Mi5wbmc=/original/ByyWTL.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjMwODk4OS5wbmc=/original/7ybWy1.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjM0MDkzMi5wbmc=/original/lNsr%2Fw.png",
+      "https://img.itch.zone/aW1hZ2UvNDMyMTQ4MS8yNjU4OTAxNi5wbmc=/original/Xogcg%2B.png"
+    ],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 222,
+    "slug": "dr-hell-invasion",
+    "title": "Dr. Hell Invasion",
+    "platform": [
+      "Commodore 64"
+    ],
+    "genre": [
+      "Action",
+      "Platform"
+    ],
+    "developers": [
+      "KabutoCoder"
+    ],
+    "publishers": [
+      "KabutoCoder"
+    ],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/21/2026",
+    "status": "Lanzado",
+    "stores": [],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Inglés"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Juego homebrew de plataformas y acción para Commodore 64 protagonizado por Mazinger Z; precuela directa de Mazinger Rescue.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
+    "origin": "Desde casa"
+  },
+  {
+    "id": 223,
+    "slug": "encavas-venezuela",
+    "title": "Encavas Venezuela",
+    "platform": [
+      "Roblox"
+    ],
+    "genre": [
+      "Simulator",
+      "Vehicle Sim"
+    ],
+    "developers": [],
+    "publishers": [],
+    "releaseDate": "No especificada",
+    "lastUpdateDate": "12/21/2026",
+    "status": "Lanzado",
+    "stores": [
+      {
+        "name": "Tienda externa",
+        "url": "https://www.roblox.com/games/129926185549428/Encavas-Venezuela"
+      }
+    ],
+    "links": [],
+    "pitch": "",
+    "funding": "No aplica",
+    "engine": "No especificado",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "",
+    "imageCover": "",
+    "imageHero": "",
+    "description": "Experiencia de simulación de vehículos (Vehicle Sim) en Roblox ambientada en Venezuela con autobuses Encava y servidores de hasta 48 jugadores.",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": [],
     "origin": "Desde casa"
   }
 ]
