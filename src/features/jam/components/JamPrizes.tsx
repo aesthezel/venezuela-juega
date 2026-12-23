@@ -91,7 +91,7 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
                     >
                         {jam.prizes.map((prize, i) => (
                             <div key={prize.category} className="snap-center shrink-0 w-72 sm:w-80">
-                                <div className="bg-vj-surface border border-vj-border rounded-vj p-6 shadow-xl hover:border-vj-cyan/60 hover:-translate-y-1 transition-colors duration-300 h-full flex flex-col items-center text-center gap-3">
+                                <div className="bg-vj-surface border border-vj-border rounded-vj p-6 hover:border-vj-cyan/60 transition-colors duration-200 h-full flex flex-col items-center text-center gap-3">
                                     <span className="text-5xl" aria-hidden="true">{prize.emoji}</span>
                                     <h3 className={`text-${prize.color ?? 'secondary'} font-semibold text-lg`}>
                                         {prize.category}

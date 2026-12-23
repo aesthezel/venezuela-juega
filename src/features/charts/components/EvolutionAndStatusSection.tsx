@@ -222,16 +222,16 @@ export const EvolutionAndStatusSection = memo(
                             rich: {
                                 total: {
                                     fontSize: 28,
-                                    fontWeight: 900,
+                                    fontWeight: 600,
                                     color: palette.textStrong,
-                                    fontFamily: "'Lato', system-ui, sans-serif",
+                                    fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
                                     lineHeight: 32,
                                 },
                                 sub: {
                                     fontSize: 12,
-                                    fontWeight: 700,
+                                    fontWeight: 500,
                                     color: palette.muted,
-                                    fontFamily: "'Lato', system-ui, sans-serif",
+                                    fontFamily: "'Instrument Sans', system-ui, sans-serif",
                                 },
                             },
                         },

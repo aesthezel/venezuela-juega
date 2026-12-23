@@ -767,55 +767,97 @@ const StreamerProfileManager = ({
 
                             {enableTournament && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    <input
-                                        type="text"
-                                        value={tournamentName}
-                                        onInput={(e) => setTournamentName((e.target as HTMLInputElement).value)}
-                                        placeholder="Nombre del torneo *"
-                                        className={INPUT_CLASS}
-                                    />
-                                    <input
-                                        type="text"
-                                        value={tournamentGame}
-                                        onInput={(e) => setTournamentGame((e.target as HTMLInputElement).value)}
-                                        placeholder="Juego competitivo *"
-                                        className={INPUT_CLASS}
-                                    />
-                                    <input
-                                        type="text"
-                                        value={tournamentStage}
-                                        onInput={(e) => setTournamentStage((e.target as HTMLInputElement).value)}
-                                        placeholder="Fase (ej: Gran Final)"
-                                        className={INPUT_CLASS}
-                                    />
-                                    <input
-                                        type="text"
-                                        value={tournamentOrganizer}
-                                        onInput={(e) => setTournamentOrganizer((e.target as HTMLInputElement).value)}
-                                        placeholder="Organizador"
-                                        className={INPUT_CLASS}
-                                    />
-                                    <input
-                                        type="text"
-                                        value={tournamentMatch}
-                                        onInput={(e) => setTournamentMatch((e.target as HTMLInputElement).value)}
-                                        placeholder="Enfrentamiento (Equipo A vs Equipo B)"
-                                        className={INPUT_CLASS}
-                                    />
-                                    <input
-                                        type="text"
-                                        value={tournamentPrize}
-                                        onInput={(e) => setTournamentPrize((e.target as HTMLInputElement).value)}
-                                        placeholder="Bolsa de premios (opcional)"
-                                        className={INPUT_CLASS}
-                                    />
-                                    <input
-                                        type="url"
-                                        value={tournamentBracketUrl}
-                                        onInput={(e) => setTournamentBracketUrl((e.target as HTMLInputElement).value)}
-                                        placeholder="URL del bracket (https://...)"
-                                        className={`${INPUT_CLASS} md:col-span-2`}
-                                    />
+                                    <div className="space-y-1">
+                                        <label htmlFor="stream-tournament-name" className="block text-xs font-medium text-vj-text-soft">
+                                            Nombre del torneo *
+                                        </label>
+                                        <input
+                                            id="stream-tournament-name"
+                                            type="text"
+                                            value={tournamentName}
+                                            onInput={(e) => setTournamentName((e.target as HTMLInputElement).value)}
+                                            placeholder="Ej: Copa Venezuela Juega"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor="stream-tournament-game" className="block text-xs font-medium text-vj-text-soft">
+                                            Juego competitivo *
+                                        </label>
+                                        <input
+                                            id="stream-tournament-game"
+                                            type="text"
+                                            value={tournamentGame}
+                                            onInput={(e) => setTournamentGame((e.target as HTMLInputElement).value)}
+                                            placeholder="Ej: Street Fighter 6"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor="stream-tournament-stage" className="block text-xs font-medium text-vj-text-soft">
+                                            Fase
+                                        </label>
+                                        <input
+                                            id="stream-tournament-stage"
+                                            type="text"
+                                            value={tournamentStage}
+                                            onInput={(e) => setTournamentStage((e.target as HTMLInputElement).value)}
+                                            placeholder="Ej: Gran Final"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor="stream-tournament-organizer" className="block text-xs font-medium text-vj-text-soft">
+                                            Organizador
+                                        </label>
+                                        <input
+                                            id="stream-tournament-organizer"
+                                            type="text"
+                                            value={tournamentOrganizer}
+                                            onInput={(e) => setTournamentOrganizer((e.target as HTMLInputElement).value)}
+                                            placeholder="Nombre del organizador"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor="stream-tournament-match" className="block text-xs font-medium text-vj-text-soft">
+                                            Enfrentamiento
+                                        </label>
+                                        <input
+                                            id="stream-tournament-match"
+                                            type="text"
+                                            value={tournamentMatch}
+                                            onInput={(e) => setTournamentMatch((e.target as HTMLInputElement).value)}
+                                            placeholder="Equipo A vs Equipo B"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label htmlFor="stream-tournament-prize" className="block text-xs font-medium text-vj-text-soft">
+                                            Bolsa de premios (opcional)
+                                        </label>
+                                        <input
+                                            id="stream-tournament-prize"
+                                            type="text"
+                                            value={tournamentPrize}
+                                            onInput={(e) => setTournamentPrize((e.target as HTMLInputElement).value)}
+                                            placeholder="Ej: $500"
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
+                                    <div className="space-y-1 md:col-span-2">
+                                        <label htmlFor="stream-tournament-bracket" className="block text-xs font-medium text-vj-text-soft">
+                                            URL del bracket
+                                        </label>
+                                        <input
+                                            id="stream-tournament-bracket"
+                                            type="url"
+                                            value={tournamentBracketUrl}
+                                            onInput={(e) => setTournamentBracketUrl((e.target as HTMLInputElement).value)}
+                                            placeholder="https://..."
+                                            className={INPUT_CLASS}
+                                        />
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -953,7 +995,11 @@ const StreamerProfileManager = ({
                             </select>
                         </div>
                         <div className="md:col-span-5">
+                            <label htmlFor="costream-room-title" className="sr-only">
+                                Nombre de la sala Co-Stream
+                            </label>
                             <input
+                                id="costream-room-title"
                                 type="text"
                                 value={costreamTitle}
                                 onInput={(e) => setCostreamTitle((e.target as HTMLInputElement).value)}

@@ -125,7 +125,7 @@ export const TechAndGenresSection = memo(
                             position: 'right',
                             color: palette.text,
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             formatter: (params: any) => {
                                 const val = Number(params.value) || 0;
                                 return `${val} (${formatPercent(val, engineData.total)})`;
@@ -286,9 +286,9 @@ export const TechAndGenresSection = memo(
                             show: true,
                             formatter: '{b}\n{c}',
                             color: palette.bgDeep,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: 12,
-                            fontFamily: "'Lato', system-ui, sans-serif",
+                            fontFamily: "'Instrument Sans', system-ui, sans-serif",
                         },
                         data: topGenres.map((row, idx) => {
                             const fill = palette.series[idx % palette.series.length];
@@ -373,7 +373,7 @@ export const TechAndGenresSection = memo(
                         label: {
                             show: true,
                             fontSize: 12,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             formatter: (params: any) => {
                                 const val = params.value[2];
                                 return val > 0 ? String(val) : '·';

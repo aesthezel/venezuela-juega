@@ -45,22 +45,22 @@ export function getDocIssueUrl(article: {
     const filePath = article.sourcePath || `${DOCS_REPO.contentDir}/${article.slug}.md`;
     const issueTitle = encodeURIComponent(`[Errata / Aporte]: ${article.title}`);
 
-    const bodyTemplate = `### 📄 Documento afectado
+    const bodyTemplate = `### Documento afectado
 - **Título:** ${article.title}
 - **Archivo en repo:** [\`${filePath}\`](${DOCS_REPO.url}/blob/${DOCS_REPO.branch}/${filePath})
 - **Ruta web:** \`/docs/${article.slug}\`
 
 ---
 
-### ⚠️ Errata encontrada o mejora sugerida
+### Errata encontrada o mejora sugerida
 <!-- Describe claramente el error, dato desactualizado o información que consideras debe corregirse -->
 
 
-### 💡 Propuesta de corrección
+### Propuesta de corrección
 <!-- ¿Cómo debería redactarse o corregirse el contenido? -->
 
 
-### 🔗 Fuentes oficiales o referencias (opcional)
+### Fuentes oficiales o referencias (opcional)
 <!-- Gaceta oficial, página del SAPI, enlaces normativos, etc. -->
 `;
 

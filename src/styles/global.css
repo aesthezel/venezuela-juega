@@ -18,7 +18,7 @@
   /* Brand & semantic tokens */
   --color-primary: #3B72E6;
   --color-primary-content: #EDEDEF;
-  --color-secondary: #E5484D;
+  --color-secondary: #F0656A;
   --color-secondary-content: #111216;
   --color-accent: #FFD02B;
   --color-accent-content: #111216;
@@ -30,7 +30,7 @@
   --color-success-content: #111216;
   --color-warning: #FFD02B;
   --color-warning-content: #111216;
-  --color-error: #E5484D;
+  --color-error: #F0656A;
   --color-error-content: #111216;
 
   /* Nested radii: 8px controls · 12px surfaces */
@@ -86,12 +86,12 @@
   --color-vj-hairline: rgba(237, 237, 239, 0.09);
   --color-vj-text: #EDEDEF;
   --color-vj-text-soft: #A1A3AD;
-  --color-vj-muted: #7C7F8C;
-  --color-vj-text-dim: #7C7F8C;
+  --color-vj-muted: #9498A6;
+  --color-vj-text-dim: #9498A6;
   --color-vj-ink: #111216;
   --color-vj-yellow: #FFD02B;
   --color-vj-blue: #3B72E6;
-  --color-vj-red: #E5484D;
+  --color-vj-red: #F0656A;
   --color-vj-cyan: #5CA9E6;
   --color-vj-lime: #4CC38A;
   --color-vj-magenta: #B56AA6;
@@ -102,7 +102,7 @@
   --radius-vj-pill: 999px;
 
   /* ─── Harmonized Legacy Tokens (preserve existing utility classes) ─── */
-  --color-brand-red: #E5484D;
+  --color-brand-red: #F0656A;
   --color-brand-red-dark: #c9373b;
   --color-brand-gold: #FFD02B;
   --color-brand-blue: #3B72E6;
@@ -145,12 +145,12 @@
     --vj-text: #EDEDEF;
     --vj-text-contrast: #FFFFFF;
     --vj-text-soft: #A1A3AD;
-    --vj-muted: #7C7F8C;
-    --vj-text-dim: #7C7F8C;
+    --vj-muted: #9498A6;
+    --vj-text-dim: #9498A6;
     --vj-ink: #111216;
     --vj-yellow: #FFD02B;
     --vj-blue: #3B72E6;
-    --vj-red: #E5484D;
+    --vj-red: #F0656A;
     --vj-cyan: #5CA9E6;
     --vj-lime: #4CC38A;
     --vj-magenta: #B56AA6;
@@ -340,6 +340,7 @@
         box-shadow: 0 0 0 4px var(--vj-ink);
     }
     .vj-search-shell input:focus-visible {
+        /* unslop-anything-ignore focus-removed -- visible focus ring moves to parent .vj-search-shell:has(input:focus-visible) */
         outline: none;
         box-shadow: none;
     }
@@ -691,12 +692,12 @@ emoji-picker.vj-emoji-picker {
     --input-border-color: #2E313B;
     --input-border-radius: 8px;
     --input-font-color: #EDEDEF;
-    --input-placeholder-color: #7C7F8C;
+    --input-placeholder-color: #9498A6;
     --input-padding: 0.4rem 0.65rem;
     --button-hover-background: rgba(255, 208, 43, 0.12);
     --button-active-background: rgba(255, 208, 43, 0.22);
     --indicator-color: #FFD02B;
-    --category-font-color: #7C7F8C;
+    --category-font-color: #9498A6;
     --outline-color: #FFD02B;
     --num-columns: 8;
     --emoji-size: 1.35rem;

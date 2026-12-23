@@ -772,8 +772,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                             return (
                                                 <tr
                                                     key={key}
-                                                    onClick={() => onEventClick(game)}
-                                                    className="border-b border-vj-hairline hover:bg-vj-surface-2/60 transition-colors cursor-pointer group"
+                                                    className="border-b border-vj-hairline hover:bg-vj-surface-2/60 transition-colors group"
                                                 >
                                                     <td className="px-3 py-2.5 whitespace-nowrap text-vj-yellow font-mono font-medium tabular-nums">
                                                         {releaseDate.toLocaleDateString('es-ES', {
@@ -783,7 +782,11 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                         })}
                                                     </td>
                                                     <th scope="row" className="px-3 py-2.5 font-medium text-vj-text">
-                                                        <div className="flex items-center gap-3">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => onEventClick(game)}
+                                                            className="flex items-center gap-3 w-full text-left rounded-vj-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow"
+                                                        >
                                                             <div className="w-14 aspect-video rounded overflow-hidden bg-vj-bg-deep border border-vj-hairline shrink-0">
                                                                 {coverSrc && !brokenCovers[key] ? (
                                                                     <img
@@ -812,7 +815,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                             <span className="group-hover:text-vj-yellow transition-colors">
                                                                 {game.title}
                                                             </span>
-                                                        </div>
+                                                        </button>
                                                     </th>
                                                     <td className="px-3 py-2.5 text-vj-text-soft hidden sm:table-cell">
                                                         {game.developers.join(', ') || 'No especificado'}

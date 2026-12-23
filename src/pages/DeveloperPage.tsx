@@ -259,7 +259,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                                 {/* Genre badges */}
                                 <div className="flex flex-wrap gap-2 mt-2">
                                     {developer.genres.slice(0, 6).map(genre => (
-                                        <span key={genre} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2/90 text-vj-text-soft uppercase text-xs tracking-wider font-bold px-2.5 py-1">
+                                        <span key={genre} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2/90 text-vj-text-soft text-xs font-medium px-2.5 py-1">
                                             {genre}
                                         </span>
                                     ))}
@@ -285,12 +285,12 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                 </div>
 
                 {/* ── Info Cards ──────────────────────────────────────────── */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                     {/* Platforms */}
                     <InfoCard title="Plataformas" icon={faGlobe}>
                         <div className="flex flex-wrap gap-2">
                             {developer.platforms.map(platform => (
-                                <span key={platform} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-bold font-medium text-xs px-2.5 py-1">
+                                <span key={platform} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-medium text-xs px-2.5 py-1">
                                     {platform}
                                 </span>
                             ))}
@@ -301,7 +301,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                     <InfoCard title="Motores" icon={faCode}>
                         <div className="flex flex-wrap gap-2">
                             {developer.engines.length > 0 ? developer.engines.map(engine => (
-                                <span key={engine} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-bold font-medium text-xs px-2.5 py-1">
+                                <span key={engine} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-medium text-xs px-2.5 py-1">
                                     {engine}
                                 </span>
                             )) : (
@@ -315,14 +315,14 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                         <div className="space-y-2">
                             {developer.firstRelease && (
                                 <div className="flex justify-between items-center gap-3">
-                                    <span className="text-xs text-vj-muted uppercase font-bold tracking-wider">Primer juego</span>
-                                    <span className="text-sm font-bold text-vj-text">{developer.firstRelease}</span>
+                                    <span className="text-xs text-vj-muted font-medium">Primer juego</span>
+                                    <span className="text-sm font-mono font-medium text-vj-text tabular-nums">{developer.firstRelease}</span>
                                 </div>
                             )}
                             {developer.latestRelease && (
                                 <div className="flex justify-between items-center gap-3">
-                                    <span className="text-xs text-vj-muted uppercase font-bold tracking-wider">Más reciente</span>
-                                    <span className="text-sm font-bold text-vj-text">{developer.latestRelease}</span>
+                                    <span className="text-xs text-vj-muted font-medium">Más reciente</span>
+                                    <span className="text-sm font-mono font-medium text-vj-text tabular-nums">{developer.latestRelease}</span>
                                 </div>
                             )}
                             {!developer.firstRelease && !developer.latestRelease && (

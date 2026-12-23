@@ -335,12 +335,16 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
                 </div>
 
                 <div className="relative">
+                    <label htmlFor="dev-claim-game-search" className="sr-only">
+                        Buscar juego por título o estudio
+                    </label>
                     <FontAwesomeIcon
                         icon={faMagnifyingGlass}
                         className="absolute left-3.5 top-1/2 -translate-y-1/2 text-vj-muted text-xs pointer-events-none"
                         aria-hidden="true"
                     />
                     <input
+                        id="dev-claim-game-search"
                         type="search"
                         value={gameSearch}
                         onInput={(e) => setGameSearch((e.target as HTMLInputElement).value)}

@@ -30,7 +30,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#FFD02B' }: JamGameCard
         <article
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            className="group relative bg-vj-surface rounded-vj overflow-hidden border border-vj-border/70 hover:border-vj-cyan/70 focus-within:border-vj-yellow transition-colors duration-300 hover:shadow-xl hover:-translate-y-0.5 flex flex-col"
+            className="group relative bg-vj-surface rounded-vj overflow-hidden border border-vj-border/70 hover:border-vj-cyan/70 focus-within:border-vj-yellow transition-colors duration-200 flex flex-col"
         >
             {/* Cover image */}
             <div className="relative aspect-video overflow-hidden bg-vj-surface-2 flex-shrink-0">

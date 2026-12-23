@@ -22,7 +22,7 @@ const DocCard = ({ article }: DocCardProps) => {
     return (
         <a
             href={`/docs/${article.slug}`}
-            className="group relative flex flex-col gap-4 rounded-vj border border-vj-border bg-vj-surface p-6 transition-colors duration-300 hover:-translate-y-0.5 hover:border-vj-cyan/60 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]"
+            className="group relative flex flex-col gap-4 rounded-vj border border-vj-border bg-vj-surface p-6 transition-colors duration-200 hover:border-vj-cyan/60"
             style={{ boxShadow: `inset 0 1px 0 0 ${accent}14` }}
         >
             <div className="flex items-start justify-between gap-3">

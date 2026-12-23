@@ -225,7 +225,7 @@ const DocTableOfContents = ({
                                                 }
                                                 className={`block py-1.5 pr-2 text-xs leading-snug rounded-vj-sm transition-colors ${
                                                     isChildActive
-                                                        ? 'font-bold text-vj-cyan pl-2 bg-vj-cyan/15 border-l-2 border-vj-cyan -ml-[11px]'
+                                                        ? 'font-bold text-vj-cyan pl-2 bg-vj-cyan/15 border-l-2 border-vj-cyan -ml-3'
                                                         : 'text-vj-muted hover:text-vj-text hover:pl-0.5'
                                                 }`}
                                             >

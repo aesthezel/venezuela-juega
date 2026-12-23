@@ -1,6 +1,6 @@
 import { memo } from 'preact/compat';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faInfoCircle, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faInfoCircle, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 interface HomeAboutBandProps {
     aboutEnabled: boolean;
@@ -19,8 +19,13 @@ export const HomeAboutBand = memo(({
         <section
             aria-labelledby="home-about-band-heading"
             data-testid="home-about-band"
-            className="w-full rounded-vj border border-vj-hairline bg-vj-surface p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10"
+            className="relative overflow-hidden w-full rounded-vj border border-vj-hairline bg-vj-surface p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10"
         >
+            <div className="absolute top-0 inset-x-0 h-[2px] flex" aria-hidden="true">
+                <div className="flex-1 bg-vj-yellow" />
+                <div className="flex-1 bg-vj-blue" />
+                <div className="flex-1 bg-vj-red" />
+            </div>
             <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                     <h2

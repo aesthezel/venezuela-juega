@@ -134,7 +134,7 @@ export const DeveloperGameBar = ({ game }: DeveloperGameBarProps) => {
                     onClick={() => route('/profile?tab=developer')}
                     className="text-xs font-bold text-vj-cyan hover:underline cursor-pointer self-start sm:self-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan rounded-vj-sm"
                 >
-                    Ver estado en Mis Juegos →
+                    Ver estado en Mis Juegos
                 </button>
             </div>
         );

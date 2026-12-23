@@ -68,7 +68,7 @@ const DocRelatedSidebar = ({ articles }: DocRelatedSidebarProps) => {
                     href="/docs"
                     className="vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-semibold tracking-[0.01em] text-vj-muted hover:text-vj-cyan transition-colors rounded-vj-sm"
                 >
-                    Ver todos los recursos →
+                    Ver todos los recursos
                 </a>
             </div>
         </nav>

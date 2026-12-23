@@ -45,7 +45,7 @@ const BlogCard = memo(
 
         return (
             <article
-                className="group flex flex-col rounded-vj border border-vj-border bg-vj-surface overflow-hidden transition-colors duration-300 hover:-translate-y-0.5 hover:border-vj-cyan/60 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]"
+                className="group flex flex-col rounded-vj border border-vj-border bg-vj-surface overflow-hidden transition-colors duration-200 hover:border-vj-cyan/60"
                 style={{ boxShadow: `inset 0 1px 0 0 ${accent}18` }}
             >
                 <a href={href} onClick={handleOpen} className="block relative aspect-[16/9] bg-vj-surface-2 overflow-hidden">

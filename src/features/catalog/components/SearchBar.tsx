@@ -4,7 +4,6 @@ import {
     faChevronDown,
     faClockRotateLeft,
     faSearch,
-    faWandMagicSparkles,
     faTimes,
     faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
@@ -536,7 +535,7 @@ const SearchBar = ({
                         <>
                             {allAreFuzzy && (
                                 <div className="flex items-center gap-2 px-3 py-1.5 mb-1 rounded-vj-sm bg-vj-surface-2/80 border border-vj-border/60 text-xs font-semibold text-vj-cyan">
-                                    <FontAwesomeIcon icon={faWandMagicSparkles} aria-hidden="true" />
+                                    <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
                                     <span>Sin coincidencia exacta · ¿Quisiste decir alguno de estos?</span>
                                 </div>
                             )}

@@ -314,7 +314,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
         <>
             <PageLayout backButton={{ onClick: handleGoBack, className: 'mb-10 hover:translate-x-[-4px] transition-transform' }} className="relative z-10">
 
-                    <div className="flex flex-col lg:flex-row bg-vj-surface shadow-2xl border border-vj-border/60 rounded-vj overflow-hidden mb-12 animate-in zoom-in-95 duration-700">
+                    <div className="flex flex-col lg:flex-row bg-vj-surface border border-vj-border rounded-vj overflow-hidden mb-12">
                         <figure className="lg:w-[60%] relative aspect-video bg-vj-surface-2 m-0">
                             {trailerInfo ? (
                                 trailerInfo.type === 'youtube' ? (
@@ -347,7 +347,7 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
 
                         <div className="lg:w-[40%] p-6 lg:p-10 flex flex-col justify-start">
                             {/* Title & Developer */}
-                            <div className="mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
+                            <div className="mb-6">
                                 <h1 className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] mb-2 tracking-tight text-balance">
                                     {game.title}
                                 </h1>
@@ -390,9 +390,9 @@ const GameDetailPage = ({ gameSlug, games }: GameDetailPageProps) => {
                             </div>
 
                             {/* Genres */}
-                            <div className="flex flex-wrap gap-2 mb-8 animate-in fade-in duration-1000 delay-300">
+                            <div className="flex flex-wrap gap-2 mb-8">
                                 {game.genre.map(g => (
-                                    <span key={g} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-text-soft uppercase text-xs tracking-wider font-bold px-2.5 py-1">
+                                    <span key={g} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-text-soft text-xs font-medium px-2.5 py-1">
                                         {g}
                                     </span>
                                 ))}

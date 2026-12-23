@@ -1090,7 +1090,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             <button
                                 type="submit"
                                 disabled={saving || !isConnected}
-                                className="btn btn-primary h-11 min-h-11 px-6 rounded-vj-sm font-bold text-sm gap-2 shadow-lg shadow-primary/20 w-full sm:w-auto"
+                                className="btn btn-primary h-11 min-h-11 px-6 rounded-vj-sm font-semibold text-sm gap-2 w-full sm:w-auto"
                             >
                                 <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" aria-hidden="true" />
                                 {saving ? 'Guardando cambios…' : 'Guardar cambios'}
