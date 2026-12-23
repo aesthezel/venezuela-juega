@@ -44,7 +44,7 @@ export const HomeFeaturedSection = memo(({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-featured-heading"
-                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
+                    className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight text-balance"
                 >
                     Destacados del catálogo
                 </h2>
@@ -52,7 +52,7 @@ export const HomeFeaturedSection = memo(({
                 <button
                     type="button"
                     onClick={() => onNavigate('/games')}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer group"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                 >
                     <span>
                         {games.length > 0
@@ -61,7 +61,7 @@ export const HomeFeaturedSection = memo(({
                     </span>
                     <FontAwesomeIcon
                         icon={faArrowRight}
-                        className="text-xs group-hover:translate-x-0.5 transition-transform"
+                        className="text-xs"
                         aria-hidden="true"
                     />
                 </button>
@@ -95,9 +95,9 @@ export const HomeFeaturedSection = memo(({
                                 key={key}
                                 type="button"
                                 onClick={() => handleCardClick(game)}
-                                className="group flex flex-col overflow-hidden rounded-vj bg-vj-surface border border-vj-border-soft hover:border-vj-yellow text-left transition-all duration-200 hover:-translate-y-0.5 shadow-lg cursor-pointer"
+                                className="group flex flex-col overflow-hidden rounded-vj bg-vj-surface border border-vj-hairline hover:border-vj-border text-left transition-colors duration-150 cursor-pointer"
                             >
-                                <div className="relative h-[190px] w-full overflow-hidden bg-vj-bg-deep">
+                                <div className="relative h-[192px] w-full overflow-hidden bg-vj-bg-deep">
                                     {coverSrc && !brokenCovers[key] ? (
                                         <img
                                             src={coverSrc}
@@ -107,7 +107,7 @@ export const HomeFeaturedSection = memo(({
                                             onError={() =>
                                                 setBrokenCovers((prev) => ({ ...prev, [key]: true }))
                                             }
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            className="w-full h-full object-cover"
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
@@ -120,15 +120,15 @@ export const HomeFeaturedSection = memo(({
                                     )}
 
                                     {game.isHighlighted && (
-                                        <span className="absolute top-2.5 left-2.5 px-2 py-[3px] rounded-[2px] bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-[0.08em]">
+                                        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-xs font-semibold">
                                             Destacado
                                         </span>
                                     )}
                                 </div>
 
-                                <div className="p-3.5 flex flex-col gap-1.5 min-w-0 w-full flex-1 justify-between">
+                                <div className="p-4 flex flex-col gap-1.5 min-w-0 w-full flex-1 justify-between">
                                     <div className="min-w-0">
-                                        <h3 className="text-base font-bold text-vj-text truncate group-hover:text-vj-yellow transition-colors">
+                                        <h3 className="text-base font-medium text-vj-text truncate group-hover:text-vj-yellow transition-colors">
                                             {game.title}
                                         </h3>
                                         <p className="text-xs text-vj-muted truncate">
@@ -136,10 +136,10 @@ export const HomeFeaturedSection = memo(({
                                         </p>
                                     </div>
 
-                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-vj-hairline text-xs font-black uppercase tracking-[0.06em] text-vj-muted">
+                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-vj-hairline text-xs font-mono text-vj-muted">
                                         <span className="truncate">{primaryPlatform}</span>
                                         {releaseYear && (
-                                            <span className="tabular-nums text-vj-text-dim shrink-0">
+                                            <span className="tabular-nums text-vj-text-soft shrink-0">
                                                 {releaseYear}
                                             </span>
                                         )}

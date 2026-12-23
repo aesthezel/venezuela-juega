@@ -3,6 +3,8 @@ import type { CSSProperties } from 'preact/compat';
 import { useRef, useEffect } from 'preact/hooks';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGamepad } from '@fortawesome/free-solid-svg-icons';
 import type { JamEvent } from '../types';
 import { scrollToJamGames } from '../scrollToJamGames';
 import JamCountdown from './JamCountdown';
@@ -16,12 +18,12 @@ interface JamHeroProps {
 }
 
 const statusLabel: Record<string, string> = {
-    upcoming: 'PRÓXIMAMENTE',
-    open: 'INSCRIPCIONES ABIERTAS',
-    active: 'EN CURSO',
-    voting: 'VOTACIÓN ABIERTA',
-    ended: 'FINALIZADO',
-    draft: 'BORRADOR',
+    upcoming: 'Próximamente',
+    open: 'Inscripciones abiertas',
+    active: 'En curso',
+    voting: 'Votación abierta',
+    ended: 'Finalizado',
+    draft: 'Borrador',
 };
 
 const statusColor: Record<string, string> = {
@@ -41,7 +43,6 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
     const badgeRef = useRef<HTMLDivElement>(null);
     const ctaRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLButtonElement>(null);
-    const registerBtnRef = useRef<HTMLAnchorElement>(null);
 
     useEffect(() => {
         const ctx = gsap.context(() => {
@@ -54,36 +55,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                 .from(scrollRef.current, { opacity: 0, duration: 0.6, delay: 0.4 });
         }, heroRef);
 
-        const now = new Date();
-        const registrationOpen =
-            Boolean(jam.registrationUrl) &&
-            (!jam.registrationOpenDate || now >= jam.registrationOpenDate) &&
-            (!jam.registrationCloseDate || now <= jam.registrationCloseDate);
-
-        const btn = registerBtnRef.current;
-        let pulse: gsap.core.Tween | undefined;
-        const hoverHandlers: Array<[string, EventListener]> = [];
-
-        if (btn && registrationOpen && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const accent = jam.accentColor ?? '#e34262';
-            pulse = gsap.to(btn, {
-                scale: 1.04,
-                boxShadow: `0 0 22px ${accent}99, 0 0 44px ${accent}44`,
-                duration: 1.1,
-                yoyo: true,
-                repeat: -1,
-                ease: 'sine.inOut',
-            });
-            const onEnter = () => pulse?.pause();
-            const onLeave = () => pulse?.resume();
-            hoverHandlers.push(['mouseenter', onEnter], ['mouseleave', onLeave]);
-            hoverHandlers.forEach(([event, handler]) => btn.addEventListener(event, handler));
-        }
-
-        return () => {
-            ctx.revert();
-            hoverHandlers.forEach(([event, handler]) => btn?.removeEventListener(event, handler));
-        };
+        return () => ctx.revert();
     }, [jam]);
 
     const scrollToNextSection = () => {
@@ -133,19 +105,10 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
         <div ref={heroRef} className={heroClass} style={heroStyle}>
 
             {/* ── Overlays ─────────────────────────────── */}
-            {jam.heroImage ? (
-                <>
-                    <div
-                        className="absolute inset-0 z-0"
-                        style={{ backgroundColor: 'rgba(10,5,20,0.70)' }}
-                    />
-                </>
-            ) : (
+            {jam.heroImage && (
                 <div
-                    className="absolute inset-0 pointer-events-none z-0"
-                    style={{
-                        background: `radial-gradient(ellipse 70% 50% at 50% 40%, ${accent}22 0%, transparent 70%)`,
-                    }}
+                    className="absolute inset-0 z-0"
+                    style={{ backgroundColor: 'rgba(14,15,18,0.78)' }}
                 />
             )}
 
@@ -155,18 +118,18 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                     'relative z-10',
                     'w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl',
                     'mx-auto px-4 sm:px-6 lg:px-8',
-                    'pt-12 pb-24 sm:pb-32 lg:pb-60',
+                    'pt-12 pb-24 sm:pb-32 lg:pb-48',
                     'flex flex-col items-center text-center',
-                    'gap-3 sm:gap-4 md:gap-5 lg:gap-7',
+                    'gap-4 sm:gap-5 lg:gap-6',
                 ].join(' ')}
             >
 
                 {/* Badge de estado */}
                 <div ref={badgeRef}>
                     <span
-                        className={`badge badge-md font-black tracking-widest text-xs uppercase rounded-vj-sm ${statusColor[jam.status] ?? 'badge-neutral'}`}
+                        className={`badge badge-md font-medium text-xs rounded-md ${statusColor[jam.status] ?? 'badge-neutral'}`}
                     >
-                        {statusLabel[jam.status] ?? jam.status.toUpperCase()}
+                        {statusLabel[jam.status] ?? jam.status}
                     </span>
                 </div>
 
@@ -176,18 +139,14 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                         <img
                             src={jam.logo}
                             alt={`Logo de ${jam.shortName ?? jam.name}`}
-                            className="w-auto object-contain drop-shadow-2xl h-20 sm:h-32 md:h-44 lg:h-56 xl:h-64 max-h-[18svh]"
+                            className="w-auto object-contain h-20 sm:h-32 md:h-44 lg:h-52 max-h-[18svh]"
                         />
                     ) : (
                         <div
-                            className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-vj flex items-center justify-center text-2xl sm:text-3xl md:text-4xl shadow-2xl border border-vj-border/70"
-                            style={{
-                                background: `linear-gradient(90deg, ${accent}33 0%, ${accent}11 100%)`,
-                                boxShadow: `0 0 40px ${accent}44`,
-                            }}
+                            className="w-16 h-16 rounded-vj bg-vj-surface border border-vj-hairline flex items-center justify-center text-vj-muted"
                             aria-hidden="true"
                         >
-                            🎮
+                            <FontAwesomeIcon icon={faGamepad} className="text-2xl" />
                         </div>
                     )}
                 </div>
@@ -195,8 +154,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                 {/* Título */}
                 <h1
                     ref={titleRef}
-                    className="font-black leading-none tracking-tight text-vj-text text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-balance"
-                    style={{ textShadow: `0 20px 200px ${accent}30` }}
+                    className="font-semibold leading-[1.06] tracking-tight text-vj-text text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-balance"
                 >
                     {jam.name}
                 </h1>
@@ -219,12 +177,12 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                         ) : (
                             <div className="flex flex-col items-center gap-1">
                                 <span
-                                    className="text-2xl sm:text-3xl font-black tracking-[0.3em] uppercase"
+                                    className="text-2xl sm:text-3xl font-semibold tracking-[0.01em]"
                                     style={{ color: accent }}
                                 >
                                     TBA
                                 </span>
-                                <span className="text-xs text-vj-muted uppercase tracking-widest">
+                                <span className="text-xs text-vj-muted tracking-[0.01em]">
                                     Fechas por confirmar
                                 </span>
                             </div>
@@ -234,7 +192,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                     {/* Rango de fechas */}
                     {jam.startDate && jam.endDate && (
                         <div className="flex items-center gap-2 text-vj-text-soft">
-                            <span className="text-xs font-medium uppercase tracking-widest">
+                            <span className="text-xs font-medium tracking-[0.01em]">
                                 {jam.startDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'short' })}
                                 {' — '}
                                 {jam.endDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -249,7 +207,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                                 <button
                                     type="button"
                                     onClick={() => scrollToJamGames()}
-                                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-black shadow-2xl mt-1 border-2 cursor-pointer transition-opacity hover:opacity-90"
+                                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-semibold shadow-2xl mt-1 border-2 cursor-pointer transition-opacity hover:opacity-90"
                                     style={{
                                         backgroundColor: accent,
                                         color: accentText,
@@ -266,7 +224,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                                     href={jam.submissionUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-black border-2 border-vj-border text-vj-text hover:border-vj-yellow mt-1 inline-flex items-center transition-colors"
+                                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-semibold border-2 border-vj-border text-vj-text hover:border-vj-yellow mt-1 inline-flex items-center transition-colors"
                                     aria-label={`Ver ${jam.name} en ${jam.platform ?? 'Itch.io'} (abre en nueva pestaña)`}
                                 >
                                     Ver en {jam.platform ?? 'Itch.io'}
@@ -279,11 +237,10 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                             {jam.registrationUrl && (
                                 isRegistrationOpen ? (
                                     <a
-                                        ref={registerBtnRef}
                                         href={jam.registrationUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-black shadow-2xl mt-1 border-2 inline-flex items-center"
+                                        className="min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-semibold mt-1 border-2 inline-flex items-center transition-colors hover:brightness-105"
                                         style={{
                                             backgroundColor: accent,
                                             color: accentText,
@@ -298,13 +255,13 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                                         <button
                                             type="button"
                                             disabled
-                                            className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-muted text-sm font-black mt-1 opacity-60 cursor-not-allowed"
+                                            className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-muted text-sm font-semibold mt-1 opacity-60 cursor-not-allowed"
                                             aria-label={registrationHint ?? 'Inscripciones no disponibles'}
                                         >
                                             {jam.registrationLabel ?? 'Inscribirse'}
                                         </button>
                                         {registrationHint && (
-                                            <span className="text-xs text-vj-muted uppercase tracking-widest">
+                                            <span className="text-xs text-vj-muted tracking-[0.01em]">
                                                 {registrationHint}
                                             </span>
                                         )}
@@ -319,7 +276,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className={[
-                                        'min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-black border-2 shadow-lg mt-1 inline-flex items-center transition-colors',
+                                        'min-h-[44px] px-6 py-2.5 rounded-vj-sm text-sm font-semibold border-2 shadow-lg mt-1 inline-flex items-center transition-colors',
                                         isRegistrationOpen ? 'border-vj-border bg-vj-surface-2/80 text-vj-text hover:border-vj-yellow' : 'border-0 shadow-2xl',
                                     ].join(' ')}
                                     style={isRegistrationOpen ? {} : { backgroundColor: accent, color: accentText }}
@@ -332,7 +289,7 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                                     <button
                                         type="button"
                                         disabled
-                                        className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-muted text-sm font-black mt-1 opacity-60 cursor-not-allowed"
+                                        className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-muted text-sm font-semibold mt-1 opacity-60 cursor-not-allowed"
                                         aria-label="Inscripciones próximamente"
                                     >
                                         Próximamente en {jam.platform ?? 'Itch.io'}
@@ -358,17 +315,17 @@ const JamHero = ({ jam, hasGames = false }: JamHeroProps) => {
                 ].join(' ')}
                 aria-label="Bajar para ver más contenido"
             >
-                <span className="text-xs font-black uppercase tracking-widest">
+                <span className="text-xs font-medium text-vj-muted">
                     Descubre más
                 </span>
                 <svg
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2.5"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="w-6 h-6 animate-bounce group-hover:scale-110 transition-transform duration-300"
+                    className="w-5 h-5 text-vj-muted"
                     aria-hidden="true"
                 >
                     <path d="M6 9l6 6 6-6" />

@@ -51,7 +51,7 @@ const CONTRIBUTORS = [
 ];
 
 const Card = ({ children, className = "" }: { children: preact.ComponentChildren, className?: string }) => (
-    <div className={`bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj p-6 sm:p-8 ${className}`}>
+    <div className={`bg-vj-surface border border-vj-hairline rounded-vj p-6 sm:p-8 ${className}`}>
         {children}
     </div>
 );
@@ -66,7 +66,7 @@ const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
                     <div className="flex-1">
                         <h1
                             id="about-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
                             Sobre Venezuela Juega
                         </h1>
@@ -77,13 +77,13 @@ const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
                 </div>
             </section>
 
-            <div className="h-px bg-vj-border/50 mb-12" />
+            <div className="h-px bg-vj-hairline mb-12" />
 
             <div className="space-y-12">
 
                 <section aria-labelledby="about-initiative-title">
                     <div className="flex items-center gap-3 mb-6">
-                        <h2 id="about-initiative-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text">
+                        <h2 id="about-initiative-title" className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">
                             Iniciativa
                         </h2>
                     </div>
@@ -97,11 +97,11 @@ const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
                     </Card>
                 </section>
 
-                <div className="h-px bg-vj-border/50" />
+                <div className="h-px bg-vj-hairline" />
 
                 <section aria-labelledby="about-contributors-title">
                     <div className="flex items-center gap-3 mb-6">
-                        <h2 id="about-contributors-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text">
+                        <h2 id="about-contributors-title" className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">
                             Colaboradores
                         </h2>
                     </div>
@@ -113,11 +113,11 @@ const AboutPage = ({ onNavigateToCatalog }: AboutPageProps) => {
                     </div>
                 </section>
 
-                <div className="h-px bg-vj-border/50" />
+                <div className="h-px bg-vj-hairline" />
 
                 <section aria-labelledby="about-sponsors-title">
                     <div className="flex items-center gap-3 mb-6">
-                        <h2 id="about-sponsors-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text">
+                        <h2 id="about-sponsors-title" className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">
                             Patrocinadores
                         </h2>
                     </div>

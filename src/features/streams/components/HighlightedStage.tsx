@@ -177,7 +177,7 @@ const HighlightedStage = ({
                                     {stream.tournament.stage}
                                 </span>
                             </div>
-                            <p className="text-sm sm:text-base font-black text-white truncate">
+                            <p className="text-sm sm:text-base font-semibold text-white truncate">
                                 {stream.tournament.matchLabel || stream.title}
                             </p>
                         </div>
@@ -214,7 +214,7 @@ const HighlightedStage = ({
                     <div className="rounded-vj border border-accent-teal/40 bg-gradient-to-r from-accent-teal-dark/15 via-base-200 to-base-200 p-4 space-y-3 shadow-lg">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-teal/15 border border-accent-teal/45 text-accent-teal text-xs font-black">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-teal/15 border border-accent-teal/45 text-accent-teal text-xs font-semibold">
                                     <FontAwesomeIcon icon={faLayerGroup} aria-hidden="true" />
                                     Co-Stream activo · 2 POVs
                                 </span>
@@ -427,7 +427,7 @@ const HighlightedStage = ({
                                             <span className="text-xs font-bold text-accent-teal">{label}</span>
                                             <StreamPlatformBadge platform={item.platform} size="sm" />
                                         </div>
-                                        <h3 className="text-sm font-black text-white line-clamp-1">
+                                        <h3 className="text-sm font-semibold text-white line-clamp-1">
                                             {item.title}
                                         </h3>
                                         <p className="text-xs text-base-content/70">
@@ -484,7 +484,7 @@ const HighlightedStage = ({
                         <div className="rounded-vj border border-surface-700 bg-base-200/85 p-5 space-y-4">
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                                 <div className="flex items-start gap-3.5 min-w-0">
-                                    <div className="w-12 h-12 rounded-vj bg-base-300 border border-accent-teal/35 flex items-center justify-center text-lg font-black text-accent-teal flex-shrink-0">
+                                    <div className="w-12 h-12 rounded-vj bg-base-300 border border-accent-teal/35 flex items-center justify-center text-lg font-semibold text-accent-teal flex-shrink-0">
                                         {stream.streamer.avatarUrl ? (
                                             <img
                                                 src={stream.streamer.avatarUrl}
@@ -497,7 +497,7 @@ const HighlightedStage = ({
                                     </div>
                                     <div className="min-w-0 space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <h2 className="text-xl sm:text-2xl font-black text-white leading-tight text-balance">
+                                            <h2 className="text-xl sm:text-2xl font-semibold text-white leading-tight text-balance">
                                                 {stream.title}
                                             </h2>
                                             {stream.isHighlighted && (
@@ -588,7 +588,7 @@ const HighlightedStage = ({
             {highlightedStreams.length > 0 && (
                 <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-black text-white flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                             <FontAwesomeIcon icon={faStar} className="text-brand-gold text-xs" aria-hidden="true" />
                             Highlighted Streams
                         </h3>
@@ -606,7 +606,7 @@ const HighlightedStage = ({
                                     type="button"
                                     onClick={() => onSelectStream(item)}
                                     aria-pressed={selected}
-                                    className={`min-h-11 text-left p-3.5 rounded-vj border transition-all cursor-pointer space-y-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
+                                    className={`min-h-11 text-left p-3.5 rounded-vj border transition-colors cursor-pointer space-y-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                         selected
                                             ? 'border-accent-teal bg-accent-teal-dark/15 ring-1 ring-accent-teal/40 shadow-lg'
                                             : 'border-surface-700 bg-base-200/70 hover:bg-base-200 hover:border-surface-400/50'
@@ -627,7 +627,7 @@ const HighlightedStage = ({
                                         )}
                                     </div>
                                     <div>
-                                        <p className="text-sm font-black text-white line-clamp-1">
+                                        <p className="text-sm font-semibold text-white line-clamp-1">
                                             {item.title}
                                         </p>
                                         <p className="text-xs text-base-content/65 truncate">
@@ -645,7 +645,7 @@ const HighlightedStage = ({
             {!isCoStreamMode && coStreamPresets.length > 0 && onActivateCoStreamPreset && (
                 <div className="rounded-vj border border-surface-700 bg-base-200/60 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-black text-white flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                             <FontAwesomeIcon icon={faLayerGroup} className="text-accent-teal text-xs" aria-hidden="true" />
                             Probar co-stream (2 POVs)
                         </h3>
@@ -660,10 +660,10 @@ const HighlightedStage = ({
                                 key={preset.id}
                                 type="button"
                                 onClick={() => onActivateCoStreamPreset(primary, secondary, preset.id)}
-                                className="flex min-h-11 items-center justify-between gap-3 p-3.5 rounded-vj border border-surface-700 bg-base-100/65 hover:border-accent-teal/55 hover:bg-base-100 transition-all text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                                className="flex min-h-11 items-center justify-between gap-3 p-3.5 rounded-vj border border-surface-700 bg-base-100/65 hover:border-accent-teal/55 hover:bg-base-100 transition-colors text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             >
                                 <div className="min-w-0 space-y-1">
-                                    <p className="text-xs font-black text-white truncate">
+                                    <p className="text-xs font-semibold text-white truncate">
                                         {preset.title}
                                     </p>
                                     <p className="text-xs text-base-content/65 truncate">

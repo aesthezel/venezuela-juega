@@ -112,70 +112,44 @@ const BannerCardContent = ({
                     aria-hidden="true"
                     loading="lazy"
                     decoding="async"
-                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25 transition-opacity duration-500"
+                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20"
                 />
             )}
-
-            {/* Dynamic radial glow tinted with the active banner's accent */}
-            <div
-                className="pointer-events-none absolute inset-0 transition-all duration-500"
-                style={{
-                    background: `radial-gradient(ellipse 65% 130% at 8% 50%, ${accent}2E 0%, rgba(13,10,25,0.88) 58%, rgba(13,10,25,0.96) 100%)`,
-                }}
-                aria-hidden="true"
-            />
-
-            {/* Top 2px dynamic accent stripe */}
-            <div
-                className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] transition-all duration-500"
-                style={{
-                    background: `linear-gradient(to right, ${accent}, ${accentSecondary}, transparent)`,
-                }}
-                aria-hidden="true"
-            />
 
             {/* Main content row */}
             <div
                 key={banner.id}
                 className={`relative z-10 w-full flex flex-col ${
                     compact ? 'justify-between gap-4 flex-1' : 'md:flex-row md:items-center justify-between gap-5'
-                } ${isDragging ? 'transition-none' : 'animate-fade-in transition-transform duration-200'}`}
+                } ${isDragging ? 'transition-none' : 'animate-fade-in'}`}
                 style={isDragging ? { transform: `translateX(${dragOffset}px)` } : undefined}
             >
                 <div className="flex items-start gap-4 max-w-2xl min-w-0">
                     <span
-                        className="hidden sm:flex w-11 h-11 rounded-vj-sm items-center justify-center border shrink-0 mt-0.5"
-                        style={{
-                            backgroundColor: `${accent}1F`,
-                            borderColor: `${accent}55`,
-                            color: accent,
-                        }}
+                        className="hidden sm:flex w-10 h-10 rounded-vj-sm items-center justify-center border border-vj-hairline bg-vj-surface-2 text-vj-text-soft shrink-0 mt-0.5"
                         aria-hidden="true"
                     >
-                        <FontAwesomeIcon icon={icon} className="text-lg" />
+                        <FontAwesomeIcon icon={icon} className="text-base" />
                     </span>
 
                     <div className="space-y-1 min-w-0">
                         {banner.eyebrow && (
-                            <p
-                                className="text-xs font-black uppercase tracking-[0.14em]"
-                                style={{ color: accent }}
-                            >
+                            <p className="text-xs font-mono font-medium text-vj-muted">
                                 {banner.eyebrow}
                             </p>
                         )}
                         <h2
                             className={`${
-                                compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
-                            } font-black text-vj-text tracking-tight leading-snug`}
+                                compact ? 'text-lg' : 'text-xl'
+                            } font-semibold text-vj-text tracking-tight leading-snug`}
                         >
                             {banner.title}
                         </h2>
-                        <p className="text-xs sm:text-sm text-vj-text-soft leading-relaxed">
+                        <p className="text-sm text-vj-text-soft leading-relaxed">
                             {banner.description}
                         </p>
                         {banner.secondaryText && (
-                            <p className="text-xs font-semibold text-vj-text/80 pt-0.5">
+                            <p className="text-xs font-medium text-vj-muted pt-0.5">
                                 {banner.secondaryText}
                             </p>
                         )}
@@ -189,18 +163,17 @@ const BannerCardContent = ({
                             href={banner.ctaUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group inline-flex items-center justify-center gap-2.5 min-h-[44px] px-4 rounded-vj-sm font-black text-xs uppercase tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5"
+                            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-vj-sm font-semibold text-sm transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]"
                             style={{
                                 backgroundColor: accent,
                                 color: ctaTextColor,
-                                boxShadow: `0 10px 24px -8px ${accent}80`,
                             }}
                         >
                             <FontAwesomeIcon icon={icon} className="text-sm" aria-hidden="true" />
                             <span>{banner.ctaLabel}</span>
                             <FontAwesomeIcon
                                 icon={faArrowRight}
-                                className="text-xs group-hover:translate-x-0.5 transition-transform"
+                                className="text-xs"
                                 aria-hidden="true"
                             />
                         </a>
@@ -208,18 +181,17 @@ const BannerCardContent = ({
                         <button
                             type="button"
                             onClick={() => onNavigate(banner.ctaUrl)}
-                            className="group inline-flex items-center justify-center gap-2.5 min-h-[44px] px-4 rounded-vj-sm font-black text-xs uppercase tracking-[0.06em] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-vj-sm font-semibold text-sm transition-opacity duration-150 hover:opacity-90 active:scale-[0.98] cursor-pointer"
                             style={{
                                 backgroundColor: accent,
                                 color: ctaTextColor,
-                                boxShadow: `0 10px 24px -8px ${accent}80`,
                             }}
                         >
                             <FontAwesomeIcon icon={icon} className="text-sm" aria-hidden="true" />
                             <span>{banner.ctaLabel}</span>
                             <FontAwesomeIcon
                                 icon={faArrowRight}
-                                className="text-xs group-hover:translate-x-0.5 transition-transform"
+                                className="text-xs"
                                 aria-hidden="true"
                             />
                         </button>
@@ -414,10 +386,10 @@ export const HomeCommunityBanner = memo(({
                             >
                                 <span
                                     aria-hidden="true"
-                                    className="block h-1 rounded-vj-sm transition-all duration-300"
+                                    className="block h-1 rounded-vj-sm transition-colors duration-300"
                                     style={{
                                         width: isCurrent ? '24px' : '14px',
-                                        backgroundColor: isCurrent ? accent : '#42375E',
+                                        backgroundColor: isCurrent ? accent : '#2E313B',
                                     }}
                                 />
                             </button>

@@ -179,24 +179,24 @@ const ToastCard = ({ item, onDismiss }: ToastCardProps) => {
             onMouseLeave={() => setPaused(false)}
             onFocusIn={() => setPaused(true)}
             onFocusOut={() => setPaused(false)}
-            className={`pointer-events-auto relative overflow-hidden rounded-vj border ${style.border} bg-vj-surface/95 backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.65)] animate-fade-in-fast motion-reduce:animate-none`}
+            className={`pointer-events-auto relative overflow-hidden rounded-vj border ${style.border} bg-vj-surface shadow-[0_16px_40px_rgba(0,0,0,0.5)] animate-fade-in-fast motion-reduce:animate-none`}
         >
             {/* Left semantic accent bar */}
             <div className={`absolute inset-y-0 left-0 w-1 ${style.accentBar}`} aria-hidden="true" />
 
             <div className="flex items-start gap-3 pl-4 pr-2.5 py-3">
                 <span
-                    className={`mt-0.5 w-8 h-8 rounded-vj-sm border flex items-center justify-center flex-shrink-0 ${style.iconBox}`}
+                    className={`mt-0.5 w-8 h-8 rounded-md border flex items-center justify-center flex-shrink-0 ${style.iconBox}`}
                     aria-hidden="true"
                 >
                     <FontAwesomeIcon icon={style.icon} className="text-sm" />
                 </span>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                    <p className={`text-xs font-black uppercase tracking-wider leading-tight ${style.titleColor}`}>
+                    <p className={`text-xs font-semibold leading-tight ${style.titleColor}`}>
                         {item.title || style.defaultTitle}
                     </p>
-                    <p className="text-xs sm:text-[13px] font-medium text-vj-text leading-snug break-words">
+                    <p className="text-xs sm:text-[13px] font-normal text-vj-text leading-snug break-words">
                         {item.message}
                     </p>
                     {item.action && (
@@ -207,7 +207,7 @@ const ToastCard = ({ item, onDismiss }: ToastCardProps) => {
                                     item.action?.onClick();
                                     onDismiss(item.id);
                                 }}
-                                className={`inline-flex items-center min-h-[30px] px-2.5 rounded-vj-sm border text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${style.actionBtn}`}
+                                className={`inline-flex items-center min-h-[30px] px-2.5 rounded-md border text-xs font-medium transition-colors cursor-pointer ${style.actionBtn}`}
                             >
                                 {item.action.label}
                             </button>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RoutableProps } from 'preact-router';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGamepad } from '@fortawesome/free-solid-svg-icons';
 import type { Game } from '@/types';
 import { getJamBySlug, loadJamFullContent } from '@/features/jam/registry';
 import type { JamEvent } from '@/features/jam/types';
@@ -212,15 +214,15 @@ const JamDetailPage = ({ jamName, edition, games, onGameClick }: JamDetailPagePr
 
     if (!jam) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-6 pt-24">
-                <span className="text-6xl" aria-hidden="true">🎮</span>
-                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Jam no encontrada</h1>
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-4 pt-24">
+                <FontAwesomeIcon icon={faGamepad} className="text-4xl text-vj-muted" aria-hidden="true" />
+                <h1 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">Jam no encontrada</h1>
                 <p className="text-vj-text-soft">
-                    La jam <code className="text-vj-cyan">{jamName}</code> no existe o aún no está publicada.
+                    La jam <code className="font-mono text-vj-text">{jamName}</code> no existe o aún no está publicada.
                 </p>
                 <a
                     href="/jams"
-                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center transition-colors"
+                    className="min-h-[40px] px-5 py-2 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] text-vj-ink font-semibold text-sm inline-flex items-center transition-colors"
                 >
                     Ver todas las jams
                 </a>

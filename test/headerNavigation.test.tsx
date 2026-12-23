@@ -238,21 +238,21 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
         const megaMenu = getByRole('region', { name: 'Menú de Videojuegos' });
-        expect(within(megaMenu).getByText('CATÁLOGO GENERAL')).toBeTruthy();
+        expect(within(megaMenu).getByRole('heading', { name: 'Catálogo general' })).toBeTruthy();
         expect(within(megaMenu).getByText('Alma Criolla')).toBeTruthy();
 
         // Switch to Game Jams tab
         const jamsTab = within(megaMenu).getByRole('button', { name: /Game Jams/ });
         fireEvent.mouseEnter(jamsTab);
         expect(onEnsureJamData).toHaveBeenCalled();
-        expect(within(megaMenu).getByText('VIDEOJUEGOS DE GAME JAMS')).toBeTruthy();
+        expect(within(megaMenu).getByRole('heading', { name: 'Videojuegos de Game Jams' })).toBeTruthy();
         expect(within(megaMenu).getByText('Aventura 48H')).toBeTruthy();
         expect(within(megaMenu).getByText('GGJ VE 2026')).toBeTruthy();
 
         // Switch to Calendario tab
         const calendarTab = within(megaMenu).getByRole('button', { name: /Calendario/ });
         fireEvent.mouseEnter(calendarTab);
-        expect(within(megaMenu).getByText('CALENDARIO DE LANZAMIENTOS')).toBeTruthy();
+        expect(within(megaMenu).getByRole('heading', { name: 'Calendario de lanzamientos' })).toBeTruthy();
         expect(within(megaMenu).getByText('Caracas Neón')).toBeTruthy();
 
         // Clicking a game card navigates to /game/<slug> and closes mega menu
@@ -361,7 +361,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         );
         const gamesNav = gamesRender.getByRole('navigation', { name: 'Navegación principal' });
         const gamesTrigger = within(gamesNav).getByRole('button', { name: /Videojuegos/ });
-        expect(gamesTrigger.className).toContain('text-vj-yellow');
+        expect(gamesTrigger.className).toContain('bg-vj-surface-2');
 
         fireEvent.click(gamesTrigger);
         const gamesMegaMenu = gamesRender.getByRole('region', { name: 'Menú de Videojuegos' });

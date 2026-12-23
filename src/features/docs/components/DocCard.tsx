@@ -22,27 +22,27 @@ const DocCard = ({ article }: DocCardProps) => {
     return (
         <a
             href={`/docs/${article.slug}`}
-            className="group relative flex flex-col gap-4 rounded-vj border border-vj-border bg-vj-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-vj-cyan/60 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]"
+            className="group relative flex flex-col gap-4 rounded-vj border border-vj-border bg-vj-surface p-6 transition-colors duration-300 hover:-translate-y-0.5 hover:border-vj-cyan/60 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]"
             style={{ boxShadow: `inset 0 1px 0 0 ${accent}14` }}
         >
             <div className="flex items-start justify-between gap-3">
                 <div
-                    className="w-12 h-12 rounded-vj-sm flex items-center justify-center text-2xl flex-shrink-0 border"
+                    className="w-12 h-12 rounded-vj-sm flex items-center justify-center flex-shrink-0 border"
                     style={{ background: `${accent}1a`, borderColor: `${accent}40` }}
                     aria-hidden="true"
                 >
-                    {article.icon || meta.icon}
+                    <FontAwesomeIcon icon={meta.faIcon} className="text-lg" style={{ color: accent }} />
                 </div>
 
                 <div className="flex flex-col items-end gap-2">
                     <span
-                        className="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-vj-sm border"
+                        className="text-xs font-semibold tracking-[0.01em] px-2.5 py-1 rounded-vj-sm border"
                         style={{ color: accent, background: `${accent}14`, borderColor: `${accent}35` }}
                     >
                         {meta.label}
                     </span>
                     {isDraft && (
-                        <span className="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-vj-sm border border-vj-yellow/45 bg-vj-yellow/15 text-vj-yellow">
+                        <span className="text-xs font-semibold tracking-[0.01em] px-2.5 py-1 rounded-vj-sm border border-vj-yellow/45 bg-vj-yellow/15 text-vj-yellow">
                             Borrador
                         </span>
                     )}
@@ -50,7 +50,7 @@ const DocCard = ({ article }: DocCardProps) => {
             </div>
 
             <div className="flex flex-col gap-2 flex-1">
-                <h3 className="text-lg font-black text-vj-text leading-snug transition-colors group-hover:text-vj-yellow">
+                <h3 className="text-lg font-semibold text-vj-text leading-snug transition-colors group-hover:text-vj-yellow">
                     {article.title}
                 </h3>
                 <p className="text-sm text-vj-text-soft leading-relaxed line-clamp-3">
@@ -82,7 +82,7 @@ const DocCard = ({ article }: DocCardProps) => {
                     {date && <span>{date}</span>}
                 </span>
                 <span
-                    className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-xs transition-all group-hover:gap-2.5"
+                    className="flex items-center gap-1.5 font-bold tracking-[0.01em] text-xs transition-colors group-hover:gap-2.5"
                     style={{ color: accent }}
                 >
                     <span>Leer</span>

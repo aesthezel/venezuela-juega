@@ -130,36 +130,24 @@ export const ChartsStats = memo(
         }, [games, jamGames]);
 
         return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-                {statItems.map(({ icon, value, label, color, detail }, idx) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                {statItems.map(({ value, label, detail }, idx) => (
                     <div
                         key={idx}
-                        className="flex items-start gap-3.5 bg-vj-surface border border-vj-border/60 rounded-vj p-4 shadow-md hover:border-vj-cyan/50 transition-colors"
+                        className="flex flex-col gap-1.5 bg-vj-surface border border-vj-hairline rounded-vj p-5"
                     >
-                        <div
-                            className="w-10 h-10 rounded-vj-sm flex items-center justify-center flex-shrink-0 mt-0.5"
-                            style={{ background: `color-mix(in srgb, ${color} 15%, transparent)` }}
-                            aria-hidden="true"
+                        <p className="text-vj-muted text-xs font-medium truncate">
+                            {label}
+                        </p>
+                        <p
+                            className={`font-mono font-medium text-2xl leading-none tabular-nums truncate ${
+                                idx === 0 ? 'text-vj-yellow' : 'text-vj-text'
+                            }`}
+                            title={value.toString()}
                         >
-                            <FontAwesomeIcon
-                                icon={icon}
-                                style={{ color }}
-                                className="text-base"
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="text-vj-muted text-xs font-bold uppercase tracking-wider truncate">
-                                {label}
-                            </p>
-                            <p
-                                className="text-vj-text font-black text-xl leading-tight mt-1 tabular-nums truncate"
-                                title={value.toString()}
-                            >
-                                {value}
-                            </p>
-                            <p className="text-vj-text-soft text-xs mt-1 truncate">{detail}</p>
-                        </div>
+                            {value}
+                        </p>
+                        <p className="text-vj-text-soft text-xs truncate">{detail}</p>
                     </div>
                 ))}
             </div>

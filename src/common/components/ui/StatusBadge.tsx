@@ -96,7 +96,7 @@ export default function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-vj-sm border font-bold uppercase tracking-wider ${sizeClasses[size]} ${variantClasses} ${className}`}
+      className={`inline-flex items-center justify-center rounded-md border font-medium ${sizeClasses[size]} ${variantClasses} ${className}`}
     >
       {status}
     </span>

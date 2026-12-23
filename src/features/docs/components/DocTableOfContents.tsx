@@ -174,7 +174,7 @@ const DocTableOfContents = ({
                     <li key={group.parent.id} className="flex flex-col">
                         {/* Cabecera de la sección principal (H2 / H1) */}
                         <div
-                            className={`group flex items-center justify-between rounded-vj-sm transition-all duration-150 ${
+                            className={`group flex items-center justify-between rounded-vj-sm transition-colors duration-150 ${
                                 isParentActive
                                     ? 'bg-vj-surface-2 font-bold text-vj-text'
                                     : hasActiveChild
@@ -252,7 +252,7 @@ const DocTableOfContents = ({
                 <details
                     className={`lg:hidden rounded-vj border border-vj-border bg-vj-surface p-4 ${className}`}
                 >
-                    <summary className="cursor-pointer select-none min-h-[44px] text-xs font-black uppercase tracking-wider text-vj-text flex items-center justify-between">
+                    <summary className="cursor-pointer select-none min-h-[44px] text-xs font-semibold tracking-[0.01em] text-vj-text flex items-center justify-between">
                         <span className="flex items-center gap-2">
                             <FontAwesomeIcon icon={faListUl} className="text-vj-cyan" aria-hidden="true" />
                             <span>Índice de contenido ({items.length})</span>
@@ -273,7 +273,7 @@ const DocTableOfContents = ({
                 >
                     {/* Cabecera del TOC */}
                     <div className="flex items-center justify-between border-b border-vj-border/60 pb-2.5">
-                        <p className="text-xs font-black uppercase tracking-widest text-vj-cyan flex items-center gap-1.5">
+                        <p className="text-xs font-semibold tracking-[0.01em] text-vj-cyan flex items-center gap-1.5">
                             <FontAwesomeIcon icon={faListUl} className="text-xs" aria-hidden="true" />
                             <span>En este artículo</span>
                         </p>

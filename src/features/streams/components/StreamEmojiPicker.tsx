@@ -167,7 +167,7 @@ const StreamEmojiPicker = ({ isOpen, onClose, onSelect }: StreamEmojiPickerProps
                     {CUSTOM_CHAT_STICKERS.length === 0 ? (
                         <>
                             <FontAwesomeIcon icon={faNoteSticky} className="text-2xl text-brand-gold/60" aria-hidden="true" />
-                            <p className="text-xs font-black text-white">Stickers de la comunidad próximamente</p>
+                            <p className="text-xs font-semibold text-white">Stickers de la comunidad próximamente</p>
                             <p className="text-xs text-base-content/65 max-w-[230px] leading-relaxed">
                                 Muy pronto podrás enviar stickers personalizados de videojuegos venezolanos y canales verificados aquí.
                             </p>

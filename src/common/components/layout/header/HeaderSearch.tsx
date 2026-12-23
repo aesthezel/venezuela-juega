@@ -271,7 +271,7 @@ export const HeaderSearch = memo(({
         >
             <div
                 ref={modalBoxRef}
-                className="w-full max-w-2xl rounded-vj bg-vj-surface border border-vj-border shadow-[0_28px_80px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[80vh]"
+                className="w-full max-w-2xl rounded-vj bg-vj-surface border border-vj-border shadow-[0_24px_64px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col max-h-[80vh]"
             >
                 {/* Modal Search Input Header */}
                 <form
@@ -280,7 +280,7 @@ export const HeaderSearch = memo(({
                 >
                     <FontAwesomeIcon
                         icon={faSearch}
-                        className="text-base text-vj-yellow shrink-0"
+                        className="text-base text-vj-muted shrink-0"
                         aria-hidden="true"
                     />
                     <input
@@ -289,7 +289,7 @@ export const HeaderSearch = memo(({
                         value={query}
                         onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Buscar videojuegos, estudios, géneros, motores o jams…"
+                        placeholder="Buscar juegos, estudios o géneros"
                         aria-label="Buscar en el catálogo y jams"
                         className="w-full bg-transparent text-sm sm:text-base text-vj-text placeholder:text-vj-muted [&::-webkit-search-cancel-button]:hidden"
                     />
@@ -310,9 +310,9 @@ export const HeaderSearch = memo(({
                         type="button"
                         onClick={() => closeModal(true)}
                         aria-label="Cerrar buscador"
-                        className="min-h-[36px] px-3 rounded-vj-sm border border-vj-border bg-vj-surface text-xs font-black uppercase tracking-wider text-vj-muted hover:text-vj-text hover:border-vj-yellow transition-colors cursor-pointer shrink-0"
+                        className="min-h-[32px] px-2.5 rounded-md border border-vj-border bg-vj-surface text-xs font-mono font-medium text-vj-muted hover:text-vj-text transition-colors cursor-pointer shrink-0"
                     >
-                        ESC
+                        Esc
                     </button>
                 </form>
 
@@ -334,9 +334,9 @@ export const HeaderSearch = memo(({
                                     role="tab"
                                     aria-selected={active}
                                     onClick={() => setScope(tab.id)}
-                                    className={`min-h-[36px] px-3 rounded-vj-sm text-xs font-bold transition-colors cursor-pointer ${
+                                    className={`min-h-[36px] px-3 rounded-vj-sm text-xs font-medium transition-colors cursor-pointer ${
                                         active
-                                            ? 'bg-vj-yellow text-vj-ink font-black'
+                                            ? 'bg-vj-yellow text-vj-ink font-semibold'
                                             : 'bg-vj-bg-deep/50 text-vj-muted hover:text-vj-text border border-vj-hairline'
                                     }`}
                                 >
@@ -347,7 +347,7 @@ export const HeaderSearch = memo(({
                     </div>
 
                     {normalizedQuery.length > 0 && (
-                        <span className="text-xs text-vj-muted tabular-nums shrink-0">
+                        <span className="text-xs font-mono text-vj-muted tabular-nums shrink-0">
                             {matches.length} {matches.length === 1 ? 'resultado' : 'resultados'}
                         </span>
                     )}
@@ -361,7 +361,7 @@ export const HeaderSearch = memo(({
                     className="overflow-y-auto custom-scrollbar flex-1 divide-y divide-vj-hairline"
                 >
                     {normalizedQuery.length === 0 && (
-                        <div className="px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-vj-muted bg-vj-bg-deep/35">
+                        <div className="px-4 py-2 text-xs font-medium text-vj-muted bg-vj-bg-deep/40">
                             Destacados para explorar
                         </div>
                     )}
@@ -381,11 +381,11 @@ export const HeaderSearch = memo(({
                                     aria-selected={isActive}
                                     onClick={() => handlePickGame(game)}
                                     onMouseEnter={() => setActiveIndex(index)}
-                                    className={`w-full min-h-[44px] px-4 py-3 flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
+                                    className={`w-full min-h-[44px] px-4 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer ${
                                         isActive ? 'bg-vj-surface-2' : 'hover:bg-vj-surface-2/70'
                                     }`}
                                 >
-                                    <div className="w-16 h-11 rounded-vj-sm overflow-hidden bg-vj-bg-deep border border-vj-hairline shrink-0 flex items-center justify-center">
+                                    <div className="w-16 h-11 rounded-md overflow-hidden bg-vj-bg-deep border border-vj-hairline shrink-0 flex items-center justify-center">
                                         {coverSrc ? (
                                             <img
                                                 src={coverSrc}
@@ -404,12 +404,12 @@ export const HeaderSearch = memo(({
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm font-bold text-vj-text truncate">
+                                            <span className="text-sm font-medium text-vj-text truncate">
                                                 {game.title}
                                             </span>
                                             {isJam && (
-                                                <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow text-xs font-black uppercase tracking-wider shrink-0">
-                                                    JAM
+                                                <span className="px-1.5 py-0.5 rounded-md bg-vj-surface-2 border border-vj-hairline text-vj-yellow text-[11px] font-medium shrink-0">
+                                                    Jam
                                                 </span>
                                             )}
                                         </div>
@@ -421,12 +421,12 @@ export const HeaderSearch = memo(({
 
                                     <div className="hidden sm:flex flex-col items-end gap-0.5 shrink-0 text-right">
                                         {primaryPlatform && (
-                                            <span className="text-xs font-black uppercase tracking-wider text-vj-text-soft">
+                                            <span className="text-xs font-medium text-vj-text-soft">
                                                 {primaryPlatform}
                                             </span>
                                         )}
                                         {year && (
-                                            <span className="text-xs text-vj-text-dim tabular-nums">
+                                            <span className="text-xs font-mono text-vj-muted tabular-nums">
                                                 {year}
                                             </span>
                                         )}
@@ -436,7 +436,7 @@ export const HeaderSearch = memo(({
                         })
                     ) : (
                         <div className="px-6 py-10 text-center space-y-1.5">
-                            <p className="text-sm font-bold text-vj-text">
+                            <p className="text-sm font-medium text-vj-text">
                                 Sin coincidencias para «{query.trim()}»
                             </p>
                             <p className="text-xs text-vj-muted">
@@ -448,7 +448,7 @@ export const HeaderSearch = memo(({
 
                 {/* Modal Footer */}
                 <div className="px-4 py-2.5 border-t border-vj-hairline bg-vj-bg-deep/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                    <span className="hidden sm:inline text-xs text-vj-muted">
+                    <span className="hidden sm:inline text-xs font-mono text-vj-muted">
                         ↑↓ navegar · Enter seleccionar · Esc cerrar
                     </span>
 
@@ -456,13 +456,13 @@ export const HeaderSearch = memo(({
                         <button
                             type="button"
                             onClick={() => handleSubmit()}
-                            className="ml-auto min-h-[40px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-vj-sm bg-vj-yellow hover:brightness-105 text-vj-ink text-xs font-black uppercase tracking-[0.04em] transition-all cursor-pointer"
+                            className="ml-auto min-h-[36px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] text-vj-ink text-xs font-semibold transition-colors cursor-pointer"
                         >
                             <span>Ver todos en el catálogo</span>
                             <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />
                         </button>
                     ) : (
-                        <span className="ml-auto text-xs text-vj-muted">
+                        <span className="ml-auto text-xs font-mono text-vj-muted tabular-nums">
                             {games.length + jamGames.length} títulos indexados
                         </span>
                     )}
@@ -480,11 +480,11 @@ export const HeaderSearch = memo(({
                     aria-label="Buscar en Venezuela Juega"
                     onSubmit={handleSubmit}
                     onClick={openModal}
-                    className="vj-search-shell group flex items-center h-11 px-3.5 gap-2.5 rounded-vj-sm bg-vj-bg-deep/95 hover:bg-vj-bg-deep border border-vj-border hover:border-vj-yellow/75 focus-within:border-vj-yellow shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)] transition-all cursor-text"
+                    className="vj-search-shell group flex items-center h-9 px-3 gap-2 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 border border-vj-hairline hover:border-vj-border focus-within:border-vj-yellow transition-colors cursor-text"
                 >
                     <FontAwesomeIcon
                         icon={faSearch}
-                        className="text-sm text-vj-yellow/90 shrink-0"
+                        className="text-sm text-vj-muted shrink-0"
                         aria-hidden="true"
                     />
                     <input
@@ -503,13 +503,13 @@ export const HeaderSearch = memo(({
                             openModal();
                         }}
                         onKeyDown={handleKeyDown}
-                        placeholder="Buscar juegos, estudios, jams…"
-                        aria-label="Buscar juegos, estudios o jams"
+                        placeholder="Buscar juegos o estudios"
+                        aria-label="Buscar juegos o estudios"
                         aria-haspopup="dialog"
                         data-testid="header-search-input"
-                        className="w-full bg-transparent text-[13px] font-medium text-vj-text placeholder:text-vj-muted [&::-webkit-search-cancel-button]:hidden"
+                        className="w-full bg-transparent text-sm font-normal text-vj-text placeholder:text-vj-muted [&::-webkit-search-cancel-button]:hidden"
                     />
-                    <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-vj-sm border border-vj-border bg-vj-surface text-xs font-black text-vj-muted shrink-0">
+                    <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-md border border-vj-hairline bg-vj-bg-deep text-[11px] font-mono font-medium text-vj-muted shrink-0">
                         Ctrl K
                     </kbd>
                 </form>
@@ -521,7 +521,7 @@ export const HeaderSearch = memo(({
                 type="button"
                 onClick={openModal}
                 aria-label="Abrir buscador"
-                className="md:hidden w-11 h-11 flex items-center justify-center rounded-vj-sm bg-vj-bg-deep border border-vj-border hover:border-vj-yellow text-vj-yellow transition-colors cursor-pointer shrink-0"
+                className="md:hidden w-10 h-10 flex items-center justify-center rounded-vj-sm bg-vj-surface border border-vj-hairline hover:border-vj-border text-vj-text-soft hover:text-vj-text transition-colors cursor-pointer shrink-0"
             >
                 <FontAwesomeIcon icon={faSearch} className="text-sm" aria-hidden="true" />
             </button>

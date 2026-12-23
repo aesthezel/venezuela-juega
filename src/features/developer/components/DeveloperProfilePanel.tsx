@@ -123,26 +123,26 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
             {/* Summary KPIs */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="rounded-vj border border-vj-border bg-vj-surface p-5">
-                    <div className="text-xs font-black uppercase tracking-wider text-vj-muted">
+                    <div className="text-xs font-semibold tracking-[0.01em] text-vj-muted">
                         Juegos editables
                     </div>
-                    <div className="text-3xl font-black text-vj-cyan mt-1 tabular-nums">
+                    <div className="text-3xl font-semibold text-vj-cyan mt-1 tabular-nums">
                         {effectiveEditableGames.length}
                     </div>
                 </div>
                 <div className="rounded-vj border border-vj-border bg-vj-surface p-5">
-                    <div className="text-xs font-black uppercase tracking-wider text-vj-muted">
+                    <div className="text-xs font-semibold tracking-[0.01em] text-vj-muted">
                         Ediciones en revisión
                     </div>
-                    <div className="text-3xl font-black text-vj-yellow mt-1 tabular-nums">
+                    <div className="text-3xl font-semibold text-vj-yellow mt-1 tabular-nums">
                         {pendingEditsCount}
                     </div>
                 </div>
                 <div className="rounded-vj border border-vj-border bg-vj-surface p-5">
-                    <div className="text-xs font-black uppercase tracking-wider text-vj-muted">
+                    <div className="text-xs font-semibold tracking-[0.01em] text-vj-muted">
                         Mis estudios
                     </div>
-                    <div className="text-3xl font-black text-vj-lime mt-1 tabular-nums">
+                    <div className="text-3xl font-semibold text-vj-lime mt-1 tabular-nums">
                         {studios.length}
                     </div>
                 </div>
@@ -151,7 +151,7 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
             {/* My Studios */}
             {studios.length > 0 && (
                 <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-4">
-                    <h2 className="text-base font-black text-vj-text flex items-center gap-2">
+                    <h2 className="text-base font-semibold text-vj-text flex items-center gap-2">
                         <FontAwesomeIcon icon={faBuilding} className="text-vj-yellow" aria-hidden="true" />
                         <span>Mis estudios ({studios.length})</span>
                     </h2>
@@ -173,7 +173,7 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
                                                     className="w-full h-full object-cover"
                                                 />
                                             ) : (
-                                                <span className="text-base font-black text-vj-yellow">
+                                                <span className="text-base font-semibold text-vj-yellow">
                                                     {st.name.charAt(0).toUpperCase()}
                                                 </span>
                                             )}
@@ -232,7 +232,7 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
             {/* Assigned + Studio-inherited Games */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-black text-vj-text flex items-center gap-2">
+                    <h2 className="text-base font-semibold text-vj-text flex items-center gap-2">
                         <FontAwesomeIcon icon={faGamepad} className="text-vj-cyan" aria-hidden="true" />
                         <span>Mis juegos asignados ({effectiveEditableGames.length})</span>
                     </h2>
@@ -325,7 +325,7 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
             {/* Quick Search to Claim Authorship */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-4">
                 <div>
-                    <h2 className="text-base font-black text-vj-text flex items-center gap-2">
+                    <h2 className="text-base font-semibold text-vj-text flex items-center gap-2">
                         <FontAwesomeIcon icon={faShieldHalved} className="text-vj-yellow" aria-hidden="true" />
                         <span>Solicitar autoría de un juego</span>
                     </h2>
@@ -399,7 +399,7 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
 
             {/* Edit Requests History */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-4">
-                <h2 className="text-base font-black text-vj-text flex items-center gap-2">
+                <h2 className="text-base font-semibold text-vj-text flex items-center gap-2">
                     <FontAwesomeIcon icon={faCodeBranch} className="text-vj-cyan" aria-hidden="true" />
                     <span>Historial de revisiones ({editRequests.length})</span>
                 </h2>
@@ -481,7 +481,7 @@ export const DeveloperProfilePanel = ({ games = [] }: DeveloperProfilePanelProps
 
             {/* Authorship Claims History */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-4">
-                <h2 className="text-base font-black text-vj-text">
+                <h2 className="text-base font-semibold text-vj-text">
                     Mis solicitudes de autoría ({claims.length})
                 </h2>
 

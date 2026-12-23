@@ -138,7 +138,7 @@ describe('UserProfile SpacetimeAuth integration', () => {
 
         fireEvent.click(getByRole('button', { name: /Abrir perfil y actividad/i }));
 
-        expect(getByText(/Guarda tu progreso para siempre/i)).toBeTruthy();
+        expect(getByText(/Guarda tu progreso/i)).toBeTruthy();
         expect(getByText(/conservar tus puntos, nivel, likes y favoritos/i)).toBeTruthy();
         expect(getByRole('button', { name: /Añadir un juego/i })).toBeTruthy();
 

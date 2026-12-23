@@ -123,7 +123,7 @@ const StreamCard = ({
 
     return (
         <article
-            className={`group rounded-vj border overflow-hidden flex flex-col bg-base-200/85 transition-all shadow-lg ${
+            className={`group rounded-vj border overflow-hidden flex flex-col bg-base-200/85 transition-colors shadow-lg ${
                 isActive
                     ? 'border-accent-teal ring-1 ring-accent-teal/40'
                     : 'border-surface-700 hover:border-surface-400/60'
@@ -157,7 +157,7 @@ const StreamCard = ({
                                 loading="lazy"
                                 decoding="async"
                                 onError={() => setCoverImgError(true)}
-                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500"
                             />
                         )}
                         <div
@@ -173,7 +173,7 @@ const StreamCard = ({
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <span
-                                    className={`px-2 py-0.5 rounded-md text-xs font-black tracking-wide shadow ${statusInfo.classes}`}
+                                    className={`px-2 py-0.5 rounded-md text-xs font-semibold tracking-wide shadow ${statusInfo.classes}`}
                                 >
                                     {statusInfo.label}
                                 </span>
@@ -221,7 +221,7 @@ const StreamCard = ({
                     <div className="relative flex-shrink-0">
                         <div
                             data-testid={`stream-card-avatar-${stream.id}`}
-                            className={`w-10 h-10 rounded-full overflow-hidden bg-base-300 flex items-center justify-center text-sm font-black text-accent-teal shadow ${
+                            className={`w-10 h-10 rounded-full overflow-hidden bg-base-300 flex items-center justify-center text-sm font-semibold text-accent-teal shadow ${
                                 stream.status === 'live'
                                     ? 'ring-2 ring-brand-red/80 ring-offset-2 ring-offset-base-200'
                                     : 'border border-surface-700'
@@ -248,7 +248,7 @@ const StreamCard = ({
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
-                        <h3 className="text-sm sm:text-base font-black text-white leading-snug line-clamp-2">
+                        <h3 className="text-sm sm:text-base font-semibold text-white leading-snug line-clamp-2">
                             {stream.title}
                         </h3>
                         <p className="text-xs text-base-content/70 flex items-center gap-1 flex-wrap">

@@ -75,7 +75,7 @@ const StoreButton = ({ store, gameSlug, gameTitle }: StoreButtonProps) => {
             href={store.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-vj-sm text-xs font-bold transition-colors ${style.className}`}
+            className={`inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-vj-sm text-xs font-medium transition-colors ${style.className}`}
             onClick={() => {
                 if (gameSlug && gameTitle) {
                     trackExternalStore({ slug: gameSlug, title: gameTitle }, store.name, store.url);

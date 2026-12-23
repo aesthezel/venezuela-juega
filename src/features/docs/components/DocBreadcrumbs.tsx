@@ -9,7 +9,7 @@ interface DocBreadcrumbsProps {
     title?: string;
 }
 
-const linkClass = 'vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-semibold uppercase tracking-wider text-vj-muted hover:text-vj-cyan transition-colors rounded-vj-sm';
+const linkClass = 'vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-semibold tracking-[0.01em] text-vj-muted hover:text-vj-cyan transition-colors rounded-vj-sm';
 
 const DocBreadcrumbs = ({ category, title }: DocBreadcrumbsProps) => {
     const meta = category ? getDocCategoryMeta(category) : null;
@@ -25,7 +25,7 @@ const DocBreadcrumbs = ({ category, title }: DocBreadcrumbsProps) => {
                     <FontAwesomeIcon icon={faChevronRight} className="text-xs text-vj-muted" aria-hidden="true" />
                     <a
                         href={`/docs?category=${encodeURIComponent(String(category))}`}
-                        className="vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-semibold uppercase tracking-wider transition-colors hover:brightness-125 rounded-vj-sm"
+                        className="vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-semibold tracking-[0.01em] transition-colors hover:brightness-125 rounded-vj-sm"
                         style={{ color: meta.color }}
                     >
                         {meta.label}
@@ -38,7 +38,7 @@ const DocBreadcrumbs = ({ category, title }: DocBreadcrumbsProps) => {
                     <FontAwesomeIcon icon={faChevronRight} className="text-xs text-vj-muted" aria-hidden="true" />
                     <span
                         aria-current="page"
-                        className="text-xs font-semibold uppercase tracking-wider text-vj-text-soft max-w-[220px] sm:max-w-md truncate"
+                        className="text-xs font-semibold tracking-[0.01em] text-vj-text-soft max-w-[220px] sm:max-w-md truncate"
                     >
                         {title}
                     </span>

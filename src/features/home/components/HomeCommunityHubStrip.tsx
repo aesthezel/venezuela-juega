@@ -78,11 +78,11 @@ export const HomeCommunityHubStrip = memo(({
                     <div className="space-y-4">
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                                <span className="w-9 h-9 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-vj-yellow flex items-center justify-center shrink-0">
+                                <span className="w-9 h-9 rounded-vj-sm bg-vj-bg-deep border border-vj-hairline text-vj-text-soft flex items-center justify-center shrink-0">
                                     <FontAwesomeIcon icon={faCalendarAlt} className="text-sm" aria-hidden="true" />
                                 </span>
                                 <div>
-                                    <h3 className="text-base font-black text-vj-text">Calendario</h3>
+                                    <h3 className="text-base font-semibold text-vj-text">Calendario</h3>
                                     <p className="text-xs text-vj-muted">
                                         Lanzamientos recientes y próximos
                                     </p>
@@ -147,11 +147,11 @@ export const HomeCommunityHubStrip = memo(({
                 <div className="rounded-vj border border-vj-border bg-vj-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-4">
                         <div className="flex items-center gap-2.5">
-                            <span className="w-9 h-9 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-vj-cyan flex items-center justify-center shrink-0">
+                            <span className="w-9 h-9 rounded-vj-sm bg-vj-bg-deep border border-vj-hairline text-vj-text-soft flex items-center justify-center shrink-0">
                                 <FontAwesomeIcon icon={faBookOpen} className="text-sm" aria-hidden="true" />
                             </span>
                             <div>
-                                <h3 className="text-base font-black text-vj-text">
+                                <h3 className="text-base font-semibold text-vj-text">
                                     Recursos para creadores
                                 </h3>
                                 <p className="text-xs text-vj-muted">
@@ -203,14 +203,14 @@ export const HomeCommunityHubStrip = memo(({
 
             {/* Card 3: Initiative & Add Game */}
             {showAboutCard && (
-                <div className="rounded-vj border border-vj-border bg-gradient-to-br from-vj-cyan/10 via-vj-surface to-vj-surface-2 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div className="rounded-vj border border-vj-hairline bg-vj-surface p-5 sm:p-6 flex flex-col justify-between gap-4">
                     <div className="space-y-3">
                         <div className="flex items-center gap-2.5">
-                            <span className="w-9 h-9 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-vj-cyan flex items-center justify-center shrink-0">
+                            <span className="w-9 h-9 rounded-vj-sm bg-vj-bg-deep border border-vj-hairline text-vj-text-soft flex items-center justify-center shrink-0">
                                 <FontAwesomeIcon icon={faInfoCircle} className="text-sm" aria-hidden="true" />
                             </span>
                             <div>
-                                <h3 className="text-base font-black text-vj-text">
+                                <h3 className="text-base font-semibold text-vj-text">
                                     Sobre Venezuela Juega
                                 </h3>
                                 <p className="text-xs text-vj-muted">
@@ -238,7 +238,7 @@ export const HomeCommunityHubStrip = memo(({
                             <button
                                 type="button"
                                 onClick={() => onNavigate('/add-game')}
-                                className="flex-1 min-w-[140px] min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-yellow hover:brightness-110 text-vj-ink text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer"
+                                className="flex-1 min-w-[140px] min-h-[40px] px-4 py-2 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] text-vj-ink text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                 <span>Añadir juego</span>

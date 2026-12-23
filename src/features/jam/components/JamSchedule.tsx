@@ -1,4 +1,6 @@
 import { h } from 'preact';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCalendarDays } from '@fortawesome/free-solid-svg-icons';
 import { useRef, useEffect } from 'preact/hooks';
 import type { JamEvent } from '../types';
 import { renderRichText } from '../renderRichText';
@@ -102,7 +104,7 @@ const JamSchedule = ({ jam }: JamScheduleProps) => {
         <section ref={sectionRef} className="py-24 px-6 bg-vj-bg">
             <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-20">
-                    <h2 className="text-[length:var(--vj-text-h2)] font-black text-center text-vj-text mb-4 uppercase tracking-tight">
+                    <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-center text-vj-text mb-4 font-medium">
                         CRONOGRAMA
                     </h2>
                 </div>
@@ -123,29 +125,29 @@ const JamSchedule = ({ jam }: JamScheduleProps) => {
                                     {/* Espacio vacío en desktop */}
                                     <div className="hidden md:block md:w-5/12" />
 
-                                    {/* Icono central minimalista */}
+                                    {/* Icono central */}
                                     <div
                                         data-schedule-icon
-                                        className="relative z-10 flex items-center justify-center w-16 h-16 rounded-full bg-vj-surface border-4 border-vj-bg shrink-0 mb-6 md:mb-0"
+                                        className="relative z-10 flex items-center justify-center w-12 h-12 rounded-full bg-vj-surface border border-vj-hairline text-vj-muted shrink-0 mb-6 md:mb-0"
                                         aria-hidden="true"
                                     >
-                                        <span className="text-2xl">{phase.icon ?? '🎯'}</span>
+                                        <FontAwesomeIcon icon={faCalendarDays} className="text-sm" />
                                     </div>
 
-                                    {/* Tarjeta de contenido limpia */}
+                                    {/* Tarjeta de contenido */}
                                     <div
                                         data-schedule-card
                                         data-schedule-from={isEven ? 'left' : 'right'}
                                         className="w-full md:w-5/12"
                                     >
-                                        <div className={`p-8 rounded-vj bg-vj-surface border border-vj-border/70 ${isEven ? 'md:text-right' : 'md:text-left'} text-center`}>
-                                            <div className="text-vj-muted font-mono text-sm tracking-wider mb-4">
+                                        <div className={`p-6 rounded-vj bg-vj-surface border border-vj-hairline ${isEven ? 'md:text-right' : 'md:text-left'} text-center`}>
+                                            <div className="text-vj-muted font-mono text-xs mb-3 tabular-nums">
                                                 {formatDate(phase.startDate)}
                                                 {phase.endDate && phase.endDate !== phase.startDate && (
                                                     <span> — {formatDate(phase.endDate)}</span>
                                                 )}
                                             </div>
-                                            <h3 className="text-2xl sm:text-3xl font-black text-vj-text mb-4 tracking-tight">
+                                            <h3 className="text-xl sm:text-2xl font-semibold text-vj-text mb-3 tracking-tight">
                                                 {phase.label}
                                             </h3>
                                             {phase.description && (

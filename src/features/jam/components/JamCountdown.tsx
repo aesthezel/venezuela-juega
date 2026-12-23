@@ -51,24 +51,24 @@ const JamCountdown = ({ targetDate, label = 'restantes' }: JamCountdownProps) =>
                     <div key={unitLabel} className="flex items-center gap-3">
                         <div className="flex flex-col items-center">
                             <span
-                                className="countdown font-mono text-4xl sm:text-5xl font-black text-vj-text"
+                                className="countdown font-mono text-4xl sm:text-5xl font-semibold text-vj-text"
                                 style={{ '--value': value } as JSX.CSSProperties}
                                 aria-label={`${value} ${unitLabel}`}
                             >
                                 <span style={{ '--value': value } as JSX.CSSProperties} />
                             </span>
-                            <span className="text-xs text-vj-muted uppercase tracking-widest mt-1">
+                            <span className="text-xs text-vj-muted tracking-[0.01em] mt-1">
                                 {unitLabel}
                             </span>
                         </div>
                         {i < units.length - 1 && (
-                            <span className="text-3xl font-black text-vj-muted/70 mb-4" aria-hidden="true">:</span>
+                            <span className="text-3xl font-semibold text-vj-muted/70 mb-4" aria-hidden="true">:</span>
                         )}
                     </div>
                 ))}
             </div>
             {label && (
-                <span className="text-xs text-vj-muted uppercase tracking-widest">{label}</span>
+                <span className="text-xs text-vj-muted tracking-[0.01em]">{label}</span>
             )}
         </div>
     );

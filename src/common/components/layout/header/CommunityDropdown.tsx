@@ -35,8 +35,8 @@ export const CommunityDropdown = ({
             onMouseLeave={onMouseLeave}
             className="hidden md:block absolute left-0 top-full pt-2.5 z-50 w-[336px]"
         >
-            <div className="rounded-vj bg-vj-surface/95 backdrop-blur-2xl border border-vj-border shadow-[0_24px_64px_rgba(0,0,0,0.65)] p-2.5 animate-megamenu-in">
-                <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-muted px-3 pt-1 pb-2">
+            <div className="rounded-vj bg-vj-surface border border-vj-border shadow-[0_16px_40px_rgba(0,0,0,0.5)] p-2 animate-megamenu-in">
+                <p className="text-xs font-medium text-vj-muted px-3 pt-1 pb-2">
                     Comunidad
                 </p>
 
@@ -55,25 +55,23 @@ export const CommunityDropdown = ({
                                 aria-current={active ? 'page' : undefined}
                                 title={item.maintenance ? 'En mantenimiento' : undefined}
                                 style={item.maintenance ? MAINTENANCE_STRIPE_STYLE : undefined}
-                                className={`relative w-full min-h-[44px] flex items-center gap-3 p-2.5 rounded-vj-sm text-left transition-all group/item cursor-pointer ${
+                                className={`relative w-full min-h-[44px] flex items-center gap-3 p-2.5 rounded-vj-sm text-left transition-colors group/item cursor-pointer ${
                                     active
-                                        ? 'bg-vj-surface-2 border border-vj-border'
+                                        ? 'bg-vj-surface-2 border border-vj-hairline'
                                         : 'hover:bg-vj-surface-2/70 border border-transparent'
                                 } ${item.maintenance ? 'ring-1 ring-vj-yellow/35 opacity-90' : ''}`}
                             >
-                                <div
-                                    className={`w-10 h-10 rounded-vj-sm shrink-0 flex items-center justify-center border border-vj-border-soft ${item.iconBgClass}`}
-                                >
+                                <div className="w-9 h-9 rounded-md shrink-0 flex items-center justify-center border border-vj-hairline bg-vj-bg-deep/60">
                                     <FontAwesomeIcon
                                         icon={item.icon}
-                                        className={`text-sm ${item.iconColorClass}`}
+                                        className="text-sm text-vj-text-soft"
                                         aria-hidden="true"
                                     />
                                 </div>
 
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm font-bold text-vj-text truncate">
+                                        <span className="text-sm font-medium text-vj-text truncate">
                                             {item.label}
                                         </span>
                                         {item.maintenance && (
@@ -81,21 +79,21 @@ export const CommunityDropdown = ({
                                                 <span className="sr-only">(en mantenimiento)</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className="rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none tracking-wider text-vj-ink"
+                                                    className="rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                                 >
                                                     WIP
                                                 </span>
                                             </>
                                         )}
                                     </div>
-                                    <p className="text-xs text-vj-text-soft leading-snug line-clamp-1 mt-0.5">
+                                    <p className="text-xs text-vj-muted leading-snug line-clamp-1 mt-0.5">
                                         {item.description}
                                     </p>
                                 </div>
 
                                 <FontAwesomeIcon
                                     icon={faChevronRight}
-                                    className="text-xs text-vj-muted group-hover/item:text-vj-text group-hover/item:translate-x-0.5 transition-all shrink-0"
+                                    className="text-xs text-vj-muted group-hover/item:text-vj-text transition-colors shrink-0"
                                     aria-hidden="true"
                                 />
                             </button>

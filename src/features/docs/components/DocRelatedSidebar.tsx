@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { DocArticle } from '../types';
 import { getDocCategoryMeta } from '../categories';
 
@@ -18,7 +19,7 @@ const DocRelatedSidebar = ({ articles }: DocRelatedSidebarProps) => {
     return (
         <nav aria-label="Documentos relacionados" className="rounded-vj border border-vj-border bg-vj-surface p-4">
             {/* Label de sección */}
-            <p className="text-xs font-black uppercase tracking-widest text-vj-muted mb-3">
+            <p className="text-xs font-semibold tracking-[0.01em] text-vj-muted mb-3">
                 Relacionados
             </p>
 
@@ -33,13 +34,13 @@ const DocRelatedSidebar = ({ articles }: DocRelatedSidebarProps) => {
                                 href={`/docs/${article.slug}`}
                                 className="group min-h-[44px] flex items-center gap-2.5 py-2 px-2.5 rounded-vj-sm border border-transparent hover:border-vj-border hover:bg-vj-surface-2 transition-colors"
                             >
-                                {/* Icono/emoji */}
+                                {/* Icono de categoría */}
                                 <span
-                                    className="flex-shrink-0 w-7 h-7 rounded-vj-sm flex items-center justify-center text-sm border"
+                                    className="flex-shrink-0 w-7 h-7 rounded-vj-sm flex items-center justify-center border"
                                     style={{ background: `${accent}1a`, borderColor: `${accent}40` }}
                                     aria-hidden="true"
                                 >
-                                    {article.icon || meta.icon}
+                                    <FontAwesomeIcon icon={meta.faIcon} className="text-xs" style={{ color: accent }} />
                                 </span>
 
                                 {/* Título */}
@@ -51,7 +52,7 @@ const DocRelatedSidebar = ({ articles }: DocRelatedSidebarProps) => {
 
                                 {/* Badge de categoría */}
                                 <span
-                                    className="flex-shrink-0 text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-vj-sm border hidden sm:inline"
+                                    className="flex-shrink-0 text-xs font-bold tracking-[0.01em] px-2 py-0.5 rounded-vj-sm border hidden sm:inline"
                                     style={{ color: accent, background: `${accent}14`, borderColor: `${accent}35` }}
                                 >
                                     {meta.label}
@@ -65,7 +66,7 @@ const DocRelatedSidebar = ({ articles }: DocRelatedSidebarProps) => {
             <div className="mt-3 pt-3 border-t border-vj-border/60">
                 <a
                     href="/docs"
-                    className="vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-black uppercase tracking-widest text-vj-muted hover:text-vj-cyan transition-colors rounded-vj-sm"
+                    className="vj-hit-44 min-h-[36px] inline-flex items-center text-xs font-semibold tracking-[0.01em] text-vj-muted hover:text-vj-cyan transition-colors rounded-vj-sm"
                 >
                     Ver todos los recursos →
                 </a>

@@ -30,7 +30,7 @@ const AuthCallbackPage = (_props: RoutableProps) => {
             <div className="max-w-md mx-auto py-24 px-6 text-center">
                 {errorMessage ? (
                     <div className="bg-base-200 border border-surface-700 rounded-3xl p-8 shadow-2xl space-y-4">
-                        <h1 className="text-xl font-black text-white">Error al iniciar sesión</h1>
+                        <h1 className="text-xl font-semibold text-white">Error al iniciar sesión</h1>
                         <p className="text-sm text-base-content/70 leading-relaxed">{errorMessage}</p>
                         <button
                             type="button"
@@ -43,7 +43,7 @@ const AuthCallbackPage = (_props: RoutableProps) => {
                 ) : (
                     <div className="bg-base-200 border border-surface-700 rounded-3xl p-8 shadow-2xl space-y-4">
                         <span className="loading loading-spinner loading-lg text-accent-teal" />
-                        <h1 className="text-lg font-black text-white">Conectando tu cuenta…</h1>
+                        <h1 className="text-lg font-semibold text-white">Conectando tu cuenta…</h1>
                         <p className="text-xs text-base-content/70">
                             Verificando sesión con SpacetimeAuth y sincronizando tu progreso.
                         </p>

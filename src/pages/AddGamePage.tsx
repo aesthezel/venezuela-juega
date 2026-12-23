@@ -108,13 +108,13 @@ const FormCard = ({ step, title, subtitle, children }: FormCardProps) => (
     <section className="bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj p-6 sm:p-8">
         <div className="flex items-start gap-3.5 border-b border-vj-border/50 pb-4 mb-6">
             <span
-                className="w-8 h-8 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/40 text-vj-yellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums"
+                className="w-8 h-8 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/40 text-vj-yellow font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums"
                 aria-hidden="true"
             >
                 {step}
             </span>
             <div className="min-w-0">
-                <h2 className="text-[length:var(--vj-text-h3)] font-black text-vj-text leading-tight">
+                <h2 className="text-[length:var(--vj-text-h3)] font-semibold text-vj-text leading-tight">
                     {title}
                 </h2>
                 {subtitle && (
@@ -593,9 +593,9 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     source: 'web_form',
                 });
                 confirmationMessage =
-                    `¡"${submittedTitle}" fue enviado a la bandeja de moderación de Venezuela Juega! Un moderador revisará y publicará tu ficha pronto.`;
+                    `"${submittedTitle}" fue enviado a la bandeja de moderación de Venezuela Juega. Un moderador revisará y publicará tu ficha pronto.`;
                 toast.success(confirmationMessage, {
-                    title: '¡Juego enviado con éxito!',
+                    title: 'Juego enviado con éxito',
                     duration: 6000,
                     action: {
                         label: 'Ir al catálogo',
@@ -659,7 +659,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
             {/* Header & Moderation Context */}
             <header className="mb-8 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-vj-pill border border-vj-yellow/35 bg-vj-yellow/10 text-vj-yellow text-xs font-black uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-vj-pill border border-vj-yellow/35 bg-vj-yellow/10 text-vj-yellow text-xs font-semibold tracking-[0.01em]">
                         <FontAwesomeIcon icon={faGamepad} className="text-xs" aria-hidden="true" />
                         <span>Aporte al catálogo</span>
                     </span>
@@ -681,7 +681,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                 </div>
 
                 <div>
-                    <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
+                    <h1 className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight text-balance">
                         Añadir nuevo juego
                     </h1>
                     <p className="text-sm sm:text-base text-vj-text-soft mt-2 max-w-2xl leading-relaxed">
@@ -689,7 +689,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     </p>
                     <p className="text-xs text-vj-muted mt-2">
                         Los campos marcados con{' '}
-                        <span className="text-vj-yellow font-black" aria-hidden="true">*</span>{' '}
+                        <span className="text-vj-yellow font-semibold" aria-hidden="true">*</span>{' '}
                         son obligatorios. El resto ayuda a que tu ficha destaque mejor.
                     </p>
                 </div>
@@ -725,16 +725,16 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                         <div className="flex-1 min-w-0 space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h2
-                                    className={`text-base sm:text-lg font-black ${
+                                    className={`text-base sm:text-lg font-semibold ${
                                         receipt.mode === 'online' ? 'text-vj-lime' : 'text-vj-yellow'
                                     }`}
                                 >
                                     {receipt.mode === 'online'
-                                        ? '¡Juego enviado a moderación!'
+                                        ? 'Juego enviado a moderación'
                                         : 'Borrador guardado localmente'}
                                 </h2>
                                 <span
-                                    className={`px-2 py-0.5 rounded-vj-sm text-[11px] font-black uppercase tracking-wider border ${
+                                    className={`px-2 py-0.5 rounded-md text-xs font-medium border ${
                                         receipt.mode === 'online'
                                             ? 'border-vj-lime/40 bg-vj-lime/15 text-vj-lime'
                                             : 'border-vj-yellow/40 bg-vj-yellow/15 text-vj-yellow'
@@ -750,14 +750,14 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                                 <button
                                     type="button"
                                     onClick={onNavigateToCatalog}
-                                    className="min-h-[40px] px-4 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                                    className="min-h-[40px] px-4 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs tracking-[0.01em] transition-colors cursor-pointer"
                                 >
                                     Explorar catálogo
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleResetForNewGame}
-                                    className="min-h-[40px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface hover:border-vj-text text-vj-text font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                                    className="min-h-[40px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface hover:border-vj-text text-vj-text font-bold text-xs tracking-[0.01em] transition-colors cursor-pointer"
                                 >
                                     Enviar otro juego
                                 </button>
@@ -1008,7 +1008,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     {/* Stores Subsection */}
                     <div className="pt-2 border-t border-vj-border/40">
                         <div className="flex items-center justify-between gap-2 mb-2 mt-2">
-                            <h3 className="text-base font-black text-vj-text flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-vj-text flex items-center gap-2">
                                 <FontAwesomeIcon icon={faStore} className="text-xs text-vj-cyan" aria-hidden="true" />
                                 <span>Tiendas</span>
                             </h3>
@@ -1067,7 +1067,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                             <button
                                 type="button"
                                 onClick={handleAddStore}
-                                className="min-h-[44px] px-5 rounded-vj-sm bg-vj-cyan hover:bg-vj-cyan/90 text-vj-ink font-black text-xs uppercase tracking-wider shrink-0 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                className="min-h-[44px] px-5 rounded-vj-sm bg-vj-cyan hover:bg-vj-cyan/90 text-vj-ink font-semibold text-xs tracking-[0.01em] shrink-0 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                 <span>Añadir tienda</span>
@@ -1084,7 +1084,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                     {/* Links Subsection */}
                     <div className="pt-4 border-t border-vj-border/40">
                         <div className="flex items-center justify-between gap-2 mb-2">
-                            <h3 className="text-base font-black text-vj-text flex items-center gap-2">
+                            <h3 className="text-base font-semibold text-vj-text flex items-center gap-2">
                                 <FontAwesomeIcon icon={faLink} className="text-xs text-vj-cyan" aria-hidden="true" />
                                 <span>Enlaces y redes</span>
                             </h3>
@@ -1143,7 +1143,7 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                             <button
                                 type="button"
                                 onClick={handleAddLink}
-                                className="min-h-[44px] px-5 rounded-vj-sm bg-vj-cyan hover:bg-vj-cyan/90 text-vj-ink font-black text-xs uppercase tracking-wider shrink-0 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                className="min-h-[44px] px-5 rounded-vj-sm bg-vj-cyan hover:bg-vj-cyan/90 text-vj-ink font-semibold text-xs tracking-[0.01em] shrink-0 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                 <span>Añadir enlace</span>
@@ -1166,14 +1166,14 @@ const AddGamePage = ({ onAddNewGame, onNavigateToCatalog }: AddGamePageProps) =>
                         <button
                             type="button"
                             onClick={onNavigateToCatalog}
-                            className="min-h-[44px] px-5 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-text text-vj-text font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                            className="min-h-[44px] px-5 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-text text-vj-text font-bold text-xs tracking-[0.01em] transition-colors cursor-pointer"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs tracking-[0.01em] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             <FontAwesomeIcon
                                 icon={isSubmitting ? faSpinner : faCloudArrowUp}

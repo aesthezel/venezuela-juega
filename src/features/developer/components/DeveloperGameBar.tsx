@@ -64,7 +64,7 @@ export const DeveloperGameBar = ({ game }: DeveloperGameBarProps) => {
                 className="mt-12 rounded-vj border border-vj-cyan/45 bg-vj-surface shadow-lg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
                 <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm border border-vj-cyan/45 bg-vj-cyan/15 text-vj-cyan text-xs font-black uppercase tracking-wider shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm border border-vj-cyan/45 bg-vj-cyan/15 text-vj-cyan text-xs font-semibold tracking-[0.01em] shrink-0">
                         <FontAwesomeIcon icon={faShieldHalved} aria-hidden="true" />
                         <span>
                             {editAccess.source === 'studio'
@@ -102,7 +102,7 @@ export const DeveloperGameBar = ({ game }: DeveloperGameBarProps) => {
                         <button
                             type="button"
                             onClick={() => route(`/game/${game.slug}/edit`)}
-                            className="btn btn-primary min-h-[40px] rounded-vj-sm text-xs font-black uppercase tracking-wider gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="btn btn-primary min-h-[40px] rounded-vj-sm text-xs font-semibold tracking-[0.01em] gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                         >
                             <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                             <span>{pendingEdit ? 'Editar revisión' : 'Editar ficha del juego'}</span>
@@ -121,7 +121,7 @@ export const DeveloperGameBar = ({ game }: DeveloperGameBarProps) => {
                 className="mt-12 rounded-vj border border-vj-yellow/45 bg-vj-surface px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm border font-black ${CLAIM_STATUS_META.pending.badgeClass}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm border font-semibold ${CLAIM_STATUS_META.pending.badgeClass}`}>
                         <FontAwesomeIcon icon={faClock} aria-hidden="true" />
                         <span>Solicitud de autoría en revisión</span>
                     </span>

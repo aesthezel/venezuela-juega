@@ -75,7 +75,7 @@ export const PatchNotesButton = () => {
                 data-testid="patch-notes-toast"
                 role="status"
                 aria-live="polite"
-                className="fixed bottom-4 right-4 z-[70] w-[min(320px,calc(100vw-2rem))] rounded-vj border border-vj-yellow/45 bg-vj-surface/95 p-3.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-fade-in-fast"
+                className="fixed bottom-4 right-4 z-[70] w-[min(320px,calc(100vw-2rem))] rounded-vj border border-vj-border bg-vj-surface p-4 shadow-[0_16px_40px_rgba(0,0,0,0.5)] animate-fade-in-fast"
             >
                 <div className="flex items-start justify-between gap-2">
                     <button
@@ -83,13 +83,13 @@ export const PatchNotesButton = () => {
                         onClick={handleOpenModal}
                         className="min-w-0 flex-1 text-left space-y-1 cursor-pointer group rounded-vj-sm"
                     >
-                        <span className="flex items-center gap-1.5">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-vj-yellow animate-pulse" aria-hidden="true" />
-                            <span className="text-xs font-black uppercase tracking-wider text-vj-yellow">
-                                Nueva actualización · {latestUnreadPatch.version}
+                        <span className="flex items-center gap-2">
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-vj-yellow" aria-hidden="true" />
+                            <span className="text-xs font-mono font-medium text-vj-yellow">
+                                Actualización {latestUnreadPatch.version}
                             </span>
                         </span>
-                        <span className="block text-xs font-bold text-vj-text line-clamp-2 group-hover:text-vj-yellow transition-colors">
+                        <span className="block text-sm font-medium text-vj-text line-clamp-2 group-hover:text-vj-yellow transition-colors">
                             {latestUnreadPatch.title}
                         </span>
                         {latestUnreadPatch.summary && (
@@ -97,8 +97,8 @@ export const PatchNotesButton = () => {
                                 {latestUnreadPatch.summary}
                             </span>
                         )}
-                        <span className="inline-block pt-1 text-xs font-black text-vj-yellow group-hover:underline">
-                            Ver notas del parche →
+                        <span className="inline-block pt-1 text-xs font-medium text-vj-text-soft group-hover:text-vj-text">
+                            Ver notas del parche
                         </span>
                     </button>
                     <button
@@ -130,17 +130,17 @@ export const PatchNotesButton = () => {
                             ? `Abrir notas de actualización (${unreadCount} sin leer)`
                             : 'Abrir notas de actualización'
                     }
-                    className={`relative w-11 h-11 rounded-vj-sm flex items-center justify-center transition-all border cursor-pointer ${
+                    className={`relative w-10 h-10 rounded-vj-sm flex items-center justify-center transition-colors border cursor-pointer ${
                         unreadCount > 0
-                            ? 'bg-vj-yellow/15 border-vj-yellow/45 text-vj-yellow hover:bg-vj-yellow/25 shadow-[0_0_16px_rgba(255,208,43,0.18)]'
-                            : 'bg-vj-bg-deep/50 border-vj-border text-vj-muted hover:text-vj-text hover:bg-vj-surface-2 hover:border-vj-yellow/60'
+                            ? 'bg-vj-surface-2 border-vj-yellow/50 text-vj-yellow hover:border-vj-yellow'
+                            : 'bg-vj-surface border-vj-hairline text-vj-muted hover:text-vj-text hover:border-vj-border'
                     }`}
                 >
                     <FontAwesomeIcon icon={faBullhorn} className="text-sm" aria-hidden="true" />
                     {unreadCount > 0 && (
                         <span
                             data-testid="patch-notes-unread-dot"
-                            className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-vj-sm bg-vj-yellow px-1 text-xs font-black leading-none text-vj-ink shadow tabular-nums"
+                            className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-vj-yellow px-1 text-[11px] font-mono font-semibold leading-none text-vj-ink tabular-nums"
                         >
                             {unreadCount > 9 ? '9+' : unreadCount}
                         </span>

@@ -323,7 +323,7 @@ const UserProfile = (_props: UserProfileProps) => {
             >
                 {!hasInteracted && !isAuthenticated && (
                     <span className="absolute top-0 right-0 z-20" aria-hidden="true">
-                        <span className="block w-2.5 h-2.5 bg-vj-red rounded-full border-2 border-vj-bg animate-pulse" />
+                        <span className="block w-2 h-2 bg-vj-red rounded-full border border-vj-bg" />
                     </span>
                 )}
 
@@ -360,13 +360,13 @@ const UserProfile = (_props: UserProfileProps) => {
 
                 {/* Avatar */}
                 <span
-                    className={`w-[35px] h-[35px] rounded-full bg-vj-surface-2 flex items-center justify-center text-vj-yellow shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-95 ${!xpEnabled ? 'ring-1 ring-vj-border' : ''}`}
+                    className={`w-[35px] h-[35px] rounded-full bg-vj-surface-2 flex items-center justify-center text-vj-yellow overflow-hidden transition-colors ${!xpEnabled ? 'ring-1 ring-vj-border' : ''}`}
                     aria-hidden="true"
                 >
                     {isAuthenticated && avatarUrl ? (
                         <img src={avatarUrl} alt={fallbackName} className="w-full h-full object-cover" />
                     ) : isAuthenticated && userInitial ? (
-                        <span className="text-xs font-black text-vj-cyan">{userInitial}</span>
+                        <span className="text-xs font-semibold text-vj-text">{userInitial}</span>
                     ) : (
                         <FontAwesomeIcon icon={faUser} className="text-sm" aria-hidden="true" />
                     )}
@@ -376,7 +376,7 @@ const UserProfile = (_props: UserProfileProps) => {
                 {xpEnabled && (
                     <span
                         data-testid="profile-level-badge"
-                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[20px] h-[20px] px-1 rounded-full bg-vj-yellow text-vj-ink ring-2 ring-vj-bg text-xs font-black leading-none flex items-center justify-center shadow-md tabular-nums"
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10 min-w-[20px] h-[20px] px-1 rounded-full bg-vj-yellow text-vj-ink ring-2 ring-vj-bg text-[11px] font-mono font-semibold leading-none flex items-center justify-center tabular-nums"
                     >
                         {displayLevel}
                     </span>
@@ -394,7 +394,7 @@ const UserProfile = (_props: UserProfileProps) => {
                     {/* Compact Identity Header */}
                     <div className="px-3.5 py-3 flex items-center justify-between gap-2.5 border-b border-vj-hairline bg-vj-surface-2/40">
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-full bg-vj-cyan/15 border border-vj-cyan/35 flex items-center justify-center text-vj-cyan font-black text-xs flex-shrink-0 overflow-hidden">
+                            <div className="w-9 h-9 rounded-full bg-vj-cyan/15 border border-vj-cyan/35 flex items-center justify-center text-vj-cyan font-semibold text-xs flex-shrink-0 overflow-hidden">
                                 {isAuthenticated && avatarUrl ? (
                                     <img src={avatarUrl} alt={fallbackName} className="w-full h-full object-cover" />
                                 ) : isAuthenticated ? (
@@ -410,8 +410,8 @@ const UserProfile = (_props: UserProfileProps) => {
                                             <span
                                                 className={`text-xs truncate ${
                                                     handleLabel
-                                                        ? 'font-mono font-bold text-vj-cyan'
-                                                        : 'font-black text-vj-text'
+                                                        ? 'font-mono font-medium text-vj-text'
+                                                        : 'font-semibold text-vj-text'
                                                 }`}
                                             >
                                                 {handleLabel || fallbackName}
@@ -423,14 +423,14 @@ const UserProfile = (_props: UserProfileProps) => {
                                             />
                                         </div>
                                         {handleLabel && showDistinctName && (
-                                            <p className="text-xs font-semibold text-vj-text-soft truncate">
+                                            <p className="text-xs font-medium text-vj-text-soft truncate">
                                                 {definedName}
                                             </p>
                                         )}
                                     </>
                                 ) : (
                                     <>
-                                        <p className="text-xs font-black text-vj-text truncate">Visitante</p>
+                                        <p className="text-xs font-semibold text-vj-text truncate">Visitante</p>
                                         <p className="text-xs text-vj-muted truncate">Modo invitado</p>
                                     </>
                                 )}
@@ -455,7 +455,7 @@ const UserProfile = (_props: UserProfileProps) => {
                             {xpEnabled && (
                                 <>
                                     <div className="flex items-center justify-between text-xs">
-                                        <span className="font-black text-vj-yellow uppercase tracking-wider">
+                                        <span className="font-medium text-vj-yellow">
                                             {isConnected ? `Nivel ${profileReady ? displayLevel : '…'}` : 'Conectando…'}
                                         </span>
                                         <span className="font-mono text-vj-text-soft tabular-nums">
@@ -502,9 +502,9 @@ const UserProfile = (_props: UserProfileProps) => {
                         )}
 
                         {!isAuthenticated ? (
-                            <div className="rounded-vj-sm border border-vj-cyan/35 bg-gradient-to-br from-vj-cyan/15 to-vj-blue/10 p-3 space-y-2 mb-1">
+                            <div className="rounded-vj-sm border border-vj-hairline bg-vj-bg-deep/60 p-3 space-y-2 mb-1">
                                 <div className="space-y-0.5">
-                                    <p className="text-xs font-black text-vj-text">Guarda tu progreso para siempre</p>
+                                    <p className="text-xs font-semibold text-vj-text">Guarda tu progreso</p>
                                     <p className="text-xs text-vj-text-soft leading-snug">
                                         {xpEnabled
                                             ? 'Inicia sesión para conservar tus puntos, nivel, likes y favoritos.'

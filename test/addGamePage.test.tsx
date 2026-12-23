@@ -118,7 +118,7 @@ describe('AddGamePage form UX, validation and toast feedback', () => {
             expect(submitGameProposal).toHaveBeenCalledTimes(1);
             expect(onAddNewGame).toHaveBeenCalledTimes(1);
             expect(getByTestId('add-game-confirmation').textContent).toContain('Salto Ángel Quest');
-            expect(getByTestId('vj-toast-success').textContent).toContain('¡Juego enviado con éxito!');
+            expect(getByTestId('vj-toast-success').textContent).toContain('Juego enviado con éxito');
         });
 
         expect(titleInput.value).toBe('');

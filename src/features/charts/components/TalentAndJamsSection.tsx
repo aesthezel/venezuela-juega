@@ -381,7 +381,7 @@ export const TalentAndJamsSection = memo(
                             footer={
                                 <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-vj-text-soft">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-bold text-vj-muted uppercase tracking-wider">
+                                        <span className="font-bold text-vj-muted tracking-[0.01em]">
                                             Organizaciones:
                                         </span>
                                         {jamEcosystem.organizations.map((org, idx) => (
@@ -410,7 +410,7 @@ export const TalentAndJamsSection = memo(
                                     </div>
                                     {jamEcosystem.editions.length > 0 && (
                                         <div className="flex flex-wrap items-center gap-2 tabular-nums">
-                                            <span className="font-bold text-vj-muted uppercase tracking-wider">
+                                            <span className="font-bold text-vj-muted tracking-[0.01em]">
                                                 Ediciones:
                                             </span>
                                             {jamEcosystem.editions.map((ed) => (

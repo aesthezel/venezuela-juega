@@ -160,7 +160,7 @@ const ScreenshotLightbox = ({ isOpen, onClose, screenshots, initialIndex = 0 }: 
 
             {/* Counter */}
             <div className="fixed bottom-8 left-0 right-0 text-center pointer-events-none" aria-live="polite">
-                <span className="inline-flex items-center rounded-vj-sm bg-vj-bg-deep/90 text-vj-text border border-vj-border backdrop-blur-md px-5 py-2 text-xs uppercase tracking-[0.2em] font-black">
+                <span className="inline-flex items-center rounded-vj-sm bg-vj-bg-deep/90 text-vj-text border border-vj-border backdrop-blur-md px-5 py-2 text-xs tracking-[0.01em] font-semibold">
                     {currentIndex + 1} / {screenshots.length}
                 </span>
             </div>

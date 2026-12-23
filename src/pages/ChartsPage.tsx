@@ -55,14 +55,14 @@ const ChapterHeader = ({
         <div>
             <h2
                 id={id}
-                className="text-[length:var(--vj-text-h3)] font-black text-vj-text tracking-tight"
+                className="text-[length:var(--vj-text-h3)] font-semibold text-vj-text tracking-tight"
             >
                 {title}
             </h2>
             <p className="text-sm text-vj-text-soft mt-1 max-w-3xl">{description}</p>
         </div>
         {meta && (
-            <span className="text-xs font-bold text-vj-cyan bg-vj-surface border border-vj-border/60 rounded-vj-sm px-2.5 py-1 tabular-nums">
+            <span className="text-xs font-mono font-medium text-vj-muted bg-vj-surface border border-vj-hairline rounded-md px-2.5 py-1 tabular-nums">
                 {meta}
             </span>
         )}
@@ -131,7 +131,7 @@ const ChartsPage = ({
                     <div className="max-w-3xl">
                         <h1
                             id="charts-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
                             Observatorio de métricas y estadísticas
                         </h1>
@@ -139,10 +139,10 @@ const ChartsPage = ({
                             Radiografía interactiva del ecosistema de videojuegos hechos en Venezuela: evolución histórica, motores, cruces técnicos, tiendas, idiomas, estudios y actividad en tiempo real.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-bold text-vj-text-soft bg-vj-surface border border-vj-border/60 rounded-vj px-3.5 py-2.5 self-start lg:self-end tabular-nums">
+                    <div className="flex items-center gap-2 text-xs font-mono text-vj-text-soft bg-vj-surface border border-vj-hairline rounded-vj-sm px-3.5 py-2.5 self-start lg:self-end tabular-nums">
                         <FontAwesomeIcon
                             icon={faFilter}
-                            className="text-vj-cyan"
+                            className="text-vj-muted"
                             aria-hidden="true"
                         />
                         <span>
@@ -170,7 +170,7 @@ const ChartsPage = ({
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         {/* Scope Switcher */}
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-vj-muted mr-1">
+                            <span className="text-xs font-bold tracking-[0.01em] text-vj-muted mr-1">
                                 Alcance
                             </span>
                             <div
@@ -217,7 +217,7 @@ const ChartsPage = ({
 
                         {/* Quick Slice */}
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-vj-muted mr-1">
+                            <span className="text-xs font-bold tracking-[0.01em] text-vj-muted mr-1">
                                 Corte
                             </span>
                             <div
@@ -295,7 +295,7 @@ const ChartsPage = ({
             {/* Empty Filter Fallback */}
             {filteredGames.length === 0 ? (
                 <div className="bg-vj-surface border border-vj-border/60 rounded-vj p-10 text-center">
-                    <h2 className="text-xl font-black text-vj-text mb-2">
+                    <h2 className="text-xl font-semibold text-vj-text mb-2">
                         Sin resultados para esta combinación de filtros
                     </h2>
                     <p className="text-vj-text-soft text-sm max-w-md mx-auto mb-6">

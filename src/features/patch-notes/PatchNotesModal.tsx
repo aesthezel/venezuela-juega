@@ -111,11 +111,11 @@ export const PatchNotesModal = ({
                 {/* Top bar */}
                 <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-vj-border bg-vj-surface">
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/40 flex items-center justify-center text-vj-cyan flex-shrink-0">
+                        <div className="w-9 h-9 rounded-vj-sm bg-vj-surface-2 border border-vj-hairline flex items-center justify-center text-vj-text-soft flex-shrink-0">
                             <FontAwesomeIcon icon={faBullhorn} aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="text-base sm:text-lg font-black text-vj-text tracking-tight truncate">
+                            <h2 className="text-base sm:text-lg font-semibold text-vj-text tracking-tight truncate">
                                 Actualizaciones de Venezuela Juega
                             </h2>
                             <p className="text-xs text-vj-muted truncate">
@@ -152,10 +152,10 @@ export const PatchNotesModal = ({
                                     type="button"
                                     aria-pressed={categoryFilter === 'all'}
                                     onClick={() => setCategoryFilter('all')}
-                                    className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-vj-sm text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                    className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                                         categoryFilter === 'all'
-                                            ? 'bg-vj-yellow text-vj-ink'
-                                            : 'bg-vj-surface-2 border border-vj-border text-vj-text-soft hover:text-vj-text'
+                                            ? 'bg-vj-yellow text-vj-ink font-semibold'
+                                            : 'bg-vj-surface-2 border border-vj-hairline text-vj-text-soft hover:text-vj-text'
                                     }`}
                                 >
                                     Todas ({patches.length})
@@ -170,10 +170,10 @@ export const PatchNotesModal = ({
                                             type="button"
                                             aria-pressed={categoryFilter === cat}
                                             onClick={() => setCategoryFilter(cat)}
-                                            className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-vj-sm text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                                            className={`min-h-[32px] vj-hit-44 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                                                 categoryFilter === cat
-                                                    ? 'bg-vj-yellow text-vj-ink'
-                                                    : 'bg-vj-surface-2 border border-vj-border text-vj-text-soft hover:text-vj-text'
+                                                    ? 'bg-vj-yellow text-vj-ink font-semibold'
+                                                    : 'bg-vj-surface-2 border border-vj-hairline text-vj-text-soft hover:text-vj-text'
                                             }`}
                                         >
                                             {meta.shortLabel} ({count})
@@ -194,15 +194,15 @@ export const PatchNotesModal = ({
                                             type="button"
                                             aria-current={isSelected ? 'true' : undefined}
                                             onClick={() => setSelectedId(patch.id)}
-                                            className={`w-full text-left rounded-vj-sm p-3 border transition-all cursor-pointer space-y-1.5 ${
+                                            className={`w-full text-left rounded-vj-sm p-3 border transition-colors cursor-pointer space-y-1.5 ${
                                                 isSelected
-                                                    ? 'bg-vj-cyan/15 border-vj-cyan/50 shadow-[0_0_20px_rgba(34,211,238,0.12)]'
-                                                    : 'bg-vj-surface-2/40 border-transparent hover:bg-vj-surface-2'
+                                                    ? 'bg-vj-surface-2 border-vj-yellow/50'
+                                                    : 'bg-vj-bg-deep/30 border-transparent hover:bg-vj-surface-2/60'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <span className="font-mono text-xs font-black text-vj-cyan">
+                                                    <span className="font-mono text-xs font-medium text-vj-text-soft">
                                                         {patch.version}
                                                     </span>
                                                     {patch.isPinned && (
@@ -214,21 +214,21 @@ export const PatchNotesModal = ({
                                                     )}
                                                 </div>
                                                 {isUnread && (
-                                                    <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-wider">
+                                                    <span className="px-1.5 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-[11px] font-semibold">
                                                         Nuevo
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-xs font-bold text-vj-text line-clamp-2 leading-snug">
+                                            <div className="text-sm font-medium text-vj-text line-clamp-2 leading-snug">
                                                 {patch.title}
                                             </div>
                                             <div className="flex items-center justify-between gap-2 text-xs text-vj-muted">
                                                 <span
-                                                    className={`px-1.5 py-0.5 rounded-vj-sm border text-xs font-bold ${meta.badgeClass}`}
+                                                    className={`px-1.5 py-0.5 rounded-md border text-xs font-medium ${meta.badgeClass}`}
                                                 >
                                                     {meta.shortLabel}
                                                 </span>
-                                                <span>{formatPatchDate(patch.publishedAtMs || patch.updatedAtMs)}</span>
+                                                <span className="font-mono">{formatPatchDate(patch.publishedAtMs || patch.updatedAtMs)}</span>
                                             </div>
                                         </button>
                                     );
@@ -255,28 +255,28 @@ export const PatchNotesModal = ({
                                     <div className="p-5 sm:p-7 space-y-5">
                                         <header className="space-y-3 border-b border-vj-border pb-5">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/40 font-mono text-xs font-black text-vj-cyan">
-                                                    <FontAwesomeIcon icon={faBolt} className="text-xs" aria-hidden="true" />
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-vj-surface-2 border border-vj-hairline font-mono text-xs font-medium text-vj-text-soft">
+                                                    <FontAwesomeIcon icon={faBolt} className="text-xs text-vj-muted" aria-hidden="true" />
                                                     {activePatch.version}
                                                 </span>
                                                 <span
-                                                    className={`inline-flex items-center px-2.5 py-1 rounded-vj-sm border text-xs font-bold ${activeMeta.badgeClass}`}
+                                                    className={`inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-medium ${activeMeta.badgeClass}`}
                                                 >
                                                     {activeMeta.label}
                                                 </span>
                                                 {activePatch.isPinned && (
-                                                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/40 text-vj-yellow text-xs font-bold">
+                                                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-vj-surface-2 border border-vj-yellow/35 text-vj-yellow text-xs font-medium">
                                                         <FontAwesomeIcon icon={faThumbtack} className="text-xs" aria-hidden="true" />
                                                         Destacado
                                                     </span>
                                                 )}
-                                                <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-vj-muted">
+                                                <span className="ml-auto inline-flex items-center gap-1.5 text-xs font-mono text-vj-muted">
                                                     <FontAwesomeIcon icon={faCalendarDays} className="text-xs" aria-hidden="true" />
                                                     {formatPatchDate(activePatch.publishedAtMs || activePatch.updatedAtMs)}
                                                 </span>
                                             </div>
 
-                                            <h3 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight leading-tight">
+                                            <h3 className="text-2xl sm:text-3xl font-semibold text-vj-text tracking-tight leading-tight">
                                                 {activePatch.title}
                                             </h3>
 

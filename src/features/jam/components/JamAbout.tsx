@@ -10,10 +10,10 @@ const JamAbout = ({ jam }: JamAboutProps) => {
     return (
         <section className="py-20 px-6 bg-vj-bg">
             <div className="max-w-5xl mx-auto">
-                <h2 className="text-[length:var(--vj-text-h2)] font-black text-center text-vj-text mb-4 uppercase tracking-tight">
+                <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-center text-vj-text mb-4 font-medium">
                     ¿Por qué esta jam?
                 </h2>
-                <p className="text-vj-muted text-center text-sm uppercase tracking-widest mb-14">
+                <p className="text-vj-muted text-center text-sm tracking-[0.01em] mb-14">
                     Jugamos para ayudar
                 </p>
 
@@ -24,7 +24,7 @@ const JamAbout = ({ jam }: JamAboutProps) => {
                             {obj.icon && (
                                 <span className="text-5xl block" aria-hidden="true">{obj.icon}</span>
                             )}
-                            <h3 className="text-vj-text font-black text-xl">
+                            <h3 className="text-vj-text font-semibold text-xl">
                                 {obj.title}
                             </h3>
                             <p className="text-vj-text-soft leading-relaxed">

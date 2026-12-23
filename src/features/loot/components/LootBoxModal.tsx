@@ -106,7 +106,7 @@ const FallbackGameCase2D = ({
                     type="button"
                     onClick={onCaseClick}
                     aria-label={`Tocar carcasa misteriosa (${clicks} de ${clicksRequired})`}
-                    className="group relative w-60 sm:w-72 aspect-[2/3] rounded-vj border-2 bg-vj-surface-2/95 overflow-hidden shadow-2xl flex flex-col items-center justify-end transition-transform active:scale-95 hover:scale-[1.03] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
+                    className="group relative w-60 sm:w-72 aspect-[2/3] rounded-vj border-2 bg-vj-surface-2/95 overflow-hidden shadow-2xl flex flex-col items-center justify-end transition-transform active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
                     style={{ borderColor: accentColor }}
                 >
                     <img
@@ -118,7 +118,7 @@ const FallbackGameCase2D = ({
                         <div className="text-xs font-bold text-vj-cyan">
                             Brillo: {progressPct}%
                         </div>
-                        <div className="text-xs font-bold uppercase tracking-wider text-vj-text-soft">
+                        <div className="text-xs font-bold tracking-[0.01em] text-vj-text-soft">
                             Toca para desbloquear tu premio
                         </div>
                     </div>
@@ -129,7 +129,7 @@ const FallbackGameCase2D = ({
                         className="hidden sm:flex w-44 aspect-[2.1/2.95] rounded-vj border bg-vj-surface/95 p-4 flex-col justify-between text-center opacity-90"
                         style={{ borderColor: accentColor }}
                     >
-                        <div className="text-xs font-black uppercase tracking-wider text-vj-yellow">
+                        <div className="text-xs font-semibold tracking-[0.01em] text-vj-yellow">
                             Venezuela Juega
                         </div>
                         <p className="text-xs text-vj-text-soft leading-relaxed line-clamp-6">
@@ -142,7 +142,7 @@ const FallbackGameCase2D = ({
                         type="button"
                         onClick={onDiscClick}
                         aria-label="Tocar disco para extraer tu KEY"
-                        className="relative w-60 sm:w-72 aspect-[2.1/2.95] rounded-vj border-2 bg-vj-bg-deep/95 p-5 flex flex-col items-center justify-center gap-4 shadow-2xl hover:scale-[1.03] transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
+                        className="relative w-60 sm:w-72 aspect-[2.1/2.95] rounded-vj border-2 bg-vj-bg-deep/95 p-5 flex flex-col items-center justify-center gap-4 shadow-2xl transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
                         style={{ borderColor: accentColor }}
                     >
                         <div
@@ -165,11 +165,11 @@ const FallbackGameCase2D = ({
                                     aria-hidden="true"
                                 />
                             )}
-                            <span className="text-xs font-black text-vj-text line-clamp-2">
+                            <span className="text-xs font-semibold text-vj-text line-clamp-2">
                                 {claim.prizeTitle}
                             </span>
                         </div>
-                        <span className="text-xs font-black uppercase tracking-wider text-vj-cyan">
+                        <span className="text-xs font-semibold tracking-[0.01em] text-vj-cyan">
                             Toca el disco para extraer tu KEY
                         </span>
                     </button>
@@ -179,11 +179,11 @@ const FallbackGameCase2D = ({
                     type="button"
                     onClick={onCaseClick}
                     aria-label="Abrir carcasa del juego"
-                    className="relative w-60 sm:w-72 aspect-[2.1/2.95] rounded-vj border-2 bg-vj-surface/95 overflow-hidden shadow-2xl flex flex-col justify-between hover:scale-[1.03] transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
+                    className="relative w-60 sm:w-72 aspect-[2.1/2.95] rounded-vj border-2 bg-vj-surface/95 overflow-hidden shadow-2xl flex flex-col justify-between transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vj-cyan"
                     style={{ borderColor: accentColor }}
                 >
                     <div
-                        className="px-3 py-2 text-xs font-black uppercase tracking-wider text-vj-ink flex items-center justify-between"
+                        className="px-3 py-2 text-xs font-semibold tracking-[0.01em] text-vj-ink flex items-center justify-between"
                         style={{ backgroundColor: accentColor }}
                     >
                         <span>{platformLabel}</span>
@@ -205,7 +205,7 @@ const FallbackGameCase2D = ({
                         </div>
                     )}
                     <div className="p-3 bg-vj-bg-deep/95 text-center">
-                        <div className="text-sm font-black text-vj-text truncate">
+                        <div className="text-sm font-semibold text-vj-text truncate">
                             {claim.prizeTitle}
                         </div>
                         <div className="text-xs font-bold text-vj-cyan mt-0.5">
@@ -464,14 +464,14 @@ export const LootBoxModal = ({
             className="fixed inset-0 z-[100] overflow-hidden bg-vj-bg-deep/55 backdrop-blur-lg"
             style={{ '--loot-accent': accentColor } as Record<string, string>}
         >
-            {/* Subtle centered accent halo behind the 3D case over the blurred website */}
+            {/* Subtle centered accent halo behind the 3D case */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 flex items-center justify-center"
             >
                 <div
-                    className="w-[min(86vw,640px)] h-[min(86vw,640px)] rounded-full blur-3xl transition-opacity duration-300"
-                    style={{ backgroundColor: accentColor, opacity: haloOpacity }}
+                    className="w-[min(86vw,560px)] h-[min(86vw,560px)] rounded-full blur-xl transition-opacity duration-300"
+                    style={{ backgroundColor: accentColor, opacity: haloOpacity * 0.45 }}
                 />
             </div>
 
@@ -525,7 +525,7 @@ export const LootBoxModal = ({
                     onClick={onClose}
                     aria-label="Cerrar ventana de caja misteriosa"
                     title="Tu key ya está asegurada y guardada en tu perfil"
-                    className="pointer-events-auto min-h-11 px-4 rounded-vj-pill border border-vj-border/80 bg-vj-bg-deep/80 backdrop-blur-md text-vj-text hover:border-vj-red hover:text-vj-red inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                    className="pointer-events-auto min-h-11 px-4 rounded-vj-pill border border-vj-border/80 bg-vj-bg-deep/80 backdrop-blur-md text-vj-text hover:border-vj-red hover:text-vj-red inline-flex items-center gap-2 text-xs font-semibold tracking-[0.01em] transition-colors cursor-pointer shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                 >
                     <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
                     <span>Cerrar</span>
@@ -572,7 +572,7 @@ export const LootBoxModal = ({
                                 {Array.from({ length: clicksRequired }, (_, i) => (
                                     <span
                                         key={i}
-                                        className={`h-2.5 w-6 rounded-vj-pill transition-all ${
+                                        className={`h-2.5 w-6 rounded-vj-pill transition-colors ${
                                             i < clicks
                                                 ? 'bg-vj-yellow'
                                                 : 'bg-vj-surface-2 border border-vj-border'
@@ -584,7 +584,7 @@ export const LootBoxModal = ({
                                 type="button"
                                 disabled={stage === 'revealing'}
                                 onClick={handleCaseInteraction}
-                                className="min-h-11 px-6 rounded-vj-sm font-black text-xs uppercase tracking-wider text-vj-ink inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer disabled:opacity-60 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                className="min-h-11 px-6 rounded-vj-sm font-semibold text-xs tracking-[0.01em] text-vj-ink inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer disabled:opacity-60 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                 style={{ backgroundColor: accentColor }}
                             >
                                 <FontAwesomeIcon icon={faGift} aria-hidden="true" />
@@ -596,7 +596,7 @@ export const LootBoxModal = ({
                             type="button"
                             disabled={stage === 'case_opening'}
                             onClick={handleCaseInteraction}
-                            className="pointer-events-auto min-h-12 px-7 rounded-vj-pill font-black text-xs sm:text-sm uppercase tracking-wider text-vj-ink inline-flex items-center gap-2.5 transition-transform active:scale-95 hover:scale-[1.03] cursor-pointer disabled:opacity-60 shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="pointer-events-auto min-h-12 px-7 rounded-vj-pill font-semibold text-xs sm:text-sm tracking-[0.01em] text-vj-ink inline-flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer disabled:opacity-60 shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                             style={{ backgroundColor: accentColor }}
                         >
                             <FontAwesomeIcon icon={faBoxOpen} aria-hidden="true" />
@@ -606,7 +606,7 @@ export const LootBoxModal = ({
                         <button
                             type="button"
                             onClick={handleDiscInteraction}
-                            className="pointer-events-auto min-h-12 px-7 rounded-vj-pill font-black text-xs sm:text-sm uppercase tracking-wider text-vj-ink inline-flex items-center gap-2.5 transition-transform active:scale-95 hover:scale-[1.03] cursor-pointer shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="pointer-events-auto min-h-12 px-7 rounded-vj-pill font-semibold text-xs sm:text-sm tracking-[0.01em] text-vj-ink inline-flex items-center gap-2.5 transition-transform active:scale-95 cursor-pointer shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                             style={{ backgroundColor: accentColor }}
                         >
                             <FontAwesomeIcon icon={faCompactDisc} aria-hidden="true" />
@@ -628,7 +628,7 @@ export const LootBoxModal = ({
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span
-                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm text-xs font-black uppercase tracking-wider text-vj-ink"
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm text-xs font-semibold tracking-[0.01em] text-vj-ink"
                                             style={{ backgroundColor: accentColor }}
                                         >
                                             <FontAwesomeIcon
@@ -651,7 +651,7 @@ export const LootBoxModal = ({
                                 <div className="space-y-1">
                                     <h2
                                         id="lootbox-modal-title"
-                                        className="text-lg sm:text-xl font-black text-vj-text leading-tight"
+                                        className="text-lg sm:text-xl font-semibold text-vj-text leading-tight"
                                     >
                                         {claim.prizeTitle}
                                     </h2>
@@ -666,21 +666,21 @@ export const LootBoxModal = ({
                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-vj border border-vj-border bg-vj-surface/90 p-2.5">
                                     <code
                                         data-testid="loot-serial-key"
-                                        className="flex-1 px-3 py-2 rounded-vj-sm bg-vj-bg-deep border border-vj-border font-mono text-sm sm:text-base font-black text-vj-text tracking-wider select-all text-center sm:text-left break-all"
+                                        className="flex-1 px-3 py-2 rounded-vj-sm bg-vj-bg-deep border border-vj-border font-mono text-sm sm:text-base font-semibold text-vj-text tracking-wider select-all text-center sm:text-left break-all"
                                     >
                                         {claim.serialKey}
                                     </code>
                                     <button
                                         type="button"
                                         onClick={handleCopyKey}
-                                        className="min-h-11 px-5 rounded-vj-sm font-black text-xs uppercase tracking-wider text-vj-ink inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                        className="min-h-11 px-5 rounded-vj-sm font-semibold text-xs text-vj-ink inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                         style={{ backgroundColor: accentColor }}
                                     >
                                         <FontAwesomeIcon
                                             icon={copied ? faCheck : faCopy}
                                             aria-hidden="true"
                                         />
-                                        <span>{copied ? '¡Código copiado!' : 'Copiar código'}</span>
+                                        <span>{copied ? 'Código copiado' : 'Copiar código'}</span>
                                     </button>
                                 </div>
 
@@ -691,7 +691,7 @@ export const LootBoxModal = ({
                                             href={redeemUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="min-h-11 px-4 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                            className="min-h-11 px-4 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-semibold tracking-[0.01em] inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                         >
                                             <FontAwesomeIcon
                                                 icon={platformMeta.icon}
@@ -707,7 +707,7 @@ export const LootBoxModal = ({
                                     <button
                                         type="button"
                                         onClick={handleGoToProfileRewards}
-                                        className="min-h-11 px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-cyan text-vj-text text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                        className="min-h-11 px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-cyan text-vj-text text-xs font-bold tracking-[0.01em] inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                     >
                                         <span>Ver todos mis premios</span>
                                     </button>
@@ -719,7 +719,7 @@ export const LootBoxModal = ({
                         <button
                             type="button"
                             onClick={handleReplay}
-                            className="min-h-11 px-5 rounded-vj-pill border border-vj-border/80 bg-vj-bg-deep/85 backdrop-blur-md hover:border-vj-yellow text-vj-text-soft hover:text-vj-text text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 shadow-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="min-h-11 px-5 rounded-vj-pill border border-vj-border/80 bg-vj-bg-deep/85 backdrop-blur-md hover:border-vj-yellow text-vj-text-soft hover:text-vj-text text-xs font-bold tracking-[0.01em] inline-flex items-center gap-2 shadow-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                         >
                             <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
                             <span>Repetir apertura 3D</span>

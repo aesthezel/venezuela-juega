@@ -34,7 +34,7 @@ const DayCellGameCard = memo(({ game, onClick }: { game: Game; onClick: (game: G
             type="button"
             onClick={() => onClick(game)}
             title={`${game.title}${game.developers?.length ? ` — ${game.developers.join(', ')}` : ''}`}
-            className="group relative w-full text-left rounded-[6px] overflow-hidden bg-vj-surface-2 border border-vj-hairline hover:border-vj-yellow transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vj-yellow"
+            className="group relative w-full text-left rounded-md overflow-hidden bg-vj-surface-2 border border-vj-hairline hover:border-vj-border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-vj-yellow"
         >
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-vj-bg-deep">
                 {coverSrc && !imgError ? (
@@ -44,10 +44,10 @@ const DayCellGameCard = memo(({ game, onClick }: { game: Game; onClick: (game: G
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgError(true)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-vj-surface-2 to-vj-bg-deep">
+                    <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
                         <FontAwesomeIcon
                             icon={faGamepad}
                             className="text-base text-vj-muted/60"
@@ -58,7 +58,7 @@ const DayCellGameCard = memo(({ game, onClick }: { game: Game; onClick: (game: G
                 <div
                     className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-vj-bg-deep/95 via-vj-bg-deep/75 to-transparent px-2 pt-4 pb-1.5"
                 >
-                    <p className="text-[11px] font-bold text-vj-text leading-tight line-clamp-1 group-hover:text-vj-yellow transition-colors">
+                    <p className="text-[11px] font-medium text-vj-text leading-tight line-clamp-1 group-hover:text-vj-yellow transition-colors">
                         {game.title}
                     </p>
                 </div>
@@ -93,21 +93,21 @@ export const MonthVisualGrid = memo(({
             {/* ── Desktop Steam-style 7-column visual cover grid ── */}
             <div className="hidden lg:block">
                 <div
-                    className="grid grid-cols-7 gap-2.5 mb-2.5 px-0.5"
+                    className="grid grid-cols-7 gap-2 mb-2 px-0.5"
                     role="row"
                     aria-hidden="true"
                 >
                     {WEEKDAYS_MON_FIRST_ES.map((dayName) => (
                         <div
                             key={dayName}
-                            className="text-center text-xs font-black uppercase tracking-[0.12em] text-vj-text-soft py-1"
+                            className="text-center text-xs font-medium text-vj-muted py-1"
                         >
-                            {dayName}
+                            {dayName.charAt(0) + dayName.slice(1).toLowerCase()}
                         </div>
                     ))}
                 </div>
 
-                <div className="grid grid-cols-7 gap-2.5" role="grid" aria-label={`Calendario de ${monthName} ${year}`}>
+                <div className="grid grid-cols-7 gap-2" role="grid" aria-label={`Calendario de ${monthName} ${year}`}>
                     {cells.map((cell) => {
                         const dayGames = gamesByDate.get(cell.dateKey) ?? [];
                         const isExpanded = Boolean(expandedDays[cell.dateKey]);
@@ -121,33 +121,33 @@ export const MonthVisualGrid = memo(({
                                 key={cell.dateKey}
                                 data-date={cell.dateKey}
                                 data-today={cell.isToday ? 'true' : undefined}
-                                className={`min-h-[146px] flex flex-col rounded-vj-sm border overflow-hidden transition-colors ${
+                                className={`min-h-[148px] flex flex-col rounded-vj-sm border overflow-hidden transition-colors ${
                                     cell.isToday
-                                        ? 'bg-vj-cyan/10 border-vj-cyan/70 ring-1 ring-vj-cyan/30'
+                                        ? 'bg-vj-surface-2 border-vj-yellow/60'
                                         : cell.isCurrentMonth
-                                          ? 'bg-vj-bg-deep/80 border-vj-hairline hover:border-vj-border'
-                                          : 'bg-vj-bg-deep/35 border-vj-hairline/50 opacity-45'
+                                          ? 'bg-vj-bg-deep border-vj-hairline hover:border-vj-border'
+                                          : 'bg-vj-bg-deep/40 border-vj-hairline/50 opacity-45'
                                 }`}
                             >
-                                {/* Day header bar (Steam-style) */}
+                                {/* Day header bar */}
                                 <div
-                                    className={`px-2.5 py-1.5 flex items-center justify-between gap-1 text-[11px] font-black uppercase tracking-[0.06em] ${
+                                    className={`px-2.5 py-1.5 flex items-center justify-between gap-1 text-[11px] font-mono font-medium ${
                                         cell.isToday
-                                            ? 'bg-vj-cyan text-vj-ink'
+                                            ? 'bg-vj-yellow text-vj-ink'
                                             : cell.isCurrentMonth
-                                              ? 'bg-vj-surface-2/85 text-vj-text-soft border-b border-vj-hairline'
+                                              ? 'bg-vj-surface-2 text-vj-text-soft border-b border-vj-hairline'
                                               : 'bg-vj-surface/40 text-vj-muted border-b border-vj-hairline/50'
                                     }`}
                                 >
                                     <span className="truncate tabular-nums">
-                                        {cell.dayNumber} DE {cell.shortMonth.toUpperCase()}
+                                        {cell.dayNumber} {cell.shortMonth.toLowerCase()}
                                     </span>
                                     {dayGames.length > 1 && (
                                         <span
-                                            className={`px-1.5 py-0.2 rounded text-[10px] font-black tabular-nums ${
+                                            className={`px-1.5 rounded text-[11px] font-mono font-medium tabular-nums ${
                                                 cell.isToday
-                                                    ? 'bg-vj-ink/20 text-vj-ink'
-                                                    : 'bg-vj-yellow/15 text-vj-yellow'
+                                                    ? 'bg-vj-ink/15 text-vj-ink'
+                                                    : 'bg-vj-bg-deep text-vj-yellow'
                                             }`}
                                         >
                                             {dayGames.length}
@@ -169,7 +169,7 @@ export const MonthVisualGrid = memo(({
                                         <button
                                             type="button"
                                             onClick={() => toggleDayExpand(cell.dateKey)}
-                                            className="mt-auto w-full py-1 rounded text-[11px] font-bold text-vj-cyan hover:text-vj-yellow hover:bg-vj-surface-2/80 transition-colors cursor-pointer"
+                                            className="mt-auto w-full py-1 rounded text-[11px] font-medium text-vj-text-soft hover:text-vj-yellow hover:bg-vj-surface-2 transition-colors cursor-pointer"
                                         >
                                             +{hiddenCount} más
                                         </button>
@@ -178,7 +178,7 @@ export const MonthVisualGrid = memo(({
                                         <button
                                             type="button"
                                             onClick={() => toggleDayExpand(cell.dateKey)}
-                                            className="mt-auto w-full py-1 rounded text-[11px] font-bold text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
+                                            className="mt-auto w-full py-1 rounded text-[11px] font-medium text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                                         >
                                             Ver menos
                                         </button>
@@ -200,15 +200,15 @@ export const MonthVisualGrid = memo(({
                             <div key={cell.dateKey} className="space-y-2.5">
                                 <div className="flex items-center gap-2">
                                     <span
-                                        className={`px-2.5 py-1 rounded-vj-sm text-xs font-black uppercase tracking-[0.08em] tabular-nums ${
+                                        className={`px-2.5 py-1 rounded-md text-xs font-mono font-medium tabular-nums ${
                                             cell.isToday
-                                                ? 'bg-vj-cyan text-vj-ink'
-                                                : 'bg-vj-surface-2 border border-vj-border text-vj-yellow'
+                                                ? 'bg-vj-yellow text-vj-ink'
+                                                : 'bg-vj-surface-2 border border-vj-hairline text-vj-text-soft'
                                         }`}
                                     >
-                                        {weekday} · {formatHeaderDayMonth(cell.date)}
+                                        {weekday.charAt(0) + weekday.slice(1).toLowerCase()} · {formatHeaderDayMonth(cell.date)}
                                     </span>
-                                    <span className="text-xs text-vj-muted font-semibold">
+                                    <span className="text-xs font-mono text-vj-muted tabular-nums">
                                         {dayGames.length} {dayGames.length === 1 ? 'juego' : 'juegos'}
                                     </span>
                                 </div>
@@ -239,7 +239,7 @@ export const MonthVisualGrid = memo(({
                             <button
                                 type="button"
                                 onClick={onJumpToNearestMonth}
-                                className="min-h-[44px] px-4 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-[0.06em] hover:brightness-105 transition-all cursor-pointer"
+                                className="min-h-[40px] px-4 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-semibold hover:bg-[#f5c61d] transition-colors cursor-pointer"
                             >
                                 Ir a {nearestMonthLabel}
                             </button>

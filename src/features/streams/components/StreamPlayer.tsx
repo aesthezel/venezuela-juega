@@ -94,7 +94,7 @@ const StreamPlayer = ({
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="flex flex-wrap items-center gap-2">
                     {slotLabel && (
-                        <span className="px-2.5 py-0.5 rounded-full border border-accent-teal/40 bg-accent-teal/15 text-accent-teal text-xs font-black">
+                        <span className="px-2.5 py-0.5 rounded-full border border-accent-teal/40 bg-accent-teal/15 text-accent-teal text-xs font-semibold">
                             {slotLabel}
                         </span>
                     )}
@@ -173,7 +173,7 @@ const StreamPlayer = ({
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 gap-4 bg-base-200">
                         <FontAwesomeIcon icon={faTriangleExclamation} className="text-3xl text-brand-gold" aria-hidden="true" />
                         <div className="space-y-1 max-w-md">
-                            <h3 className="text-lg font-black text-white">No pudimos interpretar la URL del stream</h3>
+                            <h3 className="text-lg font-semibold text-white">No pudimos interpretar la URL del stream</h3>
                             <p className="text-xs sm:text-sm text-base-content/70">
                                 Verifica que el enlace pertenezca a YouTube, Twitch o Kick.
                             </p>
@@ -183,7 +183,7 @@ const StreamPlayer = ({
                     <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-10 gap-4 bg-gradient-to-br from-base-200 via-base-100 to-base-300">
                         <StreamPlatformBadge platform={parsed.platform} size="md" />
                         <div className="space-y-2 max-w-lg">
-                            <h3 className="text-lg sm:text-xl font-black text-white">
+                            <h3 className="text-lg sm:text-xl font-semibold text-white">
                                 Esta URL requiere resolución o reproducción externa
                             </h3>
                             <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">
@@ -223,7 +223,7 @@ const StreamPlayer = ({
                                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-base-100/75 border border-surface-700 text-xs font-bold text-base-content/85">
                                     Vista previa del escenario · Embed bajo demanda
                                 </span>
-                                <h3 className="text-xl sm:text-3xl font-black text-white leading-tight text-balance">
+                                <h3 className="text-xl sm:text-3xl font-semibold text-white leading-tight text-balance">
                                     {stream.title}
                                 </h3>
                                 <p className="text-xs sm:text-sm text-base-content/80 max-w-xl line-clamp-2">
@@ -234,7 +234,7 @@ const StreamPlayer = ({
 
                         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-vj-sm bg-base-100/80 border border-surface-700 flex items-center justify-center font-black text-accent-teal">
+                                <div className="w-10 h-10 rounded-vj-sm bg-base-100/80 border border-surface-700 flex items-center justify-center font-semibold text-accent-teal">
                                     {stream.streamer.displayName.charAt(0).toUpperCase()}
                                 </div>
                                 <div>
@@ -251,7 +251,7 @@ const StreamPlayer = ({
                                 <button
                                     type="button"
                                     onClick={() => setIsEmbedMounted(true)}
-                                    className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                                    className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-accent-teal text-surface-950 font-semibold text-sm hover:brightness-110 shadow-lg transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                 >
                                     <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
                                     <span>Cargar reproductor embed</span>

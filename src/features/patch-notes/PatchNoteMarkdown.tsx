@@ -1,5 +1,15 @@
 import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+    faCircleCheck,
+    faCircleExclamation,
+    faCircleInfo,
+    faLightbulb,
+    faNoteSticky,
+    faTriangleExclamation,
+} from '@fortawesome/free-solid-svg-icons';
 import {
     buildContentBlocks,
     renderRichText,
@@ -12,13 +22,13 @@ interface PatchNoteMarkdownProps {
     accentColor?: string;
 }
 
-const CALLOUT_STYLES: Record<string, { border: string; bg: string; title: string; icon: string }> = {
-    info: { border: 'border-sky-500/40', bg: 'bg-sky-500/10', title: 'text-sky-300', icon: 'ℹ️' },
-    note: { border: 'border-indigo-400/40', bg: 'bg-indigo-500/10', title: 'text-indigo-300', icon: '📝' },
-    tip: { border: 'border-accent-teal/40', bg: 'bg-accent-teal/10', title: 'text-accent-teal', icon: '💡' },
-    warning: { border: 'border-brand-gold/40', bg: 'bg-brand-gold/10', title: 'text-brand-gold', icon: '⚠️' },
-    danger: { border: 'border-rose-500/40', bg: 'bg-rose-500/10', title: 'text-rose-300', icon: '🚨' },
-    success: { border: 'border-emerald-500/40', bg: 'bg-emerald-500/10', title: 'text-emerald-300', icon: '✅' },
+const CALLOUT_STYLES: Record<string, { border: string; bg: string; title: string; icon: IconDefinition }> = {
+    info: { border: 'border-vj-cyan/40', bg: 'bg-vj-cyan/10', title: 'text-vj-cyan', icon: faCircleInfo },
+    note: { border: 'border-vj-border', bg: 'bg-vj-surface-2', title: 'text-vj-text', icon: faNoteSticky },
+    tip: { border: 'border-vj-lime/40', bg: 'bg-vj-lime/10', title: 'text-vj-lime', icon: faLightbulb },
+    warning: { border: 'border-vj-yellow/40', bg: 'bg-vj-yellow/10', title: 'text-vj-yellow', icon: faTriangleExclamation },
+    danger: { border: 'border-vj-red/40', bg: 'bg-vj-red/10', title: 'text-vj-red', icon: faCircleExclamation },
+    success: { border: 'border-vj-lime/40', bg: 'bg-vj-lime/10', title: 'text-vj-lime', icon: faCircleCheck },
 };
 
 function renderListItems(items: ListItem[], keyPrefix: string) {
@@ -56,7 +66,7 @@ function renderBlock(block: ContentBlock, index: number, accentColor: string) {
                 return (
                     <h2
                         key={index}
-                        className="text-lg sm:text-xl font-black text-white pt-4 pb-2 flex items-center gap-2.5 border-b border-surface-700/70"
+                        className="text-lg sm:text-xl font-semibold text-vj-text pt-4 pb-2 flex items-center gap-2.5 border-b border-vj-hairline"
                     >
                         <span
                             className="flex-shrink-0 w-1 h-5 rounded-full"
@@ -71,15 +81,15 @@ function renderBlock(block: ContentBlock, index: number, accentColor: string) {
                 return (
                     <h3
                         key={index}
-                        className="text-base sm:text-lg font-bold text-white pt-3 flex items-baseline gap-2"
+                        className="text-base sm:text-lg font-medium text-vj-text pt-3 flex items-baseline gap-2"
                     >
-                        <span className="text-accent-teal font-black" aria-hidden="true">›</span>
+                        <span className="text-vj-muted font-medium" aria-hidden="true">›</span>
                         <span>{renderRichText(block.text)}</span>
                     </h3>
                 );
             }
             return (
-                <h4 key={index} className="text-sm font-bold text-white pt-2">
+                <h4 key={index} className="text-sm font-semibold text-vj-text pt-2">
                     {renderRichText(block.text)}
                 </h4>
             );
@@ -89,7 +99,7 @@ function renderBlock(block: ContentBlock, index: number, accentColor: string) {
             return (
                 <blockquote
                     key={index}
-                    className="border-l-4 border-accent-teal/60 bg-base-200/70 rounded-r-xl px-4 py-3 text-sm italic text-base-content/80 leading-relaxed"
+                    className="border-l-2 border-vj-border bg-vj-surface-2/60 rounded-r-vj-sm px-4 py-3 text-sm text-vj-text-soft leading-relaxed"
                 >
                     {renderRichText(block.lines.join(' '))}
                 </blockquote>
@@ -128,17 +138,19 @@ function renderBlock(block: ContentBlock, index: number, accentColor: string) {
 
         case 'directive': {
             const style = CALLOUT_STYLES[block.type] ?? CALLOUT_STYLES.info;
-            const title = block.params.title || block.type.toUpperCase();
+            const title =
+                block.params.title ||
+                block.type.charAt(0).toUpperCase() + block.type.slice(1).toLowerCase();
             return (
                 <div
                     key={index}
-                    className={`rounded-xl border ${style.border} ${style.bg} px-4 py-3 space-y-1.5`}
+                    className={`rounded-vj-sm border ${style.border} ${style.bg} px-4 py-3 space-y-1.5`}
                 >
-                    <div className={`text-xs font-black uppercase tracking-wider flex items-center gap-1.5 ${style.title}`}>
-                        <span aria-hidden="true">{style.icon}</span>
+                    <div className={`text-xs font-semibold flex items-center gap-2 ${style.title}`}>
+                        <FontAwesomeIcon icon={style.icon} className="text-sm" aria-hidden="true" />
                         <span>{title}</span>
                     </div>
-                    <div className="text-sm text-base-content/85 leading-relaxed">
+                    <div className="text-sm text-vj-text-soft leading-relaxed">
                         {renderRichText(block.content)}
                     </div>
                 </div>

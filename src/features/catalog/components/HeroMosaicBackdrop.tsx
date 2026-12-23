@@ -43,12 +43,12 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
                     <div
                         key={game.uid || game.slug || game.id}
                         data-testid="hero-mosaic-cover"
-                        className="relative h-full w-full overflow-hidden rounded-lg border border-surface-700 bg-base-200/50 shadow-xl"
+                        className="relative h-full w-full overflow-hidden rounded-vj-sm border border-vj-hairline bg-vj-surface"
                     >
                         <CoverImage
                             src={game.imageCover || game.imageUrl}
                             alt=""
-                            className="h-full w-full object-cover opacity-40 grayscale transition-all duration-700"
+                            className="h-full w-full object-cover opacity-30 grayscale"
                             width={300}
                             height={400}
                             loading="lazy"
@@ -58,8 +58,8 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
                     </div>
                 ))}
             </div>
-            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-vj-bg/80 via-vj-bg/45 to-vj-bg/95" />
-            <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_0%,var(--vj-bg,#161228)_100%)] opacity-85" />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-vj-bg/85 via-vj-bg/55 to-vj-bg" />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_0%,var(--vj-bg,#141519)_100%)] opacity-90" />
         </div>
     );
 };

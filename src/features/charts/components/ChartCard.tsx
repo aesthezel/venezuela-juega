@@ -30,10 +30,10 @@ export const ChartDataTable = ({
 
     return (
         <details className="w-full mt-4 text-sm group">
-            <summary className="cursor-pointer select-none inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-vj-cyan hover:text-vj-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow py-1">
+            <summary className="cursor-pointer select-none inline-flex items-center gap-2 text-xs font-medium text-vj-text-soft hover:text-vj-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow py-1">
                 <span>Ver desglose en tabla ({labels.length})</span>
             </summary>
-            <div className="overflow-x-auto mt-3 rounded-vj-sm border border-vj-border/60 bg-vj-bg-deep/50">
+            <div className="overflow-x-auto mt-3 rounded-vj-sm border border-vj-hairline bg-vj-bg-deep">
                 <table className="w-full border-collapse text-left text-xs sm:text-sm tabular-nums">
                     <caption className="sr-only">{caption}</caption>
                     <thead>
@@ -118,15 +118,15 @@ export const ChartCard = ({
     showTableShare = false,
     tableShareTotal,
 }: ChartCardProps) => (
-    <section className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-xl overflow-hidden h-full flex flex-col">
-        <div className="px-5 py-4 border-b border-vj-border/60 bg-vj-surface-2/50 flex flex-wrap items-start justify-between gap-3">
+    <section className="bg-vj-surface border border-vj-hairline rounded-vj overflow-hidden h-full flex flex-col">
+        <div className="px-5 py-4 border-b border-vj-hairline flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base sm:text-lg font-black text-vj-text tracking-tight">
+                    <h3 className="text-base font-semibold text-vj-text tracking-tight">
                         {title}
                     </h3>
                     {badge && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-vj-sm text-xs font-bold bg-vj-bg-deep/70 border border-vj-border/70 text-vj-cyan">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-vj-bg-deep border border-vj-hairline text-vj-muted">
                             {badge}
                         </span>
                     )}

@@ -94,7 +94,7 @@ export const ProfileLootRewardsSection = ({
         <>
             <section className="rounded-vj border border-surface-700 bg-base-200 p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-black text-white flex items-center gap-2">
+                    <h2 className="text-base font-semibold text-white flex items-center gap-2">
                         <FontAwesomeIcon icon={faGift} className="text-vj-yellow" aria-hidden="true" />
                         <span>Mis premios ({claims.length})</span>
                     </h2>
@@ -111,7 +111,7 @@ export const ProfileLootRewardsSection = ({
                         <button
                             type="button"
                             onClick={() => route('/games')}
-                            className="min-h-11 px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-wider cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="min-h-11 px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold tracking-[0.01em] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                         >
                             Explorar juegos
                         </button>
@@ -164,7 +164,7 @@ export const ProfileLootRewardsSection = ({
                                             <div className="min-w-0 flex-1 space-y-1">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span
-                                                        className="px-2 py-0.5 rounded-vj-sm text-xs font-black uppercase text-vj-ink inline-flex items-center gap-1"
+                                                        className="px-2 py-0.5 rounded-vj-sm text-xs font-semibold uppercase text-vj-ink inline-flex items-center gap-1"
                                                         style={{ backgroundColor: accent }}
                                                     >
                                                         <FontAwesomeIcon
@@ -179,7 +179,7 @@ export const ProfileLootRewardsSection = ({
                                                         </span>
                                                     )}
                                                 </div>
-                                                <h3 className="text-base font-black text-vj-text truncate">
+                                                <h3 className="text-base font-semibold text-vj-text truncate">
                                                     {claim.prizeTitle}
                                                 </h3>
                                                 <p className="text-xs text-vj-text-soft line-clamp-2">

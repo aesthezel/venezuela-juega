@@ -103,6 +103,13 @@
       "source": "heydamir/unslop",
       "sourceType": "github"
     },
+    "unslop-anything": {
+      "commit": "048f9c5c2d09a82b91333ec63e40239123dc82d8",
+      "computedHash": "f31f47041abd24aa7cd43f413b1571a4bf06ff543165af7c061596d3c29ab0d5",
+      "skillPath": "skills/unslop-anything/SKILL.md",
+      "source": "erkamyaman/unslop-anything",
+      "sourceType": "github"
+    },
     "vite": {
       "computedHash": "",
       "source": "antfu/skills",

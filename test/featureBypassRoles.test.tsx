@@ -120,7 +120,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
         rerender(<SiteConfigRuntime />);
         expect(queryByTestId('visitor-preview-banner')).not.toBeNull();
 
-        fireEvent.click(getByRole('button', { name: 'Ver como Visitante' }));
+        fireEvent.click(getByRole('button', { name: 'Ver como visitante' }));
         expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(true);
 
         mockUseSpacetimeDB.mockReturnValue({
@@ -133,7 +133,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
         });
 
         rerender(<SiteConfigRuntime />);
-        fireEvent.click(getByRole('button', { name: 'Volver a Super Admin' }));
+        fireEvent.click(getByRole('button', { name: 'Volver a super admin' }));
         expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(false);
     });
 
@@ -162,8 +162,8 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
 
         const banner = render(<SiteConfigRuntime />);
         expect(banner.queryByTestId('visitor-preview-banner')).not.toBeNull();
-        expect(banner.getByText('Vista Previa')).toBeTruthy();
-        fireEvent.click(banner.getByRole('button', { name: 'Ver como Visitante' }));
+        expect(banner.getByText('Vista previa')).toBeTruthy();
+        fireEvent.click(banner.getByRole('button', { name: 'Ver como visitante' }));
         expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(true);
 
         mockUseSpacetimeDB.mockReturnValue({
@@ -177,7 +177,7 @@ describe('Feature bypass roles & Visitor Preview Mode', () => {
         });
 
         banner.rerender(<SiteConfigRuntime />);
-        fireEvent.click(banner.getByRole('button', { name: 'Volver a Vista Previa' }));
+        fireEvent.click(banner.getByRole('button', { name: 'Volver a vista previa' }));
         expect(mockSetVisitorPreviewMode).toHaveBeenCalledWith(false);
     });
 });

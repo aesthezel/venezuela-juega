@@ -39,26 +39,26 @@ export const HomeMetricsSection = memo(({
         {
             label: 'Juegos registrados',
             value: metrics.totalGames,
-            hint: 'Catálogo + Game Jams',
+            hint: 'Catálogo y Game Jams',
             tone: 'text-vj-yellow',
         },
         {
             label: 'Catálogo general',
             value: metrics.catalogGames,
             hint: `${metrics.jamGamesCount} creados en Jams`,
-            tone: 'text-vj-cyan',
+            tone: 'text-vj-text',
         },
         {
             label: 'Estudios y devs',
             value: metrics.uniqueDevelopers,
             hint: 'Equipos y creadores',
-            tone: 'text-vj-lime',
+            tone: 'text-vj-text',
         },
         {
             label: 'Años documentados',
             value: `${metrics.yearsOfHistory}+`,
             hint: 'Archivo histórico',
-            tone: 'text-vj-magenta',
+            tone: 'text-vj-text',
         },
     ];
 
@@ -78,7 +78,7 @@ export const HomeMetricsSection = memo(({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-metrics-heading"
-                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
+                    className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight text-balance"
                 >
                     Evolución de la industria
                 </h2>
@@ -86,65 +86,58 @@ export const HomeMetricsSection = memo(({
                 <button
                     type="button"
                     onClick={() => onNavigate('/charts')}
-                    className="min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-bold text-vj-text flex items-center gap-2 transition-colors cursor-pointer group"
+                    className="min-h-[40px] px-4 py-2 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 border border-vj-hairline text-sm font-medium text-vj-text flex items-center gap-2 transition-colors cursor-pointer"
                 >
                     <FontAwesomeIcon
                         icon={faChartBar}
-                        className="text-vj-yellow"
+                        className="text-vj-muted"
                         aria-hidden="true"
                     />
                     <span>Ver métricas completas</span>
                     <FontAwesomeIcon
                         icon={faArrowRight}
-                        className="text-xs text-vj-yellow group-hover:translate-x-0.5 transition-transform"
+                        className="text-xs text-vj-muted"
                         aria-hidden="true"
                     />
                 </button>
             </div>
 
-            {/* 4 KPI Cards */}
+            {/* 4 KPI Cards (numbers only, uniform hierarchy) */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {kpis.map((kpi) => (
                     <div
                         key={kpi.label}
-                        className="rounded-vj border border-vj-border-soft bg-vj-surface p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+                        className="rounded-vj border border-vj-hairline bg-vj-surface p-5 flex flex-col justify-between gap-2"
                     >
-                        <p className={`text-[length:var(--vj-text-kpi)] font-black tracking-tighter leading-none tabular-nums ${kpi.tone}`}>
+                        <span className="block text-xs font-medium text-vj-muted">
+                            {kpi.label}
+                        </span>
+                        <p className={`text-[length:var(--vj-text-kpi)] font-mono font-medium tracking-tight leading-none tabular-nums ${kpi.tone}`}>
                             {isLoading && metrics.totalGames === 0 ? '…' : kpi.value}
                         </p>
-                        <div>
-                            <span className="block text-xs font-black uppercase tracking-[0.09em] text-vj-muted">
-                                {kpi.label}
-                            </span>
-                            <p className="text-xs text-vj-text-dim mt-1">{kpi.hint}</p>
-                        </div>
+                        <p className="text-xs text-vj-text-soft">{kpi.hint}</p>
                     </div>
                 ))}
             </div>
 
-            {/* 2 Lightweight Breakdown Panels (Un dueño por dato · Sin duplicar géneros) */}
+            {/* 2 Lightweight Breakdown Panels */}
             {(metrics.catalogGames > 0 || metrics.topPlatforms.length > 0) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Left Panel: Estado del catálogo (4 series que suman 100%) */}
-                    <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 flex flex-col justify-between gap-4">
+                    {/* Left Panel: Estado del catálogo */}
+                    <div className="rounded-vj border border-vj-hairline bg-vj-surface p-5 flex flex-col justify-between gap-4">
                         <div className="space-y-3">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
-                                    <FontAwesomeIcon
-                                        icon={faLayerGroup}
-                                        className="text-xs text-vj-muted"
-                                        aria-hidden="true"
-                                    />
-                                    <span>Estado de los juegos</span>
+                                <h3 className="text-sm font-medium text-vj-text">
+                                    Estado de los juegos
                                 </h3>
                             </div>
 
-                            <div className="flex flex-wrap items-baseline gap-1.5 text-sm font-black tabular-nums">
+                            <div className="flex flex-wrap items-baseline gap-2 text-sm font-mono font-medium tabular-nums">
                                 <span className="text-xl text-vj-text">{metrics.catalogGames}</span>
                                 <span className="text-vj-muted font-normal">=</span>
-                                <span className="text-vj-cyan">{released}</span>
+                                <span className="text-vj-yellow">{released}</span>
                                 <span className="text-vj-muted font-normal">+</span>
-                                <span className="text-vj-yellow">{demo}</span>
+                                <span className="text-vj-text-soft">{demo}</span>
                                 <span className="text-vj-muted font-normal">+</span>
                                 <span className="text-vj-text-soft">{inDevelopment}</span>
                                 <span className="text-vj-muted font-normal">+</span>
@@ -152,27 +145,27 @@ export const HomeMetricsSection = memo(({
                             </div>
 
                             <div
-                                className="h-2.5 w-full rounded-vj-sm bg-vj-bg-deep border border-vj-border-soft overflow-hidden flex"
+                                className="h-2.5 w-full rounded-md bg-vj-bg-deep border border-vj-hairline overflow-hidden flex"
                                 role="img"
                                 aria-label={`Catálogo: ${released} lanzados, ${demo} demos, ${inDevelopment} en desarrollo, ${other} sin estado`}
                             >
                                 {released > 0 && (
                                     <div
-                                        className="h-full bg-vj-cyan"
+                                        className="h-full bg-vj-yellow"
                                         style={{ width: `${releasedBarPct}%` }}
                                         title={`Lanzados: ${released}`}
                                     />
                                 )}
                                 {demo > 0 && (
                                     <div
-                                        className="h-full bg-vj-yellow"
+                                        className="h-full bg-vj-text-soft/75"
                                         style={{ width: `${demoBarPct}%` }}
                                         title={`Demos: ${demo}`}
                                     />
                                 )}
                                 {inDevelopment > 0 && (
                                     <div
-                                        className="h-full bg-vj-blue"
+                                        className="h-full bg-vj-muted/70"
                                         style={{ width: `${devBarPct}%` }}
                                         title={`En desarrollo: ${inDevelopment}`}
                                     />
@@ -186,47 +179,42 @@ export const HomeMetricsSection = memo(({
                                 )}
                             </div>
 
-                            <div className="flex flex-wrap gap-2">
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-cyan/15 border border-vj-cyan/35 text-xs font-bold text-vj-cyan tabular-nums">
-                                    <span className="w-2 h-2 rounded-full bg-vj-cyan" aria-hidden="true" />
+                            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-mono tabular-nums">
+                                <span className="inline-flex items-center gap-1.5 text-vj-text-soft">
+                                    <span className="w-2 h-2 rounded-full bg-vj-yellow" aria-hidden="true" />
                                     Lanzados: {released}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/35 text-xs font-bold text-vj-yellow tabular-nums">
-                                    <span className="w-2 h-2 rounded-full bg-vj-yellow" aria-hidden="true" />
+                                <span className="inline-flex items-center gap-1.5 text-vj-text-soft">
+                                    <span className="w-2 h-2 rounded-full bg-vj-text-soft/75" aria-hidden="true" />
                                     Demos: {demo}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-blue/15 border border-vj-blue/40 text-xs font-bold text-vj-text-soft tabular-nums">
-                                    <span className="w-2 h-2 rounded-full bg-vj-blue" aria-hidden="true" />
+                                <span className="inline-flex items-center gap-1.5 text-vj-text-soft">
+                                    <span className="w-2 h-2 rounded-full bg-vj-muted/70" aria-hidden="true" />
                                     En desarrollo: {inDevelopment}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-bg-deep/70 border border-vj-border text-xs font-bold text-vj-muted tabular-nums">
+                                <span className="inline-flex items-center gap-1.5 text-vj-muted">
                                     <span className="w-2 h-2 rounded-full bg-vj-border" aria-hidden="true" />
                                     Sin estado: {other}
                                 </span>
                             </div>
                         </div>
 
-                        <div className="pt-3 border-t border-vj-hairline flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums">
-                            <span className="text-vj-text font-black">{metrics.totalGames}</span>
-                            <span className="text-vj-muted font-normal">=</span>
-                            <span className="text-vj-cyan">{metrics.catalogGames} catálogo</span>
-                            <span className="text-vj-muted font-normal">+</span>
-                            <span className="text-vj-magenta">{metrics.jamGamesCount} por Game Jams</span>
+                        <div className="pt-3 border-t border-vj-hairline flex flex-wrap items-center gap-1.5 text-xs font-mono tabular-nums text-vj-muted">
+                            <span className="text-vj-text font-medium">{metrics.totalGames}</span>
+                            <span>=</span>
+                            <span className="text-vj-text-soft">{metrics.catalogGames} catálogo</span>
+                            <span>+</span>
+                            <span className="text-vj-text-soft">{metrics.jamGamesCount} por Game Jams</span>
                         </div>
                     </div>
 
                     {/* Right Panel: Plataformas principales */}
-                    <div className="rounded-vj border border-vj-border-soft bg-vj-surface p-5 space-y-4">
+                    <div className="rounded-vj border border-vj-hairline bg-vj-surface p-5 space-y-4">
                         <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-xs font-black uppercase tracking-[0.1em] text-vj-text flex items-center gap-2">
-                                <FontAwesomeIcon
-                                    icon={faDesktop}
-                                    className="text-xs text-vj-muted"
-                                    aria-hidden="true"
-                                />
-                                <span>Plataformas principales</span>
+                            <h3 className="text-sm font-medium text-vj-text">
+                                Plataformas principales
                             </h3>
-                            <span className="text-xs text-vj-muted">Top {resolvedTopPlatformsLimit}</span>
+                            <span className="text-xs font-mono text-vj-muted">Top {resolvedTopPlatformsLimit}</span>
                         </div>
 
                         <div className="space-y-3">
@@ -250,36 +238,36 @@ export const HomeMetricsSection = memo(({
                                 return (
                                     <div key={item.name} className="space-y-1.5">
                                         <div className="flex items-center justify-between text-xs">
-                                            <span className="font-bold text-vj-text-soft truncate">
+                                            <span className="font-medium text-vj-text-soft truncate">
                                                 {item.name}
                                             </span>
-                                            <span className="font-mono font-bold text-vj-text shrink-0 tabular-nums">
+                                            <span className="font-mono font-medium text-vj-text shrink-0 tabular-nums">
                                                 {item.count}
                                             </span>
                                         </div>
-                                        <div className="h-2 rounded-vj-sm bg-vj-hairline overflow-hidden">
+                                        <div className="h-2 rounded-md bg-vj-bg-deep overflow-hidden">
                                             <div
-                                                className="h-full flex items-stretch gap-px transition-all duration-500"
+                                                className="h-full flex items-stretch gap-px"
                                                 style={{ width: `${item.pct}%` }}
                                                 aria-label={statusLabel}
                                             >
                                                 {breakdown.released > 0 && (
                                                     <div
-                                                        className="h-full bg-vj-cyan"
+                                                        className="h-full bg-vj-yellow"
                                                         style={{ width: `${releasedPct}%` }}
                                                         title={`${item.name} · Lanzados: ${breakdown.released}`}
                                                     />
                                                 )}
                                                 {breakdown.demo > 0 && (
                                                     <div
-                                                        className="h-full bg-vj-yellow"
+                                                        className="h-full bg-vj-text-soft/75"
                                                         style={{ width: `${demoPct}%` }}
                                                         title={`${item.name} · Demos: ${breakdown.demo}`}
                                                     />
                                                 )}
                                                 {breakdown.inDevelopment > 0 && (
                                                     <div
-                                                        className="h-full bg-vj-blue"
+                                                        className="h-full bg-vj-muted/70"
                                                         style={{ width: `${devPct}%` }}
                                                         title={`${item.name} · En desarrollo: ${breakdown.inDevelopment}`}
                                                     />

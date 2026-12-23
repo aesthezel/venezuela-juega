@@ -151,7 +151,7 @@ export const DeveloperGameEditorForm = ({
             {pendingEdit && (
                 <div className="rounded-vj border border-vj-yellow/50 bg-vj-yellow/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="text-xs text-vj-text space-y-1">
-                        <p className="font-black text-vj-yellow uppercase tracking-wider">
+                        <p className="font-semibold text-vj-yellow tracking-[0.01em]">
                             Estás editando tu revisión pendiente #{pendingEdit.id}
                         </p>
                         <p className="text-vj-text-soft">
@@ -180,7 +180,7 @@ export const DeveloperGameEditorForm = ({
 
             {/* Identidad y ficha general */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-5 shadow-xl">
-                <h2 className="text-sm font-black uppercase tracking-wider text-vj-yellow flex items-center gap-2 border-b border-vj-border/60 pb-3">
+                <h2 className="text-sm font-semibold tracking-[0.01em] text-vj-yellow flex items-center gap-2 border-b border-vj-border/60 pb-3">
                     <FontAwesomeIcon icon={faGamepad} aria-hidden="true" />
                     <span>Identidad e información general</span>
                 </h2>
@@ -404,7 +404,7 @@ export const DeveloperGameEditorForm = ({
 
             {/* Tiendas y enlaces */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-5 shadow-xl">
-                <h2 className="text-sm font-black uppercase tracking-wider text-vj-cyan flex items-center gap-2 border-b border-vj-border/60 pb-3">
+                <h2 className="text-sm font-semibold tracking-[0.01em] text-vj-cyan flex items-center gap-2 border-b border-vj-border/60 pb-3">
                     <FontAwesomeIcon icon={faStore} aria-hidden="true" />
                     <span>Tiendas oficiales y enlaces</span>
                 </h2>
@@ -495,7 +495,7 @@ export const DeveloperGameEditorForm = ({
 
             {/* Artes, tráiler y capturas */}
             <section className="rounded-vj border border-vj-border bg-vj-surface p-6 space-y-5 shadow-xl">
-                <h2 className="text-sm font-black uppercase tracking-wider text-vj-lime flex items-center gap-2 border-b border-vj-border/60 pb-3">
+                <h2 className="text-sm font-semibold tracking-[0.01em] text-vj-lime flex items-center gap-2 border-b border-vj-border/60 pb-3">
                     <FontAwesomeIcon icon={faImage} aria-hidden="true" />
                     <span>Artes, tráiler y galería</span>
                 </h2>
@@ -586,7 +586,7 @@ export const DeveloperGameEditorForm = ({
             {/* Resumen de cambios antes de enviar */}
             <section className="rounded-vj border border-vj-cyan/40 bg-vj-surface p-6 space-y-4 shadow-xl">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-black uppercase tracking-wider text-vj-text">
+                    <h2 className="text-sm font-semibold tracking-[0.01em] text-vj-text">
                         Cambios detectados ({diffEntries.length})
                     </h2>
                     <span className="text-xs text-vj-muted">
@@ -637,7 +637,7 @@ export const DeveloperGameEditorForm = ({
                     <button
                         type="submit"
                         disabled={submitting || diffEntries.length === 0}
-                        className="btn btn-primary min-h-[44px] px-6 rounded-vj-sm font-black text-xs uppercase tracking-wider gap-2"
+                        className="btn btn-primary min-h-[44px] px-6 rounded-vj-sm font-semibold text-xs tracking-[0.01em] gap-2"
                     >
                         <FontAwesomeIcon icon={faFloppyDisk} aria-hidden="true" />
                         {submitting

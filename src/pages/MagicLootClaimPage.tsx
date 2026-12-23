@@ -295,13 +295,13 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                             </div>
 
                             <div className="flex-1 text-center sm:text-left space-y-4">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-vj-pill bg-vj-surface-2 border border-vj-border text-xs font-black uppercase tracking-wider text-vj-yellow">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-vj-surface-2 border border-vj-hairline text-xs font-medium text-vj-yellow">
                                     <FontAwesomeIcon icon={faGift} aria-hidden="true" />
-                                    <span>Enlace Mágico de Premio</span>
+                                    <span>Enlace mágico de premio</span>
                                 </div>
 
-                                <h1 className="text-2xl sm:text-3xl font-black text-vj-text tracking-tight">
-                                    ¡Tienes una Caja Misteriosa esperándote!
+                                <h1 className="text-2xl sm:text-3xl font-semibold text-vj-text tracking-tight">
+                                    Tienes una caja misteriosa esperándote
                                 </h1>
 
                                 <p className="text-sm text-vj-text-soft leading-relaxed">
@@ -326,7 +326,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                                         type="button"
                                         disabled={claiming || !isConnected}
                                         onClick={handleClaimMagicLink}
-                                        className="min-h-12 px-6 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs sm:text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-xl transition-transform active:scale-95 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                        className="min-h-12 px-6 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs sm:text-sm tracking-[0.01em] inline-flex items-center justify-center gap-2 shadow-xl transition-transform active:scale-95 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                     >
                                         <FontAwesomeIcon
                                             icon={claiming || !isConnected ? faSpinner : faBoxOpen}
@@ -382,7 +382,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                                     <div className="flex flex-wrap items-center gap-2">
                                         {platformMeta && (
                                             <span
-                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm text-xs font-black uppercase tracking-wider text-vj-ink"
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm text-xs font-semibold tracking-[0.01em] text-vj-ink"
                                                 style={{ backgroundColor: accentColor }}
                                             >
                                                 <FontAwesomeIcon icon={platformMeta.icon} aria-hidden="true" />
@@ -395,7 +395,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                                         </span>
                                     </div>
 
-                                    <h1 className="text-2xl font-black text-vj-text leading-tight">
+                                    <h1 className="text-2xl font-semibold text-vj-text leading-tight">
                                         {activeClaim.prizeTitle}
                                     </h1>
 
@@ -407,24 +407,24 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
 
                             {/* Serial Key Box */}
                             <div className="rounded-vj border border-vj-border bg-vj-surface-2 p-4 space-y-3">
-                                <div className="text-xs font-bold uppercase tracking-wider text-vj-muted">
+                                <div className="text-xs font-bold tracking-[0.01em] text-vj-muted">
                                     Tu código de canje
                                 </div>
                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                                     <code
                                         data-testid="magic-loot-serial-key"
-                                        className="flex-1 px-4 py-3 rounded-vj-sm bg-vj-bg-deep border border-vj-border font-mono text-base font-black text-vj-text tracking-wider select-all text-center sm:text-left break-all"
+                                        className="flex-1 px-4 py-3 rounded-vj-sm bg-vj-bg-deep border border-vj-border font-mono text-base font-semibold text-vj-text tracking-wider select-all text-center sm:text-left break-all"
                                     >
                                         {activeClaim.serialKey}
                                     </code>
                                     <button
                                         type="button"
                                         onClick={handleCopyKey}
-                                        className="min-h-11 px-5 rounded-vj-sm font-black text-xs uppercase tracking-wider text-vj-ink inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                        className="min-h-11 px-5 rounded-vj-sm font-semibold text-xs text-vj-ink inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                         style={{ backgroundColor: accentColor }}
                                     >
                                         <FontAwesomeIcon icon={copied ? faCheck : faCopy} aria-hidden="true" />
-                                        <span>{copied ? '¡Código copiado!' : 'Copiar código'}</span>
+                                        <span>{copied ? 'Código copiado' : 'Copiar código'}</span>
                                     </button>
                                 </div>
                             </div>
@@ -433,7 +433,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                             {!isAuthenticated ? (
                                 <div className="rounded-vj border border-vj-cyan/40 bg-vj-surface-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div className="space-y-1">
-                                        <h2 className="text-sm font-black text-vj-text">
+                                        <h2 className="text-sm font-semibold text-vj-text">
                                             Guarda esta key en tu cuenta para siempre
                                         </h2>
                                         <p className="text-xs text-vj-text-soft leading-relaxed">
@@ -444,7 +444,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                                         type="button"
                                         disabled={!isAuthConfigured || loginBusy}
                                         onClick={handleLoginToSave}
-                                        className="min-h-11 px-5 rounded-vj-sm bg-vj-cyan text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow"
+                                        className="min-h-11 px-5 rounded-vj-sm bg-vj-cyan text-vj-ink font-semibold text-xs tracking-[0.01em] inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow"
                                     >
                                         <FontAwesomeIcon icon={faRightToBracket} aria-hidden="true" />
                                         <span>{loginBusy ? 'Redirigiendo…' : 'Iniciar sesión y guardar'}</span>
@@ -471,7 +471,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                                 <button
                                     type="button"
                                     onClick={handleOpen3D}
-                                    className="min-h-11 px-4 rounded-vj-sm border border-vj-border hover:border-vj-cyan bg-vj-surface-2 text-xs font-bold uppercase tracking-wider text-vj-text inline-flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                    className="min-h-11 px-4 rounded-vj-sm border border-vj-border hover:border-vj-cyan bg-vj-surface-2 text-xs font-bold tracking-[0.01em] text-vj-text inline-flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                 >
                                     <FontAwesomeIcon icon={faBoxOpen} aria-hidden="true" />
                                     <span>Abrir caja en 3D</span>
@@ -482,7 +482,7 @@ export const MagicLootClaimPage = ({ token = '' }: MagicLootClaimPageProps) => {
                                         href={redeemUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="min-h-11 px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                                        className="min-h-11 px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-semibold tracking-[0.01em] inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                                     >
                                         <FontAwesomeIcon icon={platformMeta.icon} aria-hidden="true" />
                                         <span>{platformMeta.redeemCtaLabel}</span>

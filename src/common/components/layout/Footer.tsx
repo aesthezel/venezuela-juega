@@ -4,8 +4,8 @@ import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub, faTwitter, faYoutube, faInstagram, faTiktok } from '@fortawesome/free-brands-svg-icons';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
-import { SITE_SECTIONS, useSiteConfig, type SectionState } from '@/spacetimedb/useSiteConfig';
-import type { SiteSectionKey } from '@/spacetimedb/siteSections';
+import { useSiteConfig, type SectionState } from '@/spacetimedb/useSiteConfig';
+import { SITE_SECTIONS, type SiteSectionKey } from '@/spacetimedb/siteSections';
 import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import { trackNav } from '@/utils/analytics';
 
@@ -179,7 +179,7 @@ const Footer = () => {
             });
             setSubmitState('success');
             setEmail('');
-            toast.success('¡Gracias! Guardamos tu correo para avisarte de los próximos lanzamientos.', {
+            toast.success('Gracias. Guardamos tu correo para avisarte de los próximos lanzamientos.', {
                 title: 'Suscripción confirmada',
             });
         } catch (err) {
@@ -266,7 +266,7 @@ const Footer = () => {
                         <div className={`lg:col-span-5 grid ${columnsGridClass} gap-6`}>
                             {visibleColumns.map((col) => (
                                 <div key={col.title} className="space-y-3">
-                                    <h2 className="text-xs font-black uppercase tracking-[0.12em] text-vj-text">
+                                    <h2 className="text-xs font-medium text-vj-text">
                                         {col.title}
                                     </h2>
                                     <ul className="space-y-1 text-sm">
@@ -302,7 +302,7 @@ const Footer = () => {
                                                                 <span className="sr-only">(en mantenimiento)</span>
                                                                 <span
                                                                     aria-hidden="true"
-                                                                    className="rounded-vj-sm bg-vj-yellow px-1 py-0.5 text-[10px] font-black uppercase leading-none tracking-wider text-vj-ink"
+                                                                    className="rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                                                 >
                                                                     WIP
                                                                 </span>
@@ -320,7 +320,7 @@ const Footer = () => {
 
                     {/* Newsletter Box */}
                     <div className="lg:col-span-3 space-y-3">
-                        <h2 className="text-[15px] font-bold text-vj-text leading-snug">
+                        <h2 className="text-[15px] font-medium text-vj-text leading-snug">
                             Recibe los nuevos lanzamientos en tu correo
                         </h2>
                         <p className="text-xs text-vj-muted">
@@ -330,15 +330,15 @@ const Footer = () => {
                         {submitState === 'success' ? (
                             <p
                                 role="status"
-                                className="px-3 py-2.5 rounded-vj-sm border border-vj-lime/40 bg-vj-lime/10 text-xs font-bold text-vj-lime"
+                                className="px-3 py-2.5 rounded-vj-sm border border-vj-lime/40 bg-vj-lime/10 text-xs font-medium text-vj-lime"
                             >
-                                ¡Gracias! Guardamos tu correo para avisarte de los próximos lanzamientos.
+                                Gracias. Guardamos tu correo para avisarte de los próximos lanzamientos.
                             </p>
                         ) : (
                             <form onSubmit={handleSubscribe} noValidate className="flex flex-col gap-2">
                                 <label
                                     htmlFor="footer-newsletter-email"
-                                    className="block text-xs font-bold text-vj-text-soft"
+                                    className="block text-xs font-medium text-vj-text-soft"
                                 >
                                     Correo electrónico para novedades
                                 </label>
@@ -364,7 +364,7 @@ const Footer = () => {
                                     <button
                                         type="submit"
                                         disabled={submitState === 'submitting'}
-                                        className="h-11 px-4 rounded-vj-sm bg-vj-yellow hover:brightness-105 text-vj-ink text-xs font-black uppercase tracking-[0.06em] transition-all cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                                        className="h-11 px-4 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] active:scale-[0.98] text-vj-ink text-sm font-semibold transition-[background-color,transform] cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
                                     >
                                         {submitState === 'submitting' ? 'Guardando…' : 'Suscribirme'}
                                     </button>
@@ -432,7 +432,7 @@ const Footer = () => {
                                         <span className="sr-only">(en mantenimiento)</span>
                                         <span
                                             aria-hidden="true"
-                                            className="rounded-vj-sm bg-vj-yellow px-1 py-0.5 text-[10px] font-black uppercase leading-none tracking-wider text-vj-ink"
+                                            className="rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                         >
                                             WIP
                                         </span>

@@ -81,32 +81,6 @@ export const HomeHero = memo(({
     const [isUserPaused, setIsUserPaused] = useState(false);
     const [brokenCovers, setBrokenCovers] = useState<Record<string, boolean>>({});
 
-    // Lightweight scroll parallax matching venezuelajuega.com HeroMosaic
-    useEffect(() => {
-        const el = gridRef.current;
-        if (!el || typeof window === 'undefined') return;
-        if (window.innerWidth < 768) return;
-        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-        let ticking = false;
-        const onScroll = () => {
-            if (ticking) return;
-            ticking = true;
-            window.requestAnimationFrame(() => {
-                const offset = Math.min(window.scrollY * 0.15, 150);
-                el.style.transform = `translate3d(0, ${offset}px, 0) rotate(-3deg)`;
-                ticking = false;
-            });
-        };
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-            el.style.transform = '';
-        };
-    }, []);
-
     const heroSlides = useMemo(() => {
         const candidates = selectHomeFeaturedGames(games, 18);
         const withWorkingCovers = candidates.filter((g) => {
@@ -224,7 +198,7 @@ export const HomeHero = memo(({
                         className="pointer-events-none absolute inset-0"
                         style={{
                             background:
-                                'linear-gradient(90deg, rgba(22,18,40,0.72) 0%, rgba(22,18,40,0.45) 45%, rgba(22,18,40,0.08) 78%, transparent 100%)',
+                                'linear-gradient(90deg, rgba(20,21,25,0.88) 0%, rgba(20,21,25,0.62) 48%, rgba(20,21,25,0.12) 78%, transparent 100%)',
                         }}
                         aria-hidden="true"
                     />
@@ -232,18 +206,18 @@ export const HomeHero = memo(({
                         className="pointer-events-none absolute inset-0 lg:hidden"
                         style={{
                             background:
-                                'linear-gradient(180deg, rgba(22,18,40,0.88) 0%, rgba(22,18,40,0.68) 65%, rgba(22,18,40,0.92) 100%)',
+                                'linear-gradient(180deg, rgba(20,21,25,0.92) 0%, rgba(20,21,25,0.72) 65%, rgba(20,21,25,0.94) 100%)',
                         }}
                         aria-hidden="true"
                     />
 
-                    {/* Left Column: Hero Copy (600px max, aligned left like H025zG) */}
-                    <div className="relative z-10 w-full lg:w-[54%] max-w-[600px] px-6 sm:px-10 lg:px-11 py-8 lg:py-0 flex flex-col justify-center gap-[18px]">
-                        <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-yellow">
-                            Archivo vivo · Desde 2020
+                    {/* Left Column: Hero Copy */}
+                    <div className="relative z-10 w-full lg:w-[54%] max-w-[600px] px-6 sm:px-10 lg:px-12 py-8 lg:py-0 flex flex-col justify-center gap-4">
+                        <p className="text-xs font-mono font-medium text-vj-muted">
+                            Archivo comunitario desde 2020
                         </p>
 
-                        <h1 className="text-[length:var(--vj-text-display)] font-black leading-[1.08] tracking-[-0.025em] text-vj-text text-balance">
+                        <h1 className="text-[length:var(--vj-text-display)] font-semibold leading-[1.06] tracking-[-0.025em] text-vj-text text-balance">
                             Explora los videojuegos hechos en Venezuela
                         </h1>
 
@@ -257,17 +231,17 @@ export const HomeHero = memo(({
                                 className="flex flex-wrap items-center gap-3"
                                 aria-label="Cargando accesos principales"
                             >
-                                <div className="skeleton h-12 w-52 rounded-vj-sm opacity-45" />
-                                <div className="skeleton h-12 w-40 rounded-vj-sm opacity-35" />
+                                <div className="skeleton h-11 w-48 rounded-vj-sm opacity-45" />
+                                <div className="skeleton h-11 w-40 rounded-vj-sm opacity-35" />
                             </div>
                         ) : (
                             (catalogEnabled || jamsEnabled) && (
-                                <div className="flex flex-wrap items-center gap-3">
+                                <div className="flex flex-wrap items-center gap-3 pt-1">
                                     {catalogEnabled && (
                                         <button
                                             type="button"
                                             onClick={() => onNavigate('/games')}
-                                            className="group h-12 px-5 rounded-vj-sm bg-vj-yellow hover:brightness-105 text-vj-ink font-black text-[13px] uppercase tracking-[0.06em] flex items-center gap-2.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                                            className="h-11 px-5 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] active:scale-[0.98] text-vj-ink font-semibold text-sm flex items-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
                                         >
                                             <FontAwesomeIcon
                                                 icon={faGamepad}
@@ -276,7 +250,7 @@ export const HomeHero = memo(({
                                             />
                                             <span>Explorar catálogo</span>
                                             {games.length > 0 && (
-                                                <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-ink/15 text-vj-ink text-xs font-black tabular-nums">
+                                                <span className="px-1.5 py-0.5 rounded-md bg-vj-ink/12 text-vj-ink text-xs font-mono font-medium tabular-nums">
                                                     {games.length}
                                                 </span>
                                             )}
@@ -287,16 +261,16 @@ export const HomeHero = memo(({
                                         <button
                                             type="button"
                                             onClick={() => onNavigate('/jams')}
-                                            className="group h-12 px-5 rounded-vj-sm bg-vj-bg-deep/45 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-vj-text font-black text-[13px] uppercase tracking-[0.06em] flex items-center gap-2 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                                            className="h-11 px-5 rounded-vj-sm bg-vj-surface-2 hover:bg-[#2b2e37] active:scale-[0.98] border border-vj-border text-vj-text font-medium text-sm flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[background-color,border-color,transform] duration-150 cursor-pointer"
                                         >
                                             <FontAwesomeIcon
                                                 icon={faTrophy}
-                                                className="text-vj-yellow text-xs"
+                                                className="text-vj-muted text-sm"
                                                 aria-hidden="true"
                                             />
                                             <span>Ver Game Jams</span>
                                             {activeJams.length > 0 && (
-                                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-vj-sm bg-vj-lime/15 border border-vj-lime/35 text-vj-lime text-xs font-black tabular-nums">
+                                                <span className="text-xs font-mono font-medium text-vj-lime tabular-nums">
                                                     {activeJams.length}
                                                 </span>
                                             )}
@@ -306,22 +280,22 @@ export const HomeHero = memo(({
                             )
                         )}
 
-                        {/* Quick Links inline row (matching Quick Links in H025zG) */}
+                        {/* Quick Links inline row */}
                         {!isConfigLoading && quickLinks.length > 0 && (
                             <nav
                                 aria-label="Accesos rápidos a secciones"
-                                className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5"
+                                className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1"
                             >
                                 {quickLinks.map((link) => (
                                     <button
                                         key={link.path}
                                         type="button"
                                         onClick={() => onNavigate(link.path)}
-                                        className="vj-hit-44 inline-flex items-center gap-1.5 min-h-[36px] py-1 rounded-vj-sm text-[13px] font-bold text-vj-muted hover:text-vj-yellow transition-colors cursor-pointer"
+                                        className="vj-hit-44 inline-flex items-center gap-2 min-h-[32px] py-1 rounded-vj-sm text-sm font-medium text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                                     >
                                         <FontAwesomeIcon
                                             icon={link.icon}
-                                            className="text-xs opacity-85"
+                                            className="text-xs opacity-80"
                                             aria-hidden="true"
                                         />
                                         <span>{link.label}</span>
@@ -397,14 +371,14 @@ export const HomeHero = memo(({
                                             tabIndex={isActive ? 0 : -1}
                                             aria-label={isActive ? undefined : `Mostrar ${game.title} en el slider`}
                                             aria-current={isActive ? 'true' : undefined}
-                                            className={`group absolute w-[76%] sm:w-[74%] h-[235px] sm:h-[265px] lg:h-[285px] rounded-vj overflow-hidden border text-left ${
+                                            className={`group absolute w-[76%] sm:w-[74%] h-[236px] sm:h-[264px] lg:h-[284px] rounded-vj overflow-hidden border text-left ${
                                                 isDragging
                                                     ? 'transition-none'
-                                                    : 'transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                                                    : 'transition-[transform,opacity,border-color] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]'
                                             } cursor-pointer ${
                                                 isActive
-                                                    ? 'border-vj-yellow/80 shadow-[0_24px_54px_-12px_rgba(0,0,0,0.85)]'
-                                                    : 'border-vj-border/80 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.7)] hover:border-vj-yellow/40'
+                                                    ? 'border-vj-border shadow-[0_24px_48px_-12px_rgba(0,0,0,0.75)]'
+                                                    : 'border-vj-hairline shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)] hover:border-vj-border'
                                             }`}
                                             style={{
                                                 transform: `translateX(calc(${translateX}% + ${dragShiftPx}px)) scale(${scale}) rotateY(${rotateY + dragRotateY}deg)`,
@@ -428,7 +402,7 @@ export const HomeHero = memo(({
                                                                 [key]: true,
                                                             }))
                                                         }
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                        className="w-full h-full object-cover"
                                                     />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
@@ -445,16 +419,16 @@ export const HomeHero = memo(({
                                                     className="pointer-events-none absolute inset-0"
                                                     style={{
                                                         background:
-                                                            'linear-gradient(180deg, rgba(13,10,25,0.12) 0%, rgba(13,10,25,0.28) 50%, rgba(13,10,25,0.95) 100%)',
+                                                            'linear-gradient(180deg, rgba(14,15,18,0.08) 0%, rgba(14,15,18,0.22) 50%, rgba(14,15,18,0.94) 100%)',
                                                     }}
                                                     aria-hidden="true"
                                                 />
 
                                                 {isActive && game.isHighlighted && (
-                                                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-[0.08em]">
+                                                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-xs font-semibold">
                                                         <FontAwesomeIcon
                                                             icon={faStar}
-                                                            className="text-xs"
+                                                            className="text-[11px]"
                                                             aria-hidden="true"
                                                         />
                                                         Destacado
@@ -464,14 +438,14 @@ export const HomeHero = memo(({
                                                 {isActive && (
                                                     <div className="absolute bottom-0 inset-x-0 p-4 flex items-end justify-between gap-3">
                                                         <div className="min-w-0">
-                                                            <h2 className="text-base sm:text-lg font-black text-vj-text leading-snug line-clamp-2 group-hover:text-vj-yellow transition-colors">
+                                                            <h2 className="text-base sm:text-lg font-semibold text-vj-text leading-snug line-clamp-2 group-hover:text-vj-yellow transition-colors">
                                                                 {game.title}
                                                             </h2>
                                                             <p className="text-xs text-vj-text-soft truncate mt-0.5">
                                                                 {' '}{developerName}
                                                             </p>
                                                         </div>
-                                                        <span className="shrink-0 w-8 h-8 rounded-vj-sm bg-vj-yellow/90 text-vj-ink flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                                                        <span className="shrink-0 w-8 h-8 rounded-md bg-vj-yellow text-vj-ink flex items-center justify-center">
                                                             <FontAwesomeIcon
                                                                 icon={faArrowRight}
                                                                 className="text-xs"
@@ -539,7 +513,7 @@ export const HomeHero = memo(({
                                             >
                                                 <span
                                                     aria-hidden="true"
-                                                    className={`block h-1 rounded-vj-sm transition-all duration-300 ${
+                                                    className={`block h-1 rounded-vj-sm transition-colors duration-300 ${
                                                         isCurrent
                                                             ? 'w-6 bg-vj-yellow'
                                                             : 'w-4 bg-vj-border hover:bg-vj-muted'

@@ -44,7 +44,7 @@ export const HomeSpotlightBanner = memo(({
         <section
             aria-labelledby="home-spotlight-heading"
             data-testid="home-spotlight-banner"
-            className="relative overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep min-h-[260px] flex items-end p-6 sm:p-8 lg:p-10 shadow-xl"
+            className="relative overflow-hidden rounded-vj border border-vj-hairline bg-vj-surface min-h-[248px] flex items-end p-6 sm:p-8 lg:p-10"
         >
             {backdropSrc && (
                 <img
@@ -53,7 +53,7 @@ export const HomeSpotlightBanner = memo(({
                     aria-hidden="true"
                     loading="lazy"
                     decoding="async"
-                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
+                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25"
                 />
             )}
 
@@ -61,26 +61,19 @@ export const HomeSpotlightBanner = memo(({
                 className="pointer-events-none absolute inset-0"
                 style={{
                     background:
-                        'linear-gradient(180deg, rgba(13,10,25,0.22) 0%, rgba(13,10,25,0.88) 65%, rgba(13,10,25,0.97) 100%)',
-                }}
-                aria-hidden="true"
-            />
-            <div
-                className="pointer-events-none absolute top-0 left-0 right-0 h-[2px]"
-                style={{
-                    background: 'linear-gradient(to right, var(--vj-yellow), var(--vj-blue), var(--vj-red))',
+                        'linear-gradient(180deg, rgba(14,15,18,0.35) 0%, rgba(14,15,18,0.88) 65%, rgba(14,15,18,0.96) 100%)',
                 }}
                 aria-hidden="true"
             />
 
             <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <div className="max-w-2xl space-y-2.5">
-                    <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-yellow">
-                        GAME JAMS · {editionLabel}
+                <div className="max-w-2xl space-y-2">
+                    <p className="text-xs font-mono font-medium text-vj-yellow">
+                        Game Jams {editionLabel}
                     </p>
                     <h2
                         id="home-spotlight-heading"
-                        className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight leading-tight text-balance"
+                        className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight leading-tight text-balance"
                     >
                         {headline}
                     </h2>
@@ -93,13 +86,13 @@ export const HomeSpotlightBanner = memo(({
                     <button
                         type="button"
                         onClick={() => onNavigate('/jams')}
-                        className="vj-btn-primary uppercase text-xs cursor-pointer group"
+                        className="vj-btn-primary text-sm cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
                         <span>Explorar Game Jams</span>
                         <FontAwesomeIcon
                             icon={faArrowRight}
-                            className="text-xs group-hover:translate-x-0.5 transition-transform"
+                            className="text-xs"
                             aria-hidden="true"
                         />
                     </button>
@@ -107,7 +100,7 @@ export const HomeSpotlightBanner = memo(({
                         <button
                             type="button"
                             onClick={() => onNavigate(`/jam/${activeJams[0].slug}`)}
-                            className="vj-btn-secondary text-xs cursor-pointer"
+                            className="vj-btn-secondary text-sm cursor-pointer"
                         >
                             <span>{activeJams[0].shortName || activeJams[0].name}</span>
                         </button>

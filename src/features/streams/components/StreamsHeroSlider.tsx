@@ -122,31 +122,26 @@ const StreamsHeroSlider = ({
                 }
             }}
             {...swipeHandlers}
-            className="relative rounded-vj border border-surface-700 bg-base-200/80 overflow-hidden shadow-2xl touch-pan-y"
+            className="relative rounded-vj border border-vj-hairline bg-vj-surface overflow-hidden touch-pan-y"
         >
-            {/* Ambient background */}
+            {/* Subtle background cover */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
                 {coverImageUrl ? (
                     <img
                         src={coverImageUrl}
                         alt=""
-                        className="w-full h-full object-cover opacity-20 scale-110 blur-2xl"
+                        className="w-full h-full object-cover opacity-15"
                     />
                 ) : null}
-                <div
-                    className={`absolute inset-0 bg-gradient-to-br ${
-                        current.thumbnailGradient || 'from-accent-teal/20 via-base-200/90 to-base-100'
-                    }`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-base-100/95 via-base-100/85 to-base-100/60" />
+                <div className="absolute inset-0 bg-gradient-to-r from-vj-surface via-vj-surface/92 to-vj-surface/70" />
             </div>
 
-            <div className="relative z-10 p-5 sm:p-7 lg:p-8 space-y-6">
+            <div className="relative z-10 p-5 sm:p-7 space-y-6">
                 {/* Top Header Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-base-100/85 border border-surface-700 text-xs font-black text-white uppercase tracking-wider">
-                            <FontAwesomeIcon icon={faFire} className="text-brand-gold" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-vj-bg-deep border border-vj-hairline text-xs font-medium text-vj-text-soft">
+                            <FontAwesomeIcon icon={faFire} className="text-vj-yellow" aria-hidden="true" />
                             <span>Destacados y más vistos</span>
                         </span>
                         <span className="text-xs text-base-content/65 hidden sm:inline">
@@ -207,7 +202,7 @@ const StreamsHeroSlider = ({
                     <div className="lg:col-span-7 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
                             {current.status === 'live' ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-red text-xs font-black tracking-wide">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-red text-xs font-semibold tracking-wide">
                                     <span className="w-2 h-2 rounded-full bg-white animate-pulse" aria-hidden="true" />
                                     EN VIVO
                                 </span>
@@ -241,7 +236,7 @@ const StreamsHeroSlider = ({
                         </div>
 
                         <div className="space-y-2">
-                            <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight text-balance">
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-white leading-tight text-balance">
                                 {current.title}
                             </h2>
                             {current.description && (
@@ -263,7 +258,7 @@ const StreamsHeroSlider = ({
                                 ) : (
                                     <span
                                         aria-hidden="true"
-                                        className="w-10 h-10 rounded-full bg-accent-teal/15 border border-accent-teal/40 text-accent-teal font-black text-xs flex items-center justify-center"
+                                        className="w-10 h-10 rounded-full bg-accent-teal/15 border border-accent-teal/40 text-accent-teal font-semibold text-xs flex items-center justify-center"
                                     >
                                         {getInitials(current.streamer.displayName)}
                                     </span>
@@ -336,7 +331,7 @@ const StreamsHeroSlider = ({
                                 type="button"
                                 data-testid="hero-slider-watch-btn"
                                 onClick={() => onSelectStream(current)}
-                                className="inline-flex items-center gap-2.5 min-h-11 px-6 rounded-vj-sm bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                                className="inline-flex items-center gap-2.5 min-h-11 px-6 rounded-vj-sm bg-accent-teal text-surface-950 font-semibold text-sm hover:brightness-110 shadow-lg transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                             >
                                 <FontAwesomeIcon icon={faPlay} className="text-xs" aria-hidden="true" />
                                 <span>Ver transmisión</span>
@@ -356,7 +351,7 @@ const StreamsHeroSlider = ({
                                 <img
                                     src={coverImageUrl}
                                     alt={`Portada de ${linkedGame?.title || current.title}`}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className="w-full h-full object-cover transition-transform duration-500"
                                 />
                             ) : (
                                 <div
@@ -364,10 +359,10 @@ const StreamsHeroSlider = ({
                                         current.thumbnailGradient || 'from-accent-teal/30 via-base-200 to-base-100'
                                     } flex flex-col items-center justify-center p-6 text-center`}
                                 >
-                                    <span className="text-xs font-black uppercase tracking-widest text-white/70">
+                                    <span className="text-xs font-semibold tracking-[0.01em] text-white/70">
                                         {getCategoryLabel(current.category)}
                                     </span>
-                                    <span className="mt-1 text-lg font-black text-white line-clamp-2">
+                                    <span className="mt-1 text-lg font-semibold text-white line-clamp-2">
                                         {current.streamer.displayName}
                                     </span>
                                 </div>
@@ -379,7 +374,7 @@ const StreamsHeroSlider = ({
                                 aria-hidden="true"
                                 className="absolute inset-0 flex items-center justify-center"
                             >
-                                <span className="w-14 h-14 rounded-full bg-accent-teal/95 text-surface-950 flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                                <span className="w-14 h-14 rounded-full bg-accent-teal/95 text-surface-950 flex items-center justify-center shadow-2xl transition-transform">
                                     <FontAwesomeIcon icon={faPlay} className="text-lg ml-0.5" aria-hidden="true" />
                                 </span>
                             </span>
@@ -413,7 +408,7 @@ const StreamsHeroSlider = ({
                                     role="tab"
                                     aria-selected={selected}
                                     onClick={() => setActiveIndex(idx)}
-                                    className={`flex min-h-11 items-center gap-2.5 p-2.5 rounded-vj-sm border text-left transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
+                                    className={`flex min-h-11 items-center gap-2.5 p-2.5 rounded-vj-sm border text-left transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal ${
                                         selected
                                             ? 'border-accent-teal bg-accent-teal/15 text-white'
                                             : 'border-surface-700/80 bg-base-100/60 text-base-content/75 hover:border-surface-500 hover:text-white'

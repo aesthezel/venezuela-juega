@@ -48,7 +48,7 @@ const AccordionItem = ({ id, title, icon, isOpen, onClick, children, badgeCount 
                         <FontAwesomeIcon icon={icon} className="text-sm" aria-hidden="true" />
                     </div>
                     <div className="flex flex-col items-start leading-tight min-w-0">
-                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-vj-text">
+                        <span className="text-xs font-bold tracking-[0.01em] text-vj-text">
                             {title}
                         </span>
                         {badgeCount !== undefined && badgeCount > 0 && !isOpen && (
@@ -85,7 +85,7 @@ const FilterList = ({ items, selectedItems, onToggleItem, category, onClear }: {
                     <button
                         type="button"
                         onClick={() => onClear(category)}
-                        className="min-h-[36px] vj-hit-44 px-3 rounded-vj-sm text-xs font-bold text-vj-red hover:bg-vj-red/15 uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[36px] vj-hit-44 px-3 rounded-vj-sm text-xs font-bold text-vj-red hover:bg-vj-red/15 tracking-[0.01em] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faTrash} className="text-xs" aria-hidden="true" />
                         Limpiar
@@ -139,7 +139,7 @@ const FilterButtons = ({ items, category, activeItems, onFilterChange }: {
                     aria-pressed={isActive}
                     className={`min-h-[36px] vj-hit-44 px-3 py-1.5 rounded-vj-sm border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                         isActive
-                            ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                            ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-semibold'
                             : 'bg-vj-surface text-vj-text-soft border-vj-border/70 hover:border-vj-cyan hover:text-vj-text'
                     }`}
                 >
@@ -195,7 +195,7 @@ const YearRangeInputs = ({ minYear, maxYear, yearRange, onYearRangeChange }: { m
             <div>
                 <label
                     htmlFor="catalog-year-min"
-                    className="block text-xs text-vj-muted font-bold uppercase tracking-wider mb-1.5"
+                    className="block text-xs text-vj-muted font-bold tracking-[0.01em] mb-1.5"
                 >
                     Desde
                 </label>
@@ -213,7 +213,7 @@ const YearRangeInputs = ({ minYear, maxYear, yearRange, onYearRangeChange }: { m
             <div>
                 <label
                     htmlFor="catalog-year-max"
-                    className="block text-xs text-vj-muted font-bold uppercase tracking-wider mb-1.5"
+                    className="block text-xs text-vj-muted font-bold tracking-[0.01em] mb-1.5"
                 >
                     Hasta
                 </label>
@@ -367,7 +367,7 @@ const FilterPanel = ({
                     type="button"
                     onClick={handleClearAllClick}
                     disabled={!hasActiveFilters}
-                    className={`min-h-[44px] w-full rounded-vj-sm border text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors ${
+                    className={`min-h-[44px] w-full rounded-vj-sm border text-xs font-bold tracking-[0.01em] inline-flex items-center justify-center gap-2 transition-colors ${
                         hasActiveFilters
                             ? 'border-vj-red/70 text-[#FF8A95] hover:bg-vj-red hover:text-vj-ink cursor-pointer'
                             : 'border-vj-border/50 text-vj-muted opacity-60 cursor-not-allowed'

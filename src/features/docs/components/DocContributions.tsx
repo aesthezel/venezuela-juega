@@ -45,27 +45,20 @@ const DocContributions = ({ article, className = '' }: DocContributionsProps) =>
             aria-labelledby="contributions-heading"
             className={`mt-14 pt-8 border-t border-vj-border ${className}`}
         >
-            <div className="relative overflow-hidden rounded-vj border border-vj-border bg-vj-surface p-6 sm:p-8 shadow-sm">
-                {/* Glow decorativo de fondo */}
-                <div
-                    className="absolute -top-16 -right-16 w-48 h-48 rounded-full pointer-events-none opacity-20 blur-3xl"
-                    style={{ background: article.accentColor || '#22D3EE' }}
-                    aria-hidden="true"
-                />
-
-                <div className="relative flex flex-col gap-6">
+            <div className="rounded-vj border border-vj-hairline bg-vj-surface p-6 sm:p-8">
+                <div className="flex flex-col gap-6">
                     {/* Encabezado */}
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-vj-sm border border-vj-cyan/45 bg-vj-cyan/15 text-vj-cyan">
-                                <FontAwesomeIcon icon={faBookOpenReader} className="text-xs" aria-hidden="true" />
-                                <span>Erratas y Colaboración Abierta</span>
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-md border border-vj-hairline bg-vj-bg-deep text-vj-text-soft">
+                                <FontAwesomeIcon icon={faBookOpenReader} className="text-xs text-vj-muted" aria-hidden="true" />
+                                <span>Erratas y colaboración abierta</span>
                             </span>
                         </div>
 
                         <h2
                             id="contributions-heading"
-                            className="text-xl sm:text-2xl font-black text-vj-text leading-tight"
+                            className="text-xl sm:text-2xl font-semibold text-vj-text leading-tight"
                         >
                             ¿Encontraste un error o deseas proponer una mejora?
                         </h2>
@@ -78,28 +71,28 @@ const DocContributions = ({ article, className = '' }: DocContributionsProps) =>
                     </div>
 
                     {/* Botones de Acción Primaria */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {/* Botón 1: Pull Request directo en GitHub */}
                         <a
                             href={editUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group min-h-[44px] flex items-start gap-3.5 rounded-vj-sm border border-vj-cyan/45 bg-vj-cyan/10 hover:bg-vj-cyan/20 p-4 transition-all duration-200 hover:-translate-y-0.5"
+                            className="group min-h-[44px] flex items-start gap-3 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-yellow/50 p-4 transition-colors duration-150"
                         >
-                            <div className="w-10 h-10 rounded-vj-sm bg-vj-cyan/20 border border-vj-cyan/35 flex items-center justify-center text-vj-cyan text-base flex-shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+                            <div className="w-9 h-9 rounded-md bg-vj-bg-deep border border-vj-hairline flex items-center justify-center text-vj-text-soft flex-shrink-0" aria-hidden="true">
                                 <FontAwesomeIcon icon={faCodePullRequest} aria-hidden="true" />
                             </div>
                             <div className="flex flex-col min-w-0">
-                                <span className="font-bold text-sm text-vj-text group-hover:text-vj-cyan transition-colors flex items-center gap-1.5">
+                                <span className="font-medium text-sm text-vj-text group-hover:text-vj-yellow transition-colors flex items-center gap-1.5">
                                     <span>Sugerir cambio con Pull Request</span>
                                     <FontAwesomeIcon
                                         icon={faArrowUpRightFromSquare}
                                         aria-hidden="true"
-                                        className="text-xs text-vj-cyan"
+                                        className="text-xs text-vj-muted"
                                     />
                                 </span>
                                 <span className="text-xs text-vj-text-soft leading-snug mt-0.5">
-                                    Edita este archivo <code className="text-xs font-mono text-vj-cyan">.md</code> en GitHub y abre tu propuesta.
+                                    Edita este archivo <code className="text-xs font-mono text-vj-text">.md</code> en GitHub y abre tu propuesta.
                                 </span>
                             </div>
                         </a>
@@ -109,13 +102,13 @@ const DocContributions = ({ article, className = '' }: DocContributionsProps) =>
                             href={issueUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group min-h-[44px] flex items-start gap-3.5 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-yellow p-4 transition-all duration-200 hover:-translate-y-0.5"
+                            className="group min-h-[44px] flex items-start gap-3 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-yellow/50 p-4 transition-colors duration-150"
                         >
-                            <div className="w-10 h-10 rounded-vj-sm bg-vj-surface border border-vj-border flex items-center justify-center text-vj-yellow text-base flex-shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+                            <div className="w-9 h-9 rounded-md bg-vj-bg-deep border border-vj-hairline flex items-center justify-center text-vj-text-soft flex-shrink-0" aria-hidden="true">
                                 <FontAwesomeIcon icon={faBug} aria-hidden="true" />
                             </div>
                             <div className="flex flex-col min-w-0">
-                                <span className="font-bold text-sm text-vj-text group-hover:text-vj-yellow transition-colors flex items-center gap-1.5">
+                                <span className="font-medium text-sm text-vj-text group-hover:text-vj-yellow transition-colors flex items-center gap-1.5">
                                     <span>Reportar una errata o duda</span>
                                     <FontAwesomeIcon
                                         icon={faArrowUpRightFromSquare}

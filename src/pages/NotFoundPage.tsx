@@ -39,11 +39,11 @@ const NotFoundPage = ({ games = [], onGameClick }: NotFoundPageProps) => {
                     {/* Error Message Section */}
                     <div className="flex flex-col items-center gap-6">
                         <div className="w-24 h-24 bg-vj-surface rounded-vj flex items-center justify-center text-vj-yellow shadow-2xl border border-vj-border relative group">
-                            <FontAwesomeIcon icon={faGhost} className="text-4xl group-hover:scale-110 transition-transform duration-500" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faGhost} className="text-4xl transition-transform duration-500" aria-hidden="true" />
                         </div>
 
                         <div className="space-y-3">
-                            <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
+                            <h1 className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight text-balance">
                                 Ups... Esta ubicación no existe
                             </h1>
                             <p className="text-vj-text-soft text-lg max-w-md mx-auto leading-relaxed">
@@ -55,7 +55,7 @@ const NotFoundPage = ({ games = [], onGameClick }: NotFoundPageProps) => {
                     {/* Suggestion Section */}
                     {randomGame && (
                         <div className="w-full animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
-                            <h2 className="divider text-xs font-black uppercase tracking-[0.2em] text-vj-cyan mb-6">
+                            <h2 className="divider text-xs font-semibold tracking-[0.01em] text-vj-cyan mb-6">
                                 ¿Qué tal si pruebas este?
                             </h2>
 
@@ -73,7 +73,7 @@ const NotFoundPage = ({ games = [], onGameClick }: NotFoundPageProps) => {
                         <button
                             type="button"
                             onClick={handleNavigateHome}
-                            className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-sm hover:brightness-110 transition-all cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 rounded-vj-sm bg-vj-yellow text-vj-ink font-semibold text-sm hover:brightness-110 transition-colors cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faHouse} aria-hidden="true" />
                             <span>Volver al inicio</span>

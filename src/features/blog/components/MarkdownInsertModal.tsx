@@ -191,7 +191,7 @@ const MarkdownInsertModal = ({
                             <FontAwesomeIcon icon={meta.icon} className="text-sm" />
                         </span>
                         <div className="min-w-0">
-                            <h2 id={titleId} className="text-lg font-black text-vj-text text-balance leading-tight">
+                            <h2 id={titleId} className="text-lg font-semibold text-vj-text text-balance leading-tight">
                                 {meta.title}
                             </h2>
                             <p className="text-xs text-vj-text-soft mt-0.5">{meta.subtitle}</p>
@@ -254,7 +254,7 @@ const MarkdownInsertModal = ({
                                 type="button"
                                 onClick={handleConfirmUrl}
                                 disabled={!url.trim()}
-                                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-semibold hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
                             >
                                 Insertar enlace
                             </button>
@@ -359,7 +359,7 @@ const MarkdownInsertModal = ({
                                 type="button"
                                 onClick={handleConfirmImage}
                                 disabled={!url.trim()}
-                                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-black hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
+                                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink text-sm font-semibold hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
                             >
                                 Insertar imagen
                             </button>

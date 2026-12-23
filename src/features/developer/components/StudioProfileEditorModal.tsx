@@ -168,11 +168,11 @@ export const StudioProfileEditorModal = ({
             >
                 <div className="px-6 py-4 border-b border-vj-border/70 flex items-start justify-between gap-3 bg-vj-surface-2/60">
                     <div>
-                        <p className="text-xs font-black uppercase tracking-wider text-vj-cyan flex items-center gap-2">
+                        <p className="text-xs font-semibold tracking-[0.01em] text-vj-cyan flex items-center gap-2">
                             <FontAwesomeIcon icon={faBuilding} aria-hidden="true" />
                             <span>Perfil Público del Estudio</span>
                         </p>
-                        <h2 id="studio-editor-title" className="text-lg font-black text-vj-text mt-1">
+                        <h2 id="studio-editor-title" className="text-lg font-semibold text-vj-text mt-1">
                             Editar {studio.name}
                         </h2>
                         <p className="text-xs font-mono text-vj-muted mt-0.5">UID: {studio.uid}</p>

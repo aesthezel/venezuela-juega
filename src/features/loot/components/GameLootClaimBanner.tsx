@@ -114,11 +114,11 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
                 {myClaimForGame ? (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1 min-w-0">
-                            <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-vj-yellow">
+                            <div className="inline-flex items-center gap-2 text-xs font-semibold text-vj-yellow">
                                 <FontAwesomeIcon icon={faKey} aria-hidden="true" />
-                                <span>¡Premio Reclamado en este juego!</span>
+                                <span>Premio reclamado en este juego</span>
                             </div>
-                            <div className="text-sm font-bold text-vj-text truncate">
+                            <div className="text-sm font-medium text-vj-text truncate">
                                 {myClaimForGame.prizeTitle}
                             </div>
                         </div>
@@ -127,7 +127,7 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
                             type="button"
                             disabled={loadingModal}
                             onClick={handleReopenClick}
-                            className="min-h-11 px-5 rounded-vj-sm font-black text-xs uppercase tracking-wider text-vj-ink inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer flex-shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="min-h-11 px-5 rounded-vj-sm font-semibold text-xs text-vj-ink inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer flex-shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                             style={{ backgroundColor: accentColor }}
                         >
                             <FontAwesomeIcon
@@ -145,9 +145,9 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
                 ) : activeSlot && canClaimLoot ? (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1 min-w-0">
-                            <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-vj-yellow">
+                            <div className="inline-flex items-center gap-2 text-xs font-semibold text-vj-yellow">
                                 <FontAwesomeIcon icon={faGift} aria-hidden="true" />
-                                <span>¡Encontraste una {activeSlot.teaserLabel}!</span>
+                                <span>Encontraste una {activeSlot.teaserLabel}</span>
                             </div>
                             <p className="text-xs text-vj-text-soft leading-relaxed">
                                 Hay una copia virtual de un videojuego escondida aquí. Reclámala antes de que alguien más se la lleve.
@@ -164,7 +164,7 @@ export const GameLootClaimBanner = ({ gameSlug }: GameLootClaimBannerProps) => {
                             type="button"
                             disabled={claiming || loadingModal}
                             onClick={handleClaimClick}
-                            className="min-h-11 px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer disabled:opacity-60 flex-shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
+                            className="min-h-11 px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs tracking-[0.01em] inline-flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer disabled:opacity-60 flex-shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-cyan"
                         >
                             <FontAwesomeIcon
                                 icon={claiming || loadingModal ? faSpinner : faGift}

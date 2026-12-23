@@ -5,7 +5,7 @@ interface GameCounterProps {
 
 const GameCounter = ({ filteredCount, totalCount }: GameCounterProps) => {
     const message = filteredCount === totalCount
-        ? `¡Mostrando los ${totalCount} juegos encontrados!`
+        ? `Mostrando ${totalCount} juegos encontrados`
         : `Mostrando ${filteredCount} de ${totalCount} juegos`;
 
     if (totalCount === 0) {
@@ -14,10 +14,10 @@ const GameCounter = ({ filteredCount, totalCount }: GameCounterProps) => {
 
     return (
         <div className="text-center my-8">
-        <p className="text-lg text-accent-teal bg-base-300/50 inline-block px-4 py-2 rounded-full">
-            {message}
+            <p className="text-sm font-mono text-vj-muted bg-vj-surface border border-vj-hairline inline-block px-4 py-2 rounded-vj-sm tabular-nums">
+                {message}
             </p>
-            </div>
+        </div>
     );
 };
 

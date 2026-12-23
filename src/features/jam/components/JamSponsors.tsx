@@ -60,7 +60,7 @@ const JamSponsors = ({ jam }: JamSponsorsProps) => {
     return (
         <section className="py-14 px-6 bg-vj-surface/40 border-y border-vj-border/60">
             <div className="max-w-4xl mx-auto flex flex-col items-center gap-8">
-                <h2 className="text-xs uppercase tracking-widest text-vj-muted font-bold text-center">
+                <h2 className="text-xs tracking-[0.01em] text-vj-muted font-bold text-center">
                     Sponsors y aliados
                 </h2>
                 <div ref={rowRef} className="flex flex-wrap items-center justify-center gap-10 sm:gap-14">
