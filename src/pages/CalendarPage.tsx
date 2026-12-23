@@ -159,26 +159,17 @@ const CalendarStats = memo(({ games, viewYear }: { games: Game[]; viewYear: numb
             role="group"
             aria-label="Resumen estadístico del calendario"
         >
-            {statItems.map(({ icon, value, label, color, subValue }) => (
+            {statItems.map(({ value, label, subValue }) => (
                 <div
                     key={label}
-                    className="flex items-center gap-2.5 bg-vj-surface border border-vj-border/60 rounded-vj px-4 py-2.5"
+                    className="flex flex-col gap-1 bg-vj-surface border border-vj-hairline rounded-vj px-4 py-3 min-w-[140px]"
                 >
-                    <div
-                        className="w-8 h-8 rounded-vj-sm flex items-center justify-center flex-shrink-0"
-                        style={{ background: `color-mix(in srgb, ${color} 12%, transparent)` }}
-                        aria-hidden="true"
-                    >
-                        <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" aria-hidden="true" />
-                    </div>
-                    <div>
-                        <div className="flex items-baseline gap-1.5">
-                            <p className="text-vj-text font-black text-lg leading-none">{value}</p>
-                            {subValue && (
-                                <span className="text-xs text-vj-text-soft font-medium">{subValue}</span>
-                            )}
-                        </div>
-                        <p className="text-vj-muted text-xs font-medium uppercase tracking-wide">{label}</p>
+                    <p className="text-vj-muted text-xs font-medium">{label}</p>
+                    <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
+                        <p className="text-vj-text font-medium text-lg leading-none">{value}</p>
+                        {subValue && (
+                            <span className="text-xs text-vj-muted font-normal">{subValue}</span>
+                        )}
                     </div>
                 </div>
             ))}
@@ -412,7 +403,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                     <div className="flex-1">
                         <h1
                             id="calendar-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
                             Calendario de lanzamientos
                         </h1>
@@ -443,10 +434,10 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                 className="flex items-center justify-between min-w-[210px] min-h-[44px] bg-vj-surface-2 hover:bg-vj-surface border border-vj-border hover:border-vj-cyan rounded-vj-sm px-4 py-2 text-vj-text font-bold transition-colors shadow-lg cursor-pointer"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="text-lg tabular-nums">{viewYear}</span>
+                                    <span className="text-base font-mono tabular-nums">{viewYear}</span>
                                     {yearCountsMap[viewYear] > 0 && (
-                                        <span className="bg-vj-cyan/15 text-vj-cyan text-xs uppercase font-black tracking-wider px-2 py-0.5 rounded-vj-sm border border-vj-cyan/40 tabular-nums">
-                                            {yearCountsMap[viewYear]} Juegos
+                                        <span className="text-xs font-mono text-vj-muted tabular-nums">
+                                            ({yearCountsMap[viewYear]})
                                         </span>
                                     )}
                                 </div>
@@ -477,9 +468,9 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                     role="option"
                                                     aria-selected={isActive}
                                                     onClick={() => handleSelectYear(year)}
-                                                    className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-vj-sm transition-colors text-left cursor-pointer border ${
+                                                    className={`w-full min-h-[40px] flex items-center justify-between px-3 py-2 rounded-vj-sm transition-colors text-left cursor-pointer border ${
                                                         isActive
-                                                            ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                                                            ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-semibold'
                                                             : 'text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border-transparent'
                                                     }`}
                                                 >
@@ -517,25 +508,21 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                 <CalendarStats games={games} viewYear={viewYear} />
             </section>
 
-            {/* ── Band 1: Steam-style Cover Showcase ("Lanzados el último mes" / Year Highlights) ── */}
+            {/* ── Band 1: Cover Showcase ("Lanzados el último mes" / Year Highlights) ── */}
             {showcase.items.length > 0 && (
                 <section
                     aria-labelledby="calendar-recent-heading"
                     data-testid="calendar-recent-showcase"
-                    className="mb-10 rounded-vj bg-vj-surface border border-vj-border-soft p-5 sm:p-6 shadow-2xl"
-                    style={{
-                        backgroundImage:
-                            'radial-gradient(ellipse 90% 140% at 10% 0%, rgba(34,211,238,0.14) 0%, rgba(34,211,238,0) 70%)',
-                    }}
+                    className="mb-10 rounded-vj bg-vj-surface border border-vj-hairline p-5 sm:p-6"
                 >
                     <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
                         <h2
                             id="calendar-recent-heading"
-                            className="text-base sm:text-lg font-black uppercase tracking-[0.08em] text-vj-text"
+                            className="text-base sm:text-lg font-semibold text-vj-text"
                         >
                             {showcase.title}
                         </h2>
-                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-vj-cyan">
+                        <span className="text-xs font-mono text-vj-muted">
                             {showcase.subtitle}
                         </span>
                     </div>
@@ -553,15 +540,11 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                 </section>
             )}
 
-            {/* ── Band 2: Visual Calendar Panel (Steam Grid + Home Quarter Band + List) ── */}
+            {/* ── Band 2: Visual Calendar Panel ── */}
             <section
                 aria-labelledby="calendar-panel-heading"
                 data-testid="calendar-main-panel"
-                className="rounded-vj bg-vj-surface border border-vj-border-soft shadow-2xl overflow-hidden"
-                style={{
-                    backgroundImage:
-                        'radial-gradient(ellipse 90% 140% at 10% 0%, rgba(34,211,238,0.16) 0%, rgba(34,211,238,0) 65%)',
-                }}
+                className="rounded-vj bg-vj-surface border border-vj-hairline overflow-hidden"
             >
                 <div className="p-5 sm:p-6 lg:p-7 space-y-6">
                     {/* Calendar Toolbar */}
@@ -588,7 +571,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                 type="button"
                                 onClick={handleGoToday}
                                 disabled={isViewingCurrentPeriod}
-                                className="min-h-[44px] px-4 rounded-vj-sm bg-vj-bg-deep/70 hover:bg-vj-surface-2 disabled:opacity-40 disabled:pointer-events-none border border-vj-border hover:border-vj-cyan text-xs font-black uppercase tracking-[0.08em] text-vj-text transition-colors cursor-pointer"
+                                className="min-h-[40px] px-4 rounded-vj-sm bg-vj-bg-deep hover:bg-vj-surface-2 disabled:opacity-40 disabled:pointer-events-none border border-vj-hairline text-sm font-medium text-vj-text transition-colors cursor-pointer"
                             >
                                 Hoy
                             </button>
@@ -598,18 +581,18 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                         <div className="flex flex-wrap items-center gap-2.5 md:justify-center">
                             <h2
                                 id="calendar-panel-heading"
-                                className="text-xl sm:text-2xl font-black text-vj-text tracking-tight"
+                                className="text-xl sm:text-2xl font-semibold text-vj-text tracking-tight"
                             >
                                 {activePeriodTitle}
                             </h2>
-                            <span className="px-2.5 py-0.5 rounded-vj-sm bg-vj-bg-deep/80 border border-vj-border text-xs font-black uppercase tracking-[0.06em] text-vj-cyan tabular-nums">
+                            <span className="text-xs font-mono text-vj-muted tabular-nums">
                                 {activePeriodCount} {activePeriodCount === 1 ? 'juego' : 'juegos'}
                             </span>
                         </div>
 
                         {/* Right: View Switcher (Mes | Trimestre | Lista) */}
                         <div
-                            className="inline-flex items-center p-1 rounded-vj-sm bg-vj-bg-deep/80 border border-vj-border self-start md:self-auto"
+                            className="inline-flex items-center p-1 rounded-vj-sm bg-vj-bg-deep border border-vj-hairline self-start md:self-auto"
                             role="tablist"
                             aria-label="Modo de vista del calendario"
                         >
@@ -628,10 +611,10 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                         role="tab"
                                         aria-selected={active}
                                         onClick={() => setViewMode(tab.id)}
-                                        className={`min-h-[36px] px-3 rounded-[6px] text-xs font-black uppercase tracking-[0.06em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                                        className={`min-h-[34px] px-3 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                                             active
-                                                ? 'bg-vj-yellow text-vj-ink shadow-sm'
-                                                : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2/60'
+                                                ? 'bg-vj-yellow text-vj-ink font-semibold'
+                                                : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
                                         }`}
                                     >
                                         <FontAwesomeIcon icon={tab.icon} className="text-[11px]" aria-hidden="true" />
@@ -671,7 +654,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                     <button
                                         type="button"
                                         onClick={() => setViewMonth(nearestActiveMonth.month)}
-                                        className="min-h-[36px] px-3.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase tracking-[0.06em] hover:brightness-105 transition-all cursor-pointer shrink-0"
+                                        className="min-h-[36px] px-3.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold hover:bg-[#f5c61d] transition-colors cursor-pointer shrink-0"
                                     >
                                         Ir a {nearestActiveMonth.label}
                                     </button>
@@ -686,11 +669,11 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                                 {quarterColumns.map((column) => (
                                     <div key={column.dateKey} className="flex flex-col gap-3 min-w-0">
-                                        <div className="flex items-center justify-center gap-1.5 py-1 rounded-vj-sm bg-vj-bg-deep/65 border border-vj-hairline flex-wrap">
-                                            <span className="text-xs font-bold uppercase tracking-[0.08em] text-vj-muted">
-                                                {column.weekday}
+                                        <div className="flex items-center justify-center gap-1.5 py-1 rounded-md bg-vj-bg-deep border border-vj-hairline flex-wrap font-mono">
+                                            <span className="text-xs font-medium text-vj-muted">
+                                                {column.weekday.charAt(0) + column.weekday.slice(1).toLowerCase()}
                                             </span>
-                                            <span className="text-xs font-black tracking-[0.02em] text-vj-yellow tabular-nums">
+                                            <span className="text-xs font-medium text-vj-yellow tabular-nums">
                                                 {column.dayMonthLabel}
                                             </span>
                                         </div>
@@ -706,7 +689,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                         key={key}
                                                         type="button"
                                                         onClick={() => onEventClick(game)}
-                                                        className="group w-full flex flex-col text-left rounded-vj bg-vj-bg-deep border border-vj-hairline hover:border-vj-yellow overflow-hidden transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                                                        className="group w-full flex flex-col text-left rounded-vj-sm bg-vj-bg-deep border border-vj-hairline hover:border-vj-border overflow-hidden transition-colors duration-150 cursor-pointer"
                                                     >
                                                         <div className="relative aspect-video w-full overflow-hidden bg-vj-surface-2">
                                                             {coverSrc && !brokenCovers[key] ? (
@@ -721,16 +704,16 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                                             [key]: true,
                                                                         }))
                                                                     }
-                                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                                    className="w-full h-full object-cover"
                                                                 />
                                                             ) : (
-                                                                <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-vj-surface-2 to-vj-bg-deep">
+                                                                <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-vj-surface-2">
                                                                     <FontAwesomeIcon
                                                                         icon={faGamepad}
                                                                         className="text-xl text-vj-muted/60"
                                                                         aria-hidden="true"
                                                                     />
-                                                                    <span className="text-xs text-vj-muted font-medium">
+                                                                    <span className="text-xs text-vj-muted font-normal">
                                                                         Sin portada
                                                                     </span>
                                                                 </div>
@@ -738,10 +721,10 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                         </div>
 
                                                         <div className="px-3 py-2.5 flex flex-col gap-0.5 min-w-0">
-                                                            <h3 className="text-sm font-bold text-vj-text truncate group-hover:text-vj-yellow transition-colors">
+                                                            <h3 className="text-sm font-medium text-vj-text truncate group-hover:text-vj-yellow transition-colors">
                                                                 {game.title}
                                                             </h3>
-                                                            <span className="text-xs font-black uppercase tracking-[0.06em] text-vj-muted truncate">
+                                                            <span className="text-xs font-mono text-vj-muted truncate">
                                                                 {primaryPlatform}
                                                             </span>
                                                         </div>
@@ -774,7 +757,7 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                     Lanzamientos de videojuegos del año {viewYear}
                                 </caption>
                                 <thead>
-                                    <tr className="border-b border-vj-border text-xs uppercase tracking-[0.08em] text-vj-muted">
+                                    <tr className="border-b border-vj-border text-xs font-medium text-vj-muted">
                                         <th scope="col" className="px-3 py-2.5">Fecha</th>
                                         <th scope="col" className="px-3 py-2.5">Juego</th>
                                         <th scope="col" className="px-3 py-2.5 hidden sm:table-cell">Desarrolladores</th>
@@ -789,18 +772,21 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                             return (
                                                 <tr
                                                     key={key}
-                                                    onClick={() => onEventClick(game)}
-                                                    className="border-b border-vj-hairline hover:bg-vj-surface-2/60 transition-colors cursor-pointer group"
+                                                    className="border-b border-vj-hairline hover:bg-vj-surface-2/60 transition-colors group"
                                                 >
-                                                    <td className="px-3 py-2.5 whitespace-nowrap text-vj-yellow font-bold tabular-nums">
+                                                    <td className="px-3 py-2.5 whitespace-nowrap text-vj-yellow font-mono font-medium tabular-nums">
                                                         {releaseDate.toLocaleDateString('es-ES', {
                                                             day: '2-digit',
                                                             month: 'short',
                                                             year: 'numeric',
                                                         })}
                                                     </td>
-                                                    <th scope="row" className="px-3 py-2.5 font-bold text-vj-text">
-                                                        <div className="flex items-center gap-3">
+                                                    <th scope="row" className="px-3 py-2.5 font-medium text-vj-text">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => onEventClick(game)}
+                                                            className="flex items-center gap-3 w-full text-left rounded-vj-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow"
+                                                        >
                                                             <div className="w-14 aspect-video rounded overflow-hidden bg-vj-bg-deep border border-vj-hairline shrink-0">
                                                                 {coverSrc && !brokenCovers[key] ? (
                                                                     <img
@@ -829,12 +815,12 @@ const CalendarPage = ({ games, onNavigateToCatalog, onEventClick }: CalendarPage
                                                             <span className="group-hover:text-vj-yellow transition-colors">
                                                                 {game.title}
                                                             </span>
-                                                        </div>
+                                                        </button>
                                                     </th>
                                                     <td className="px-3 py-2.5 text-vj-text-soft hidden sm:table-cell">
                                                         {game.developers.join(', ') || 'No especificado'}
                                                     </td>
-                                                    <td className="px-3 py-2.5 text-vj-muted text-xs font-bold uppercase tracking-wider hidden md:table-cell">
+                                                    <td className="px-3 py-2.5 text-vj-muted text-xs font-mono hidden md:table-cell">
                                                         {game.platform?.[0] || 'PC'}
                                                     </td>
                                                 </tr>

@@ -60,31 +60,22 @@ export const SiteMaintenanceGate = ({ children, currentPath, games = [] }: SiteM
             className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden bg-vj-bg-deep px-4 py-12 text-vj-text sm:py-16"
         >
             <HeroMosaicBackdrop games={games} />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 opacity-80"
-                style={{
-                    background:
-                        'radial-gradient(ellipse at 18% 20%, rgba(255,208,43,0.12), transparent 42%), radial-gradient(ellipse at 82% 78%, rgba(34,211,238,0.12), transparent 44%)',
-                }}
-            />
-            <section className="relative z-20 w-full max-w-2xl overflow-hidden rounded-vj border border-vj-border bg-vj-surface/90 px-6 py-9 text-center shadow-[0_30px_120px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:px-12 sm:py-12">
-                <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-vj-yellow/70 to-transparent" />
+            <section className="relative z-20 w-full max-w-2xl overflow-hidden rounded-vj border border-vj-hairline bg-vj-surface px-6 py-10 text-center sm:px-12 sm:py-12">
                 <img
                     src={LOGO_URL}
                     alt="Venezuela Juega"
                     width={1480}
                     height={984}
-                    className="mx-auto mb-6 h-16 w-16 object-contain drop-shadow-[0_0_24px_rgba(255,208,43,0.16)] sm:h-20 sm:w-20"
+                    className="mx-auto mb-6 h-16 w-16 object-contain sm:h-20 sm:w-20"
                 />
-                <div className="mb-5 inline-flex items-center gap-2 rounded-vj-sm border border-vj-yellow/35 bg-vj-yellow/10 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-vj-yellow">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-vj-border bg-vj-bg-deep px-3 py-1 text-xs font-medium text-vj-yellow">
                     <FontAwesomeIcon icon={faScrewdriverWrench} className="text-xs" aria-hidden="true" />
                     <span>Pausa técnica</span>
                 </div>
-                <h1 className="text-3xl font-black tracking-tight text-vj-text sm:text-4xl">
+                <h1 className="text-3xl font-semibold tracking-tight text-vj-text sm:text-4xl">
                     {isAdminLoginPath ? 'Acceso de administración' : 'Estamos en mantenimiento'}
                 </h1>
-                <p data-testid="site-maintenance-message" className="mx-auto mt-5 max-w-xl text-sm leading-7 text-vj-text-soft sm:text-base">
+                <p data-testid="site-maintenance-message" className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-vj-text-soft sm:text-base">
                     {isAdminLoginPath
                         ? 'Inicia sesión con una cuenta autorizada para continuar al sitio.'
                         : maintenanceMessage || DEFAULT_MAINTENANCE_MESSAGE}
@@ -100,7 +91,7 @@ export const SiteMaintenanceGate = ({ children, currentPath, games = [] }: SiteM
                                     type="button"
                                     onClick={handleAdminLogin}
                                     disabled={authBusy || isAuthLoading || !isAuthConfigured}
-                                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-vj-sm bg-vj-yellow px-5 py-2.5 text-sm font-black text-vj-ink transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-vj-sm bg-vj-yellow px-5 py-2.5 text-sm font-semibold text-vj-ink transition-colors hover:bg-[#f5c61d] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                                 >
                                     <span>{authBusy || isAuthLoading ? 'Conectando…' : 'Iniciar sesión como administrador'}</span>
                                     <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />

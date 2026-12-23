@@ -14,10 +14,10 @@ const DocRelated = ({ articles }: DocRelatedProps) => {
     return (
         <section className="mt-16 pt-10 border-t border-vj-border">
             <div className="flex items-center justify-between gap-4 mb-6">
-                <h2 className="text-2xl font-black text-vj-text">Sigue explorando</h2>
+                <h2 className="text-2xl font-semibold text-vj-text">Sigue explorando</h2>
                 <a
                     href="/docs"
-                    className="hidden sm:flex vj-hit-44 min-h-[36px] items-center gap-2 text-xs font-bold uppercase tracking-wider text-vj-cyan hover:gap-3 transition-all rounded-vj-sm px-2"
+                    className="hidden sm:flex vj-hit-44 min-h-[36px] items-center gap-2 text-xs font-bold tracking-[0.01em] text-vj-cyan hover:gap-3 transition-colors rounded-vj-sm px-2"
                 >
                     <span>Ver todos los recursos</span>
                     <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />

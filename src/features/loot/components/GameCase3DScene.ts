@@ -728,7 +728,7 @@ export class GameCase3DScene {
         const accentStyle = this.accentColor.getStyle();
 
         if (this.loadedMysteryCoverImg) {
-            ctx.fillStyle = '#161228';
+            ctx.fillStyle = '#141519';
             ctx.fillRect(0, 0, w, h);
             try {
                 drawCoverImageCoverFit(ctx, this.loadedMysteryCoverImg, 0, 0, w, h);
@@ -774,7 +774,7 @@ export class GameCase3DScene {
         // Luminous foil-printed mystery cover (bright and crisp, never murky black)
         const grad = ctx.createLinearGradient(0, 0, w, h);
         grad.addColorStop(0, brightIndigo);
-        grad.addColorStop(0.5, '#221B36');
+        grad.addColorStop(0.5, '#1A1B21');
         grad.addColorStop(1, deepViolet);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
@@ -818,7 +818,7 @@ export class GameCase3DScene {
         ctx.save();
         ctx.fillStyle = accentStyle;
         ctx.fillRect(32, 32, w - 64, 108);
-        ctx.fillStyle = '#161228';
+        ctx.fillStyle = '#141519';
         ctx.font = '900 40px Lato, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('VENEZUELA JUEGA · LOOT', w / 2, 100);
@@ -853,7 +853,7 @@ export class GameCase3DScene {
 
         // Big glowing mystery ?
         ctx.save();
-        ctx.fillStyle = '#F7F4FF';
+        ctx.fillStyle = '#EDEDEF';
         ctx.shadowColor = accentStyle;
         ctx.shadowBlur = 32 + crackProgress * 36;
         ctx.font = '900 280px Lato, system-ui, sans-serif';
@@ -864,7 +864,7 @@ export class GameCase3DScene {
 
         // Bottom teaser typography
         ctx.save();
-        ctx.fillStyle = '#F7F4FF';
+        ctx.fillStyle = '#EDEDEF';
         ctx.font = '900 48px Lato, system-ui, sans-serif';
         ctx.textAlign = 'center';
         wrapCanvasText(ctx, this.teaserLabel.toUpperCase(), w / 2, h * 0.77, w - 140, 58, 2);
@@ -889,7 +889,7 @@ export class GameCase3DScene {
 
             if (img) {
                 // Full-bleed edge-to-edge 2:3 game cover art just like a real printed insert
-                ctx.fillStyle = '#221B36';
+                ctx.fillStyle = '#1A1B21';
                 ctx.fillRect(0, 0, w, h);
                 try {
                     drawCoverImageCoverFit(ctx, img, 0, 0, w, h);
@@ -907,9 +907,9 @@ export class GameCase3DScene {
             } else {
                 // Luminous collector cover fallback when no cover image URL is set
                 const bg = ctx.createLinearGradient(0, 0, w, h);
-                bg.addColorStop(0, '#2C2344');
-                bg.addColorStop(0.55, '#221B36');
-                bg.addColorStop(1, '#161228');
+                bg.addColorStop(0, '#23252D');
+                bg.addColorStop(0.55, '#1A1B21');
+                bg.addColorStop(1, '#141519');
                 ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, w, h);
 
@@ -925,7 +925,7 @@ export class GameCase3DScene {
 
                 ctx.fillStyle = accentStyle;
                 ctx.fillRect(0, 0, w, 118);
-                ctx.fillStyle = '#161228';
+                ctx.fillStyle = '#141519';
                 ctx.font = '900 42px Lato, system-ui, sans-serif';
                 ctx.textAlign = 'left';
                 ctx.fillText(this.platformLabel.toUpperCase(), 52, 74);
@@ -934,7 +934,7 @@ export class GameCase3DScene {
                 ctx.fillText('EDICIÓN SORTEO', w - 52, 72);
 
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#F7F4FF';
+                ctx.fillStyle = '#EDEDEF';
                 ctx.font = '900 72px Lato, system-ui, sans-serif';
                 wrapCanvasText(ctx, this.prizeTitle, w / 2, h * 0.52, w - 120, 86, 4);
 
@@ -963,26 +963,26 @@ export class GameCase3DScene {
             const h = canvas.height;
 
             const grad = ctx.createLinearGradient(0, 0, w, h);
-            grad.addColorStop(0, '#2C2344');
-            grad.addColorStop(0.6, '#221B36');
-            grad.addColorStop(1, '#161228');
+            grad.addColorStop(0, '#23252D');
+            grad.addColorStop(0.6, '#1A1B21');
+            grad.addColorStop(1, '#141519');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, w, h);
 
             // Top stripe
             ctx.fillStyle = accentStyle;
             ctx.fillRect(0, 0, w, 92);
-            ctx.fillStyle = '#161228';
+            ctx.fillStyle = '#141519';
             ctx.font = '900 30px Lato, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(`VENEZUELA JUEGA · ${this.platformLabel.toUpperCase()}`, w / 2, 58);
 
             // Center collector details
-            ctx.fillStyle = '#F7F4FF';
+            ctx.fillStyle = '#EDEDEF';
             ctx.font = '900 44px Lato, system-ui, sans-serif';
             wrapCanvasText(ctx, this.prizeTitle, w / 2, 230, w - 110, 52, 3);
 
-            ctx.fillStyle = '#D8D2EA';
+            ctx.fillStyle = '#A1A3AD';
             ctx.font = '700 26px Lato, system-ui, sans-serif';
             wrapCanvasText(ctx, this.claimMessage, w / 2, 450, w - 130, 38, 6);
 
@@ -995,9 +995,9 @@ export class GameCase3DScene {
             ctx.fillText('EDICIÓN COLECCIONISTA DIGITAL · 1 CLAVE ÚNICA', w / 2, h - 252);
 
             // Fake retail barcode at bottom-right
-            ctx.fillStyle = '#F7F4FF';
+            ctx.fillStyle = '#EDEDEF';
             ctx.fillRect(w - 256, h - 150, 192, 92);
-            ctx.fillStyle = '#161228';
+            ctx.fillStyle = '#141519';
             for (let bx = w - 242; bx < w - 78; bx += 7) {
                 const bw = (bx * 13) % 5 === 0 ? 4 : 2;
                 ctx.fillRect(bx, h - 138, bw, 68);
@@ -1025,10 +1025,10 @@ export class GameCase3DScene {
 
             // Bright metallic silver-tinted optical disc base
             const baseGrad = ctx.createRadialGradient(cx, cy, 130, cx, cy, 512);
-            baseGrad.addColorStop(0, '#D8D2EA');
-            baseGrad.addColorStop(0.28, '#F7F4FF');
+            baseGrad.addColorStop(0, '#A1A3AD');
+            baseGrad.addColorStop(0.28, '#EDEDEF');
             baseGrad.addColorStop(0.68, shellStyle);
-            baseGrad.addColorStop(1, '#221B36');
+            baseGrad.addColorStop(1, '#1A1B21');
             ctx.fillStyle = baseGrad;
             ctx.fillRect(0, 0, size, size);
 
@@ -1102,7 +1102,7 @@ export class GameCase3DScene {
                 ctx.restore();
             } else {
                 ctx.save();
-                ctx.fillStyle = '#F7F4FF';
+                ctx.fillStyle = '#EDEDEF';
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
                 ctx.shadowBlur = 14;
                 ctx.textAlign = 'center';
@@ -1126,7 +1126,7 @@ export class GameCase3DScene {
             ctx.font = '900 32px Lato, system-ui, sans-serif';
             ctx.fillText(this.platformLabel.toUpperCase(), cx, 800);
 
-            ctx.fillStyle = '#F7F4FF';
+            ctx.fillStyle = '#EDEDEF';
             ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
             ctx.shadowBlur = 8;
             ctx.font = '800 24px Lato, system-ui, sans-serif';
@@ -1204,11 +1204,11 @@ export class GameCase3DScene {
         const ctx = canvas.getContext('2d');
         const accentStyle = this.accentColor.getStyle();
         if (ctx) {
-            ctx.fillStyle = '#221B36';
+            ctx.fillStyle = '#1A1B21';
             ctx.fillRect(0, 0, 160, 1200);
             ctx.fillStyle = accentStyle;
             ctx.fillRect(0, 0, 160, 145);
-            ctx.fillStyle = '#161228';
+            ctx.fillStyle = '#141519';
             ctx.font = '900 32px Lato, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('VJ', 80, 86);
@@ -1216,7 +1216,7 @@ export class GameCase3DScene {
             ctx.save();
             ctx.translate(80, 640);
             ctx.rotate(-Math.PI / 2);
-            ctx.fillStyle = '#F7F4FF';
+            ctx.fillStyle = '#EDEDEF';
             ctx.font = '900 42px Lato, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(this.prizeTitle.slice(0, 28), 0, 14);
@@ -1247,8 +1247,8 @@ export class GameCase3DScene {
         const accentStyle = this.accentColor.getStyle();
         if (ctx) {
             const bg = ctx.createLinearGradient(0, 0, 640, 960);
-            bg.addColorStop(0, '#2C2344');
-            bg.addColorStop(1, '#161228');
+            bg.addColorStop(0, '#23252D');
+            bg.addColorStop(1, '#141519');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, 640, 960);
 
@@ -1274,12 +1274,12 @@ export class GameCase3DScene {
                 ctx.fillText('VENEZUELA JUEGA', 320, 145);
             }
 
-            ctx.fillStyle = '#F7F4FF';
+            ctx.fillStyle = '#EDEDEF';
             ctx.font = '900 36px Lato, system-ui, sans-serif';
             ctx.textAlign = 'center';
             wrapCanvasText(ctx, this.prizeTitle, 320, 275, 500, 44, 2);
 
-            ctx.fillStyle = '#D8D2EA';
+            ctx.fillStyle = '#A1A3AD';
             ctx.font = '700 28px Lato, system-ui, sans-serif';
             wrapCanvasText(ctx, this.claimMessage, 320, 430, 490, 42, 7);
 

@@ -21,7 +21,7 @@ export function useTextLayout(
   const {
     fontSize = 14,
     lineHeight = 20,
-    fontFamily = "'Inter', 'SF Pro', system-ui, sans-serif",
+    fontFamily = "'Instrument Sans', system-ui, sans-serif",
     whiteSpace = 'normal',
     wordBreak = 'normal'
   } = options;

@@ -4,7 +4,6 @@ import {
     faChevronDown,
     faClockRotateLeft,
     faSearch,
-    faWandMagicSparkles,
     faTimes,
     faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
@@ -55,7 +54,7 @@ const renderHighlightedText = (text: string, query: string) => {
 
     return segments.map((segment, index) =>
         segment.highlighted ? (
-            <mark key={index} className="bg-vj-yellow text-vj-ink px-0.5 rounded-vj-sm font-black">
+            <mark key={index} className="bg-vj-yellow text-vj-ink px-0.5 rounded-vj-sm font-semibold">
                 {segment.text}
             </mark>
         ) : (
@@ -465,7 +464,7 @@ const SearchBar = ({
                             className="mt-2 p-3 rounded-vj-sm bg-vj-surface border border-vj-border/80 shadow-lg"
                         >
                             <div className="flex items-center justify-between gap-2 mb-2.5">
-                                <span className="text-xs font-bold uppercase tracking-wider text-vj-muted">
+                                <span className="text-xs font-bold tracking-[0.01em] text-vj-muted">
                                     Recientes
                                 </span>
                                 <button
@@ -536,7 +535,7 @@ const SearchBar = ({
                         <>
                             {allAreFuzzy && (
                                 <div className="flex items-center gap-2 px-3 py-1.5 mb-1 rounded-vj-sm bg-vj-surface-2/80 border border-vj-border/60 text-xs font-semibold text-vj-cyan">
-                                    <FontAwesomeIcon icon={faWandMagicSparkles} aria-hidden="true" />
+                                    <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
                                     <span>Sin coincidencia exacta · ¿Quisiste decir alguno de estos?</span>
                                 </div>
                             )}
@@ -576,7 +575,7 @@ const SearchBar = ({
                                                             src={game.imageCover || game.imageUrl}
                                                             alt=""
                                                             className="w-full h-full object-cover"
-                                                            imgClassName="w-full h-full object-cover transform transition-transform duration-500 motion-reduce:transition-none group-hover:scale-110"
+                                                            imgClassName="w-full h-full object-cover transform transition-transform duration-500 motion-reduce:transition-none"
                                                         />
                                                     </div>
                                                     <div className="flex-1 min-w-0">
@@ -606,7 +605,7 @@ const SearchBar = ({
                                                         {game.genre.slice(0, 2).map((genre) => (
                                                             <span
                                                                 key={genre}
-                                                                className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-cyan whitespace-nowrap text-xs font-bold uppercase tracking-wider px-2 py-0.5"
+                                                                className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-cyan whitespace-nowrap text-xs font-bold tracking-[0.01em] px-2 py-0.5"
                                                             >
                                                                 {genre}
                                                             </span>

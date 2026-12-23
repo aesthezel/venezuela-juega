@@ -30,7 +30,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#FFD02B' }: JamGameCard
         <article
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            className="group relative bg-vj-surface rounded-vj overflow-hidden border border-vj-border/70 hover:border-vj-cyan/70 focus-within:border-vj-yellow transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 flex flex-col"
+            className="group relative bg-vj-surface rounded-vj overflow-hidden border border-vj-border/70 hover:border-vj-cyan/70 focus-within:border-vj-yellow transition-colors duration-200 flex flex-col"
         >
             {/* Cover image */}
             <div className="relative aspect-video overflow-hidden bg-vj-surface-2 flex-shrink-0">
@@ -38,7 +38,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#FFD02B' }: JamGameCard
                     src={game.imageHero || game.imageCover || game.imageUrl}
                     alt={game.title}
                     className="w-full h-full"
-                    imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    imgClassName="w-full h-full object-cover transition-transform duration-500"
                 />
 
                 {hovered && !prefersReducedMotion && trailerInfo && (
@@ -76,7 +76,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#FFD02B' }: JamGameCard
                 <div className="absolute inset-0 bg-gradient-to-t from-vj-bg-deep/80 via-transparent to-transparent z-[8] pointer-events-none" />
 
                 {game.isHighlighted && (
-                    <div className="absolute top-2.5 right-2.5 bg-vj-yellow px-2.5 py-1 rounded-vj-sm flex items-center gap-1.5 text-xs font-black text-vj-ink shadow-lg z-20 pointer-events-none">
+                    <div className="absolute top-2.5 right-2.5 bg-vj-yellow px-2.5 py-1 rounded-vj-sm flex items-center gap-1.5 text-xs font-semibold text-vj-ink shadow-lg z-20 pointer-events-none">
                         <FontAwesomeIcon icon={faTrophy} className="text-xs" aria-hidden="true" />
                         Destacado
                     </div>
@@ -124,7 +124,7 @@ const JamGameCard = ({ game, onGameClick, accentColor = '#FFD02B' }: JamGameCard
 
             {/* Accent bar at bottom */}
             <div
-                className="h-0.5 transition-all duration-500 ease-out"
+                className="h-0.5 transition-colors duration-500 ease-out"
                 style={{
                     width: hovered ? '100%' : '0%',
                     background: `linear-gradient(to right, ${accentColor}, transparent)`,

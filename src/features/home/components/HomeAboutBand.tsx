@@ -1,6 +1,6 @@
 import { memo } from 'preact/compat';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart, faInfoCircle, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { faInfoCircle, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 interface HomeAboutBandProps {
     aboutEnabled: boolean;
@@ -19,23 +19,23 @@ export const HomeAboutBand = memo(({
         <section
             aria-labelledby="home-about-band-heading"
             data-testid="home-about-band"
-            className="w-full rounded-vj border border-vj-border bg-vj-bg-deep p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10"
+            className="relative overflow-hidden w-full rounded-vj border border-vj-hairline bg-vj-surface p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10"
         >
-            <div className="flex flex-col gap-2.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                    <FontAwesomeIcon
-                        icon={faHeart}
-                        className="text-base text-vj-red shrink-0"
-                        aria-hidden="true"
-                    />
+            <div className="absolute top-0 inset-x-0 h-[2px] flex" aria-hidden="true">
+                <div className="flex-1 bg-vj-yellow" />
+                <div className="flex-1 bg-vj-blue" />
+                <div className="flex-1 bg-vj-red" />
+            </div>
+            <div className="flex flex-col gap-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-2.5">
                     <h2
                         id="home-about-band-heading"
-                        className="text-lg font-bold text-vj-text tracking-tight"
+                        className="text-lg font-semibold text-vj-text tracking-tight"
                     >
                         Sobre Venezuela Juega
                     </h2>
-                    <span className="px-2 py-0.5 rounded-vj-sm bg-vj-hairline text-xs font-black uppercase tracking-[0.08em] text-vj-muted">
-                        DESDE 2020
+                    <span className="text-xs font-mono text-vj-muted">
+                        desde 2020
                     </span>
                 </div>
                 <p className="max-w-[600px] text-sm sm:text-base leading-relaxed text-vj-text-soft">
@@ -43,12 +43,12 @@ export const HomeAboutBand = memo(({
                 </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
                 {aboutEnabled && (
                     <button
                         type="button"
                         onClick={() => onNavigate('/about')}
-                        className="vj-btn-secondary text-xs uppercase tracking-[0.04em] cursor-pointer"
+                        className="vj-btn-secondary text-sm cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faInfoCircle} className="text-vj-muted" aria-hidden="true" />
                         <span>Conoce la iniciativa</span>
@@ -58,7 +58,7 @@ export const HomeAboutBand = memo(({
                     <button
                         type="button"
                         onClick={() => onNavigate('/add-game')}
-                        className="vj-btn-primary text-xs uppercase tracking-[0.04em] cursor-pointer"
+                        className="vj-btn-primary text-sm cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
                         <span>Añadir juego</span>

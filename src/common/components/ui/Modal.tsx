@@ -27,8 +27,8 @@ interface DetailItemProps {
 
 const DetailItem = ({ label, children }: DetailItemProps) => (
     <div className="flex flex-col">
-        <dt className="text-xs font-bold text-base-content/70 uppercase tracking-wider">{label}</dt>
-        <dd className="mt-1 text-sm font-medium text-base-content">{children}</dd>
+        <dt className="text-xs font-medium text-vj-muted">{label}</dt>
+        <dd className="mt-1 text-sm font-medium text-vj-text">{children}</dd>
     </div>
 );
 
@@ -196,8 +196,8 @@ const Modal = ({ game, onClose }: ModalProps) => {
                     <div className="px-6 md:px-10 pb-10 -mt-16 md:-mt-32 relative z-10 w-full flex flex-col gap-6 md:gap-8">
 
                         <div className="flex flex-col md:pr-56">
-                            <h2 id="game-modal-title" className="text-3xl md:text-5xl font-black text-white drop-shadow-xl tracking-tight leading-tight">{game.title}</h2>
-                            <p className="text-primary font-bold tracking-wide uppercase text-xs mt-2">
+                            <h2 id="game-modal-title" className="text-3xl md:text-4xl font-semibold text-vj-text tracking-tight leading-tight">{game.title}</h2>
+                            <p className="text-vj-text-soft font-medium text-sm mt-2">
                                 {game.developers.map((dev, i) => (
                                     <span key={dev}>
                                         <a
@@ -241,7 +241,7 @@ const Modal = ({ game, onClose }: ModalProps) => {
                         <div className="md:hidden w-full mt-2">
                             <button
                                 onClick={handleViewFullInfo}
-                                className="w-full btn btn-primary border-none shadow-lg shadow-primary/25 flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold active:scale-[0.98] transition-all"
+                                className="w-full btn btn-primary border-none flex items-center justify-center gap-2 rounded-vj-sm py-3 text-sm font-semibold active:scale-[0.98] transition-colors"
                             >
                                 <span>Ver más sobre el juego</span>
                                 <FontAwesomeIcon icon={faArrowRight} />
@@ -252,16 +252,16 @@ const Modal = ({ game, onClose }: ModalProps) => {
 
                             <div className="lg:col-span-2 flex flex-col gap-6">
                                 {game.pitch && (
-                                    <div className="card bg-base-300 shadow-sm border border-base-content/5" ref={pitchRef}>
+                                    <div className="card bg-base-300 border border-vj-hairline" ref={pitchRef}>
                                         <div className="card-body p-5 md:p-6">
-                                            <h3 className="card-title text-sm font-bold text-primary uppercase tracking-wider mb-2">Acerca del juego</h3>
-                                            <p className={`text-base-content/80 text-base md:text-lg leading-relaxed whitespace-pre-wrap transition-all ${!isPitchExpanded && pitchLineCount > 6 ? 'line-clamp-6' : ''}`}>
+                                            <h3 className="card-title text-sm font-medium text-vj-yellow mb-2">Acerca del juego</h3>
+                                            <p className={`text-base-content/80 text-base leading-relaxed whitespace-pre-wrap ${!isPitchExpanded && pitchLineCount > 6 ? 'line-clamp-6' : ''}`}>
                                                 {game.pitch}
                                             </p>
                                             {pitchLineCount > 6 && (
                                                 <button
                                                     onClick={() => setIsPitchExpanded(!isPitchExpanded)}
-                                                    className="text-primary hover:brightness-125 text-sm font-bold mt-3 transition-colors flex items-center gap-1 self-start"
+                                                    className="text-vj-yellow hover:underline text-sm font-medium mt-3 transition-colors flex items-center gap-1 self-start"
                                                 >
                                                     {isPitchExpanded ? 'Ver menos' : 'Ver más'}
                                                 </button>
@@ -271,16 +271,16 @@ const Modal = ({ game, onClose }: ModalProps) => {
                                 )}
 
                                 {!embedUrl && game.description && (
-                                    <div className="card bg-base-300 shadow-sm border border-base-content/5" ref={descRef}>
+                                    <div className="card bg-base-300 border border-vj-hairline" ref={descRef}>
                                         <div className="card-body p-5 md:p-6">
-                                            <h3 className="card-title text-sm font-bold text-base-content/70 uppercase tracking-wider mb-3">Descripción general</h3>
-                                            <div className={`text-base-content/80 text-sm md:text-base leading-relaxed whitespace-pre-wrap transition-all ${!isDescExpanded && descLineCount > 6 ? 'line-clamp-6' : ''}`}>
+                                            <h3 className="card-title text-sm font-medium text-vj-muted mb-3">Descripción general</h3>
+                                            <div className={`text-base-content/80 text-sm md:text-base leading-relaxed whitespace-pre-wrap ${!isDescExpanded && descLineCount > 6 ? 'line-clamp-6' : ''}`}>
                                                 {game.description}
                                             </div>
                                             {descLineCount > 6 && (
                                                 <button
                                                     onClick={() => setIsDescExpanded(!isDescExpanded)}
-                                                    className="text-primary hover:brightness-125 text-sm font-bold mt-3 transition-colors flex items-center gap-1 self-start"
+                                                    className="text-vj-yellow hover:underline text-sm font-medium mt-3 transition-colors flex items-center gap-1 self-start"
                                                 >
                                                     {isDescExpanded ? 'Ver menos' : 'Ver más'}
                                                 </button>
@@ -317,12 +317,12 @@ const Modal = ({ game, onClose }: ModalProps) => {
                                                 <button
                                                     key={`${shot}-${idx}`}
                                                     onClick={() => openLightbox(idx)}
-                                                    className="relative group/shot overflow-hidden rounded-box border border-base-content/10 hover:border-primary/50 transition-all duration-300 hover:scale-[1.02]"
+                                                    className="relative group/shot overflow-hidden rounded-vj-sm border border-vj-hairline hover:border-vj-border transition-colors"
                                                 >
                                                     <img
                                                         src={shot}
                                                         alt={`Screenshot ${idx + 1}`}
-                                                        className="w-full h-24 md:h-32 object-cover cursor-zoom-in group-hover/shot:scale-110 transition-transform duration-700"
+                                                        className="w-full h-24 md:h-32 object-cover cursor-zoom-in"
                                                         loading="lazy"
                                                     />
                                                     <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover/shot:opacity-100 transition-opacity" />
@@ -337,7 +337,7 @@ const Modal = ({ game, onClose }: ModalProps) => {
 
                                 {game.stores.length > 0 && (
                                     <div className="flex flex-col gap-2">
-                                        <h3 className="text-xs font-bold text-base-content/70 uppercase tracking-wider mb-1">Disponible en</h3>
+                                        <h3 className="text-xs font-medium text-vj-muted mb-1">Disponible en</h3>
                                         <div className="flex flex-col gap-2">
                                             {game.stores.map(store => (
                                                 <StoreButton key={store.name} store={store} gameSlug={game.slug} gameTitle={game.title} />
@@ -348,7 +348,7 @@ const Modal = ({ game, onClose }: ModalProps) => {
 
                                 {game.links.length > 0 && (
                                     <div className="flex flex-col gap-2">
-                                        <h3 className="text-xs font-bold text-base-content/70 uppercase tracking-wider mb-1">Enlaces y redes</h3>
+                                        <h3 className="text-xs font-medium text-vj-muted mb-1">Enlaces y redes</h3>
                                         <div className="flex flex-wrap gap-2">
                                             {game.links.map(link => (
                                                 <a

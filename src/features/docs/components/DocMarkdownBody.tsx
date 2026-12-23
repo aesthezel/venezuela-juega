@@ -94,7 +94,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                         <h2
                             key={idx}
                             id={id}
-                            className="scroll-mt-28 text-2xl sm:text-3xl font-black text-vj-text pt-10 pb-2 flex items-center gap-3 border-b border-vj-border/60"
+                            className="scroll-mt-28 text-2xl sm:text-3xl font-semibold text-vj-text pt-10 pb-2 flex items-center gap-3 border-b border-vj-border/60"
                         >
                             <span
                                 className="flex-shrink-0 w-1 h-8 rounded-full"
@@ -110,9 +110,9 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                         <h3
                             key={idx}
                             id={id}
-                            className="scroll-mt-28 text-xl sm:text-2xl font-black text-vj-text pt-8 flex items-baseline gap-2"
+                            className="scroll-mt-28 text-xl sm:text-2xl font-semibold text-vj-text pt-8 flex items-baseline gap-2"
                         >
-                            <span className="text-vj-cyan text-sm font-black" aria-hidden="true">›</span>
+                            <span className="text-vj-cyan text-sm font-semibold" aria-hidden="true">›</span>
                             {renderRichText(block.text)}
                         </h3>
                     );
@@ -156,7 +156,7 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                 return (
                     <div key={idx} className="relative rounded-vj overflow-hidden border border-vj-border bg-vj-bg-deep">
                         {block.lang && (
-                            <span className="absolute top-2 right-3 text-xs font-mono uppercase tracking-widest text-vj-muted">
+                            <span className="absolute top-2 right-3 text-xs font-mono tracking-[0.01em] text-vj-muted">
                                 {block.lang}
                             </span>
                         )}
@@ -200,12 +200,12 @@ function renderBlocks(blocks: ContentBlock[], headingIds: Map<number, string>, a
                     return (
                         <section key={idx} className="rounded-vj border border-vj-border bg-vj-surface p-6">
                             {section.badge && (
-                                <span className="text-xs font-black uppercase tracking-widest text-vj-cyan">
+                                <span className="text-xs font-semibold tracking-[0.01em] text-vj-cyan">
                                     {section.badge}
                                 </span>
                             )}
                             {section.title && (
-                                <h3 className="text-xl font-black text-vj-text mt-1 mb-3">{section.title}</h3>
+                                <h3 className="text-xl font-semibold text-vj-text mt-1 mb-3">{section.title}</h3>
                             )}
                             {section.subtitle && (
                                 <p className="text-sm text-vj-muted mb-4">{section.subtitle}</p>

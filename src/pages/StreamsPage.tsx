@@ -421,7 +421,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                             </span>
                         )}
                     </div>
-                    <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
+                    <h1 className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight text-balance">
                         Transmisiones en vivo
                     </h1>
                     <p className="text-sm sm:text-base text-base-content/75 leading-relaxed text-pretty">
@@ -434,7 +434,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                         <button
                             type="button"
                             onClick={() => route('/profile?tab=streamer')}
-                            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-accent-teal text-surface-950 font-black text-sm hover:brightness-110 shadow-lg transition-all cursor-pointer"
+                            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-vj-sm bg-accent-teal text-surface-950 font-semibold text-sm hover:brightness-110 shadow-lg transition-colors cursor-pointer"
                         >
                             <FontAwesomeIcon icon={faTowerBroadcast} aria-hidden="true" />
                             <span>Mi Canal de Stream</span>
@@ -520,7 +520,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                 >
                     <FontAwesomeIcon icon={faRadio} className="text-4xl text-accent-teal/70" aria-hidden="true" />
                     <div className="space-y-1.5 max-w-lg mx-auto">
-                        <h2 className="text-2xl font-black text-white">
+                        <h2 className="text-2xl font-semibold text-white">
                             {isLoading
                                 ? 'Conectando con las transmisiones en vivo…'
                                 : 'Aún no hay transmisiones activas en este momento'}
@@ -550,7 +550,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
             <section aria-labelledby="streams-directory-heading" className="space-y-6 pt-4 border-t border-surface-700/70">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
-                        <h2 id="streams-directory-heading" className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight">
+                        <h2 id="streams-directory-heading" className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight">
                             Explorar transmisiones
                         </h2>
                         <p className="text-xs sm:text-sm text-base-content/65">
@@ -690,7 +690,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                     <div className="rounded-vj border border-dashed border-surface-700 bg-base-200/35 py-16 px-6 text-center space-y-4">
                         <FontAwesomeIcon icon={faRadio} className="text-4xl text-base-content/35" aria-hidden="true" />
                         <div className="space-y-1">
-                            <h3 className="text-xl font-black text-white">
+                            <h3 className="text-xl font-semibold text-white">
                                 No hay transmisiones que coincidan con tus filtros
                             </h3>
                             <p className="text-sm text-base-content/65 max-w-md mx-auto">
@@ -748,7 +748,7 @@ const StreamsPage = ({ games = [], onGameClick, streamSlug }: StreamsPageProps) 
                         <FontAwesomeIcon icon={faUserAstronaut} className="text-lg" aria-hidden="true" />
                     </span>
                     <div className="space-y-1">
-                        <h2 className="text-lg sm:text-xl font-black text-white">
+                        <h2 className="text-lg sm:text-xl font-semibold text-white">
                             ¿Haces streams o transmites torneos?
                         </h2>
                         <p className="text-xs sm:text-sm text-base-content/75 leading-relaxed">

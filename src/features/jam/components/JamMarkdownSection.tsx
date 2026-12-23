@@ -44,7 +44,7 @@ function renderBlocks(blocks: ContentBlock[]): VNode[] {
         switch (block.kind) {
             case 'header':
                 return (
-                    <h3 key={bIdx} className="text-2xl font-black text-vj-text pt-4 pb-1">
+                    <h3 key={bIdx} className="text-2xl font-semibold text-vj-text pt-4 pb-1">
                         {renderRichText(block.text)}
                     </h3>
                 );
@@ -114,11 +114,11 @@ const JamMarkdownSection = ({ section, accentColor = '#FF3B4E' }: JamMarkdownSec
                                     {section.badge}
                                 </span>
                             )}
-                            <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text uppercase tracking-tight">
+                            <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text font-medium">
                                 {section.title}
                             </h2>
                             {section.subtitle && (
-                                <p className="text-vj-muted text-sm uppercase tracking-widest mt-2">
+                                <p className="text-vj-muted text-sm tracking-[0.01em] mt-2">
                                     {section.subtitle}
                                 </p>
                             )}
@@ -147,7 +147,7 @@ const JamMarkdownSection = ({ section, accentColor = '#FF3B4E' }: JamMarkdownSec
                     <div className="text-center mb-12">
                         {section.badge && (
                             <span
-                                className="inline-flex items-center rounded-vj-sm border text-xs font-bold mb-3 uppercase tracking-wider px-3 py-1"
+                                className="inline-flex items-center rounded-vj-sm border text-xs font-bold mb-3 tracking-[0.01em] px-3 py-1"
                                 style={{
                                     borderColor: accentColor,
                                     color: accentColor,
@@ -157,12 +157,12 @@ const JamMarkdownSection = ({ section, accentColor = '#FF3B4E' }: JamMarkdownSec
                             </span>
                         )}
                         {section.title && (
-                            <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text uppercase tracking-tight">
+                            <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text font-medium">
                                 {section.title}
                             </h2>
                         )}
                         {section.subtitle && (
-                            <p className="text-vj-muted text-sm uppercase tracking-widest mt-2">
+                            <p className="text-vj-muted text-sm tracking-[0.01em] mt-2">
                                 {section.subtitle}
                             </p>
                         )}

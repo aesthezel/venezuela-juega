@@ -9,44 +9,43 @@
   default: true;
   prefersdark: true;
   color-scheme: "dark";
-  /* Mapped to Venezuela Juega Design System (vj-bg, vj-surface, vj-surface-2) */
-  --color-base-100: #161228;
-  --color-base-200: #221B36;
-  --color-base-300: #2C2344;
-  /* Mapped to vj-text */
-  --color-base-content: #F7F4FF;
+  /* Dark graphite/ink neutral ramp */
+  --color-base-100: #141519;
+  --color-base-200: #1A1B21;
+  --color-base-300: #23252D;
+  --color-base-content: #EDEDEF;
 
-  /* Brand Colors (vj-blue, vj-red, vj-yellow) */
-  --color-primary: #2F6BFF;
-  --color-primary-content: #F7F4FF;
-  --color-secondary: #FF3B4E;
-  --color-secondary-content: #140F22;
+  /* Brand & semantic tokens */
+  --color-primary: #3B72E6;
+  --color-primary-content: #EDEDEF;
+  --color-secondary: #F0656A;
+  --color-secondary-content: #111216;
   --color-accent: #FFD02B;
-  --color-accent-content: #140F22;
+  --color-accent-content: #111216;
 
-  /* Status / Accents (vj-cyan, vj-lime, vj-yellow, vj-red) */
-  --color-info: #22D3EE;
-  --color-info-content: #140F22;
-  --color-success: #A3E635;
-  --color-success-content: #140F22;
+  /* Status tokens (toned for graphite ramp) */
+  --color-info: #5CA9E6;
+  --color-info-content: #111216;
+  --color-success: #4CC38A;
+  --color-success-content: #111216;
   --color-warning: #FFD02B;
-  --color-warning-content: #140F22;
-  --color-error: #FF3B4E;
-  --color-error-content: #140F22;
+  --color-warning-content: #111216;
+  --color-error: #F0656A;
+  --color-error-content: #111216;
 
-  /* Design System Radii: 3px controls · 6px surfaces */
-  --radius-selector: 3px;
-  --radius-field: 3px;
-  --radius-box: 6px;
-  --size-selector: 0.21875rem;
+  /* Nested radii: 8px controls · 12px surfaces */
+  --radius-selector: 8px;
+  --radius-field: 8px;
+  --radius-box: 12px;
+  --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 1;
+  --depth: 0;
   --noise: 0;
 
-  --glass-blur: 16px;
-  --glass-opacity: 20%;
-  --glass-border-opacity: 8%;
+  --glass-blur: 12px;
+  --glass-opacity: 85%;
+  --glass-border-opacity: 9%;
   --glass-reflex-opacity: 0;
   --glass-text-shadow-opacity: 0;
 }
@@ -72,55 +71,56 @@
 }
 
 @theme {
-  /* ─── Typography (Design System: Lato) ─── */
-  --font-sans: 'Lato', "Twemoji Country Flags", system-ui, -apple-system, sans-serif;
+  /* ─── Typography (Instrument Sans + IBM Plex Mono) ─── */
+  --font-sans: 'Instrument Sans', "Twemoji Country Flags", system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* ─── Canonical Design System Tokens (vj-*) ─── */
-  --color-vj-bg: #161228;
-  --color-vj-bg-top: #1C1533;
-  --color-vj-bg-deep: #0D0A19;
-  --color-vj-surface: #221B36;
-  --color-vj-surface-2: #2C2344;
-  --color-vj-border: #42375E;
-  --color-vj-border-soft: #FFFFFF14;
-  --color-vj-hairline: #CDBFFF22;
-  --color-vj-text: #F7F4FF;
-  --color-vj-text-soft: #D8D2EA;
-  --color-vj-muted: #A9A0C4;
-  --color-vj-text-dim: #9A8FB8;
-  --color-vj-ink: #140F22;
+  --color-vj-bg: #141519;
+  --color-vj-bg-top: #141519;
+  --color-vj-bg-deep: #0E0F12;
+  --color-vj-surface: #1A1B21;
+  --color-vj-surface-2: #23252D;
+  --color-vj-border: #2E313B;
+  --color-vj-border-soft: rgba(237, 237, 239, 0.07);
+  --color-vj-hairline: rgba(237, 237, 239, 0.09);
+  --color-vj-text: #EDEDEF;
+  --color-vj-text-soft: #A1A3AD;
+  --color-vj-muted: #9498A6;
+  --color-vj-text-dim: #9498A6;
+  --color-vj-ink: #111216;
   --color-vj-yellow: #FFD02B;
-  --color-vj-blue: #2F6BFF;
-  --color-vj-red: #FF3B4E;
-  --color-vj-cyan: #22D3EE;
-  --color-vj-lime: #A3E635;
-  --color-vj-magenta: #F245C0;
+  --color-vj-blue: #3B72E6;
+  --color-vj-red: #F0656A;
+  --color-vj-cyan: #5CA9E6;
+  --color-vj-lime: #4CC38A;
+  --color-vj-magenta: #B56AA6;
 
-  /* ─── Design System Radii (3px controls · 6px surfaces) ─── */
-  --radius-vj-sm: 3px;
-  --radius-vj: 6px;
+  /* ─── Nested Radii (8px controls · 12px surfaces) ─── */
+  --radius-vj-sm: 8px;
+  --radius-vj: 12px;
   --radius-vj-pill: 999px;
 
   /* ─── Harmonized Legacy Tokens (preserve existing utility classes) ─── */
-  --color-brand-red: #FF3B4E;
-  --color-brand-red-dark: #c92536;
+  --color-brand-red: #F0656A;
+  --color-brand-red-dark: #c9373b;
   --color-brand-gold: #FFD02B;
-  --color-brand-blue: #2F6BFF;
+  --color-brand-blue: #3B72E6;
 
-  --color-accent-orange: #f97316;
-  --color-accent-teal: #22D3EE;
-  --color-accent-teal-dark: #0891b2;
-  --color-accent-indigo: #2F6BFF;
-  --color-accent-indigo-dark: #1d4ed8;
-  --color-accent-mauve: #F245C0;
-  --color-accent-mauve-dark: #c026d3;
-  --color-accent-mauve-deep: #86198f;
+  --color-accent-orange: #d97736;
+  --color-accent-teal: #5CA9E6;
+  --color-accent-teal-dark: #3b7db3;
+  --color-accent-indigo: #3B72E6;
+  --color-accent-indigo-dark: #2b58ba;
+  --color-accent-mauve: #B56AA6;
+  --color-accent-mauve-dark: #935387;
+  --color-accent-mauve-deep: #6b3b62;
 
-  --color-surface-950: #0D0A19;
-  --color-surface-900: #161228;
-  --color-surface-800: #221B36;
-  --color-surface-700: #2C2344;
-  --color-surface-400: #42375E;
+  --color-surface-950: #0E0F12;
+  --color-surface-900: #141519;
+  --color-surface-800: #1A1B21;
+  --color-surface-700: #23252D;
+  --color-surface-400: #2E313B;
 
   /* ─── Streaming Platform Tokens ─── */
   --color-stream-youtube: #ff0033;
@@ -130,32 +130,33 @@
 
 
 :root {
-    --header-height: 80px;
+    --header-height: 72px;
+    --vj-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* ─── Raw vj-* CSS Custom Properties (from VenezuelaJuega.pen) ─── */
-    --vj-bg: #161228;
-    --vj-bg-top: #1C1533;
-    --vj-bg-deep: #0D0A19;
-    --vj-surface: #221B36;
-    --vj-surface-2: #2C2344;
-    --vj-border: #42375E;
-    --vj-border-soft: #FFFFFF14;
-    --vj-hairline: #CDBFFF22;
-    --vj-text: #F7F4FF;
+    /* ─── Raw vj-* CSS Custom Properties (graphite/ink ramp) ─── */
+    --vj-bg: #141519;
+    --vj-bg-top: #141519;
+    --vj-bg-deep: #0E0F12;
+    --vj-surface: #1A1B21;
+    --vj-surface-2: #23252D;
+    --vj-border: #2E313B;
+    --vj-border-soft: rgba(237, 237, 239, 0.07);
+    --vj-hairline: rgba(237, 237, 239, 0.09);
+    --vj-text: #EDEDEF;
     --vj-text-contrast: #FFFFFF;
-    --vj-text-soft: #D8D2EA;
-    --vj-muted: #A9A0C4;
-    --vj-text-dim: #9A8FB8;
-    --vj-ink: #140F22;
+    --vj-text-soft: #A1A3AD;
+    --vj-muted: #9498A6;
+    --vj-text-dim: #9498A6;
+    --vj-ink: #111216;
     --vj-yellow: #FFD02B;
-    --vj-blue: #2F6BFF;
-    --vj-red: #FF3B4E;
-    --vj-cyan: #22D3EE;
-    --vj-lime: #A3E635;
-    --vj-magenta: #F245C0;
+    --vj-blue: #3B72E6;
+    --vj-red: #F0656A;
+    --vj-cyan: #5CA9E6;
+    --vj-lime: #4CC38A;
+    --vj-magenta: #B56AA6;
 
-    --vj-radius-sm: 3px;
-    --vj-radius: 6px;
+    --vj-radius-sm: 8px;
+    --vj-radius: 12px;
     --vj-radius-pill: 999px;
 
     --vj-space-xs: 4px;
@@ -164,7 +165,8 @@
     --vj-space-lg: 24px;
     --vj-space-xl: 48px;
 
-    --vj-font: 'Lato';
+    --vj-font: 'Instrument Sans';
+    --vj-font-mono: 'IBM Plex Mono';
     --vj-text-xs: 0.75rem;
     --vj-text-sm: 0.875rem;
     --vj-text-base: 1rem;
@@ -172,23 +174,16 @@
     --vj-text-xl: 1.25rem;
     --vj-text-2xl: 1.5rem;
     --vj-text-3xl: 1.875rem;
-    --vj-text-display: clamp(2rem, 3.2vw, 3.25rem);
-    --vj-text-h2: clamp(1.5rem, 2.2vw, 2.25rem);
-    --vj-text-h3: clamp(1.25rem, 1.6vw, 1.5rem);
-    --vj-text-kpi: clamp(1.75rem, 2.4vw, 2.25rem);
+    --vj-text-display: clamp(2rem, 3.2vw, 3rem);
+    --vj-text-h2: clamp(1.375rem, 2vw, 1.875rem);
+    --vj-text-h3: clamp(1.125rem, 1.5vw, 1.375rem);
+    --vj-text-kpi: clamp(1.75rem, 2.2vw, 2rem);
     --vj-text-lead: var(--vj-text-base);
     --vj-text-ui: var(--vj-text-sm);
     --vj-text-meta: var(--vj-text-xs);
     --vj-font-label: var(--vj-text-xs);
     --vj-font-body: var(--vj-text-sm);
     --vj-font-title: var(--vj-text-2xl);
-
-    --primary-glow: conic-gradient(
-        from 180deg at 50% 50%,
-        var(--vj-blue) 0deg,
-        var(--vj-red) 180deg,
-        var(--vj-yellow) 360deg
-    );
 }
 
 @media (max-width: 767px) {
@@ -197,7 +192,7 @@
     }
 }
 
-/* ─── Design System Reusable Primitives (3px controls · 6px surfaces) ─── */
+/* ─── Design System Reusable Primitives (8px controls · 12px surfaces) ─── */
 @layer components {
     .vj-btn-primary {
         display: inline-flex;
@@ -205,18 +200,19 @@
         justify-content: center;
         gap: var(--vj-space-sm);
         min-height: 44px;
-        padding: 0 18px;
+        padding: 0 20px;
         border-radius: var(--vj-radius-sm);
         background-color: var(--vj-yellow);
         color: var(--vj-ink);
         font-size: var(--vj-font-body);
-        font-weight: 900;
-        letter-spacing: 0.04em;
-        transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+        font-weight: 600;
+        transition: background-color 150ms var(--vj-ease), opacity 150ms var(--vj-ease), transform 120ms var(--vj-ease);
     }
     .vj-btn-primary:hover {
-        background-color: #ffda54;
-        transform: translateY(-1px);
+        background-color: #f5c61d;
+    }
+    .vj-btn-primary:active {
+        transform: scale(0.98);
     }
 
     .vj-btn-secondary {
@@ -225,19 +221,22 @@
         justify-content: center;
         gap: var(--vj-space-sm);
         min-height: 44px;
-        padding: 0 18px;
+        padding: 0 20px;
         border-radius: var(--vj-radius-sm);
-        background-color: rgba(13, 10, 25, 0.30);
+        background-color: var(--vj-surface-2);
         border: 1px solid var(--vj-border);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
         color: var(--vj-text);
         font-size: var(--vj-font-body);
-        font-weight: 700;
-        transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+        font-weight: 500;
+        transition: background-color 150ms var(--vj-ease), border-color 150ms var(--vj-ease), transform 120ms var(--vj-ease);
     }
     .vj-btn-secondary:hover {
-        background-color: var(--vj-surface-2);
-        border-color: var(--vj-yellow);
-        transform: translateY(-1px);
+        background-color: #2b2e37;
+        border-color: rgba(237, 237, 239, 0.18);
+    }
+    .vj-btn-secondary:active {
+        transform: scale(0.98);
     }
 
     .vj-btn-ghost {
@@ -246,18 +245,19 @@
         justify-content: center;
         gap: var(--vj-space-sm);
         min-height: 44px;
-        padding: 0 18px;
+        padding: 0 20px;
         border-radius: var(--vj-radius-sm);
         background-color: transparent;
         border: 1px solid var(--vj-border);
-        color: var(--vj-text);
+        color: var(--vj-text-soft);
         font-size: var(--vj-font-body);
-        font-weight: 700;
-        transition: background-color 180ms ease, border-color 180ms ease;
+        font-weight: 500;
+        transition: background-color 150ms var(--vj-ease), border-color 150ms var(--vj-ease), color 150ms var(--vj-ease);
     }
     .vj-btn-ghost:hover {
         background-color: var(--vj-surface);
-        border-color: var(--vj-muted);
+        border-color: rgba(237, 237, 239, 0.18);
+        color: var(--vj-text);
     }
 
     .vj-chip-filled {
@@ -265,14 +265,14 @@
         align-items: center;
         gap: var(--vj-space-sm);
         min-height: 32px;
-        padding: 0 10px;
+        padding: 0 12px;
         border-radius: var(--vj-radius-sm);
         background-color: var(--vj-surface);
         border: 1px solid var(--vj-border-soft);
         color: var(--vj-text);
         font-size: 13px;
-        font-weight: 700;
-        transition: background-color 160ms ease, border-color 160ms ease;
+        font-weight: 500;
+        transition: background-color 150ms var(--vj-ease), border-color 150ms var(--vj-ease);
     }
     .vj-chip-filled:hover {
         background-color: var(--vj-surface-2);
@@ -284,32 +284,32 @@
         align-items: center;
         gap: var(--vj-space-sm);
         min-height: 32px;
-        padding: 0 10px;
+        padding: 0 12px;
         border-radius: var(--vj-radius-sm);
         background-color: transparent;
         border: 1px solid var(--vj-border);
         color: var(--vj-text-soft);
         font-size: 13px;
-        font-weight: 700;
-        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+        font-weight: 500;
+        transition: background-color 150ms var(--vj-ease), border-color 150ms var(--vj-ease), color 150ms var(--vj-ease);
     }
     .vj-chip-outline:hover {
         background-color: var(--vj-surface);
-        border-color: var(--vj-yellow);
+        border-color: rgba(237, 237, 239, 0.22);
         color: var(--vj-text);
     }
 
     .vj-surface-card {
         background-color: var(--vj-surface);
-        border: 1px solid var(--vj-border-soft);
+        border: 1px solid var(--vj-hairline);
         border-radius: var(--vj-radius);
     }
 
     .vj-label {
         font-size: var(--vj-font-label);
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--vj-muted);
     }
 
     .vj-hit-44 {
@@ -340,6 +340,7 @@
         box-shadow: 0 0 0 4px var(--vj-ink);
     }
     .vj-search-shell input:focus-visible {
+        /* unslop-anything-ignore focus-removed -- visible focus ring moves to parent .vj-search-shell:has(input:focus-visible) */
         outline: none;
         box-shadow: none;
     }
@@ -352,25 +353,9 @@ button:not(:disabled) {
 
 body {
     background-color: var(--vj-bg);
-    background-image: linear-gradient(180deg, var(--vj-bg-top) 0%, var(--vj-bg) 100%);
-    background-attachment: fixed;
     color: var(--vj-text);
     overflow-x: hidden;
     width: 100%;
-}
-
-/* Fixed background grid in its own compositing layer (0 repaints on scroll) */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image: 
-        linear-gradient(to right, color-mix(in srgb, var(--vj-hairline) 45%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--vj-hairline) 45%, transparent) 1px, transparent 1px);
-    background-size: 40px 40px;
-    will-change: transform;
 }
 
 /* ─── Global Scrollbar ─── */
@@ -386,7 +371,7 @@ body::before {
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-accent-indigo);
+    background: var(--color-surface-400);
 }
 
 
@@ -408,25 +393,25 @@ body::before {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .animate-megamenu-in {
-    animation: vj-megamenu-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: vj-megamenu-in 180ms var(--vj-ease) forwards;
 }
 
 @keyframes slide-up {
-    from { transform: translateY(20px) scale(0.98); opacity: 0; }
-    to { transform: translateY(0) scale(1); opacity: 1; }
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
 }
-.animate-slide-up { animation: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-slide-up { animation: slide-up 320ms var(--vj-ease) forwards; }
 
 @keyframes zoom-in {
-    from { transform: scale(0.95); opacity: 0; }
+    from { transform: scale(0.98); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
 }
 
 /* Utility Animations (compatible with animate-in pattern) */
 .animate-in {
-    animation-duration: 300ms;
+    animation-duration: 240ms;
     animation-fill-mode: forwards;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-timing-function: var(--vj-ease);
 }
 
 .fade-in { animation-name: fade-in; }
@@ -450,44 +435,34 @@ body::before {
 
 /* ─── Fade-in with translate (variant) ─── */
 @keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(15px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-in-up { animation: fade-in-up 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.animate-fade-in-up { animation: fade-in-up 360ms var(--vj-ease) forwards; }
 
 /* ─── Fade-in fast (tooltip/dropdown) ─── */
 @keyframes fade-in-fast {
-    from { opacity: 0; transform: translateY(10px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-in-fast { animation: fade-in-fast 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.animate-fade-in-fast { animation: fade-in-fast 180ms var(--vj-ease) forwards; }
 
 /* ─── Slide-in from right (drawer/mobile panel) ─── */
 @keyframes slide-in-right {
     from { transform: translateX(100%); }
     to { transform: translateX(0); }
 }
-.animate-slide-in-right { animation: slide-in-right 0.3s ease-out forwards; }
+.animate-slide-in-right { animation: slide-in-right 280ms var(--vj-ease) forwards; }
 
 /* ─── Hero entrance ─── */
 @keyframes hero-fade-in {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
 }
 .animate-hero-fade-in {
-    animation: hero-fade-in 1s ease-out forwards;
+    animation: hero-fade-in 420ms var(--vj-ease) forwards;
     opacity: 0;
-    transform: translateY(20px);
-}
-
-/* ─── Gradient shift (decorative buttons) ─── */
-@keyframes gradient-half {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-}
-.animate-gradient-half {
-    background-size: 200% 200%;
-    animation: gradient-half 3s ease infinite;
+    transform: translateY(12px);
 }
 
 /* ─── Scrollbar Hide Utility ─── */
@@ -706,23 +681,23 @@ dialog::backdrop {
 /* ─── Country Flag Emoji Polyfill & Discord-style <emoji-picker> Theme ─── */
 html,
 body {
-    font-family: var(--font-sans, 'Lato', "Twemoji Country Flags", system-ui, -apple-system, sans-serif);
+    font-family: var(--font-sans, 'Instrument Sans', "Twemoji Country Flags", system-ui, -apple-system, sans-serif);
 }
 
 emoji-picker.vj-emoji-picker {
     --emoji-font-family: "Twemoji Country Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    --background: #221B36;
-    --border-color: #42375E;
-    --border-radius: 6px;
-    --input-border-color: #42375E;
-    --input-border-radius: 3px;
-    --input-font-color: #F7F4FF;
-    --input-placeholder-color: #A9A0C4;
+    --background: #1A1B21;
+    --border-color: #2E313B;
+    --border-radius: 12px;
+    --input-border-color: #2E313B;
+    --input-border-radius: 8px;
+    --input-font-color: #EDEDEF;
+    --input-placeholder-color: #9498A6;
     --input-padding: 0.4rem 0.65rem;
-    --button-hover-background: rgba(255, 208, 43, 0.14);
-    --button-active-background: rgba(255, 208, 43, 0.24);
+    --button-hover-background: rgba(255, 208, 43, 0.12);
+    --button-active-background: rgba(255, 208, 43, 0.22);
     --indicator-color: #FFD02B;
-    --category-font-color: #A9A0C4;
+    --category-font-color: #9498A6;
     --outline-color: #FFD02B;
     --num-columns: 8;
     --emoji-size: 1.35rem;

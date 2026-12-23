@@ -94,7 +94,7 @@ function renderCalloutBlocks(blocks: ContentBlock[]): VNode[] {
         switch (block.kind) {
             case 'header':
                 return (
-                    <h4 key={idx} className="font-black text-vj-text text-sm">
+                    <h4 key={idx} className="font-semibold text-vj-text text-sm">
                         {renderRichText(block.text)}
                     </h4>
                 );
@@ -148,7 +148,7 @@ const DocInfoBox = ({ callout }: DocInfoBoxProps) => {
                 <FontAwesomeIcon icon={style.icon} className={`mt-0.5 text-base ${style.iconColor}`} aria-hidden="true" />
                 <div className="flex flex-col gap-2 min-w-0 flex-1 text-sm leading-relaxed">
                     {callout.title && (
-                        <p className="font-black text-vj-text text-sm uppercase tracking-wide">{callout.title}</p>
+                        <p className="font-semibold text-vj-text text-sm tracking-[0.01em]">{callout.title}</p>
                     )}
                     <div className="space-y-2 text-vj-text-soft">{renderCalloutBlocks(blocks)}</div>
                 </div>

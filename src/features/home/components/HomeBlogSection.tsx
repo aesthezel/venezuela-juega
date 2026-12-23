@@ -61,7 +61,7 @@ const BlogVisualCard = ({
         <button
             type="button"
             onClick={() => onNavigate(`/blog/${slug}`)}
-            className="group relative min-h-[192px] flex-1 rounded-vj overflow-hidden border border-vj-border-soft hover:border-vj-border bg-vj-surface flex flex-col justify-end p-5 text-left transition-all duration-300 cursor-pointer shadow-lg"
+            className="group relative min-h-[192px] flex-1 rounded-vj overflow-hidden border border-vj-hairline hover:border-vj-border bg-vj-surface flex flex-col justify-end p-5 text-left transition-colors duration-150 cursor-pointer"
         >
             {coverImage && !imgError ? (
                 <img
@@ -70,35 +70,32 @@ const BlogVisualCard = ({
                     loading="lazy"
                     decoding="async"
                     onError={() => setImgError(true)}
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="absolute inset-0 w-full h-full object-cover"
                 />
             ) : (
                 <div
-                    className="absolute inset-0 flex items-center justify-center"
-                    style={{
-                        background: `linear-gradient(135deg, ${accent}33 0%, var(--vj-surface) 65%, var(--vj-bg-deep) 100%)`,
-                    }}
+                    className="absolute inset-0 flex items-center justify-center bg-vj-surface-2"
                     aria-hidden="true"
                 >
                     <FontAwesomeIcon
                         icon={faNewspaper}
-                        className="text-4xl opacity-20 text-vj-text"
+                        className="text-4xl opacity-20 text-vj-muted"
                     />
                 </div>
             )}
 
-            {/* Linear dark bottom scrim matching P98EZu visual cards */}
+            {/* Linear dark bottom scrim */}
             <div
                 className="pointer-events-none absolute inset-0"
                 style={{
                     background:
-                        'linear-gradient(to top, rgba(13,10,25,0.96) 10%, rgba(13,10,25,0.74) 55%, rgba(13,10,25,0.24) 100%)',
+                        'linear-gradient(to top, rgba(14,15,18,0.96) 10%, rgba(14,15,18,0.72) 55%, rgba(14,15,18,0.22) 100%)',
                 }}
                 aria-hidden="true"
             />
 
             <div className="relative z-10 flex flex-col gap-2">
-                <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-vj-sm bg-vj-bg-deep/85 border border-vj-border text-xs font-black uppercase tracking-wider text-vj-text backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 self-start px-2 py-0.5 rounded-md bg-vj-bg-deep/90 border border-vj-hairline text-xs font-medium text-vj-text-soft">
                     <span
                         className="w-1.5 h-1.5 rounded-full"
                         style={{ backgroundColor: accent }}
@@ -107,14 +104,14 @@ const BlogVisualCard = ({
                     {cat.label}
                 </span>
 
-                <h3 className="text-base sm:text-lg font-extrabold text-vj-text leading-snug line-clamp-2 group-hover:text-vj-cyan transition-colors">
+                <h3 className="text-base sm:text-lg font-semibold text-vj-text leading-snug line-clamp-2 group-hover:text-vj-yellow transition-colors">
                     {title}
                 </h3>
 
-                <div className="flex items-center gap-2 text-xs text-vj-text-soft">
+                <div className="flex items-center gap-2 text-xs font-mono text-vj-text-soft">
                     <span>{dateLabel}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 tabular-nums">
                         <FontAwesomeIcon icon={faClock} className="text-xs" aria-hidden="true" />
                         {readingMinutes} min
                     </span>
@@ -185,11 +182,9 @@ export const HomeBlogSection = ({
     const spotlight = useMemo(() => {
         if (jamsEnabled && activeJams.length > 0) {
             const jam = activeJams[0];
-            const accent = jam.accentColor || 'var(--vj-yellow)';
             return {
-                badge: jam.status === 'active' || jam.status === 'open' ? 'EN CURSO' : 'PRÓXIMAMENTE',
-                badgeBg: 'bg-vj-yellow/20 border-vj-yellow/45 text-vj-yellow',
-                glow: accent,
+                badge: jam.status === 'active' || jam.status === 'open' ? 'En curso' : 'Próximamente',
+                badgeBg: 'bg-vj-surface-2 border-vj-yellow/40 text-vj-yellow',
                 title: jam.name,
                 subtitle: jam.tagline || 'Participa en la maratón de desarrollo venezolana.',
                 image: jam.logo || jam.heroImage || '',
@@ -201,9 +196,8 @@ export const HomeBlogSection = ({
 
         if (spotlightGame && gameDetailEnabled) {
             return {
-                badge: spotlightGame.isHighlighted ? 'DESTACADO' : 'CATÁLOGO',
-                badgeBg: 'bg-vj-yellow text-vj-ink border-vj-yellow/60',
-                glow: 'var(--vj-yellow)',
+                badge: spotlightGame.isHighlighted ? 'Destacado' : 'Catálogo',
+                badgeBg: 'bg-vj-yellow text-vj-ink border-transparent',
                 title: spotlightGame.title,
                 subtitle:
                     spotlightGame.pitch ||
@@ -219,9 +213,8 @@ export const HomeBlogSection = ({
         if (publishedDocs.length > 0) {
             const doc = publishedDocs[0];
             return {
-                badge: 'RECURSO',
-                badgeBg: 'bg-vj-cyan/20 border-vj-cyan/45 text-vj-cyan',
-                glow: 'var(--vj-cyan)',
+                badge: 'Recurso',
+                badgeBg: 'bg-vj-surface-2 border-vj-hairline text-vj-text-soft',
                 title: doc.title,
                 subtitle: doc.description,
                 image: doc.coverImage || '',
@@ -239,9 +232,8 @@ export const HomeBlogSection = ({
               : 'Explorar el Blog';
 
         return {
-            badge: 'COMUNIDAD',
-            badgeBg: 'bg-vj-cyan/20 border-vj-cyan/45 text-vj-cyan',
-            glow: 'var(--vj-cyan)',
+            badge: 'Comunidad',
+            badgeBg: 'bg-vj-surface-2 border-vj-hairline text-vj-text-soft',
             title: 'Impulsa el archivo nacional',
             subtitle: 'Documenta proyectos, colabora con la base de datos o conoce la iniciativa.',
             image: '',
@@ -295,7 +287,7 @@ export const HomeBlogSection = ({
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2
                     id="home-blog-heading"
-                    className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance"
+                    className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight text-balance"
                 >
                     Últimos del blog
                 </h2>
@@ -303,12 +295,12 @@ export const HomeBlogSection = ({
                 <button
                     type="button"
                     onClick={() => onNavigate('/blog')}
-                    className="min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-surface-2 border border-vj-border hover:border-vj-yellow text-xs font-bold text-vj-text flex items-center gap-2 transition-colors cursor-pointer group"
+                    className="min-h-[40px] px-4 py-2 rounded-vj-sm bg-vj-surface hover:bg-vj-surface-2 border border-vj-hairline text-sm font-medium text-vj-text flex items-center gap-2 transition-colors cursor-pointer"
                 >
                     <span>Explorar el Blog</span>
                     <FontAwesomeIcon
                         icon={faArrowRight}
-                        className="text-xs text-vj-yellow group-hover:translate-x-0.5 transition-transform"
+                        className="text-xs text-vj-muted"
                         aria-hidden="true"
                     />
                 </button>
@@ -338,7 +330,7 @@ export const HomeBlogSection = ({
 
                 {/* Col 2: Clean Editorial List Items */}
                 {hasColTwo && (
-                    <div className="lg:col-span-4 flex flex-col justify-between rounded-vj border border-vj-border-soft bg-vj-surface/75 p-5 gap-4">
+                    <div className="lg:col-span-4 flex flex-col justify-between rounded-vj border border-vj-hairline bg-vj-surface p-5 gap-4">
                         {columnTwoEntries.map((entry) => (
                             <button
                                 key={entry.key}
@@ -347,16 +339,13 @@ export const HomeBlogSection = ({
                                 className="group text-left pb-4 last:pb-0 border-b border-vj-hairline last:border-b-0 flex flex-col gap-1.5 cursor-pointer"
                             >
                                 <div className="flex items-center gap-2 text-xs text-vj-muted">
-                                    <span>{entry.dateLabel}</span>
+                                    <span className="font-mono">{entry.dateLabel}</span>
                                     <span aria-hidden="true">·</span>
-                                    <span
-                                        className="font-bold uppercase tracking-wider text-xs"
-                                        style={{ color: entry.tagColor }}
-                                    >
+                                    <span className="font-medium text-vj-text-soft">
                                         {entry.tag}
                                     </span>
                                 </div>
-                                <h3 className="text-base font-extrabold text-vj-text leading-snug line-clamp-2 group-hover:text-vj-cyan transition-colors">
+                                <h3 className="text-base font-medium text-vj-text leading-snug line-clamp-2 group-hover:text-vj-yellow transition-colors">
                                     {entry.title}
                                 </h3>
                                 <p className="text-sm text-vj-text-soft line-clamp-2 leading-relaxed">
@@ -367,29 +356,22 @@ export const HomeBlogSection = ({
                     </div>
                 )}
 
-                {/* Col 3: Spotlight Card echoing I1Jvd in P98EZu */}
+                {/* Col 3: Spotlight Card */}
                 <div className={hasColTwo ? 'lg:col-span-4' : 'lg:col-span-5'}>
-                    <div className="relative h-full min-h-[360px] rounded-vj bg-vj-bg-deep/90 border border-vj-border-soft overflow-hidden flex flex-col justify-between shadow-xl">
-                        {/* Ambient Radial Glow */}
-                        <div
-                            className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full blur-3xl opacity-30"
-                            style={{ backgroundColor: spotlight.glow }}
-                            aria-hidden="true"
-                        />
-
+                    <div className="relative h-full min-h-[360px] rounded-vj bg-vj-surface border border-vj-hairline overflow-hidden flex flex-col justify-between">
                         <div className="relative z-10 p-6 flex flex-col items-center text-center gap-3 flex-1 justify-center">
                             <span
-                                className={`inline-flex items-center px-2.5 py-1 rounded-vj-sm border text-xs font-black uppercase tracking-wider ${spotlight.badgeBg}`}
+                                className={`inline-flex items-center px-2.5 py-1 rounded-md border text-xs font-medium ${spotlight.badgeBg}`}
                             >
                                 {spotlight.badge}
                             </span>
 
-                            <h3 className="text-xl sm:text-2xl font-black text-vj-text leading-tight line-clamp-2">
+                            <h3 className="text-xl sm:text-2xl font-semibold text-vj-text leading-tight line-clamp-2">
                                 {spotlight.title}
                             </h3>
 
                             {spotlight.image && !spotlightImgError ? (
-                                <div className="my-2 w-40 h-28 rounded-vj-sm overflow-hidden border border-vj-border bg-vj-surface shadow-2xl">
+                                <div className="my-2 w-40 h-28 rounded-vj-sm overflow-hidden border border-vj-hairline bg-vj-bg-deep">
                                     <img
                                         src={spotlight.image}
                                         alt={spotlight.title}
@@ -400,13 +382,10 @@ export const HomeBlogSection = ({
                                     />
                                 </div>
                             ) : (
-                                <div
-                                    className="my-2 w-20 h-20 rounded-vj flex items-center justify-center border border-vj-border bg-vj-surface/75"
-                                    style={{ color: spotlight.glow }}
-                                >
+                                <div className="my-2 w-16 h-16 rounded-vj-sm flex items-center justify-center border border-vj-hairline bg-vj-surface-2 text-vj-muted">
                                     <FontAwesomeIcon
                                         icon={spotlight.fallbackIcon}
-                                        className="text-3xl"
+                                        className="text-2xl"
                                         aria-hidden="true"
                                     />
                                 </div>
@@ -417,24 +396,17 @@ export const HomeBlogSection = ({
                             </p>
                         </div>
 
-                        {/* Warm Bottom Action Strip */}
-                        <div className="relative z-10 border-t border-vj-hairline">
-                            <div
-                                className="pointer-events-none absolute inset-0 opacity-20"
-                                style={{
-                                    background: `radial-gradient(ellipse at 50% 100%, ${spotlight.glow}, transparent 75%)`,
-                                }}
-                                aria-hidden="true"
-                            />
+                        {/* Bottom Action Strip */}
+                        <div className="relative z-10 border-t border-vj-hairline bg-vj-bg-deep/50">
                             <button
                                 type="button"
                                 onClick={spotlight.onClick}
-                                className="relative w-full min-h-[52px] px-5 py-3 flex items-center justify-center gap-2 text-sm font-bold text-vj-text hover:text-vj-yellow transition-colors cursor-pointer group"
+                                className="relative w-full min-h-[48px] px-5 py-3 flex items-center justify-center gap-2 text-sm font-medium text-vj-text hover:text-vj-yellow transition-colors cursor-pointer"
                             >
                                 <span>{spotlight.ctaLabel}</span>
                                 <FontAwesomeIcon
                                     icon={faArrowRight}
-                                    className="text-xs group-hover:translate-x-1 transition-transform"
+                                    className="text-xs text-vj-muted"
                                     aria-hidden="true"
                                 />
                             </button>

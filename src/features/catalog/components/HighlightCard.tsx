@@ -13,7 +13,7 @@ const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps)
         <button
             type="button"
             onClick={() => onClick(game)}
-            className={`relative block h-full flex-shrink-0 snap-start overflow-hidden rounded-vj shadow-xl cursor-pointer group text-left border border-vj-border/60 hover:border-vj-cyan/60 transition-all ${fullWidth ? 'w-full' : 'w-80'}`}
+            className={`relative block h-full flex-shrink-0 snap-start overflow-hidden rounded-vj shadow-xl cursor-pointer group text-left border border-vj-border/60 hover:border-vj-cyan/60 transition-colors ${fullWidth ? 'w-full' : 'w-80'}`}
         >
             <span className="absolute inset-0 block z-0 w-full h-full">
                 <img
@@ -23,7 +23,7 @@ const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps)
                     height="720"
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-300"
                 />
                 <span className="absolute inset-0 block bg-gradient-to-t from-vj-bg-deep/95 via-vj-bg-deep/65 to-transparent pointer-events-none" />
             </span>
@@ -34,7 +34,7 @@ const HighlightCard = ({ game, onClick, fullWidth = false }: HighlightCardProps)
                 </span>
                 <span className="block w-full px-4 pb-12 md:pb-14 text-center">
                     <span className="flex flex-col items-center gap-1.5 md:gap-1 max-w-[92%] mx-auto">
-                        <span className="block max-w-full text-2xl md:text-3xl font-black text-vj-text truncate drop-shadow">
+                        <span className="block max-w-full text-2xl md:text-3xl font-semibold text-vj-text truncate drop-shadow">
                             {game.title}
                         </span>
                         <span className="block max-w-full text-sm md:text-base font-bold text-vj-cyan truncate drop-shadow">

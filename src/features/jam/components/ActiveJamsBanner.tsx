@@ -3,7 +3,7 @@ import { memo } from 'preact/compat';
 import { useRef, useEffect, useMemo, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import { getAllJams } from '../registry';
 import type { JamEvent, JamStatus } from '../types';
 
@@ -68,7 +68,7 @@ const ActiveJamsBanner = () => {
             aria-hidden={ariaHidden || undefined}
             className={`flex items-center gap-x-5 ${marqueeReady ? 'shrink-0 pr-6' : 'flex-wrap justify-center gap-y-2'}`}
         >
-            <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-vj-yellow">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.01em] text-vj-yellow">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-vj-yellow opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-vj-yellow" />
@@ -86,7 +86,7 @@ const ActiveJamsBanner = () => {
                 >
                     <span>{jam.shortName ?? jam.name}</span>
                     {jam.registrationCloseDate && jam.registrationCloseDate > new Date() && (
-                        <span className="text-vj-text-soft font-medium text-xs uppercase tracking-wide">
+                        <span className="text-vj-text-soft font-medium text-xs tracking-[0.01em]">
                             Inscríbete antes del {jam.registrationCloseDate.toLocaleDateString('es-VE', { day: 'numeric', month: 'short' })}
                         </span>
                     )}
@@ -98,7 +98,7 @@ const ActiveJamsBanner = () => {
                 tabIndex={ariaHidden ? -1 : undefined}
                 data-banner-cta="text"
                 onClick={() => route('/jams')}
-                className="vj-hit-44 text-xs font-bold uppercase tracking-widest text-vj-text-soft hover:text-vj-yellow whitespace-nowrap cursor-pointer transition-colors min-h-[36px] px-2 rounded-vj-sm"
+                className="vj-hit-44 text-xs font-bold tracking-[0.01em] text-vj-text-soft hover:text-vj-yellow whitespace-nowrap cursor-pointer transition-colors min-h-[36px] px-2 rounded-vj-sm"
             >
                 Ver todas
             </button>
@@ -153,7 +153,7 @@ const ActiveJamsBanner = () => {
                         aria-label={isUserPaused ? 'Reanudar barra de jams' : 'Pausar barra de jams'}
                         className="shrink-0 vj-hit-44 min-h-[32px] px-2.5 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-yellow text-vj-text text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        <span aria-hidden="true">{isUserPaused ? '▶' : '❚❚'}</span>
+                        <FontAwesomeIcon icon={isUserPaused ? faPlay : faPause} className="text-xs" aria-hidden="true" />
                         <span className="hidden sm:inline">{isUserPaused ? 'Reanudar' : 'Pausar'}</span>
                     </button>
                 )}

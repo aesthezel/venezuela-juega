@@ -146,13 +146,13 @@ const CommentItem = memo(
                                     className="w-6 h-6 rounded-full object-cover border border-vj-border"
                                 />
                             ) : (
-                                <span className="w-6 h-6 rounded-full bg-vj-cyan/15 border border-vj-cyan/40 text-vj-cyan text-xs font-black flex items-center justify-center">
+                                <span className="w-6 h-6 rounded-full bg-vj-cyan/15 border border-vj-cyan/40 text-vj-cyan text-xs font-semibold flex items-center justify-center">
                                     {authorName.slice(0, 1).toUpperCase()}
                                 </span>
                             )}
                             <span className="font-bold text-vj-text truncate">{authorName}</span>
                             {comment.authorId === postAuthorId && (
-                                <span className="text-xs font-black uppercase px-2 py-0.5 rounded-vj-sm bg-vj-cyan/15 text-vj-cyan border border-vj-cyan/40">
+                                <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded-vj-sm bg-vj-cyan/15 text-vj-cyan border border-vj-cyan/40">
                                     Autor
                                 </span>
                             )}
@@ -224,7 +224,7 @@ const CommentItem = memo(
                                 <button
                                     type="submit"
                                     disabled={busy || !editText.trim()}
-                                    className="min-h-[36px] vj-hit-44 px-3.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black hover:brightness-110 disabled:opacity-45 transition-all cursor-pointer"
+                                    className="min-h-[36px] vj-hit-44 px-3.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold hover:brightness-110 disabled:opacity-45 transition-colors cursor-pointer"
                                 >
                                     Guardar
                                 </button>
@@ -282,7 +282,7 @@ const CommentItem = memo(
                                     <button
                                         type="submit"
                                         disabled={busy || !replyText.trim()}
-                                        className="min-h-[40px] vj-hit-44 px-3.5 inline-flex items-center gap-1.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black hover:brightness-110 disabled:opacity-45 transition-all cursor-pointer"
+                                        className="min-h-[40px] vj-hit-44 px-3.5 inline-flex items-center gap-1.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold hover:brightness-110 disabled:opacity-45 transition-colors cursor-pointer"
                                     >
                                         <FontAwesomeIcon icon={faPaperPlane} className="text-xs" aria-hidden="true" />
                                         Responder
@@ -372,7 +372,7 @@ const BlogCommentsSection = ({
     return (
         <section className="mt-14 pt-10 border-t border-vj-border space-y-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-[length:var(--vj-text-h2)] font-black text-vj-text flex items-center gap-3">
+                <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text flex items-center gap-3">
                     <FontAwesomeIcon icon={faCommentDots} className="text-vj-cyan" aria-hidden="true" />
                     <span>Comentarios</span>
                     <span className="text-sm font-bold px-2.5 py-0.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft">
@@ -465,7 +465,7 @@ const BlogCommentsSection = ({
                     <button
                         type="submit"
                         disabled={!identity || submitting || !newBody.trim()}
-                        className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-xs gap-2 w-full sm:w-auto hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
+                        className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow text-vj-ink font-semibold text-xs gap-2 w-full sm:w-auto hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faPaperPlane} className="text-xs" aria-hidden="true" />
                         {submitting ? 'Publicando...' : 'Comentar'}
@@ -479,7 +479,7 @@ const BlogCommentsSection = ({
                 <div className="py-8 text-center text-sm text-vj-muted">Cargando comentarios...</div>
             ) : commentTree.length === 0 ? (
                 <div className="py-10 text-center rounded-vj border border-dashed border-vj-border text-sm text-vj-muted">
-                    Aún no hay comentarios. ¡Sé el primero en iniciar la conversación!
+                    Aún no hay comentarios. Sé el primero en iniciar la conversación.
                 </div>
             ) : (
                 <div className="space-y-4">

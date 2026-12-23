@@ -53,7 +53,7 @@ export const SteamReleaseCard = memo(({ game, releaseDate, onClick }: SteamRelea
         <button
             type="button"
             onClick={() => onClick(game)}
-            className="group relative w-full flex flex-col text-left rounded-vj-sm bg-vj-bg-deep border border-vj-hairline hover:border-vj-yellow overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow"
+            className="group relative w-full flex flex-col text-left rounded-vj bg-vj-bg-deep border border-vj-hairline hover:border-vj-border overflow-hidden transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vj-yellow"
         >
             {/* 16:9 Cover */}
             <div className="relative aspect-video w-full overflow-hidden bg-vj-surface-2">
@@ -64,39 +64,39 @@ export const SteamReleaseCard = memo(({ game, releaseDate, onClick }: SteamRelea
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgError(true)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-vj-surface-2 to-vj-bg-deep">
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-vj-surface-2">
                         <FontAwesomeIcon
                             icon={faGamepad}
                             className="text-2xl text-vj-muted/60"
                             aria-hidden="true"
                         />
-                        <span className="text-xs text-vj-muted font-medium">Sin portada</span>
+                        <span className="text-xs text-vj-muted font-normal">Sin portada</span>
                     </div>
                 )}
 
-                {/* Steam-style top-left status/date ribbon */}
+                {/* Top-left status/date ribbon */}
                 <div
-                    className={`absolute top-2.5 left-0 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.06em] shadow-md flex items-center gap-1.5 rounded-r-vj-sm ${ribbon.toneClass}`}
+                    className={`absolute top-2.5 left-0 px-2.5 py-1 text-xs font-mono font-medium flex items-center gap-1.5 rounded-r-md ${ribbon.toneClass}`}
                 >
                     {ribbon.isStarred && (
-                        <FontAwesomeIcon icon={faStar} className="text-[10px]" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faStar} className="text-[11px]" aria-hidden="true" />
                     )}
                     <span>{ribbon.label}</span>
                 </div>
             </div>
 
-            {/* Steam-style dark bottom metadata strip */}
+            {/* Dark bottom metadata strip */}
             <div className="px-3.5 py-2.5 bg-vj-bg-deep border-t border-vj-hairline flex items-center justify-between gap-3 min-w-0">
                 <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-vj-text truncate group-hover:text-vj-yellow transition-colors leading-snug">
+                    <h3 className="text-sm font-medium text-vj-text truncate group-hover:text-vj-yellow transition-colors leading-snug">
                         {game.title}
                     </h3>
                     <p className="text-xs text-vj-muted truncate">{devLabel}</p>
                 </div>
-                <span className="shrink-0 px-2 py-0.5 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-[11px] font-bold uppercase tracking-wider text-vj-text-soft">
+                <span className="shrink-0 px-2 py-0.5 rounded-md bg-vj-surface-2 border border-vj-hairline text-xs font-mono text-vj-text-soft">
                     {primaryPlatform}
                 </span>
             </div>

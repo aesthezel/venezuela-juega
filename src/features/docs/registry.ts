@@ -1,3 +1,4 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import type { DocArticle, DocCategory, DocStatus } from './types';
 import { getDocCategoryMeta } from './categories';
 import { parseDocContent } from './parser';
@@ -128,7 +129,7 @@ export function getRelatedDocs(article: DocArticle, limit = 3): DocArticle[] {
 }
 
 /** Categorías con documentos publicados y su conteo. */
-export function getDocCategories(): { value: string; label: string; icon: string; color: string; count: number }[] {
+export function getDocCategories(): { value: string; label: string; icon: string; faIcon: IconDefinition; color: string; count: number }[] {
     const counts = new Map<string, number>();
     for (const doc of getAllDocs()) {
         counts.set(doc.category, (counts.get(doc.category) ?? 0) + 1);
@@ -137,7 +138,7 @@ export function getDocCategories(): { value: string; label: string; icon: string
     return Array.from(counts.entries())
         .map(([value, count]) => {
             const meta = getDocCategoryMeta(value);
-            return { value, label: meta.label, icon: meta.icon, color: meta.color, count };
+            return { value, label: meta.label, icon: meta.icon, faIcon: meta.faIcon, color: meta.color, count };
         })
         .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'es'));
 }

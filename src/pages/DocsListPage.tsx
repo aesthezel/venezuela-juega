@@ -97,7 +97,7 @@ const DocsListPage = (_props: DocsListPageProps) => {
                     <div className="max-w-3xl">
                         <h1
                             id="docs-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-4 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight mb-4 text-balance"
                         >
                             Recursos para creadores
                         </h1>
@@ -125,8 +125,8 @@ const DocsListPage = (_props: DocsListPageProps) => {
                                     <FontAwesomeIcon icon={icon} style={{ color }} className="text-xs" aria-hidden="true" />
                                 </div>
                                 <div>
-                                    <p className="text-vj-text font-black text-xl leading-none mb-0.5">{value}</p>
-                                    <p className="text-vj-muted text-xs font-bold uppercase tracking-widest">{label}</p>
+                                    <p className="text-vj-text font-semibold text-xl leading-none mb-0.5">{value}</p>
+                                    <p className="text-vj-muted text-xs font-bold tracking-[0.01em]">{label}</p>
                                 </div>
                             </div>
                         ))}
@@ -172,7 +172,7 @@ const DocsListPage = (_props: DocsListPageProps) => {
 
                     {categories.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar recursos por categoría">
-                            <span className="text-xs font-black uppercase tracking-widest text-vj-muted mr-1">
+                            <span className="text-xs font-semibold tracking-[0.01em] text-vj-muted mr-1">
                                 Categorías
                             </span>
                             <button
@@ -181,7 +181,7 @@ const DocsListPage = (_props: DocsListPageProps) => {
                                 aria-pressed={!activeCategory}
                                 className={`min-h-[36px] vj-hit-44 text-xs font-bold px-3 py-1.5 rounded-vj-sm border transition-colors cursor-pointer ${
                                     !activeCategory
-                                        ? 'bg-vj-yellow border-vj-yellow text-vj-ink font-black'
+                                        ? 'bg-vj-yellow border-vj-yellow text-vj-ink font-semibold'
                                         : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:border-vj-cyan hover:text-vj-text'
                                 }`}
                             >
@@ -197,11 +197,11 @@ const DocsListPage = (_props: DocsListPageProps) => {
                                         aria-pressed={active}
                                         className={`min-h-[36px] vj-hit-44 text-xs font-bold px-3 py-1.5 rounded-vj-sm border transition-colors cursor-pointer ${
                                             active
-                                                ? 'bg-vj-yellow border-vj-yellow text-vj-ink font-black'
+                                                ? 'bg-vj-yellow border-vj-yellow text-vj-ink font-semibold'
                                                 : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:border-vj-cyan hover:text-vj-text'
                                         }`}
                                     >
-                                        <span aria-hidden="true" className="mr-1">{category.icon}</span>
+                                        <FontAwesomeIcon icon={category.faIcon} className="mr-1.5 text-xs" aria-hidden="true" />
                                         <span>{category.label}</span>
                                         <span className={`ml-1.5 ${active ? 'text-vj-ink' : 'text-vj-muted'}`}>{category.count}</span>
                                     </button>
@@ -212,7 +212,7 @@ const DocsListPage = (_props: DocsListPageProps) => {
 
                     {tags.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar recursos por etiqueta">
-                            <span className="text-xs font-black uppercase tracking-widest text-vj-muted mr-1 flex items-center gap-1.5">
+                            <span className="text-xs font-semibold tracking-[0.01em] text-vj-muted mr-1 flex items-center gap-1.5">
                                 <FontAwesomeIcon icon={faTags} className="text-xs" aria-hidden="true" />
                                 <span>Tags</span>
                             </span>
@@ -226,7 +226,7 @@ const DocsListPage = (_props: DocsListPageProps) => {
                                         aria-pressed={active}
                                         className={`min-h-[32px] vj-hit-44 text-xs font-semibold px-2.5 py-1 rounded-vj-sm border transition-colors cursor-pointer ${
                                             active
-                                                ? 'border-vj-cyan bg-vj-cyan text-vj-ink font-black'
+                                                ? 'border-vj-cyan bg-vj-cyan text-vj-ink font-semibold'
                                                 : 'border-vj-border bg-vj-surface-2 text-vj-text-soft hover:border-vj-cyan hover:text-vj-text'
                                         }`}
                                     >
@@ -241,29 +241,29 @@ const DocsListPage = (_props: DocsListPageProps) => {
 
             {/* ─── Resultados ───────────────────────────────────────────────── */}
             {docs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center gap-4 py-20 rounded-vj border border-dashed border-vj-border bg-vj-surface/60">
-                    <span className="text-6xl" aria-hidden="true">📚</span>
-                    <h2 className="text-2xl font-black text-vj-text">Todavía no hay recursos publicados</h2>
+                <div className="flex flex-col items-center justify-center text-center gap-4 py-20 rounded-vj border border-dashed border-vj-border bg-vj-surface">
+                    <FontAwesomeIcon icon={faBookOpen} className="text-4xl text-vj-muted" aria-hidden="true" />
+                    <h2 className="text-2xl font-semibold text-vj-text">Todavía no hay recursos publicados</h2>
                     <p className="text-vj-text-soft max-w-md text-sm leading-relaxed">
                         Estamos preparando guías, documentos y papers para la comunidad.
-                        Los borradores pueden previsualizarse entrando directo a su URL <code className="text-vj-cyan">/docs/&lt;slug&gt;</code>.
+                        Los borradores pueden previsualizarse entrando directo a su URL <code className="font-mono text-vj-text">/docs/&lt;slug&gt;</code>.
                     </p>
                 </div>
             ) : filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center gap-4 py-20 rounded-vj border border-dashed border-vj-border bg-vj-surface/60">
-                    <span className="text-5xl" aria-hidden="true">🔍</span>
-                    <h2 className="text-xl font-black text-vj-text">No encontramos recursos con esos filtros</h2>
+                <div className="flex flex-col items-center justify-center text-center gap-4 py-20 rounded-vj border border-dashed border-vj-border bg-vj-surface">
+                    <FontAwesomeIcon icon={faMagnifyingGlass} className="text-4xl text-vj-muted" aria-hidden="true" />
+                    <h2 className="text-xl font-semibold text-vj-text">No encontramos recursos con esos filtros</h2>
                     <button
                         type="button"
                         onClick={clearFilters}
-                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                        className="min-h-[40px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] text-vj-ink font-semibold text-sm transition-colors cursor-pointer"
                     >
                         Limpiar filtros
                     </button>
                 </div>
             ) : (
                 <>
-                    <h2 className="text-xs text-vj-muted font-bold uppercase tracking-widest mb-5">
+                    <h2 className="text-xs text-vj-muted font-bold tracking-[0.01em] mb-5">
                         {filtered.length} {filtered.length === 1 ? 'recurso' : 'recursos'}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">

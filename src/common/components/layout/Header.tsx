@@ -329,8 +329,8 @@ const Header = ({
                           label: 'Blog',
                           description: 'Artículos, crónicas y novedades de la comunidad',
                           icon: faNewspaper,
-                          iconColorClass: 'text-vj-cyan',
-                          iconBgClass: 'bg-vj-cyan/15',
+                          iconColorClass: 'text-vj-text-soft',
+                          iconBgClass: 'bg-vj-surface-2',
                           status: blogState.status,
                           maintenance: blogState.status === 'maintenance',
                       },
@@ -343,8 +343,8 @@ const Header = ({
                           label: 'Recursos',
                           description: 'Guías, documentación y herramientas para devs',
                           icon: faBookOpen,
-                          iconColorClass: 'text-vj-yellow',
-                          iconBgClass: 'bg-vj-yellow/15',
+                          iconColorClass: 'text-vj-text-soft',
+                          iconBgClass: 'bg-vj-surface-2',
                           status: docsState.status,
                           maintenance: docsState.status === 'maintenance',
                       },
@@ -357,8 +357,8 @@ const Header = ({
                           label: 'Streams',
                           description: 'Directos y transmisiones de creadores locales',
                           icon: faTowerBroadcast,
-                          iconColorClass: 'text-vj-red',
-                          iconBgClass: 'bg-brand-red/15',
+                          iconColorClass: 'text-vj-text-soft',
+                          iconBgClass: 'bg-vj-surface-2',
                           status: streamsState.status,
                           maintenance: streamsState.status === 'maintenance',
                       },
@@ -402,8 +402,8 @@ const Header = ({
                     aria-hidden="true"
                     onClick={() => setOpenMenu(null)}
                     className={`hidden md:block fixed ${
-                        canBypassFeatures ? 'top-[116px]' : 'top-20'
-                    } left-0 right-0 bottom-0 z-[55] bg-vj-bg-deep/65 backdrop-blur-[2px] transition-opacity duration-200`}
+                        canBypassFeatures ? 'top-[108px]' : 'top-[72px]'
+                    } left-0 right-0 bottom-0 z-[55] bg-vj-bg-deep/70 transition-opacity duration-200`}
                 />
             )}
 
@@ -421,14 +421,14 @@ const Header = ({
                 }}
                 className={`fixed ${
                     canBypassFeatures ? 'top-9' : 'top-0'
-                } left-0 right-0 z-[60] h-16 md:h-20 w-full will-change-transform transition-all duration-300 ${
+                } left-0 right-0 z-[60] h-16 md:h-[72px] w-full will-change-transform transition-[transform,opacity,background-color] duration-200 ${
                     isHeaderVisible
                         ? 'translate-y-0 opacity-100'
                         : '-translate-y-full opacity-0 pointer-events-none'
                 } ${
                     hasGlassSurface
-                        ? 'bg-vj-surface/95 backdrop-blur-xl border-b border-vj-hairline shadow-[0_10px_36px_rgba(0,0,0,0.5)]'
-                        : 'bg-vj-surface/90 backdrop-blur-md border-b border-vj-hairline'
+                        ? 'bg-vj-bg/95 backdrop-blur-md border-b border-vj-hairline'
+                        : 'bg-vj-bg/90 backdrop-blur-md border-b border-vj-hairline'
                 }`}
             >
                 <div className="container mx-auto px-4 sm:px-6 h-full flex items-center justify-between gap-4 relative">
@@ -446,9 +446,9 @@ const Header = ({
                                 width="1480"
                                 height="984"
                                 decoding="async"
-                                className={`w-auto object-contain transition-all duration-300 ${
-                                    isScrolled ? 'h-7 md:h-8' : 'h-7 md:h-9'
-                                } drop-shadow-lg`}
+                                className={`w-auto object-contain transition-opacity duration-200 ${
+                                    isScrolled ? 'h-7' : 'h-8'
+                                }`}
                             />
                         </button>
 
@@ -500,15 +500,15 @@ const Header = ({
                                                 if (jamGames.length === 0) onEnsureJamData?.();
                                             }
                                         }}
-                                        className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                        className={`relative flex items-center gap-2 min-h-[36px] px-3 py-2 rounded-vj-sm text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                                             openMenu === 'games' || isVideojuegosActive
-                                                ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
-                                                : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
+                                                ? 'text-vj-text bg-vj-surface-2 border border-vj-hairline'
+                                                : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface border border-transparent'
                                         }`}
                                     >
                                         <FontAwesomeIcon
                                             icon={faGamepad}
-                                            className={`text-xs ${
+                                            className={`text-sm w-4 ${
                                                 openMenu === 'games' || isVideojuegosActive
                                                     ? 'text-vj-yellow'
                                                     : 'text-vj-muted'
@@ -524,8 +524,8 @@ const Header = ({
                                         )}
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`text-xs opacity-75 transition-transform duration-200 ${
-                                                openMenu === 'games' ? 'rotate-180 text-vj-yellow' : 'text-vj-muted'
+                                            className={`text-xs opacity-75 transition-transform duration-150 ${
+                                                openMenu === 'games' ? 'rotate-180 text-vj-text' : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
                                         />
@@ -553,15 +553,15 @@ const Header = ({
                                                 openDesktopMenu('community');
                                             }
                                         }}
-                                        className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                        className={`relative flex items-center gap-2 min-h-[36px] px-3 py-2 rounded-vj-sm text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                                             openMenu === 'community' || isComunidadActive
-                                                ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
-                                                : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
+                                                ? 'text-vj-text bg-vj-surface-2 border border-vj-hairline'
+                                                : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface border border-transparent'
                                         }`}
                                     >
                                         <FontAwesomeIcon
                                             icon={faNewspaper}
-                                            className={`text-xs ${
+                                            className={`text-sm w-4 ${
                                                 openMenu === 'community' || isComunidadActive
                                                     ? 'text-vj-yellow'
                                                     : 'text-vj-muted'
@@ -571,9 +571,9 @@ const Header = ({
                                         <span>Comunidad</span>
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`text-xs opacity-75 transition-transform duration-200 ${
+                                            className={`text-xs opacity-75 transition-transform duration-150 ${
                                                 openMenu === 'community'
-                                                    ? 'rotate-180 text-vj-yellow'
+                                                    ? 'rotate-180 text-vj-text'
                                                     : 'text-vj-muted'
                                             }`}
                                             aria-hidden="true"
@@ -610,10 +610,10 @@ const Header = ({
                                             ? MAINTENANCE_STRIPE_STYLE
                                             : undefined
                                     }
-                                    className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                    className={`relative flex items-center gap-2 min-h-[36px] px-3 py-2 rounded-vj-sm text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                                         isChartsActive
-                                            ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
-                                            : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
+                                            ? 'text-vj-text bg-vj-surface-2 border border-vj-hairline'
+                                            : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface border border-transparent'
                                     } ${
                                         chartsState.status === 'maintenance'
                                             ? 'opacity-80 ring-1 ring-vj-yellow/35'
@@ -622,7 +622,7 @@ const Header = ({
                                 >
                                     <FontAwesomeIcon
                                         icon={faChartBar}
-                                        className={`text-xs ${
+                                        className={`text-sm w-4 ${
                                             isChartsActive
                                                 ? 'text-vj-yellow'
                                                 : 'text-vj-muted'
@@ -635,7 +635,7 @@ const Header = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
+                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                             >
                                                 WIP
                                             </span>
@@ -661,10 +661,10 @@ const Header = ({
                                             ? MAINTENANCE_STRIPE_STYLE
                                             : undefined
                                     }
-                                    className={`relative flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-vj-sm text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                                    className={`relative flex items-center gap-2 min-h-[36px] px-3 py-2 rounded-vj-sm text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                                         isAboutActive
-                                            ? 'text-vj-yellow bg-vj-surface-2 border border-vj-border'
-                                            : 'text-vj-text/85 hover:text-vj-text hover:bg-vj-surface-2/70 border border-transparent'
+                                            ? 'text-vj-text bg-vj-surface-2 border border-vj-hairline'
+                                            : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface border border-transparent'
                                     } ${
                                         aboutState.status === 'maintenance'
                                             ? 'opacity-80 ring-1 ring-vj-yellow/35'
@@ -673,7 +673,7 @@ const Header = ({
                                 >
                                     <FontAwesomeIcon
                                         icon={faInfoCircle}
-                                        className={`text-xs ${
+                                        className={`text-sm w-4 ${
                                             isAboutActive
                                                 ? 'text-vj-yellow'
                                                 : 'text-vj-muted'
@@ -686,7 +686,7 @@ const Header = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none tracking-wider text-vj-ink shadow rotate-6"
+                                                className="pointer-events-none absolute -top-1.5 -right-1.5 rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                             >
                                                 WIP
                                             </span>

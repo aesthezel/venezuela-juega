@@ -68,7 +68,7 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
     return (
         <section className="mb-12" aria-labelledby="highlights-title">
             <div className="flex items-center justify-between gap-3 mb-3">
-                <h2 id="highlights-title" className="text-[length:var(--vj-text-h3)] font-black text-vj-text tracking-tight">
+                <h2 id="highlights-title" className="text-[length:var(--vj-text-h3)] font-semibold text-vj-text tracking-tight">
                     Juegos destacados
                 </h2>
                 {hasMultipleGames && (
@@ -175,7 +175,7 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
                                     aria-label={`Ir al juego ${index + 1}`}
                                 >
                                     <span
-                                        className={`block h-2.5 rounded-vj-sm transition-all duration-300 ${
+                                        className={`block h-2.5 rounded-vj-sm transition-colors duration-300 ${
                                             safeIndex === index ? 'w-5 bg-vj-yellow' : 'w-2.5 bg-vj-muted/70 hover:bg-vj-text-soft'
                                         }`}
                                     />

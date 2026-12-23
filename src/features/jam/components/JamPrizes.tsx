@@ -53,10 +53,10 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
                 {/* Header + arrows */}
                 <div className="flex items-end justify-between gap-4 mb-4">
                     <div>
-                        <h2 className="text-[length:var(--vj-text-h2)] font-black text-center sm:text-left text-vj-text mb-4 uppercase tracking-tight">
+                        <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-center sm:text-left text-vj-text mb-4 font-medium">
                             Categorías de premios
                         </h2>
-                        <p className="text-vj-muted text-center sm:text-left text-sm uppercase tracking-widest">
+                        <p className="text-vj-muted text-center sm:text-left text-sm tracking-[0.01em]">
                             Reconocemos la excelencia en cada área
                         </p>
                     </div>
@@ -91,9 +91,9 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
                     >
                         {jam.prizes.map((prize, i) => (
                             <div key={prize.category} className="snap-center shrink-0 w-72 sm:w-80">
-                                <div className="bg-vj-surface border border-vj-border rounded-vj p-6 shadow-xl hover:border-vj-cyan/60 hover:-translate-y-1 transition-all duration-300 h-full flex flex-col items-center text-center gap-3">
+                                <div className="bg-vj-surface border border-vj-border rounded-vj p-6 hover:border-vj-cyan/60 transition-colors duration-200 h-full flex flex-col items-center text-center gap-3">
                                     <span className="text-5xl" aria-hidden="true">{prize.emoji}</span>
-                                    <h3 className={`text-${prize.color ?? 'secondary'} font-black text-lg`}>
+                                    <h3 className={`text-${prize.color ?? 'secondary'} font-semibold text-lg`}>
                                         {prize.category}
                                     </h3>
                                     {prize.description && (

@@ -143,27 +143,27 @@ export const escapeHtml = (input: string): string =>
         .replace(/'/g, '&#39;');
 
 export const baseTooltipStyle = (palette: VjChartPalette) => ({
-    backgroundColor: withAlpha(palette.bgDeep || palette.background, 0.96),
+    backgroundColor: withAlpha(palette.bgDeep || palette.background, 0.98),
     borderColor: palette.border,
     borderWidth: 1,
     padding: [10, 14],
     textStyle: {
         color: palette.textStrong || palette.text,
-        fontFamily: "'Lato', system-ui, sans-serif",
+        fontFamily: "'Instrument Sans', system-ui, sans-serif",
         fontSize: 13,
     },
-    extraCssText: 'border-radius: 6px; backdrop-filter: blur(12px);',
+    extraCssText: 'border-radius: 8px;',
 });
 
 export const baseAxisLabel = (palette: VjChartPalette) => ({
     color: palette.muted,
-    fontFamily: "'Lato', system-ui, sans-serif",
-    fontSize: 12,
+    fontFamily: "'IBM Plex Mono', monospace",
+    fontSize: 11,
 });
 
 export const baseSplitLine = (palette: VjChartPalette) => ({
     lineStyle: {
-        color: withAlpha(palette.border, 0.4),
+        color: withAlpha(palette.border, 0.5),
         type: 'dashed' as const,
     },
 });

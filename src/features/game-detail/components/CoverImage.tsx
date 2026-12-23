@@ -1,5 +1,7 @@
 import { JSX } from 'preact/jsx-runtime';
 import { useState } from 'preact/hooks';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGamepad } from '@fortawesome/free-solid-svg-icons';
 
 interface CoverImageProps {
   src?: string;
@@ -46,24 +48,23 @@ const CoverImage = ({
     );
   }
 
-  // Placeholder con degradado + emoji
+  // Placeholder neutro con icono
   return (
     <div
       className={className}
       aria-label={alt}
       role="img"
       style={{
-        background: 'linear-gradient(135deg, rgba(8,145,178,0.25), rgba(2,6,23,0.6))',
+        backgroundColor: 'var(--vj-surface-2, #23252D)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#ffffff',
-        textShadow: '0 2px 8px rgba(0,0,0,0.4)',
+        color: 'var(--vj-muted, #7C7F8C)',
         userSelect: 'none',
-        minHeight: '250px', // Fallback height when no image or error
+        minHeight: '250px',
       }}
     >
-      <span style={{ fontSize: '2rem', lineHeight: 1, paddingBottom: 15 }} role="presentation">🎮</span>
+      <FontAwesomeIcon icon={faGamepad} className="text-3xl opacity-60" aria-hidden="true" />
     </div>
   );
 };

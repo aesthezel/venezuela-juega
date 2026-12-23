@@ -327,7 +327,7 @@ export const DistributionAndHealthSection = memo(
                                         </div>
                                         <div className="w-full h-2.5 rounded-vj-sm bg-vj-bg-deep border border-vj-border/50 overflow-hidden">
                                             <div
-                                                className="h-full rounded-vj-sm transition-all duration-500"
+                                                className="h-full rounded-vj-sm transition-colors duration-500"
                                                 style={{
                                                     width: `${Math.min(100, item.pct)}%`,
                                                     backgroundColor: barColor,

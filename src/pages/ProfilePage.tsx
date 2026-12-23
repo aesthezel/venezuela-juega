@@ -483,7 +483,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                     <div className="mx-auto w-16 h-16 rounded-vj bg-accent-teal-dark/20 border border-accent-teal-dark/40 flex items-center justify-center text-accent-teal">
                         <FontAwesomeIcon icon={faUser} size="xl" />
                     </div>
-                    <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight text-balance">
+                    <h1 className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight text-balance">
                         Tu perfil en Venezuela Juega
                     </h1>
                     <p className="text-sm text-base-content/70 leading-relaxed">
@@ -513,7 +513,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                 <section className="rounded-vj border border-surface-700 bg-gradient-to-br from-base-200 via-base-200 to-accent-teal-dark/15 p-6 md:p-8 shadow-2xl">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div className="flex items-center gap-5 min-w-0">
-                            <div className="w-20 h-20 rounded-vj bg-base-300 border-2 border-accent-teal-dark/50 flex items-center justify-center text-2xl font-black text-accent-teal overflow-hidden flex-shrink-0 shadow-lg">
+                            <div className="w-20 h-20 rounded-vj bg-base-300 border-2 border-accent-teal-dark/50 flex items-center justify-center text-2xl font-semibold text-accent-teal overflow-hidden flex-shrink-0 shadow-lg">
                                 {avatarUrl ? (
                                     <img src={avatarUrl} alt={headerDisplayName} className="w-full h-full object-cover" />
                                 ) : (
@@ -522,7 +522,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             </div>
                             <div className="min-w-0 space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h1 className="text-2xl md:text-3xl font-black text-white truncate">
+                                    <h1 className="text-2xl md:text-3xl font-semibold text-white truncate">
                                         {headerDisplayName}
                                     </h1>
                                     <FontAwesomeIcon icon={faCircleCheck} className="text-vj-lime text-sm" aria-hidden="true" />
@@ -547,7 +547,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                         {xpEnabled && (
                             <div className="rounded-vj border border-surface-700 bg-base-100/50 px-5 py-3.5 min-w-[200px] space-y-2">
                                 <div className="flex items-center justify-between text-xs">
-                                    <span className="font-black uppercase tracking-wider text-accent-teal">
+                                    <span className="font-semibold tracking-[0.01em] text-accent-teal">
                                         Nivel {xpState.level}
                                     </span>
                                     <span className="font-mono text-base-content/75">
@@ -611,7 +611,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                         {/* Form Header */}
                         <div className="px-6 py-5 md:px-8 md:py-6 border-b border-surface-700/80 bg-gradient-to-r from-base-300/40 via-base-200 to-accent-teal-dark/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="space-y-1">
-                                <h2 className="text-lg font-black text-white tracking-tight">
+                                <h2 className="text-lg font-semibold text-white tracking-tight">
                                     Información de tu cuenta
                                 </h2>
                                 <p className="text-xs text-base-content/65 leading-relaxed max-w-xl">
@@ -631,7 +631,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                     <span className="font-mono text-base-content/80 truncate">
                                         {authUser.email}
                                     </span>
-                                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-surface-700 text-xs font-bold uppercase tracking-wider text-base-content/60 flex-shrink-0">
+                                    <span className="px-2 py-0.5 rounded-md bg-white/5 border border-surface-700 text-xs font-bold tracking-[0.01em] text-base-content/60 flex-shrink-0">
                                         Protegido
                                     </span>
                                 </div>
@@ -666,7 +666,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         <FontAwesomeIcon icon={faIdBadge} className="text-xs" aria-hidden="true" />
                                     </span>
                                     <div>
-                                        <h3 id="profile-section-identity" className="text-sm font-extrabold text-white">
+                                        <h3 id="profile-section-identity" className="text-sm font-semibold text-white">
                                             Identidad pública
                                         </h3>
                                         <p className="text-xs text-vj-muted">
@@ -784,7 +784,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         </label>
                                         <div className="flex items-center gap-3 w-full">
                                             <div
-                                                className="w-11 h-11 rounded-vj-sm bg-base-100 border border-surface-700 flex items-center justify-center text-accent-teal font-black text-sm overflow-hidden flex-shrink-0"
+                                                className="w-11 h-11 rounded-vj-sm bg-base-100 border border-surface-700 flex items-center justify-center text-accent-teal font-semibold text-sm overflow-hidden flex-shrink-0"
                                                 aria-hidden="true"
                                             >
                                                 {avatarUrl.trim() && !avatarPreviewError ? (
@@ -827,7 +827,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         <FontAwesomeIcon icon={faUser} className="text-xs" aria-hidden="true" />
                                     </span>
                                     <div>
-                                        <h3 id="profile-section-about" className="text-sm font-extrabold text-white">
+                                        <h3 id="profile-section-about" className="text-sm font-semibold text-white">
                                             Datos personales y biografía
                                         </h3>
                                         <p className="text-xs text-base-content/55">
@@ -913,7 +913,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         <FontAwesomeIcon icon={faLink} className="text-xs" aria-hidden="true" />
                                     </span>
                                     <div>
-                                        <h3 id="profile-section-links" className="text-sm font-extrabold text-white">
+                                        <h3 id="profile-section-links" className="text-sm font-semibold text-white">
                                             Enlaces y redes
                                         </h3>
                                         <p className="text-xs text-base-content/55">
@@ -1034,7 +1034,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                     <div className="rounded-vj border border-accent-teal/35 bg-accent-teal/10 p-4 space-y-3">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="space-y-0.5">
-                                                <h4 className="text-xs font-black text-white flex items-center gap-2">
+                                                <h4 className="text-xs font-semibold text-white flex items-center gap-2">
                                                     <FontAwesomeIcon icon={faTowerBroadcast} className="text-accent-teal" aria-hidden="true" />
                                                     Canales de streaming detectados
                                                 </h4>
@@ -1090,7 +1090,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                             <button
                                 type="submit"
                                 disabled={saving || !isConnected}
-                                className="btn btn-primary h-11 min-h-11 px-6 rounded-vj-sm font-bold text-sm gap-2 shadow-lg shadow-primary/20 w-full sm:w-auto"
+                                className="btn btn-primary h-11 min-h-11 px-6 rounded-vj-sm font-semibold text-sm gap-2 w-full sm:w-auto"
                             >
                                 <FontAwesomeIcon icon={faFloppyDisk} className="text-xs" aria-hidden="true" />
                                 {saving ? 'Guardando cambios…' : 'Guardar cambios'}
@@ -1103,7 +1103,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                 {resolvedTab === 'favorites' && (
                     <section className="rounded-vj border border-surface-700 bg-base-200 p-6 space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-base font-black text-white">
+                            <h2 className="text-base font-semibold text-white">
                                 Juegos favoritos ({favoriteGames.length})
                             </h2>
                             <span className="text-xs text-base-content/60">
@@ -1133,14 +1133,14 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                             key={fav.gameSlug}
                                             type="button"
                                             onClick={() => route(`/game/${fav.gameSlug}`)}
-                                            className="flex items-center gap-3.5 p-3 rounded-vj bg-base-300/40 hover:bg-base-300/80 border border-surface-700 transition-all text-left cursor-pointer group"
+                                            className="flex items-center gap-3.5 p-3 rounded-vj bg-base-300/40 hover:bg-base-300/80 border border-surface-700 transition-colors text-left cursor-pointer group"
                                         >
                                             <div className="w-14 h-14 rounded-vj-sm overflow-hidden bg-base-300 flex-shrink-0 border border-surface-700 flex items-center justify-center">
                                                 {game?.imageUrl ? (
                                                     <img
                                                         src={game.imageUrl}
                                                         alt={game.title}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                                        className="w-full h-full object-cover transition-transform"
                                                     />
                                                 ) : (
                                                     <FontAwesomeIcon icon={faGamepad} className="text-base-content/50" />
@@ -1169,7 +1169,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                 {resolvedTab === 'history' && (
                     <section className="rounded-vj border border-surface-700 bg-base-200 p-6 space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-base font-black text-white">
+                            <h2 className="text-base font-semibold text-white">
                                 Historial de juegos visitados ({visitedGames.length})
                             </h2>
                             <span className="text-xs text-base-content/60">
@@ -1199,14 +1199,14 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                             key={item.gameSlug}
                                             type="button"
                                             onClick={() => route(`/game/${item.gameSlug}`)}
-                                            className="flex items-center gap-3.5 p-3 rounded-vj bg-base-300/40 hover:bg-base-300/80 border border-surface-700 transition-all text-left cursor-pointer group"
+                                            className="flex items-center gap-3.5 p-3 rounded-vj bg-base-300/40 hover:bg-base-300/80 border border-surface-700 transition-colors text-left cursor-pointer group"
                                         >
                                             <div className="w-14 h-14 rounded-vj-sm overflow-hidden bg-base-300 flex-shrink-0 border border-surface-700 flex items-center justify-center">
                                                 {game?.imageUrl ? (
                                                     <img
                                                         src={game.imageUrl}
                                                         alt={game.title}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                                        className="w-full h-full object-cover transition-transform"
                                                     />
                                                 ) : (
                                                     <FontAwesomeIcon icon={faGamepad} className="text-base-content/50" />
@@ -1247,7 +1247,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                     <section className="rounded-vj border border-surface-700 bg-base-200 p-6 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 className="text-base font-black text-white">
+                                <h2 className="text-base font-semibold text-white">
                                     Mis artículos del blog ({myPosts.length})
                                 </h2>
                                 <p className="text-xs text-base-content/60">
@@ -1330,7 +1330,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                 {resolvedTab === 'permissions' && hasSpecialPermissions && (
                     <section className="rounded-vj border border-surface-700 bg-base-200 p-6 space-y-4">
                         <div>
-                            <h2 className="text-base font-black text-white">Permisos de tu cuenta</h2>
+                            <h2 className="text-base font-semibold text-white">Permisos de tu cuenta</h2>
                             <p className="text-xs text-base-content/60 mt-0.5">
                                 Capacidades especiales habilitadas para tu perfil en Venezuela Juega.
                             </p>
@@ -1343,7 +1343,7 @@ const ProfilePage = ({ games = [], url }: ProfilePageProps) => {
                                         key={perm}
                                         className="rounded-vj border border-accent-teal-dark/40 bg-accent-teal-dark/10 p-4 space-y-1"
                                     >
-                                        <div className="text-xs font-black text-white">
+                                        <div className="text-xs font-semibold text-white">
                                             {info?.label || 'Acceso especial'}
                                         </div>
                                         {info?.desc ? (

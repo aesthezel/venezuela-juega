@@ -12,7 +12,7 @@ const DocSources = ({ sources }: DocSourcesProps) => {
 
     return (
         <section className="mt-14 pt-8 border-t border-vj-border">
-            <h2 className="text-xl font-black text-vj-text flex items-center gap-3 mb-5">
+            <h2 className="text-xl font-semibold text-vj-text flex items-center gap-3 mb-5">
                 <span className="w-9 h-9 rounded-vj-sm bg-vj-surface-2 border border-vj-border flex items-center justify-center text-vj-cyan text-sm" aria-hidden="true">
                     <FontAwesomeIcon icon={faBookmark} aria-hidden="true" />
                 </span>

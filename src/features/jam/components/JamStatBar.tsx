@@ -52,10 +52,10 @@ const JamStatBar = ({ jam }: JamStatBarProps) => {
             <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-vj-border shadow-xl w-full max-w-3xl mx-auto bg-vj-surface border border-vj-border rounded-vj overflow-hidden">
                 {items.map(({ value, label }) => (
                     <div key={label} className="jam-stat-item p-6 text-center">
-                        <div className="text-vj-yellow text-4xl font-black tabular-nums">
+                        <div className="text-vj-yellow text-4xl font-semibold tabular-nums">
                             {value.toLocaleString()}+
                         </div>
-                        <div className="uppercase tracking-widest text-xs font-bold text-vj-muted mt-1">{label}</div>
+                        <div className="tracking-[0.01em] text-xs font-bold text-vj-muted mt-1">{label}</div>
                     </div>
                 ))}
             </div>

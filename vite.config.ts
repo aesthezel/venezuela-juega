@@ -77,10 +77,6 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks(id: string) {
-                    // ── Heavy calendar lib: FullCalendar and all its plugins ──
-                    if (id.includes('@fullcalendar')) {
-                        return 'fullcalendar';
-                    }
                     // ── Charts library (Apache ECharts + ZRender) ────────────
                     if (id.includes('echarts') || id.includes('zrender')) {
                         return 'charts';

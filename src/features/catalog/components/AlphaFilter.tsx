@@ -18,7 +18,7 @@ const AlphaFilter = ({ activeAlpha, onAlphaChange, className }: AlphaFilterProps
           onClick={() => onAlphaChange(null)}
           className={`min-h-[40px] px-3 vj-hit-44 rounded-vj-sm border text-xs font-bold transition-colors cursor-pointer ${
             activeAlpha === null
-              ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+              ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-semibold'
               : 'bg-vj-surface-2 text-vj-text-soft border-vj-border/70 hover:border-vj-cyan hover:text-vj-text'
           }`}
           title="Mostrar todos"
@@ -35,7 +35,7 @@ const AlphaFilter = ({ activeAlpha, onAlphaChange, className }: AlphaFilterProps
             onClick={() => onAlphaChange(k)}
             className={`w-10 h-10 vj-hit-44 rounded-vj-sm border text-xs font-bold flex items-center justify-center transition-colors cursor-pointer ${
               activeAlpha === k
-                ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-semibold'
                 : 'bg-vj-surface-2 text-vj-text-soft border-vj-border/70 hover:border-vj-cyan hover:text-vj-text'
             }`}
             aria-pressed={activeAlpha === k}

@@ -45,7 +45,7 @@ const BlogCard = memo(
 
         return (
             <article
-                className="group flex flex-col rounded-vj border border-vj-border bg-vj-surface overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:border-vj-cyan/60 hover:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]"
+                className="group flex flex-col rounded-vj border border-vj-border bg-vj-surface overflow-hidden transition-colors duration-200 hover:border-vj-cyan/60"
                 style={{ boxShadow: `inset 0 1px 0 0 ${accent}18` }}
             >
                 <a href={href} onClick={handleOpen} className="block relative aspect-[16/9] bg-vj-surface-2 overflow-hidden">
@@ -54,32 +54,32 @@ const BlogCard = memo(
                             src={post.coverImage}
                             alt={post.title}
                             loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-cover transition-transform duration-500"
                         />
                     ) : (
                         <div
-                            className="w-full h-full flex items-center justify-center text-5xl"
-                            style={{ background: `linear-gradient(135deg, ${accent}25, #161228)` }}
+                            className="w-full h-full flex items-center justify-center"
+                            style={{ background: `linear-gradient(135deg, ${accent}25, #141519)` }}
                             aria-hidden="true"
                         >
-                            {cat.icon}
+                            <FontAwesomeIcon icon={cat.faIcon} className="text-4xl" style={{ color: accent }} />
                         </div>
                     )}
 
                     <div className="absolute top-3 left-3 flex items-center gap-2">
                         <span
-                            className="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-vj-sm border backdrop-blur-md"
+                            className="text-xs font-semibold tracking-[0.01em] px-2.5 py-1 rounded-vj-sm border backdrop-blur-md"
                             style={{
                                 color: accent,
-                                background: 'rgba(13, 10, 25, 0.85)',
+                                background: 'rgba(14, 15, 18, 0.88)',
                                 borderColor: `${accent}66`,
                             }}
                         >
-                            <span aria-hidden="true" className="mr-1">{cat.icon}</span>
+                            <FontAwesomeIcon icon={cat.faIcon} className="mr-1.5 text-[11px]" aria-hidden="true" />
                             <span>{cat.label}</span>
                         </span>
                         {post.status !== 'published' && (
-                            <span className="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-vj-sm bg-vj-yellow text-vj-ink">
+                            <span className="text-xs font-semibold tracking-[0.01em] px-2.5 py-1 rounded-vj-sm bg-vj-yellow text-vj-ink">
                                 {post.status === 'draft' ? 'Borrador' : 'Archivado'}
                             </span>
                         )}
@@ -98,7 +98,7 @@ const BlogCard = memo(
                     </div>
 
                     <a href={href} onClick={handleOpen} className="block space-y-2 flex-1 rounded-vj-sm">
-                        <h2 className="text-lg font-black text-vj-text group-hover:text-vj-yellow transition-colors line-clamp-2 leading-snug text-balance">
+                        <h2 className="text-lg font-semibold text-vj-text group-hover:text-vj-yellow transition-colors line-clamp-2 leading-snug text-balance">
                             {post.title}
                         </h2>
                         {post.excerpt && (
@@ -166,7 +166,7 @@ const BlogCard = memo(
                             <a
                                 href={href}
                                 onClick={handleOpen}
-                                className="vj-hit-44 inline-flex items-center gap-1 font-bold uppercase tracking-wider text-xs transition-all group-hover:gap-2 rounded-vj-sm px-1"
+                                className="vj-hit-44 inline-flex items-center gap-1 font-bold tracking-[0.01em] text-xs transition-colors group-hover:gap-2 rounded-vj-sm px-1"
                                 style={{ color: accent }}
                             >
                                 <span>Leer</span>

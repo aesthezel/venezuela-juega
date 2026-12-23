@@ -629,7 +629,7 @@
       "Blackwing Games"
     ],
     "releaseDate": "4/4/2025",
-    "lastUpdateDate": "12/15/2026",
+    "lastUpdateDate": "12/22/2026",
     "status": "Acceso anticipado",
     "stores": [
       {
@@ -10789,13 +10789,15 @@
       "Español",
       "Inglés"
     ],
-    "imageUrl": "",
-    "imageCover": "",
-    "imageHero": "",
+    "imageUrl": "https://img.itch.zone/aW1nLzMyNzg0OTQ4LmpwZWc=/original/g0rkCG.jpeg",
+    "imageCover": "https://img.itch.zone/aW1nLzMyNzg0OTQ4LmpwZWc=/original/g0rkCG.jpeg",
+    "imageHero": "https://img.itch.zone/aW1nLzMyNzg0OTQ4LmpwZWc=/original/g0rkCG.jpeg",
     "description": "Juego de defensa de núcleo por oleadas (tower defense) con estética neón y jefes multietapa, publicado por un desarrollador independiente desde Venezuela.",
     "isHighlighted": false,
     "highlightReason": "",
-    "screenshots": [],
+    "screenshots": [
+      "https://img.itch.zone/aW1nLzMyNzg0OTQ4LmpwZWc=/original/g0rkCG.jpeg"
+    ],
     "origin": "Desde casa"
   },
   {
@@ -11077,5 +11079,44 @@
     "highlightReason": "",
     "screenshots": [],
     "origin": "Desde casa"
+  },
+  {
+    "id": 224,
+    "uid": "vj_mag119hmxb5xvns7",
+    "slug": "warqueros",
+    "title": "Warqueros",
+    "platform": [
+      "Web",
+      "android"
+    ],
+    "genre": [
+      "Juego",
+      "online",
+      "pvp",
+      "WhatsApp"
+    ],
+    "developers": [
+      "Wulabs"
+    ],
+    "publishers": [
+      "Wulabs"
+    ],
+    "releaseDate": "12/20/2026",
+    "status": "En desarrollo",
+    "stores": [],
+    "links": [],
+    "pitch": "Warqueros reta a tus amigos",
+    "funding": "Independiente",
+    "engine": "Google",
+    "languages": [
+      "Español"
+    ],
+    "imageUrl": "https://i.ibb.co/Y4qKJLkb/1797955390567.jpg",
+    "imageCover": "https://i.ibb.co/Y4qKJLkb/1797955390567.jpg",
+    "imageHero": "https://i.ibb.co/Y4qKJLkb/1797955390567.jpg",
+    "description": "Juega un pvp con tus amigos invitándolos mediante WhatsApp",
+    "isHighlighted": false,
+    "highlightReason": "",
+    "screenshots": []
   }
 ]

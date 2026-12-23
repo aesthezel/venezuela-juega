@@ -81,7 +81,7 @@ const ShowcaseGameCard = ({
         <button
             type="button"
             onClick={() => onSelect(game.slug)}
-            className={`${hiddenOnTablet ? 'hidden lg:flex' : 'flex'} group/card flex-col overflow-hidden rounded-vj border border-vj-border-soft bg-vj-bg-deep/75 hover:border-vj-cyan/50 hover:bg-vj-surface-2/90 transition-all duration-200 text-left cursor-pointer`}
+            className={`${hiddenOnTablet ? 'hidden lg:flex' : 'flex'} group/card flex-col overflow-hidden rounded-vj-sm border border-vj-hairline bg-vj-bg-deep hover:border-vj-text/25 transition-colors duration-150 text-left cursor-pointer`}
         >
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-vj-bg-deep">
                 {coverSrc && !imgFailed ? (
@@ -91,40 +91,40 @@ const ShowcaseGameCard = ({
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgFailed(true)}
-                        className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-vj-surface via-vj-bg to-vj-cyan/15">
+                    <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
                         <FontAwesomeIcon
                             icon={faGamepad}
-                            className="text-2xl text-vj-cyan/60"
+                            className="text-xl text-vj-muted"
                             aria-hidden="true"
                         />
                     </div>
                 )}
 
                 <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vj-bg-deep/90 via-transparent to-vj-bg-deep/25"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vj-bg-deep/80 via-transparent to-transparent"
                     aria-hidden="true"
                 />
 
                 {badgeLabel && (
                     <span
-                        className={`absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-vj-sm text-xs font-bold backdrop-blur-md border shadow-sm ${badgeClass}`}
+                        className={`absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeClass}`}
                     >
                         {badgeLabel}
                     </span>
                 )}
             </div>
 
-            <div className="px-2.5 py-2 bg-vj-surface/75 flex flex-col gap-0.5 w-full min-w-0">
-                <span className="text-xs font-bold text-vj-text truncate group-hover/card:text-vj-cyan transition-colors">
+            <div className="px-2.5 py-2 bg-vj-surface flex flex-col gap-0.5 w-full min-w-0">
+                <span className="text-xs font-medium text-vj-text truncate group-hover/card:text-vj-yellow transition-colors">
                     {game.title}
                 </span>
-                <div className="flex items-center justify-between gap-2 text-xs text-vj-muted min-w-0">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-vj-muted min-w-0">
                     <span className="truncate">{developer}</span>
                     {primaryGenre && (
-                        <span className="shrink-0 text-vj-text-soft font-medium">
+                        <span className="shrink-0 text-vj-text-soft">
                             {primaryGenre}
                         </span>
                     )}
@@ -197,17 +197,16 @@ export const GamesMegaMenu = ({
         if (effectiveTab === 'jams') {
             const list = selectJamShowcaseGames(jamGames, 6);
             return {
-                title: 'VIDEOJUEGOS DE GAME JAMS',
+                title: 'Videojuegos de Game Jams',
                 subtitle: 'Prototipos y entregas creadas en maratones venezolanas',
                 metricText: `${jamGames.length} ${jamGames.length === 1 ? 'juego' : 'juegos'}`,
-                glowColor: 'rgba(249, 115, 22, 0.16)',
                 ctaLabel: 'Explorar Game Jams',
-                emptyLabel: 'Cargando proyectos de Game Jams...',
+                emptyLabel: 'Cargando proyectos de Game Jams…',
                 items: list.map<ShowcaseCardItem>((game) => ({
                     game,
                     badgeLabel: game.Jam_Edition ? `Ed. ${game.Jam_Edition}` : 'Game Jam',
                     badgeClass:
-                        'bg-vj-yellow/20 border-vj-yellow/40 text-vj-yellow',
+                        'bg-vj-bg-deep/90 border-vj-hairline text-vj-yellow',
                 })),
                 onCta: () => onNavigate('/jams', 'header_megamenu_cta'),
             };
@@ -217,14 +216,13 @@ export const GamesMegaMenu = ({
             const entries = selectCalendarShowcaseGames(games, new Date(), 6);
             const totalDated = games.filter((g) => parseReleaseDate(g.releaseDate) !== null).length;
             return {
-                title: 'CALENDARIO DE LANZAMIENTOS',
+                title: 'Calendario de lanzamientos',
                 subtitle: 'Estrenos próximos y lanzamientos recientes de la escena local',
                 metricText:
                     upcomingCount > 0
                         ? `${upcomingCount} ${upcomingCount === 1 ? 'próximo' : 'próximos'}`
                         : `${totalDated} fechas`,
-                glowColor: 'rgba(242, 182, 61, 0.15)',
-                ctaLabel: 'Abrir Calendario Completo',
+                ctaLabel: 'Abrir calendario completo',
                 emptyLabel: 'Sin fechas de lanzamiento registradas aún.',
                 items: entries.map<ShowcaseCardItem>(({ game, date, isUpcoming }) => ({
                     game,
@@ -232,8 +230,8 @@ export const GamesMegaMenu = ({
                         ? `Próximo · ${date.toLocaleDateString('es-VE', { day: 'numeric', month: 'short' })}`
                         : formatShortReleaseDate(date),
                     badgeClass: isUpcoming
-                        ? 'bg-vj-lime/20 border-vj-lime/40 text-vj-lime'
-                        : 'bg-vj-bg-deep/85 border-vj-border text-vj-text',
+                        ? 'bg-vj-bg-deep/90 border-vj-lime/40 text-vj-lime'
+                        : 'bg-vj-bg-deep/90 border-vj-hairline text-vj-text',
                 })),
                 onCta: () => onNavigate('/calendar', 'header_megamenu_cta'),
             };
@@ -241,16 +239,15 @@ export const GamesMegaMenu = ({
 
         if (effectiveTab === 'highlights') {
             return {
-                title: 'TÍTULOS DESTACADOS',
+                title: 'Títulos destacados',
                 subtitle: 'Selección curada de juegos venezolanos imprescindibles',
                 metricText: `${highlightedGames.length} destacados`,
-                glowColor: 'rgba(242, 182, 61, 0.16)',
                 ctaLabel: 'Ver todos los destacados',
                 emptyLabel: 'No hay títulos destacados disponibles.',
                 items: highlightedGames.map<ShowcaseCardItem>((game) => ({
                     game,
                     badgeLabel: 'Destacado',
-                    badgeClass: 'bg-vj-yellow/20 border-vj-yellow/45 text-vj-yellow',
+                    badgeClass: 'bg-vj-bg-deep/90 border-vj-yellow/40 text-vj-yellow',
                 })),
                 onCta: () =>
                     onSelectCatalogFilter({ category: 'highlighted', value: 'true' }),
@@ -260,16 +257,15 @@ export const GamesMegaMenu = ({
         if (effectiveTab === 'demos') {
             const totalDemos = games.filter((g) => g.status === GameStatus.RELEASED_DEMO).length;
             return {
-                title: 'DEMOS JUGABLES',
+                title: 'Demos jugables',
                 subtitle: 'Prueba adelantos y versiones preliminares ahora mismo',
                 metricText: `${totalDemos} ${totalDemos === 1 ? 'demo' : 'demos'}`,
-                glowColor: 'rgba(0, 161, 133, 0.17)',
-                ctaLabel: 'Filtrar Demos en Catálogo',
+                ctaLabel: 'Filtrar demos en catálogo',
                 emptyLabel: 'No hay demos registradas en este momento.',
                 items: demoGames.map<ShowcaseCardItem>((game) => ({
                     game,
                     badgeLabel: 'Demo',
-                    badgeClass: 'bg-vj-cyan/20 border-vj-cyan/45 text-vj-cyan',
+                    badgeClass: 'bg-vj-bg-deep/90 border-vj-cyan/40 text-vj-cyan',
                 })),
                 onCta: () =>
                     onSelectCatalogFilter({
@@ -284,18 +280,17 @@ export const GamesMegaMenu = ({
             const genreCount = topGenres.find((g) => g.genre === genre)?.count ?? 0;
             const list = selectGenreGames(games, genre, 6);
             return {
-                title: `GÉNERO: ${genre.toUpperCase()}`,
+                title: `Género: ${genre}`,
                 subtitle: `Explora títulos de ${genre} desarrollados en Venezuela`,
                 metricText: `${genreCount} ${genreCount === 1 ? 'juego' : 'juegos'}`,
-                glowColor: 'rgba(69, 124, 214, 0.17)',
                 ctaLabel: `Ver juegos de ${genre}`,
                 emptyLabel: `No hay juegos encontrados para ${genre}.`,
                 items: list.map<ShowcaseCardItem>((game) => ({
                     game,
                     badgeLabel: game.isHighlighted ? 'Destacado' : game.status,
                     badgeClass: game.isHighlighted
-                        ? 'bg-vj-yellow/20 border-vj-yellow/45 text-vj-yellow'
-                        : 'bg-vj-bg-deep/85 border-vj-border text-vj-text',
+                        ? 'bg-vj-bg-deep/90 border-vj-yellow/40 text-vj-yellow'
+                        : 'bg-vj-bg-deep/90 border-vj-hairline text-vj-text',
                 })),
                 onCta: () => onSelectCatalogFilter({ category: 'genre', value: genre }),
             };
@@ -303,18 +298,17 @@ export const GamesMegaMenu = ({
 
         const list = selectCatalogShowcaseGames(games, 6);
         return {
-            title: 'CATÁLOGO GENERAL',
+            title: 'Catálogo general',
             subtitle: 'La base de datos más completa de videojuegos hechos en Venezuela',
             metricText: `${games.length} ${games.length === 1 ? 'juego' : 'juegos'}`,
-            glowColor: 'rgba(0, 161, 133, 0.16)',
             ctaLabel: 'Explorar todo el catálogo',
-            emptyLabel: 'Cargando catálogo de videojuegos...',
+            emptyLabel: 'Cargando catálogo de videojuegos…',
             items: list.map<ShowcaseCardItem>((game) => ({
                 game,
                 badgeLabel: game.isHighlighted ? 'Destacado' : game.status,
                 badgeClass: game.isHighlighted
-                    ? 'bg-vj-yellow/20 border-vj-yellow/45 text-vj-yellow'
-                    : 'bg-vj-bg-deep/85 border-vj-border text-vj-text',
+                    ? 'bg-vj-bg-deep/90 border-vj-yellow/40 text-vj-yellow'
+                    : 'bg-vj-bg-deep/90 border-vj-hairline text-vj-text',
             })),
             onCta: () => onSelectCatalogFilter(undefined),
         };
@@ -340,8 +334,8 @@ export const GamesMegaMenu = ({
             className="hidden md:block absolute left-0 right-0 top-full pt-2.5 z-50 px-4"
         >
             <div className="mx-auto w-full max-w-[980px] animate-megamenu-in flex gap-2.5 items-stretch">
-                {/* Left Navigation Rail (GOG-inspired grouped rail) */}
-                <div className="w-[244px] lg:w-[260px] shrink-0 rounded-vj bg-vj-surface/95 backdrop-blur-2xl border border-vj-border shadow-[0_24px_64px_rgba(0,0,0,0.65)] p-2.5 flex flex-col">
+                {/* Left Navigation Rail */}
+                <div className="w-[244px] lg:w-[260px] shrink-0 rounded-vj bg-vj-surface border border-vj-border shadow-[0_16px_40px_rgba(0,0,0,0.5)] p-2.5 flex flex-col">
                     {catalogEnabled && (
                         <>
                             <button
@@ -355,7 +349,7 @@ export const GamesMegaMenu = ({
                                     onPrefetch('/games');
                                 }}
                                 onClick={() => onSelectCatalogFilter(undefined)}
-                                className={`w-full min-h-[40px] flex items-center justify-between gap-2 px-3 py-2 rounded-vj-sm text-left transition-colors cursor-pointer ${
+                                className={`w-full min-h-[36px] flex items-center justify-between gap-2 px-3 py-1.5 rounded-vj-sm text-left transition-colors cursor-pointer ${
                                     effectiveTab === 'catalog'
                                         ? 'bg-vj-surface-2 text-vj-text'
                                         : 'hover:bg-vj-surface-2/70'
@@ -364,31 +358,31 @@ export const GamesMegaMenu = ({
                                 <span className="flex items-center gap-2 min-w-0">
                                     <FontAwesomeIcon
                                         icon={faLayerGroup}
-                                        className="text-xs text-vj-cyan shrink-0"
+                                        className="text-sm text-vj-yellow shrink-0"
                                         aria-hidden="true"
                                     />
-                                    <span className="text-[13px] font-bold text-vj-cyan truncate">
+                                    <span className="text-sm font-medium text-vj-text truncate">
                                         Explorar catálogo
                                     </span>
                                 </span>
                                 <span className="flex items-center gap-1.5 shrink-0">
                                     {games.length > 0 && (
-                                        <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-cyan/15 text-xs font-black text-vj-cyan leading-none">
+                                        <span className="text-xs font-mono text-vj-muted tabular-nums">
                                             {games.length}
                                         </span>
                                     )}
                                     <FontAwesomeIcon
                                         icon={faChevronRight}
-                                        className="text-xs text-vj-cyan/80"
+                                        className="text-xs text-vj-muted"
                                         aria-hidden="true"
                                     />
                                 </span>
                             </button>
-                            <div className="my-1.5 h-px bg-vj-hairline" aria-hidden="true" />
+                            <div className="my-2 h-px bg-vj-hairline" aria-hidden="true" />
                         </>
                     )}
 
-                    <span className="text-xs font-black uppercase tracking-[0.14em] text-vj-muted px-2.5 py-1">
+                    <span className="text-xs font-medium text-vj-muted px-3 py-1">
                         Secciones
                     </span>
 
@@ -417,10 +411,10 @@ export const GamesMegaMenu = ({
                                 <span className="flex items-center gap-2.5 min-w-0">
                                     <FontAwesomeIcon
                                         icon={faGamepad}
-                                        className="text-xs text-vj-cyan shrink-0"
+                                        className="text-sm w-4 text-vj-muted shrink-0"
                                         aria-hidden="true"
                                     />
-                                    <span className="truncate">Catálogo general</span>
+                                    <span className="truncate font-medium">Catálogo general</span>
                                 </span>
                                 <span className="flex items-center gap-1.5 shrink-0">
                                     {catalogState.status === 'maintenance' ? (
@@ -428,14 +422,14 @@ export const GamesMegaMenu = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none text-vj-ink"
+                                                className="rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                             >
                                                 WIP
                                             </span>
                                         </>
                                     ) : (
                                         games.length > 0 && (
-                                            <span className="text-xs font-bold text-vj-muted">
+                                            <span className="text-xs font-mono text-vj-muted tabular-nums">
                                                 {games.length}
                                             </span>
                                         )
@@ -477,10 +471,10 @@ export const GamesMegaMenu = ({
                                 <span className="flex items-center gap-2.5 min-w-0">
                                     <FontAwesomeIcon
                                         icon={faTrophy}
-                                        className="text-xs text-vj-yellow shrink-0"
+                                        className="text-sm w-4 text-vj-muted shrink-0"
                                         aria-hidden="true"
                                     />
-                                    <span className="truncate">Game Jams</span>
+                                    <span className="truncate font-medium">Game Jams</span>
                                 </span>
                                 <span className="flex items-center gap-1.5 shrink-0">
                                     {jamsState.status === 'maintenance' ? (
@@ -488,14 +482,14 @@ export const GamesMegaMenu = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none text-vj-ink"
+                                                className="rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                             >
                                                 WIP
                                             </span>
                                         </>
                                     ) : (
                                         activeJams.length > 0 && (
-                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-vj-sm bg-vj-lime/15 border border-vj-lime/35 text-vj-lime text-xs font-black leading-none">
+                                            <span className="inline-flex items-center gap-1 text-xs font-mono text-vj-lime tabular-nums">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-vj-lime" aria-hidden="true" />
                                                 {activeJams.length}
                                             </span>
@@ -536,10 +530,10 @@ export const GamesMegaMenu = ({
                                 <span className="flex items-center gap-2.5 min-w-0">
                                     <FontAwesomeIcon
                                         icon={faCalendarAlt}
-                                        className="text-xs text-vj-yellow shrink-0"
+                                        className="text-sm w-4 text-vj-muted shrink-0"
                                         aria-hidden="true"
                                     />
-                                    <span className="truncate">Calendario</span>
+                                    <span className="truncate font-medium">Calendario</span>
                                 </span>
                                 <span className="flex items-center gap-1.5 shrink-0">
                                     {calendarState.status === 'maintenance' ? (
@@ -547,14 +541,14 @@ export const GamesMegaMenu = ({
                                             <span className="sr-only">(en mantenimiento)</span>
                                             <span
                                                 aria-hidden="true"
-                                                className="rounded-vj-sm bg-vj-yellow px-1.5 py-0.5 text-xs font-black uppercase leading-none text-vj-ink"
+                                                className="rounded-md bg-vj-yellow px-1.5 py-0.5 text-[11px] font-semibold leading-none text-vj-ink"
                                             >
                                                 WIP
                                             </span>
                                         </>
                                     ) : (
                                         upcomingCount > 0 && (
-                                            <span className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/30 text-vj-yellow text-xs font-black leading-none">
+                                            <span className="text-xs font-mono text-vj-yellow tabular-nums">
                                                 {upcomingCount}
                                             </span>
                                         )
@@ -650,8 +644,8 @@ export const GamesMegaMenu = ({
 
                     {catalogEnabled && topGenres.length > 0 && (
                         <>
-                            <div className="my-1.5 h-px bg-vj-hairline" aria-hidden="true" />
-                            <span className="text-xs font-black uppercase tracking-[0.14em] text-vj-muted px-2.5 py-1">
+                            <div className="my-2 h-px bg-vj-hairline" aria-hidden="true" />
+                            <span className="text-xs font-medium text-vj-muted px-3 py-1">
                                 Géneros populares
                             </span>
                             <div className="flex flex-col gap-0.5">
@@ -698,25 +692,19 @@ export const GamesMegaMenu = ({
                 </div>
 
                 {/* Right Dynamic Showcase Panel */}
-                <div className="flex-1 min-w-0 rounded-vj bg-vj-surface/95 backdrop-blur-2xl border border-vj-border shadow-[0_24px_64px_rgba(0,0,0,0.65)] p-5 lg:p-6 flex flex-col justify-between relative overflow-hidden">
-                    <div
-                        className="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full blur-3xl transition-colors duration-300"
-                        style={{ backgroundColor: showcase.glowColor }}
-                        aria-hidden="true"
-                    />
-
+                <div className="flex-1 min-w-0 rounded-vj bg-vj-surface border border-vj-border shadow-[0_16px_40px_rgba(0,0,0,0.5)] p-5 flex flex-col justify-between relative overflow-hidden">
                     <div className="relative z-10">
                         {/* Showcase Header */}
                         <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0">
-                                <h3 className="text-base lg:text-lg font-black uppercase tracking-wide text-vj-text truncate">
+                                <h3 className="text-base font-semibold text-vj-text truncate">
                                     {showcase.title}
                                 </h3>
-                                <p className="text-xs text-vj-text-soft mt-0.5 line-clamp-1">
+                                <p className="text-xs text-vj-muted mt-0.5 line-clamp-1">
                                     {showcase.subtitle}
                                 </p>
                             </div>
-                            <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-vj-sm bg-vj-bg-deep/60 border border-vj-border text-xs font-bold text-vj-text-soft">
+                            <span className="shrink-0 text-xs font-mono text-vj-muted tabular-nums">
                                 {showcase.metricText}
                             </span>
                         </div>
@@ -729,18 +717,15 @@ export const GamesMegaMenu = ({
                                         key={jam.slug}
                                         type="button"
                                         onClick={() => onNavigate(`/jam/${jam.slug}`, 'header_megamenu_jam')}
-                                        className="flex-1 min-w-[200px] min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2 rounded-vj-sm bg-vj-yellow/10 hover:bg-vj-yellow/20 border border-vj-yellow/35 text-left transition-colors cursor-pointer group/jam"
+                                        className="flex-1 min-w-[200px] min-h-[40px] flex items-center justify-between gap-2 px-3 py-2 rounded-vj-sm bg-vj-bg-deep hover:bg-vj-surface-2 border border-vj-hairline text-left transition-colors cursor-pointer group/jam"
                                     >
                                         <span className="flex items-center gap-2 min-w-0">
-                                            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-vj-lime opacity-75" />
-                                                <span className="relative inline-flex rounded-full h-2 w-2 bg-vj-lime" />
-                                            </span>
-                                            <span className="text-xs font-bold text-vj-text truncate">
+                                            <span className="inline-flex rounded-full h-1.5 w-1.5 bg-vj-lime shrink-0" aria-hidden="true" />
+                                            <span className="text-xs font-medium text-vj-text truncate">
                                                 {jam.shortName || jam.name}
                                             </span>
                                         </span>
-                                        <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-vj-yellow group-hover/jam:translate-x-0.5 transition-transform">
+                                        <span className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-vj-yellow">
                                             <span>Ver Jam</span>
                                             <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />
                                         </span>
@@ -764,7 +749,7 @@ export const GamesMegaMenu = ({
                                 ))}
                             </div>
                         ) : (
-                            <div className="my-6 py-12 rounded-vj border border-vj-border-soft bg-vj-bg-deep/40 flex flex-col items-center justify-center gap-2 text-center px-4">
+                            <div className="my-6 py-12 rounded-vj-sm border border-vj-hairline bg-vj-bg-deep/50 flex flex-col items-center justify-center gap-2 text-center px-4">
                                 <FontAwesomeIcon
                                     icon={faGamepad}
                                     className="text-2xl text-vj-muted"
@@ -781,12 +766,12 @@ export const GamesMegaMenu = ({
                     <button
                         type="button"
                         onClick={showcase.onCta}
-                        className="relative z-10 w-full min-h-[44px] py-3 px-4 rounded-vj-sm bg-vj-surface-2 hover:bg-vj-bg-deep border border-vj-border hover:border-vj-yellow text-xs font-extrabold uppercase tracking-wider text-vj-text flex items-center justify-center gap-2 transition-all cursor-pointer group/cta"
+                        className="relative z-10 w-full min-h-[40px] px-4 rounded-vj-sm bg-vj-surface-2 hover:bg-[#2b2e37] border border-vj-border text-sm font-medium text-vj-text flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                         <span>{showcase.ctaLabel}</span>
                         <FontAwesomeIcon
                             icon={faArrowRight}
-                            className="text-xs text-vj-yellow group-hover/cta:translate-x-1 transition-transform"
+                            className="text-xs text-vj-muted"
                             aria-hidden="true"
                         />
                     </button>

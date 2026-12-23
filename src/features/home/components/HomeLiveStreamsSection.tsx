@@ -58,7 +58,7 @@ const LiveStreamTile = ({
         <button
             type="button"
             onClick={() => onNavigate(`/streams/${stream.slug}`)}
-            className={`group text-left rounded-vj border border-vj-border-soft hover:border-vj-red/50 bg-vj-surface/85 backdrop-blur-md overflow-hidden transition-all duration-300 cursor-pointer shadow-lg hover:-translate-y-0.5 ${
+            className={`group text-left rounded-vj border border-vj-hairline hover:border-vj-border bg-vj-surface overflow-hidden transition-colors duration-150 cursor-pointer ${
                 singleLayout ? 'grid grid-cols-1 md:grid-cols-12' : 'flex flex-col'
             }`}
         >
@@ -74,14 +74,10 @@ const LiveStreamTile = ({
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgError(true)}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover"
                     />
                 ) : (
-                    <div
-                        className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${
-                            stream.thumbnailGradient || 'from-vj-red/25 via-vj-surface to-vj-bg-deep'
-                        }`}
-                    >
+                    <div className="w-full h-full flex items-center justify-center bg-vj-surface-2">
                         <FontAwesomeIcon
                             icon={faTowerBroadcast}
                             className="text-3xl text-vj-muted"
@@ -91,21 +87,21 @@ const LiveStreamTile = ({
                 )}
 
                 <div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vj-bg-deep/90 via-transparent to-vj-bg-deep/35"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vj-bg-deep/85 via-transparent to-transparent"
                     aria-hidden="true"
                 />
 
                 <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-red text-vj-ink text-xs font-black uppercase tracking-wider shadow">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-vj-red text-vj-ink text-xs font-semibold">
                         <span className="w-1.5 h-1.5 rounded-full bg-vj-ink animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-                        EN VIVO
+                        En vivo
                     </span>
                     <StreamPlatformBadge platform={stream.platform} variant="pill" size="sm" />
                 </div>
 
                 {viewers > 0 && (
-                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-vj-sm bg-vj-bg-deep/85 border border-vj-border text-xs font-bold text-vj-text backdrop-blur-md">
-                        <FontAwesomeIcon icon={faEye} className="text-xs text-vj-red" aria-hidden="true" />
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-vj-bg-deep/90 border border-vj-hairline text-xs font-mono font-medium text-vj-text tabular-nums">
+                        <FontAwesomeIcon icon={faEye} className="text-xs text-vj-muted" aria-hidden="true" />
                         <span>{viewers.toLocaleString('es-VE')}</span>
                     </span>
                 )}
@@ -118,16 +114,16 @@ const LiveStreamTile = ({
             >
                 <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs text-vj-muted">
-                        <span className="font-bold text-vj-text truncate">
+                        <span className="font-medium text-vj-text truncate">
                             {stream.streamer.displayName || stream.streamer.handle}
                         </span>
-                        <span className="px-2 py-0.5 rounded-vj-sm bg-vj-bg-deep/60 border border-vj-border-soft text-xs font-semibold text-vj-text-soft shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-vj-bg-deep border border-vj-hairline text-xs font-medium text-vj-text-soft shrink-0">
                             {categoryMeta.shortLabel}
                         </span>
                     </div>
 
                     <h3
-                        className={`font-black text-vj-text group-hover:text-vj-red transition-colors line-clamp-2 ${
+                        className={`font-semibold text-vj-text group-hover:text-vj-yellow transition-colors line-clamp-2 ${
                             singleLayout ? 'text-xl' : 'text-base'
                         }`}
                     >
@@ -191,12 +187,12 @@ export const HomeLiveStreamsSection = ({
         <section
             aria-labelledby="home-live-streams-heading"
             data-testid="home-live-streams-section"
-            className="rounded-vj border border-vj-red/35 bg-gradient-to-br from-vj-red/[0.09] via-vj-surface to-vj-bg-deep/90 p-5 sm:p-7 shadow-[0_20px_60px_-24px_rgba(255,59,78,0.3)]"
+            className="rounded-vj border border-vj-hairline bg-vj-surface p-5 sm:p-6"
         >
             <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
                 <div>
-                    <div className="flex items-center gap-2.5 mb-2">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-vj-sm bg-vj-red/20 border border-vj-red/40 text-vj-red text-xs font-black uppercase tracking-wider tabular-nums">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-vj-bg-deep border border-vj-hairline text-vj-red text-xs font-mono font-medium tabular-nums">
                             <span
                                 className="w-1.5 h-1.5 rounded-full bg-vj-red animate-pulse motion-reduce:animate-none"
                                 aria-hidden="true"
@@ -206,11 +202,11 @@ export const HomeLiveStreamsSection = ({
                     </div>
                     <h2
                         id="home-live-streams-heading"
-                        className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight leading-[1.1] text-balance"
+                        className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight leading-[1.1] text-balance"
                     >
                         En vivo ahora
                     </h2>
-                    <p className="text-sm sm:text-base text-vj-text-soft mt-2">
+                    <p className="text-sm sm:text-base text-vj-text-soft mt-1">
                         Creadores y desarrolladores transmitiendo en tiempo real
                     </p>
                 </div>
@@ -218,10 +214,10 @@ export const HomeLiveStreamsSection = ({
                 <button
                     type="button"
                     onClick={() => onNavigate('/streams')}
-                    className="min-h-[44px] px-4 py-2 rounded-vj-sm bg-vj-bg-deep/30 hover:bg-vj-red hover:text-vj-ink border border-vj-border hover:border-vj-red text-xs font-bold text-vj-text flex items-center gap-2 transition-colors cursor-pointer"
+                    className="min-h-[40px] px-4 py-2 rounded-vj-sm bg-vj-surface-2 hover:bg-[#2b2e37] border border-vj-border text-sm font-medium text-vj-text flex items-center gap-2 transition-colors cursor-pointer"
                 >
                     <span>Ir a Streams</span>
-                    <FontAwesomeIcon icon={faArrowRight} className="text-xs" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faArrowRight} className="text-xs text-vj-muted" aria-hidden="true" />
                 </button>
             </div>
 

@@ -62,28 +62,22 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
             ref={containerRef}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className={`relative bg-vj-surface border overflow-hidden rounded-vj shadow-xl transition-all duration-300 hover:-translate-y-1 group flex flex-col focus-within:border-vj-yellow ${
+            className={`relative bg-vj-surface border overflow-hidden rounded-vj transition-colors duration-150 group flex flex-col focus-within:border-vj-yellow ${
                 fireflyCount > 0
-                    ? 'border-vj-cyan/50 ring-1 ring-vj-cyan/40'
-                    : 'border-vj-border/60 hover:border-vj-cyan/60'
+                    ? 'border-vj-cyan/50'
+                    : 'border-vj-hairline hover:border-vj-border'
             }`}
             style={{
                 contain: 'layout paint',
                 contentVisibility: 'auto',
                 containIntrinsicSize: '600px',
-                ...(fireflyCount > 0 ? {
-                    boxShadow: `0 0 ${Math.min(fireflyCount * 8, 30)}px rgba(34, 211, 238, ${Math.min(fireflyCount * 0.08, 0.3)})`,
-                } : {})
             }}
         >
             {/* Firefly presence indicator */}
             {fireflyCount > 0 && (
-                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex items-center gap-1.5 bg-vj-bg-deep/90 backdrop-blur-sm rounded-vj-sm px-2 py-1 border border-vj-cyan/40 shadow-[0_0_12px_rgba(34,211,238,0.2)]">
-                    <span className="relative flex h-2 w-2" aria-hidden="true">
-                        <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-vj-cyan opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-vj-cyan shadow-[0_0_6px_#22d3ee]" />
-                    </span>
-                    <span className="text-xs font-bold text-vj-cyan tracking-wide">{fireflyCount}</span>
+                <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none flex items-center gap-1.5 bg-vj-bg-deep/90 rounded-md px-2 py-1 border border-vj-hairline">
+                    <span className="inline-flex rounded-full h-1.5 w-1.5 bg-vj-cyan" aria-hidden="true" />
+                    <span className="text-xs font-mono font-medium text-vj-text tabular-nums">{fireflyCount}</span>
                 </div>
             )}
 
@@ -92,7 +86,7 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
                     src={game.imageUrl}
                     alt={game.title}
                     className="w-full h-full object-cover block"
-                    imgClassName="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
+                    imgClassName="w-full h-full object-cover block"
                     width={460}
                     height={259}
                 />
@@ -131,7 +125,7 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
                     <StatusBadge status={game.status} size="xs" variant="solid" />
                 </div>
                 {layout !== 'masonry' && (
-                    <div className="absolute inset-0 bg-vj-bg-deep/0 group-hover:bg-vj-bg-deep/35 transition-all duration-300 z-[8] pointer-events-none" />
+                    <div className="absolute inset-0 bg-vj-bg-deep/0 group-hover:bg-vj-bg-deep/25 transition-colors duration-200 z-[8] pointer-events-none" />
                 )}
             </div>
 
@@ -141,7 +135,7 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
                         <button
                             type="button"
                             onClick={onClick}
-                            className="w-full text-left text-xl font-bold text-vj-text hover:text-vj-yellow truncate block transition-colors cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
+                            className="w-full text-left text-lg font-semibold text-vj-text hover:text-vj-yellow truncate block transition-colors cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
                         >
                             {game.title}
                         </button>
@@ -152,22 +146,22 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
                         disabled={!isReady}
                         aria-pressed={hasLiked}
                         aria-label={likeButtonLabel}
-                        className={`relative z-20 shrink-0 vj-hit-44 min-h-[36px] min-w-[44px] px-2.5 rounded-vj-sm inline-flex items-center justify-center gap-1.5 transition-all duration-300 group/like ${
-                            hasLiked ? 'text-vj-red bg-vj-red/15' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
+                        className={`relative z-20 shrink-0 vj-hit-44 min-h-[36px] min-w-[44px] px-2.5 rounded-vj-sm inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
+                            hasLiked ? 'text-vj-red bg-vj-red/12' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
                         } ${!isReady ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                         title={!isReady ? "Iniciando conexión..." : (hasLiked ? "Quitar me gusta" : "Me gusta")}
                     >
-                        <span className="text-xs font-bold" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
+                        <span className="text-xs font-mono font-medium tabular-nums" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
                         <FontAwesomeIcon 
                             icon={hasLiked ? faHeartSolid : faHeartReg}
                             aria-hidden="true"
-                            className={`text-base transition-transform duration-300 ${hasLiked ? "scale-110 drop-shadow-[0_0_8px_rgba(255,59,78,0.4)]" : "group-hover/like:scale-110"}`} 
+                            className="text-sm"
                         />
                     </button>
                 </div>
                 
                 <p
-                    className={`text-vj-text-soft mt-2 text-sm leading-relaxed transition-all duration-300 ease-in-out ${isExpanded ? '' : (layout === 'masonry' ? 'line-clamp-[6]' : 'line-clamp-2')}`}
+                    className={`text-vj-text-soft mt-2 text-sm leading-relaxed ${isExpanded ? '' : (layout === 'masonry' ? 'line-clamp-[6]' : 'line-clamp-2')}`}
                 >
                     {game.description}
                 </p>
@@ -187,7 +181,7 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
 
                 <div className="mt-auto pt-4 flex flex-wrap gap-2">
                     {game.genre.slice(0, 2).map(g => (
-                        <span key={g} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-cyan text-xs font-bold uppercase tracking-wider px-2.5 py-1">
+                        <span key={g} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2 text-vj-cyan text-xs font-bold tracking-[0.01em] px-2.5 py-1">
                             {g}
                         </span>
                     ))}

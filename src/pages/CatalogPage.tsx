@@ -162,7 +162,7 @@ const CatalogPage = ({
                     <div className="max-w-3xl">
                         <h1
                             id="catalog-title"
-                            className="text-[length:var(--vj-text-display)] font-black text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
+                            className="text-[length:var(--vj-text-display)] font-semibold text-vj-text leading-[1.08] tracking-tight mb-3 text-balance"
                         >
                             Catálogo de videojuegos
                         </h1>
@@ -171,13 +171,13 @@ const CatalogPage = ({
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <div className="inline-flex items-center gap-2 px-3.5 min-h-[36px] rounded-vj-sm bg-vj-surface border border-vj-border/70 text-xs font-bold text-vj-text">
-                            <FontAwesomeIcon icon={faGamepad} className="text-vj-cyan" aria-hidden="true" />
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-vj-muted tabular-nums">
+                        <div className="inline-flex items-center gap-2 px-3 min-h-[32px] rounded-vj-sm bg-vj-surface border border-vj-hairline text-vj-text-soft">
+                            <FontAwesomeIcon icon={faGamepad} className="text-vj-muted" aria-hidden="true" />
                             <span>{games.length} juegos</span>
                         </div>
-                        <div className="inline-flex items-center gap-2 px-3.5 min-h-[36px] rounded-vj-sm bg-vj-surface border border-vj-border/70 text-xs font-bold text-vj-text">
-                            <FontAwesomeIcon icon={faTags} className="text-vj-lime" aria-hidden="true" />
+                        <div className="inline-flex items-center gap-2 px-3 min-h-[32px] rounded-vj-sm bg-vj-surface border border-vj-hairline text-vj-text-soft">
+                            <FontAwesomeIcon icon={faTags} className="text-vj-muted" aria-hidden="true" />
                             <span>{allGenres.length} géneros</span>
                         </div>
                         <div className="inline-flex items-center gap-2 px-3.5 min-h-[36px] rounded-vj-sm bg-vj-surface border border-vj-border/70 text-xs font-bold text-vj-text">
@@ -188,7 +188,7 @@ const CatalogPage = ({
                             <button
                                 type="button"
                                 onClick={() => route('/add-game')}
-                                className="min-h-[44px] px-5 py-2 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+                                className="min-h-[44px] px-5 py-2 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-semibold tracking-[0.01em] inline-flex items-center gap-2 transition-colors cursor-pointer"
                             >
                                 <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
                                 <span>Añadir un juego</span>
@@ -200,7 +200,7 @@ const CatalogPage = ({
 
             {catalogReady && (
                 <>
-                    <div className="sticky top-0 z-30 bg-vj-bg/95 backdrop-blur-md py-4 -mx-4 px-4 border-y border-vj-border/70 mb-8 shadow-2xl transition-all duration-300 will-change-transform">
+                    <div className="sticky top-0 z-30 bg-vj-bg/95 backdrop-blur-md py-4 -mx-4 px-4 border-y border-vj-border/70 mb-8 shadow-2xl transition-colors duration-300 will-change-transform">
                         <div className="container mx-auto">
                             <div className="flex gap-2 md:gap-4 items-center justify-between">
                                 <div className="flex-1 relative">
@@ -222,7 +222,7 @@ const CatalogPage = ({
                                     >
                                         <FontAwesomeIcon icon={faFilter} aria-hidden="true" />
                                         {activeFilterCount > 0 && (
-                                            <span className="absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black min-w-[20px] h-5 px-1 inline-flex items-center justify-center">
+                                            <span className="absolute -top-1.5 -right-1.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold min-w-[20px] h-5 px-1 inline-flex items-center justify-center">
                                                 {activeFilterCount}
                                             </span>
                                         )}
@@ -246,7 +246,7 @@ const CatalogPage = ({
                                             onClick={() => setViewMode('grid')}
                                             className={`w-11 h-11 rounded-vj-sm border flex items-center justify-center transition-colors cursor-pointer ${
                                                 viewMode === 'grid'
-                                                    ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                                                    ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-semibold'
                                                     : 'bg-vj-surface-2 text-vj-text-soft border-vj-border hover:border-vj-cyan hover:text-vj-text'
                                             }`}
                                             aria-pressed={viewMode === 'grid'}
@@ -261,7 +261,7 @@ const CatalogPage = ({
                                             onClick={() => setViewMode('list')}
                                             className={`w-11 h-11 rounded-vj-sm border flex items-center justify-center transition-colors cursor-pointer ${
                                                 viewMode === 'list'
-                                                    ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-black'
+                                                    ? 'bg-vj-yellow text-vj-ink border-vj-yellow font-semibold'
                                                     : 'bg-vj-surface-2 text-vj-text-soft border-vj-border hover:border-vj-cyan hover:text-vj-text'
                                             }`}
                                             aria-pressed={viewMode === 'list'}
@@ -293,7 +293,7 @@ const CatalogPage = ({
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 relative">
                         {isDesktopViewport && (
                             <aside className="hidden lg:block lg:col-span-3">
-                                <div className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-xl p-5 sticky top-24 transition-all z-10 will-change-transform">
+                                <div className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-xl p-5 sticky top-24 transition-colors z-10 will-change-transform">
                                     {isLoading ? (
                                         <div className="space-y-6">
                                             <div className="skeleton rounded-vj-sm bg-vj-surface-2 h-8 w-1/2"></div>
@@ -343,7 +343,7 @@ const CatalogPage = ({
                                     <div className="p-6 pb-4 flex items-center justify-between border-b border-vj-border bg-vj-bg sticky top-0 z-10">
                                         <h2
                                             id="mobile-filter-title"
-                                            className="text-xl font-black text-vj-text flex items-center gap-2"
+                                            className="text-xl font-semibold text-vj-text flex items-center gap-2"
                                         >
                                             <FontAwesomeIcon icon={faFilter} className="text-vj-cyan" aria-hidden="true" />
                                             Filtros
@@ -382,7 +382,7 @@ const CatalogPage = ({
                                         <form method="dialog">
                                             <button
                                                 type="submit"
-                                                className="min-h-[44px] w-full rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider shadow-lg transition-colors cursor-pointer"
+                                                className="min-h-[44px] w-full rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs tracking-[0.01em] shadow-lg transition-colors cursor-pointer"
                                             >
                                                 Ver {alphaFilteredGames.length} juegos
                                             </button>
@@ -458,7 +458,7 @@ const CatalogPage = ({
                                                 )}
 
                                                 {hasActiveFilters && (
-                                                    <span className="inline-flex items-center rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black px-2.5 py-1.5">
+                                                    <span className="inline-flex items-center rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold px-2.5 py-1.5">
                                                         {activeFilterCount} {activeFilterCount === 1 ? 'filtro activo' : 'filtros activos'}
                                                     </span>
                                                 )}
@@ -480,7 +480,7 @@ const CatalogPage = ({
                                             {alphaFilteredGames.length} juegos encontrados
                                         </span>
                                         {activeFilterCount > 0 && (
-                                            <span className="rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black px-2.5 py-1">
+                                            <span className="rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold px-2.5 py-1">
                                                 {activeFilterCount} filtros activos
                                             </span>
                                         )}
@@ -491,7 +491,7 @@ const CatalogPage = ({
                                             role="status"
                                             className="flex flex-col items-center justify-center bg-vj-surface border border-vj-border/60 rounded-vj p-10 md:p-12 text-center space-y-4"
                                         >
-                                            <h3 className="text-xl md:text-2xl font-black text-vj-text">
+                                            <h3 className="text-xl md:text-2xl font-semibold text-vj-text">
                                                 {hasActiveSearch
                                                     ? `No encontramos juegos para «${trimmedSearch}»`
                                                     : 'No se encontraron juegos'}
@@ -505,7 +505,7 @@ const CatalogPage = ({
                                                 <button
                                                     type="button"
                                                     onClick={handleClearEverything}
-                                                    className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+                                                    className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink text-xs font-semibold tracking-[0.01em] inline-flex items-center gap-2 transition-colors cursor-pointer"
                                                 >
                                                     <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" />
                                                     <span>Limpiar búsqueda y filtros</span>

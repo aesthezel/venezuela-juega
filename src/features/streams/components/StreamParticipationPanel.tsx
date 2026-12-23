@@ -276,7 +276,7 @@ const StreamParticipationPanel = ({
                                     <span className="text-xs font-bold text-brand-gold">
                                         Encuesta de la comunidad
                                     </span>
-                                    <h3 className="text-sm font-black text-white leading-snug">
+                                    <h3 className="text-sm font-semibold text-white leading-snug">
                                         {stream.poll.question}
                                     </h3>
                                 </div>
@@ -311,7 +311,7 @@ const StreamParticipationPanel = ({
                                         >
                                             {hasVoted && (
                                                 <div
-                                                    className={`absolute inset-y-0 left-0 transition-all duration-500 ${
+                                                    className={`absolute inset-y-0 left-0 transition-colors duration-500 ${
                                                         isSelected ? 'bg-accent-teal/20' : 'bg-white/5'
                                                     }`}
                                                     style={{ width: `${pct}%` }}
@@ -374,7 +374,7 @@ const StreamParticipationPanel = ({
                                         )}
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-xs font-black text-white group-hover:text-accent-teal truncate transition-colors">
+                                        <p className="text-xs font-semibold text-white group-hover:text-accent-teal truncate transition-colors">
                                             {linkedGame.title}
                                         </p>
                                         <p className="text-xs text-base-content/60 truncate">
@@ -660,7 +660,7 @@ const StreamParticipationPanel = ({
                                             onClick={() => onReact(selectedReactionMeta.key)}
                                             aria-label={`Reaccionar con ${selectedReactionMeta.label} (${selectedEmojiCount})`}
                                             title={`Enviar ${selectedReactionMeta.label} (${selectedEmojiCount})`}
-                                            className="min-h-11 px-2.5 rounded-vj-sm border border-brand-gold/40 bg-brand-gold/15 hover:bg-brand-gold/25 active:scale-90 transition-all flex items-center gap-1 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
+                                            className="min-h-11 px-2.5 rounded-vj-sm border border-brand-gold/40 bg-brand-gold/15 hover:bg-brand-gold/25 active:scale-90 transition-colors flex items-center gap-1 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
                                         >
                                             <span className="text-base leading-none" aria-hidden="true">
                                                 {selectedReactionMeta.emoji}
@@ -859,7 +859,7 @@ const StreamParticipationPanel = ({
                                     <div className="rounded-vj border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
                                         <FontAwesomeIcon icon={faTv} className="text-2xl text-accent-teal" aria-hidden="true" />
                                         <div className="space-y-1">
-                                            <h3 className="text-sm font-black text-white">
+                                            <h3 className="text-sm font-semibold text-white">
                                                 Chat oficial de {activeChatPlatformMeta.label}
                                             </h3>
                                             <p className="text-xs text-base-content/65 leading-relaxed">
@@ -890,7 +890,7 @@ const StreamParticipationPanel = ({
                                 <div className="rounded-vj border border-surface-700 bg-base-100/60 p-5 text-center space-y-3">
                                     <FontAwesomeIcon icon={faTv} className="text-2xl text-base-content/45" aria-hidden="true" />
                                     <div className="space-y-1">
-                                        <h3 className="text-sm font-black text-white">Chat incrustado no disponible aquí</h3>
+                                        <h3 className="text-sm font-semibold text-white">Chat incrustado no disponible aquí</h3>
                                         <p className="text-xs text-base-content/65 leading-relaxed">
                                             Este tipo de enlace (VOD, clip o canal sin video ID activo) no expone chat embebible en iframe.
                                         </p>

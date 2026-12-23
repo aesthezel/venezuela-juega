@@ -31,7 +31,7 @@ const SocialLink = ({ link }: { link: DocAuthorLink }) => {
             <FontAwesomeIcon
                 icon={icon}
                 aria-hidden="true"
-                className="text-sm transition-transform group-hover:scale-110"
+                className="text-sm transition-transform"
                 style={{ color }}
             />
             <span className="text-vj-text-soft group-hover:text-vj-text transition-colors">
@@ -80,7 +80,7 @@ const DocAuthorCard = ({ article }: DocAuthorCardProps) => {
                     />
                 ) : (
                     <div
-                        className="flex-shrink-0 w-14 h-14 rounded-vj-sm flex items-center justify-center border text-lg font-black shadow-inner"
+                        className="flex-shrink-0 w-14 h-14 rounded-vj-sm flex items-center justify-center border text-lg font-semibold shadow-inner"
                         style={{
                             background: `${accentColor}18`,
                             borderColor: `${accentColor}40`,
@@ -98,7 +98,7 @@ const DocAuthorCard = ({ article }: DocAuthorCardProps) => {
 
                 {/* Info del autor */}
                 <div className="flex flex-col gap-1 flex-1 min-w-0">
-                    <span className="text-xs font-black uppercase tracking-widest text-vj-cyan flex items-center gap-1.5">
+                    <span className="text-xs font-semibold tracking-[0.01em] text-vj-cyan flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faPenNib} className="text-xs" aria-hidden="true" />
                         <span>Escrito por</span>
                     </span>
@@ -108,12 +108,12 @@ const DocAuthorCard = ({ article }: DocAuthorCardProps) => {
                             href={authorUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-black text-vj-text text-lg hover:text-vj-yellow transition-colors leading-tight"
+                            className="font-semibold text-vj-text text-lg hover:text-vj-yellow transition-colors leading-tight"
                         >
                             {author}
                         </a>
                     ) : (
-                        <h3 className="font-black text-vj-text text-lg leading-tight">{author}</h3>
+                        <h3 className="font-semibold text-vj-text text-lg leading-tight">{author}</h3>
                     )}
 
                     {authorRole && (
@@ -143,7 +143,7 @@ const DocAuthorCard = ({ article }: DocAuthorCardProps) => {
             {/* Más documentos del mismo autor */}
             {authorOtherDocs.length > 0 && (
                 <div className="border-t border-vj-border/60 pt-4 flex flex-col gap-3">
-                    <span className="text-xs font-black uppercase tracking-widest text-vj-muted flex items-center gap-2">
+                    <span className="text-xs font-semibold tracking-[0.01em] text-vj-muted flex items-center gap-2">
                         <FontAwesomeIcon icon={faBookOpen} className="text-vj-cyan" aria-hidden="true" />
                         <span>Otros documentos de {author} ({authorOtherDocs.length})</span>
                     </span>
@@ -158,7 +158,7 @@ const DocAuthorCard = ({ article }: DocAuthorCardProps) => {
                                 <FontAwesomeIcon
                                     icon={faChevronRight}
                                     aria-hidden="true"
-                                    className="text-xs text-vj-muted group-hover:text-vj-cyan group-hover:translate-x-0.5 transition-all mt-0.5"
+                                    className="text-xs text-vj-muted group-hover:text-vj-cyan group-hover:translate-x-0.5 transition-colors mt-0.5"
                                 />
                                 <span className="line-clamp-2 leading-snug">{doc.title}</span>
                             </a>

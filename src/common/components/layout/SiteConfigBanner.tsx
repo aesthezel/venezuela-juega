@@ -68,17 +68,17 @@ export const SiteConfigRuntime = () => {
                 >
                     <div className="flex items-center gap-2 min-w-0">
                         <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-vj-sm font-black uppercase tracking-wider text-xs flex-shrink-0 ${
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md font-medium text-xs flex-shrink-0 ${
                                 isVisitorPreview
                                     ? 'bg-vj-yellow text-vj-ink'
-                                    : 'bg-vj-cyan/15 text-vj-cyan border border-vj-cyan/40'
+                                    : 'bg-vj-bg-deep text-vj-text-soft border border-vj-border'
                             }`}
                         >
                             {isVisitorPreview
-                                ? 'Modo Visitante'
+                                ? 'Modo visitante'
                                 : isSuperAdminBypass
-                                    ? 'Super Admin'
-                                    : 'Vista Previa'}
+                                    ? 'Super admin'
+                                    : 'Vista previa'}
                         </span>
                         <span className="truncate text-vj-text-soft">
                             {isVisitorPreview
@@ -89,17 +89,17 @@ export const SiteConfigRuntime = () => {
                     <button
                         type="button"
                         onClick={() => setVisitorPreviewMode(!isVisitorPreview)}
-                        className={`px-2.5 py-1 vj-hit-44 rounded-vj-sm font-bold text-xs whitespace-nowrap cursor-pointer transition-colors flex-shrink-0 ${
+                        className={`px-2.5 py-1 vj-hit-44 rounded-md font-medium text-xs whitespace-nowrap cursor-pointer transition-colors flex-shrink-0 ${
                             isVisitorPreview
-                                ? 'bg-vj-yellow text-vj-ink hover:brightness-110'
-                                : 'bg-vj-cyan/15 text-vj-cyan hover:bg-vj-cyan/25 border border-vj-cyan/40'
+                                ? 'bg-vj-yellow text-vj-ink hover:bg-[#f5c61d]'
+                                : 'bg-vj-surface text-vj-text hover:bg-vj-bg-deep border border-vj-border'
                         }`}
                     >
                         {isVisitorPreview
                             ? isSuperAdminBypass
-                                ? 'Volver a Super Admin'
-                                : 'Volver a Vista Previa'
-                            : 'Ver como Visitante'}
+                                ? 'Volver a super admin'
+                                : 'Volver a vista previa'
+                            : 'Ver como visitante'}
                     </button>
                 </div>
             )}
@@ -129,27 +129,17 @@ export const SiteAnnouncementBanner = () => {
             role="region"
             aria-label="Anuncio global"
             data-testid="global-announcement-banner"
-            className="relative z-30 w-full overflow-hidden bg-vj-surface/95 backdrop-blur-md border-b border-vj-border px-4 py-2.5"
+            className="relative z-30 w-full bg-vj-surface border-b border-vj-hairline px-4 py-2.5"
         >
-            <div
-                className="pointer-events-none absolute inset-0 opacity-60"
-                style={{
-                    background:
-                        'linear-gradient(90deg, rgba(255,208,43,0.08) 0%, rgba(34,211,238,0.06) 50%, rgba(255,59,78,0.08) 100%)',
-                }}
-            />
-            <div className="relative max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
-                    <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-vj-yellow">
-                        <span className="relative flex h-2 w-2" aria-hidden="true">
-                            <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-vj-yellow opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-vj-yellow" />
-                        </span>
+            <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
+                    <span className="inline-flex items-center gap-2 text-xs font-medium text-vj-yellow">
+                        <span className="inline-flex rounded-full h-1.5 w-1.5 bg-vj-yellow" aria-hidden="true" />
                         Anuncio
                     </span>
                     <div className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm">
                         {announcementBanner.title && (
-                            <span className="font-black text-vj-text break-words">{announcementBanner.title}</span>
+                            <span className="font-semibold text-vj-text break-words">{announcementBanner.title}</span>
                         )}
                         {announcementBanner.message && (
                             <span className="text-vj-text-soft leading-relaxed break-words">{announcementBanner.message}</span>
@@ -160,10 +150,10 @@ export const SiteAnnouncementBanner = () => {
                     <button
                         type="button"
                         onClick={handleBannerAction}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 min-h-[36px] vj-hit-44 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text text-xs font-bold cursor-pointer transition-colors hover:bg-vj-yellow/10 hover:border-vj-yellow/50"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 min-h-[32px] vj-hit-44 rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text text-xs font-medium cursor-pointer transition-colors hover:border-vj-text/25"
                     >
                         <span>{announcementBanner.ctaLabel || 'Ver más'}</span>
-                        <FontAwesomeIcon icon={faArrowRight} className="text-xs text-vj-yellow" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faArrowRight} className="text-xs text-vj-muted" aria-hidden="true" />
                     </button>
                 )}
             </div>

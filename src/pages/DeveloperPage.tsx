@@ -123,12 +123,12 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
         return (
         <PageLayout>
                 <div className="text-center py-8">
-                    <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text mb-4">Desarrollador inválido</h1>
+                    <h1 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text mb-4">Desarrollador inválido</h1>
                     <p className="text-vj-text-soft mb-6">No se proporcionó un slug de desarrollador válido.</p>
                     <button
                         type="button"
                         onClick={handleGoBack}
-                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 mx-auto cursor-pointer"
+                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs tracking-[0.01em] transition-colors inline-flex items-center gap-2 mx-auto cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                         <span>Volver</span>
@@ -142,12 +142,12 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
         return (
         <PageLayout>
                 <div className="text-center py-8">
-                    <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text mb-4">Desarrollador no encontrado</h1>
+                    <h1 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text mb-4">Desarrollador no encontrado</h1>
                     <p className="text-vj-text-soft mb-6">El desarrollador que buscas no existe en el catálogo.</p>
                     <button
                         type="button"
                         onClick={handleGoBack}
-                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2 mx-auto cursor-pointer"
+                        className="min-h-[44px] px-5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-semibold text-xs tracking-[0.01em] transition-colors inline-flex items-center gap-2 mx-auto cursor-pointer"
                     >
                         <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                         <span>Volver</span>
@@ -178,7 +178,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                             <div className="flex flex-col gap-4">
                                 <div className="flex items-center gap-3">
                                     <div
-                                        className="w-14 h-14 rounded-vj flex items-center justify-center text-2xl font-black text-vj-text shadow-lg shrink-0 overflow-hidden"
+                                        className="w-14 h-14 rounded-vj flex items-center justify-center text-2xl font-semibold text-vj-text shadow-lg shrink-0 overflow-hidden"
                                         style={{ background: `hsl(${hue}, 60%, 35%)` }}
                                         aria-hidden="true"
                                     >
@@ -193,7 +193,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                                         )}
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold uppercase tracking-widest text-vj-muted flex flex-wrap items-center gap-2">
+                                        <p className="text-xs font-bold tracking-[0.01em] text-vj-muted flex flex-wrap items-center gap-2">
                                             <span>{studio ? STUDIO_KIND_LABELS[studio.studioKind] : 'Desarrollador'}</span>
                                             {studio?.isVerified && (
                                                 <span className="inline-flex items-center gap-1 text-vj-lime normal-case tracking-normal">
@@ -202,7 +202,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                                                 </span>
                                             )}
                                         </p>
-                                        <h1 className="text-[length:var(--vj-text-display)] font-black text-vj-text tracking-tight leading-[1.08] text-balance">
+                                        <h1 className="text-[length:var(--vj-text-display)] font-semibold text-vj-text tracking-tight leading-[1.08] text-balance">
                                             {developer.name}
                                         </h1>
                                         {studio && (
@@ -259,7 +259,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                                 {/* Genre badges */}
                                 <div className="flex flex-wrap gap-2 mt-2">
                                     {developer.genres.slice(0, 6).map(genre => (
-                                        <span key={genre} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2/90 text-vj-text-soft uppercase text-xs tracking-wider font-bold px-2.5 py-1">
+                                        <span key={genre} className="inline-flex items-center rounded-vj-sm border border-vj-border bg-vj-surface-2/90 text-vj-text-soft text-xs font-medium px-2.5 py-1">
                                             {genre}
                                         </span>
                                     ))}
@@ -285,12 +285,12 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                 </div>
 
                 {/* ── Info Cards ──────────────────────────────────────────── */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                     {/* Platforms */}
                     <InfoCard title="Plataformas" icon={faGlobe}>
                         <div className="flex flex-wrap gap-2">
                             {developer.platforms.map(platform => (
-                                <span key={platform} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-bold uppercase tracking-tight text-xs px-2.5 py-1">
+                                <span key={platform} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-medium text-xs px-2.5 py-1">
                                     {platform}
                                 </span>
                             ))}
@@ -301,7 +301,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                     <InfoCard title="Motores" icon={faCode}>
                         <div className="flex flex-wrap gap-2">
                             {developer.engines.length > 0 ? developer.engines.map(engine => (
-                                <span key={engine} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-bold uppercase tracking-tight text-xs px-2.5 py-1">
+                                <span key={engine} className="inline-flex items-center rounded-vj-sm bg-vj-surface-2 border border-vj-border text-vj-text-soft font-medium text-xs px-2.5 py-1">
                                     {engine}
                                 </span>
                             )) : (
@@ -315,14 +315,14 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                         <div className="space-y-2">
                             {developer.firstRelease && (
                                 <div className="flex justify-between items-center gap-3">
-                                    <span className="text-xs text-vj-muted uppercase font-bold tracking-wider">Primer juego</span>
-                                    <span className="text-sm font-bold text-vj-text">{developer.firstRelease}</span>
+                                    <span className="text-xs text-vj-muted font-medium">Primer juego</span>
+                                    <span className="text-sm font-mono font-medium text-vj-text tabular-nums">{developer.firstRelease}</span>
                                 </div>
                             )}
                             {developer.latestRelease && (
                                 <div className="flex justify-between items-center gap-3">
-                                    <span className="text-xs text-vj-muted uppercase font-bold tracking-wider">Más reciente</span>
-                                    <span className="text-sm font-bold text-vj-text">{developer.latestRelease}</span>
+                                    <span className="text-xs text-vj-muted font-medium">Más reciente</span>
+                                    <span className="text-sm font-mono font-medium text-vj-text tabular-nums">{developer.latestRelease}</span>
                                 </div>
                             )}
                             {!developer.firstRelease && !developer.latestRelease && (
@@ -337,10 +337,10 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                     <section className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
                         <div className="flex items-center gap-3 mb-6">
                             <FontAwesomeIcon icon={faGamepad} className="text-vj-cyan text-lg" aria-hidden="true" />
-                            <h2 className="text-xl font-black text-vj-text uppercase tracking-wider">
+                            <h2 className="text-xl font-semibold text-vj-text tracking-[0.01em]">
                                 Catálogo
                             </h2>
-                            <span className="inline-flex items-center rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black px-2 py-0.5">{developer.games.length}</span>
+                            <span className="inline-flex items-center rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold px-2 py-0.5">{developer.games.length}</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                             {developer.games.map(game => (
@@ -359,10 +359,10 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                     <section className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                         <div className="flex items-center gap-3 mb-6">
                             <FontAwesomeIcon icon={faCubes} className="text-vj-yellow text-lg" aria-hidden="true" />
-                            <h2 className="text-xl font-black text-vj-text uppercase tracking-wider">
+                            <h2 className="text-xl font-semibold text-vj-text tracking-[0.01em]">
                                 Game jams
                             </h2>
-                            <span className="inline-flex items-center rounded-vj-sm bg-vj-cyan text-vj-ink text-xs font-black px-2 py-0.5">{developer.jamGames.length}</span>
+                            <span className="inline-flex items-center rounded-vj-sm bg-vj-cyan text-vj-ink text-xs font-semibold px-2 py-0.5">{developer.jamGames.length}</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                             {developer.jamGames.map(game => (
@@ -381,7 +381,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                     <section className="mb-12 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-400">
                         <div className="flex items-center gap-3 mb-4">
                             <FontAwesomeIcon icon={faUsers} className="text-vj-lime text-lg" aria-hidden="true" />
-                            <h2 className="text-xl font-black text-vj-text uppercase tracking-wider">
+                            <h2 className="text-xl font-semibold text-vj-text tracking-[0.01em]">
                                 Estudios relacionados
                             </h2>
                         </div>
@@ -396,10 +396,10 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                                     <a
                                         key={coDevName}
                                         href={`/developer/${coDevSlug}`}
-                                        className="min-h-[44px] bg-vj-surface rounded-vj shadow-md border border-vj-border/60 hover:border-vj-cyan hover:shadow-xl transition-all duration-300 group p-5 flex items-center gap-4"
+                                        className="min-h-[44px] bg-vj-surface rounded-vj shadow-md border border-vj-border/60 hover:border-vj-cyan hover:shadow-xl transition-colors duration-300 group p-5 flex items-center gap-4"
                                     >
                                         <div
-                                            className="w-10 h-10 rounded-vj-sm flex items-center justify-center text-lg font-black text-vj-text shrink-0 group-hover:scale-110 transition-transform"
+                                            className="w-10 h-10 rounded-vj-sm flex items-center justify-center text-lg font-semibold text-vj-text shrink-0 transition-transform"
                                             style={{ background: `hsl(${coDevHue}, 55%, 35%)` }}
                                             aria-hidden="true"
                                         >
@@ -409,7 +409,7 @@ const DeveloperPage = ({ devSlug, games, jamGames, onGameClick }: DeveloperPageP
                                             <h3 className="font-bold text-vj-text truncate group-hover:text-vj-yellow transition-colors">
                                                 {coDevName}
                                             </h3>
-                                            <p className="text-xs text-vj-muted uppercase tracking-wider font-bold">
+                                            <p className="text-xs text-vj-muted tracking-[0.01em] font-bold">
                                                 Desarrollador
                                             </p>
                                         </div>
@@ -451,8 +451,8 @@ const StatCard = ({ icon, value, label, hue }: StatCardProps) => (
             <FontAwesomeIcon icon={icon} />
         </div>
         <div>
-            <p className="text-2xl font-black text-vj-text leading-tight">{value}</p>
-            <p className="text-xs font-bold uppercase tracking-wider text-vj-muted">{label}</p>
+            <p className="text-2xl font-semibold text-vj-text leading-tight">{value}</p>
+            <p className="text-xs font-bold tracking-[0.01em] text-vj-muted">{label}</p>
         </div>
     </div>
 );
@@ -465,7 +465,7 @@ interface InfoCardProps {
 
 const InfoCard = ({ title, icon, children }: InfoCardProps) => (
     <div className="bg-vj-surface shadow-xl border border-vj-border/60 rounded-vj p-6">
-        <h2 className="text-sm font-black uppercase tracking-widest text-vj-text mb-4 flex items-center gap-3">
+        <h2 className="text-sm font-semibold tracking-[0.01em] text-vj-text mb-4 flex items-center gap-3">
             <FontAwesomeIcon icon={icon} className="text-vj-cyan text-lg" aria-hidden="true" />
             <span>{title}</span>
         </h2>

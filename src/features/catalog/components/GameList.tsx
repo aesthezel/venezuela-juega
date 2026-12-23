@@ -56,14 +56,11 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
     <article
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={`game-list-row animate-fade-in-up [content-visibility:auto] [contain-intrinsic-size:0_80px] w-full text-left transition-colors rounded-vj p-3 flex gap-3 items-center group/row relative border focus-within:border-vj-yellow ${
+      className={`game-list-row [content-visibility:auto] [contain-intrinsic-size:0_80px] w-full text-left transition-colors rounded-vj p-3 flex gap-3 items-center group/row relative border focus-within:border-vj-yellow ${
         fireflyCount > 0
-          ? 'bg-vj-surface border-vj-border/60 border-l-2 border-l-vj-cyan/80 hover:border-vj-cyan/60'
-          : 'bg-vj-surface border-vj-border/60 hover:border-vj-cyan/60'
+          ? 'bg-vj-surface border-vj-cyan/45'
+          : 'bg-vj-surface border-vj-hairline hover:border-vj-border'
       }`}
-      style={fireflyCount > 0 ? {
-        boxShadow: `inset 4px 0 ${Math.min(fireflyCount * 6, 20)}px rgba(34, 211, 238, ${Math.min(fireflyCount * 0.06, 0.15)})`,
-      } : undefined}
     >
       <div className="relative h-16 w-28 flex-shrink-0 overflow-hidden rounded-vj-sm bg-vj-surface-2 border border-vj-border">
         <CoverImage
@@ -110,13 +107,13 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
             <button
               type="button"
               onClick={handleRowOpen}
-              className="max-w-full text-left text-base md:text-lg font-bold text-vj-text hover:text-vj-yellow truncate transition-colors cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
+              className="max-w-full text-left text-base md:text-lg font-medium text-vj-text hover:text-vj-yellow truncate transition-colors cursor-pointer after:content-[''] after:absolute after:inset-0 after:z-10"
             >
               {game.title}
             </button>
           </h3>
           {game.isHighlighted && (
-            <span className="shrink-0 relative z-20 pointer-events-none inline-flex items-center rounded-vj-sm border border-vj-yellow/50 bg-vj-yellow/10 text-vj-yellow text-xs font-bold px-2 py-0.5">
+            <span className="shrink-0 relative z-20 pointer-events-none inline-flex items-center rounded-md border border-vj-yellow/40 bg-vj-bg-deep text-vj-yellow text-xs font-medium px-2 py-0.5">
               Destacado
             </span>
           )}
@@ -132,31 +129,28 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
       <div className="flex items-center gap-3 ml-auto mr-1 shrink-0">
         {/* Firefly presence badge */}
         {fireflyCount > 0 && (
-          <div className="relative z-20 pointer-events-none flex items-center gap-1.5 px-2 py-1 rounded-vj-sm bg-vj-bg-deep/85 border border-vj-cyan/35">
-            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-vj-cyan opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-vj-cyan shadow-[0_0_4px_#22d3ee]" />
-            </span>
-            <span className="text-xs font-bold text-vj-cyan">{fireflyCount}</span>
+          <div className="relative z-20 pointer-events-none flex items-center gap-1.5 px-2 py-1 rounded-md bg-vj-bg-deep border border-vj-hairline">
+            <span className="inline-flex rounded-full h-1.5 w-1.5 bg-vj-cyan" aria-hidden="true" />
+            <span className="text-xs font-mono font-medium text-vj-text tabular-nums">{fireflyCount}</span>
           </div>
         )}
-        <StatusBadge status={game.status} size="xs" variant="solid" className="relative z-20 pointer-events-none shadow-sm" />
+        <StatusBadge status={game.status} size="xs" variant="solid" className="relative z-20 pointer-events-none" />
         <button
           type="button"
           onClick={isReady ? handleToggleLike : undefined}
           disabled={!isReady}
           aria-pressed={hasLiked}
           aria-label={likeButtonLabel}
-          className={`relative z-20 vj-hit-44 min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 transition-all duration-300 group/like px-2.5 rounded-vj-sm ${
-            hasLiked ? 'text-vj-red bg-vj-red/15 hover:bg-vj-red/20' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
+          className={`relative z-20 vj-hit-44 min-h-[40px] min-w-[40px] flex items-center justify-center gap-1.5 transition-colors duration-150 px-2.5 rounded-vj-sm ${
+            hasLiked ? 'text-vj-red bg-vj-red/12 hover:bg-vj-red/18' : 'text-vj-text-soft hover:text-vj-text hover:bg-vj-surface-2'
           } ${!isReady ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
           title={!isReady ? "Iniciando conexión..." : (hasLiked ? "Quitar me gusta" : "Me gusta")}
         >
-          <span className="text-xs font-bold" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
+          <span className="text-xs font-mono font-medium tabular-nums" aria-hidden="true">{totalHearts > 0 ? totalHearts : ''}</span>
           <FontAwesomeIcon
             icon={hasLiked ? faHeartSolid : faHeartReg}
             aria-hidden="true"
-            className={`text-base transition-transform duration-300 ${hasLiked ? "scale-110 drop-shadow-[0_0_8px_rgba(255,59,78,0.4)]" : "group-hover/like:scale-110"}`}
+            className="text-sm"
           />
         </button>
       </div>

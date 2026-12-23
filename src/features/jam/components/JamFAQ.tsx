@@ -14,10 +14,10 @@ const JamFAQ = ({ jam }: JamFAQProps) => {
     return (
         <section className="py-20 px-6 bg-vj-surface/40">
             <div className="max-w-3xl mx-auto">
-                <h2 className="text-[length:var(--vj-text-h2)] font-black text-center text-vj-text mb-4 uppercase tracking-tight">
+                <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-center text-vj-text mb-4 font-medium">
                     Preguntas frecuentes
                 </h2>
-                <p className="text-vj-muted text-center text-sm uppercase tracking-widest mb-14">
+                <p className="text-vj-muted text-center text-sm tracking-[0.01em] mb-14">
                     Todo lo que necesitas saber
                 </p>
 
@@ -32,10 +32,10 @@ const JamFAQ = ({ jam }: JamFAQProps) => {
                                     onClick={() => setOpenIndex(isOpen ? null : i)}
                                     aria-expanded={isOpen}
                                     aria-controls={contentId}
-                                    className="w-full min-h-[44px] flex items-center justify-between gap-4 px-5 py-4 text-left font-black text-vj-text text-sm hover:bg-vj-surface-2 transition-colors cursor-pointer"
+                                    className="w-full min-h-[44px] flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-vj-text text-sm hover:bg-vj-surface-2 transition-colors cursor-pointer"
                                 >
                                     <span>{faq.question}</span>
-                                    <span className="text-vj-cyan text-base font-black shrink-0" aria-hidden="true">
+                                    <span className="text-vj-cyan text-base font-semibold shrink-0" aria-hidden="true">
                                         {isOpen ? '−' : '+'}
                                     </span>
                                 </button>

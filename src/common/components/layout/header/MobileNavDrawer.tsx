@@ -119,7 +119,7 @@ export const MobileNavDrawer = memo(({
     return (
         <div
             aria-hidden={!isOpen}
-            className={`fixed inset-0 z-[110] transition-all duration-300 md:hidden ${
+            className={`fixed inset-0 z-[110] transition-colors duration-300 md:hidden ${
                 isOpen ? 'visible' : 'invisible pointer-events-none'
             }`}
         >
@@ -144,8 +144,8 @@ export const MobileNavDrawer = memo(({
                         ? { transform: `translateX(${drawerDragX}px)` }
                         : undefined
                 }
-                className={`absolute top-0 right-0 h-[100dvh] w-[min(320px,88vw)] bg-vj-bg/98 backdrop-blur-2xl border-l border-vj-border shadow-2xl ${
-                    isDragging ? 'transition-none' : 'transition-transform duration-300 ease-out'
+                className={`absolute top-0 right-0 h-[100dvh] w-[min(320px,88vw)] bg-vj-bg border-l border-vj-hairline shadow-2xl ${
+                    isDragging ? 'transition-none' : 'transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'
                 } flex flex-col touch-pan-y ${
                     isOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
@@ -186,7 +186,7 @@ export const MobileNavDrawer = memo(({
                     {/* Group 1: Videojuegos */}
                     {hasVideojuegosGroup && (
                         <div>
-                            <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-muted px-2 mb-1.5">
+                            <p className="text-xs font-medium text-vj-muted px-2 mb-2">
                                 Videojuegos
                             </p>
                             <div className="flex flex-col gap-1">
@@ -208,22 +208,22 @@ export const MobileNavDrawer = memo(({
                                         }
                                         className={`w-full min-h-[44px] px-3 py-2 rounded-vj-sm flex items-center gap-3 text-left transition-colors cursor-pointer ${
                                             isCatalogActive
-                                                ? 'bg-vj-surface-2 text-vj-text border border-vj-cyan/50'
-                                                : 'bg-vj-surface/50 text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border border-transparent'
+                                                ? 'bg-vj-surface-2 text-vj-text border border-vj-hairline'
+                                                : 'bg-vj-surface text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border border-transparent'
                                         } ${
                                             catalogState.status === 'maintenance'
                                                 ? 'opacity-85 ring-1 ring-vj-yellow/35'
                                                 : ''
                                         }`}
                                     >
-                                        <span className="w-8 h-8 rounded-vj-sm bg-vj-cyan/15 text-vj-cyan flex items-center justify-center shrink-0">
+                                        <span className="w-8 h-8 rounded-md bg-vj-bg-deep text-vj-text-soft flex items-center justify-center shrink-0">
                                             <FontAwesomeIcon
                                                 icon={faGamepad}
-                                                className="text-xs"
+                                                className="text-sm"
                                                 aria-hidden="true"
                                             />
                                         </span>
-                                        <span className="text-sm font-bold flex-1 truncate">
+                                        <span className="text-sm font-medium flex-1 truncate">
                                             Catálogo general
                                         </span>
                                         {catalogState.status === 'maintenance' ? (
@@ -231,14 +231,14 @@ export const MobileNavDrawer = memo(({
                                                 <span className="sr-only">(en mantenimiento)</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase leading-none"
+                                                    className="px-1.5 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-[11px] font-semibold leading-none"
                                                 >
                                                     WIP
                                                 </span>
                                             </>
                                         ) : (
                                             games.length > 0 && (
-                                                <span className="px-2 py-0.5 rounded-vj-sm bg-vj-bg-deep/70 border border-vj-border-soft text-xs font-bold text-vj-text-soft tabular-nums">
+                                                <span className="text-xs font-mono text-vj-muted tabular-nums">
                                                     {games.length}
                                                 </span>
                                             )
@@ -264,22 +264,22 @@ export const MobileNavDrawer = memo(({
                                         }
                                         className={`w-full min-h-[44px] px-3 py-2 rounded-vj-sm flex items-center gap-3 text-left transition-colors cursor-pointer ${
                                             isJamsActive
-                                                ? 'bg-vj-surface-2 text-vj-text border border-vj-yellow/50'
-                                                : 'bg-vj-surface/50 text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border border-transparent'
+                                                ? 'bg-vj-surface-2 text-vj-text border border-vj-hairline'
+                                                : 'bg-vj-surface text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border border-transparent'
                                         } ${
                                             jamsState.status === 'maintenance'
                                                 ? 'opacity-85 ring-1 ring-vj-yellow/35'
                                                 : ''
                                         }`}
                                     >
-                                        <span className="w-8 h-8 rounded-vj-sm bg-vj-yellow/15 text-vj-yellow flex items-center justify-center shrink-0">
+                                        <span className="w-8 h-8 rounded-md bg-vj-bg-deep text-vj-text-soft flex items-center justify-center shrink-0">
                                             <FontAwesomeIcon
                                                 icon={faTrophy}
-                                                className="text-xs"
+                                                className="text-sm"
                                                 aria-hidden="true"
                                             />
                                         </span>
-                                        <span className="text-sm font-bold flex-1 truncate">
+                                        <span className="text-sm font-medium flex-1 truncate">
                                             Game Jams
                                         </span>
                                         {jamsState.status === 'maintenance' ? (
@@ -287,14 +287,14 @@ export const MobileNavDrawer = memo(({
                                                 <span className="sr-only">(en mantenimiento)</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase leading-none"
+                                                    className="px-1.5 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-[11px] font-semibold leading-none"
                                                 >
                                                     WIP
                                                 </span>
                                             </>
                                         ) : (
                                             activeJamCount > 0 && (
-                                                <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-vj-sm bg-vj-cyan text-vj-ink text-xs font-black tabular-nums">
+                                                <span className="text-xs font-mono text-vj-yellow tabular-nums">
                                                     {activeJamCount}
                                                 </span>
                                             )
@@ -320,22 +320,22 @@ export const MobileNavDrawer = memo(({
                                         }
                                         className={`w-full min-h-[44px] px-3 py-2 rounded-vj-sm flex items-center gap-3 text-left transition-colors cursor-pointer ${
                                             isCalendarActive
-                                                ? 'bg-vj-surface-2 text-vj-text border border-vj-yellow/50'
-                                                : 'bg-vj-surface/50 text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border border-transparent'
+                                                ? 'bg-vj-surface-2 text-vj-text border border-vj-hairline'
+                                                : 'bg-vj-surface text-vj-text-soft hover:bg-vj-surface-2 hover:text-vj-text border border-transparent'
                                         } ${
                                             calendarState.status === 'maintenance'
                                                 ? 'opacity-85 ring-1 ring-vj-yellow/35'
                                                 : ''
                                         }`}
                                     >
-                                        <span className="w-8 h-8 rounded-vj-sm bg-vj-yellow/15 text-vj-yellow flex items-center justify-center shrink-0">
+                                        <span className="w-8 h-8 rounded-md bg-vj-bg-deep text-vj-text-soft flex items-center justify-center shrink-0">
                                             <FontAwesomeIcon
                                                 icon={faCalendarAlt}
-                                                className="text-xs"
+                                                className="text-sm"
                                                 aria-hidden="true"
                                             />
                                         </span>
-                                        <span className="text-sm font-bold flex-1 truncate">
+                                        <span className="text-sm font-medium flex-1 truncate">
                                             Calendario
                                         </span>
                                         {calendarState.status === 'maintenance' ? (
@@ -343,14 +343,14 @@ export const MobileNavDrawer = memo(({
                                                 <span className="sr-only">(en mantenimiento)</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase leading-none"
+                                                    className="px-1.5 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-[11px] font-semibold leading-none"
                                                 >
                                                     WIP
                                                 </span>
                                             </>
                                         ) : (
                                             upcomingCount > 0 && (
-                                                <span className="px-2 py-0.5 rounded-vj-sm bg-vj-yellow/15 border border-vj-yellow/30 text-vj-yellow text-xs font-bold tabular-nums">
+                                                <span className="text-xs font-mono text-vj-muted tabular-nums">
                                                     {upcomingCount}
                                                 </span>
                                             )
@@ -421,7 +421,7 @@ export const MobileNavDrawer = memo(({
                     {/* Group 2: Comunidad */}
                     {communityItems.length > 0 && (
                         <div>
-                            <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-muted px-2 mb-1.5">
+                            <p className="text-xs font-medium text-vj-muted px-2 mb-2">
                                 Comunidad
                             </p>
                             <div className="flex flex-col gap-1">
@@ -455,16 +455,16 @@ export const MobileNavDrawer = memo(({
                                             }`}
                                         >
                                             <span
-                                                className={`w-8 h-8 rounded-vj-sm flex items-center justify-center shrink-0 ${item.iconBgClass}`}
+                                                className="w-8 h-8 rounded-md bg-vj-bg-deep text-vj-text-soft flex items-center justify-center shrink-0"
                                             >
                                                 <FontAwesomeIcon
                                                     icon={item.icon}
-                                                    className={`text-xs ${item.iconColorClass}`}
+                                                    className="text-sm"
                                                     aria-hidden="true"
                                                 />
                                             </span>
                                             <span className="flex-1 min-w-0">
-                                                <span className="block text-sm font-bold truncate text-vj-text">
+                                                <span className="block text-sm font-medium truncate text-vj-text">
                                                     {item.label}
                                                 </span>
                                                 <span className="block text-xs text-vj-muted truncate">
@@ -476,7 +476,7 @@ export const MobileNavDrawer = memo(({
                                                     <span className="sr-only">(en mantenimiento)</span>
                                                     <span
                                                         aria-hidden="true"
-                                                        className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase leading-none shrink-0"
+                                                        className="px-1.5 py-0.5 rounded-md bg-vj-yellow text-vj-ink text-[11px] font-semibold leading-none shrink-0"
                                                     >
                                                         WIP
                                                     </span>
@@ -498,7 +498,7 @@ export const MobileNavDrawer = memo(({
                     {/* Group 3: Plataforma (Métricas & Acerca de) */}
                     {hasPlatformGroup && (
                         <div>
-                            <p className="text-xs font-black uppercase tracking-[0.14em] text-vj-muted px-2 mb-1.5">
+                            <p className="text-xs font-medium text-vj-muted px-2 mb-2">
                                 Plataforma
                             </p>
                             <div
@@ -545,7 +545,7 @@ export const MobileNavDrawer = memo(({
                                                 <span className="sr-only">(en mantenimiento)</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase leading-none"
+                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold uppercase leading-none"
                                                 >
                                                     WIP
                                                 </span>
@@ -593,7 +593,7 @@ export const MobileNavDrawer = memo(({
                                                 <span className="sr-only">(en mantenimiento)</span>
                                                 <span
                                                     aria-hidden="true"
-                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-black uppercase leading-none"
+                                                    className="px-1.5 py-0.5 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold uppercase leading-none"
                                                 >
                                                     WIP
                                                 </span>
@@ -624,7 +624,7 @@ export const MobileNavDrawer = memo(({
                         </button>
                     )}
 
-                    <p className="text-xs text-vj-muted uppercase font-bold tracking-widest flex items-center justify-center gap-1.5">
+                    <p className="text-xs text-vj-muted font-medium flex items-center justify-center gap-1.5">
                         <span>Hecho con</span>
                         <FontAwesomeIcon
                             icon={faHeart}

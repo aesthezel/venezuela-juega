@@ -93,11 +93,11 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
     if (isEditing && !existingPost) {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-5">
-                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Artículo no encontrado</h1>
+                <h1 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">Artículo no encontrado</h1>
                 <button
                     type="button"
                     onClick={() => route('/blog')}
-                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-sm hover:brightness-110 transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-semibold text-sm hover:brightness-110 transition-colors cursor-pointer"
                 >
                     Volver al Blog
                 </button>
@@ -108,7 +108,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
     if ((!isEditing && !canCreate) || (isEditing && !canEditThis)) {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-5">
-                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Permiso requerido</h1>
+                <h1 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">Permiso requerido</h1>
                 <p className="text-sm text-vj-text-soft max-w-md leading-relaxed">
                     {isEditing
                         ? 'Solo el autor, los editores asignados y los editores autorizados pueden editar este artículo.'
@@ -117,7 +117,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
                 <button
                     type="button"
                     onClick={() => route('/blog')}
-                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-black text-sm hover:brightness-110 transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-vj-sm bg-vj-yellow text-vj-ink font-semibold text-sm hover:brightness-110 transition-colors cursor-pointer"
                 >
                     Volver al Blog
                 </button>
@@ -127,15 +127,8 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
 
     return (
         <div className="min-h-screen bg-vj-bg text-vj-text">
-            {/* Cabecera amplia inspirada en Docs */}
-            <section aria-labelledby="blog-editor-title" className="relative overflow-hidden border-b border-vj-border">
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(ellipse 65% 60% at 15% 0%, rgba(34,211,238,0.12) 0%, transparent 65%), radial-gradient(ellipse 45% 50% at 85% 20%, rgba(255,208,43,0.10) 0%, transparent 70%)',
-                    }}
-                />
+            {/* Cabecera editorial */}
+            <section aria-labelledby="blog-editor-title" className="relative overflow-hidden border-b border-vj-hairline bg-vj-surface">
                 <div className="relative max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-7 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-2 text-xs text-vj-muted">
@@ -184,7 +177,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
                             <FontAwesomeIcon icon={faPenNib} className="text-lg" />
                         </div>
                         <div className="min-w-0">
-                            <h1 id="blog-editor-title" className="text-[length:var(--vj-text-h2)] font-black text-vj-text tracking-tight text-balance">
+                            <h1 id="blog-editor-title" className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text tracking-tight text-balance">
                                 {existingPost ? `Editando: ${existingPost.title}` : 'Crear nuevo artículo'}
                             </h1>
                             <p className="text-sm text-vj-text-soft mt-0.5">

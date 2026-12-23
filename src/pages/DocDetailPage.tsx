@@ -1,5 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { RoutableProps } from 'preact-router';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faBook } from '@fortawesome/free-solid-svg-icons';
 import { getDocBySlug, DocArticleRenderer, getDocCategoryMeta } from '@/features/docs';
 
 interface DocDetailPageProps extends RoutableProps {
@@ -142,15 +144,15 @@ const DocDetailPage = ({ docSlug }: DocDetailPageProps) => {
 
     if (!doc) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-6 pt-24">
-                <span className="text-6xl" aria-hidden="true">📚</span>
-                <h1 className="text-[length:var(--vj-text-h2)] font-black text-vj-text">Recurso no encontrado</h1>
+            <div className="min-h-screen flex flex-col items-center justify-center bg-vj-bg text-center px-6 gap-4 pt-24">
+                <FontAwesomeIcon icon={faBook} className="text-4xl text-vj-muted" aria-hidden="true" />
+                <h1 className="text-[length:var(--vj-text-h2)] font-semibold text-vj-text">Recurso no encontrado</h1>
                 <p className="text-vj-text-soft">
-                    El documento <code className="text-vj-cyan">{docSlug}</code> no existe o aún no está publicado.
+                    El documento <code className="font-mono text-vj-text">{docSlug}</code> no existe o aún no está publicado.
                 </p>
                 <a
                     href="/docs"
-                    className="min-h-[44px] px-6 py-2.5 rounded-vj-sm bg-vj-yellow hover:bg-vj-yellow/90 text-vj-ink font-black text-xs uppercase tracking-wider inline-flex items-center transition-colors"
+                    className="min-h-[40px] px-5 py-2 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] text-vj-ink font-semibold text-sm inline-flex items-center transition-colors"
                 >
                     Ver todos los recursos
                 </a>

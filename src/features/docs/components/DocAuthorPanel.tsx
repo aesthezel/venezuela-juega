@@ -28,7 +28,7 @@ const SocialIconBadge = ({ link }: { link: DocAuthorLink }) => {
             <FontAwesomeIcon
                 icon={icon}
                 aria-hidden="true"
-                className="text-base transition-transform group-hover:scale-110"
+                className="text-base transition-transform"
                 style={{ color }}
             />
             {/* Tooltip flotante */}
@@ -77,7 +77,7 @@ const DocAuthorPanel = ({ article }: DocAuthorPanelProps) => {
         >
             {/* Header / Etiqueta de Autor */}
             <div className="flex items-center justify-between border-b border-vj-border/60 pb-3">
-                <span className="text-xs font-black uppercase tracking-widest text-vj-cyan flex items-center gap-1.5">
+                <span className="text-xs font-semibold tracking-[0.01em] text-vj-cyan flex items-center gap-1.5">
                     <FontAwesomeIcon icon={faPenNib} className="text-xs" aria-hidden="true" />
                     <span>Autor</span>
                 </span>
@@ -105,7 +105,7 @@ const DocAuthorPanel = ({ article }: DocAuthorPanelProps) => {
                     />
                 ) : (
                     <div
-                        className="w-11 h-11 rounded-vj-sm flex items-center justify-center border text-base flex-shrink-0 font-black shadow-inner"
+                        className="w-11 h-11 rounded-vj-sm flex items-center justify-center border text-base flex-shrink-0 font-semibold shadow-inner"
                         style={{
                             background: `${accentColor}18`,
                             borderColor: `${accentColor}40`,
@@ -127,12 +127,12 @@ const DocAuthorPanel = ({ article }: DocAuthorPanelProps) => {
                             href={authorUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-black text-sm text-vj-text hover:text-vj-yellow transition-colors leading-tight line-clamp-1"
+                            className="font-semibold text-sm text-vj-text hover:text-vj-yellow transition-colors leading-tight line-clamp-1"
                         >
                             {author}
                         </a>
                     ) : (
-                        <h3 className="font-black text-sm text-vj-text leading-tight line-clamp-1">{author}</h3>
+                        <h3 className="font-semibold text-sm text-vj-text leading-tight line-clamp-1">{author}</h3>
                     )}
 
                     {authorRole && (
@@ -173,7 +173,7 @@ const DocAuthorPanel = ({ article }: DocAuthorPanelProps) => {
             {/* Otros documentos del mismo autor */}
             {authorOtherDocs.length > 0 && (
                 <div className="border-t border-vj-border/60 pt-3 mt-1 flex flex-col gap-2">
-                    <span className="text-xs font-black uppercase tracking-widest text-vj-muted flex items-center gap-1.5">
+                    <span className="text-xs font-semibold tracking-[0.01em] text-vj-muted flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faBookOpen} className="text-xs text-vj-cyan" aria-hidden="true" />
                         <span>Más de este autor ({authorOtherDocs.length})</span>
                     </span>
@@ -188,7 +188,7 @@ const DocAuthorPanel = ({ article }: DocAuthorPanelProps) => {
                                     <FontAwesomeIcon
                                         icon={faChevronRight}
                                         aria-hidden="true"
-                                        className="text-xs text-vj-muted group-hover:text-vj-cyan group-hover:translate-x-0.5 transition-all mt-0.5"
+                                        className="text-xs text-vj-muted group-hover:text-vj-cyan group-hover:translate-x-0.5 transition-colors mt-0.5"
                                     />
                                     <span className="line-clamp-2 leading-snug">{doc.title}</span>
                                 </a>

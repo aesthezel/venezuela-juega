@@ -1,6 +1,16 @@
 import { h } from 'preact';
 import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+    faCircleCheck,
+    faCircleExclamation,
+    faCircleInfo,
+    faLightbulb,
+    faNoteSticky,
+    faTriangleExclamation,
+} from '@fortawesome/free-solid-svg-icons';
 import { cleanHeadingText, renderRichText, sanitizeSafeUrl, slugifyHeading } from '@/common/markdown';
 import type { RenderRichTextOptions, TocItem } from '@/common/markdown';
 import type { BlogCalloutKind, BlogContentDocument, BlogParagraphBlock, BlogPostView } from '../types';
@@ -13,13 +23,13 @@ interface BlogContentRendererProps {
     postsBySlug: Record<string, BlogPostView>;
 }
 
-const CALLOUT_STYLES: Record<BlogCalloutKind, { border: string; bg: string; badge: string; icon: string }> = {
-    info: { border: 'border-vj-cyan/45', bg: 'bg-vj-cyan/10', badge: 'text-vj-cyan', icon: 'ℹ️' },
-    note: { border: 'border-vj-border', bg: 'bg-vj-surface-2/70', badge: 'text-vj-text', icon: '📝' },
-    tip: { border: 'border-vj-lime/45', bg: 'bg-vj-lime/10', badge: 'text-vj-lime', icon: '💡' },
-    warning: { border: 'border-vj-yellow/50', bg: 'bg-vj-yellow/10', badge: 'text-vj-yellow', icon: '⚠️' },
-    danger: { border: 'border-vj-red/55', bg: 'bg-vj-red/15', badge: 'text-vj-red', icon: '🚨' },
-    success: { border: 'border-vj-lime/45', bg: 'bg-vj-lime/10', badge: 'text-vj-lime', icon: '✅' },
+const CALLOUT_STYLES: Record<BlogCalloutKind, { border: string; bg: string; badge: string; icon: IconDefinition }> = {
+    info: { border: 'border-vj-cyan/40', bg: 'bg-vj-cyan/10', badge: 'text-vj-cyan', icon: faCircleInfo },
+    note: { border: 'border-vj-border', bg: 'bg-vj-surface-2', badge: 'text-vj-text', icon: faNoteSticky },
+    tip: { border: 'border-vj-lime/40', bg: 'bg-vj-lime/10', badge: 'text-vj-lime', icon: faLightbulb },
+    warning: { border: 'border-vj-yellow/40', bg: 'bg-vj-yellow/10', badge: 'text-vj-yellow', icon: faTriangleExclamation },
+    danger: { border: 'border-vj-red/40', bg: 'bg-vj-red/10', badge: 'text-vj-red', icon: faCircleExclamation },
+    success: { border: 'border-vj-lime/40', bg: 'bg-vj-lime/10', badge: 'text-vj-lime', icon: faCircleCheck },
 };
 
 /**
@@ -66,7 +76,7 @@ function renderBlock(
                     <h2
                         key={block.id}
                         id={anchorId}
-                        className="scroll-mt-28 text-[length:var(--vj-text-h2)] font-black text-vj-text text-balance pt-6 pb-2.5 flex items-center gap-3 border-b border-vj-border/60"
+                        className="scroll-mt-28 text-[length:var(--vj-text-h2)] font-semibold text-vj-text text-balance pt-6 pb-2.5 flex items-center gap-3 border-b border-vj-hairline"
                     >
                         <span
                             className="flex-shrink-0 w-1 h-7 rounded-full"
@@ -82,15 +92,15 @@ function renderBlock(
                     <h3
                         key={block.id}
                         id={anchorId}
-                        className="scroll-mt-28 text-[length:var(--vj-text-h3)] font-black text-vj-text text-balance pt-4 flex items-baseline gap-2"
+                        className="scroll-mt-28 text-[length:var(--vj-text-h3)] font-medium text-vj-text text-balance pt-4 flex items-baseline gap-2"
                     >
-                        <span className="text-vj-cyan text-sm font-black" aria-hidden="true">›</span>
+                        <span className="text-vj-muted text-sm font-medium" aria-hidden="true">›</span>
                         <span>{renderRichText(headingMd, richOpts)}</span>
                     </h3>
                 );
             }
             return (
-                <h4 key={block.id} id={anchorId} className="scroll-mt-28 text-lg font-bold text-vj-text text-balance pt-2">
+                <h4 key={block.id} id={anchorId} className="scroll-mt-28 text-lg font-semibold text-vj-text text-balance pt-2">
                     {renderRichText(headingMd, richOpts)}
                 </h4>
             );
@@ -100,7 +110,7 @@ function renderBlock(
             return (
                 <blockquote
                     key={block.id}
-                    className="border-l-4 border-vj-cyan/70 bg-vj-surface-2/60 rounded-vj px-6 py-4 italic text-vj-text-soft text-pretty leading-relaxed"
+                    className="border-l-2 border-vj-border bg-vj-surface-2/60 rounded-r-vj-sm px-6 py-4 text-vj-text-soft text-pretty leading-relaxed"
                 >
                     {renderRichText(typeof block.md === 'string' ? block.md : '', richOpts)}
                 </blockquote>
@@ -135,7 +145,7 @@ function renderBlock(
                     className="relative rounded-vj overflow-hidden border border-vj-border bg-vj-bg-deep"
                 >
                     {block.lang && (
-                        <span className="absolute top-2.5 right-3.5 text-xs font-mono uppercase tracking-widest text-vj-muted">
+                        <span className="absolute top-2.5 right-3.5 text-xs font-mono tracking-[0.01em] text-vj-muted">
                             {block.lang}
                         </span>
                     )}
@@ -152,9 +162,9 @@ function renderBlock(
                     key={block.id}
                     className={`rounded-vj border ${style.border} ${style.bg} p-5 sm:p-6 space-y-2`}
                 >
-                    <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-wider ${style.badge}`}>
-                        <span aria-hidden="true">{style.icon}</span>
-                        <span>{block.title || block.kind}</span>
+                    <div className={`flex items-center gap-2 text-xs font-semibold ${style.badge}`}>
+                        <FontAwesomeIcon icon={style.icon} className="text-sm" aria-hidden="true" />
+                        <span>{block.title || (block.kind.charAt(0).toUpperCase() + block.kind.slice(1))}</span>
                     </div>
                     <p className="text-base leading-[1.65] text-vj-text-soft text-pretty break-words">
                         {renderRichText(block.md, richOpts)}

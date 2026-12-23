@@ -62,7 +62,7 @@ const BlogPostLinkChip = ({ refKey, label, postsById, postsBySlug }: BlogPostLin
                     route(href);
                 }
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-vj-sm border text-xs font-bold transition-all hover:brightness-110 align-baseline no-underline"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 mx-0.5 rounded-vj-sm border text-xs font-bold transition-colors hover:brightness-110 align-baseline no-underline"
             style={{
                 color: cat.color,
                 background: `${cat.color}18`,
