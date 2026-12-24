@@ -27,6 +27,17 @@ export type AdminAuditLog = __Infer<typeof AdminAuditLog>;
 export const AdminCatalogGames = __t.object("AdminCatalogGames", {});
 export type AdminCatalogGames = __Infer<typeof AdminCatalogGames>;
 
+export const AdminCatalogSummary = __t.object("AdminCatalogSummary", {});
+export type AdminCatalogSummary = __Infer<typeof AdminCatalogSummary>;
+
+export const AdminCatalogSummaryEntry = __t.object("AdminCatalogSummaryEntry", {
+  scope: __t.string(),
+  dirtyCount: __t.u32(),
+  conflictCount: __t.u32(),
+  activeSyncCount: __t.u32(),
+});
+export type AdminCatalogSummaryEntry = __Infer<typeof AdminCatalogSummaryEntry>;
+
 export const AdminDeveloperAssignments = __t.object("AdminDeveloperAssignments", {});
 export type AdminDeveloperAssignments = __Infer<typeof AdminDeveloperAssignments>;
 
@@ -334,6 +345,7 @@ export const DeveloperStudioGame = __t.object("DeveloperStudioGame", {
   linkedBy: __t.identity(),
   createdAt: __t.u64(),
   updatedAt: __t.u64(),
+  scope: __t.string(),
 });
 export type DeveloperStudioGame = __Infer<typeof DeveloperStudioGame>;
 
@@ -376,6 +388,7 @@ export const GameStats = __t.object("GameStats", {
   gameSlug: __t.string(),
   totalHearts: __t.u64(),
   totalVisits: __t.u64(),
+  scope: __t.string(),
 });
 export type GameStats = __Infer<typeof GameStats>;
 
@@ -656,6 +669,7 @@ export const SiteConfig = __t.object("SiteConfig", {
   description: __t.string(),
   updatedBy: __t.identity(),
   updatedAt: __t.u64(),
+  scope: __t.string(),
 });
 export type SiteConfig = __Infer<typeof SiteConfig>;
 

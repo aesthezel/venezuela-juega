@@ -7,6 +7,7 @@ import {
 } from '@/spacetimedb/SpacetimeDBProvider';
 import { FRONTEND_SITE_CONFIG_KEYS } from '@/spacetimedb/useSiteConfig';
 import { buildBlogPostSubscriptionQueries } from '@/features/blog/hooks/useBlogFeed';
+import { buildFireflySubscriptionQueries } from '@/common/hooks/FireflyContext';
 
 const TEST_IDENTITY = Identity.fromString(
     'c200000000000000000000000000000000000000000000000000000000000001'
@@ -58,10 +59,11 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(roleSql[1]).toContain("'blog_author'");
     });
 
-    it('keeps game_stats and firefly as full-table subscriptions and gates my_account and my_loot_claims on auth', () => {
+    it('scopes game_stats by indexed scope, moves firefly out of core queries, and gates auth views', () => {
         const guestSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
-        expect(guestSql).toContain('SELECT * FROM "game_stats"');
-        expect(guestSql).toContain('SELECT * FROM "firefly"');
+        expect(guestSql).not.toContain('SELECT * FROM "game_stats"');
+        expect(guestSql.some((q) => q.includes('game_stats') && q.includes('scope') && q.includes("'global'"))).toBe(true);
+        expect(guestSql.some((q) => q.includes('"firefly"'))).toBe(false);
         expect(guestSql).not.toContain('SELECT * FROM "my_account"');
         expect(guestSql).not.toContain('SELECT * FROM "my_loot_claims"');
         expect(guestSql).not.toContain('SELECT * FROM "my_loot_media"');
@@ -72,6 +74,12 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(guestSql).not.toContain('SELECT * FROM "my_developer_studios"');
         expect(guestSql).not.toContain('SELECT * FROM "my_developer_studio_games"');
         expect(guestSql).not.toContain('SELECT * FROM "my_assigned_catalog_games"');
+
+        const fireflySql = toSqlList(buildFireflySubscriptionQueries(tables, '/games/planetary-sim/'));
+        expect(fireflySql).toHaveLength(1);
+        expect(fireflySql[0]).toContain('firefly');
+        expect(fireflySql[0]).toContain('location');
+        expect(fireflySql[0]).toContain("'/games/planetary-sim'");
 
         const authSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, true));
         expect(authSql).toContain('SELECT * FROM "my_account"');

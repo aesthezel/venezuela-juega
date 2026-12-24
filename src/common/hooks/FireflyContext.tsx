@@ -1,7 +1,9 @@
 import { createContext } from 'preact';
 import { useContext, useState, useEffect, useCallback, useRef } from 'preact/hooks';
 import { ComponentChildren } from 'preact';
+import type { SubscriptionHandle } from '@/spacetimedb/module_bindings';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 
 const FireflyOverlayContext = createContext<any[]>([]);
 const FireflyPresenceContext = createContext<Record<string, number>>({});
@@ -12,29 +14,44 @@ interface FireflyProviderProps {
 }
 
 const normalizePath = (p: string) => p.replace(/\/$/, '') || '/';
+const FIREFLY_MIN_MOVE_DELTA = 0.25;
+const FIREFLY_KEEPALIVE_MS = 20_000;
+
+/**
+ * Consulta indexada por `location` para evitar escaneos secuenciales sobre `firefly`
+ * y broadcast N² de cursores entre páginas distintas.
+ */
+export function buildFireflySubscriptionQueries(
+  tables: Pick<typeof import('@/spacetimedb/module_bindings').tables, 'firefly'>,
+  location: string
+) {
+  const normalized = normalizePath(location);
+  return [tables.firefly.where((row) => row.location.eq(normalized))];
+}
 
 /**
  * Single provider that:
- * 1. Tracks mouse/touch position and sends heartbeat
- * 2. Iterates firefly table ONCE per update
- * 3. Splits Overlay (mouse moves) from Presence (slug counts)
- *    so mouse events NEVER trigger re-renders in GameCard/GameList.
- *
- * Uses `currentPathRef` so route changes NEVER tear down the heartbeat interval
- * or SpacetimeDB listeners, and never send duplicate `updateFirefly` calls.
+ * 1. Gates both subscription and heartbeat on `feature_fireflies_enabled`
+ * 2. Subscribes lazily and scoped by `location` index (`location_idx`)
+ * 3. Throttles heartbeats so idle cursors never spam `updateFirefly`
  */
 export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps) => {
   const { connection, identity, isConnected } = useSpacetimeDB();
+  const { isFeatureEnabled, isSiteConfigLoaded } = useSiteConfig();
+  const firefliesEnabled =
+    isSiteConfigLoaded && isFeatureEnabled(SITE_FEATURE_FLAGS.FIREFLIES, true);
+
   const [otherFireflies, setOtherFireflies] = useState<any[]>([]);
   const [presenceBySlug, setPresenceBySlug] = useState<Record<string, number>>({});
   const mousePos = useRef({ x: 50, y: 50 });
+  const lastSentRef = useRef<{ x: number; y: number; location: string; atMs: number } | null>(null);
   const moveRafRef = useRef<number | null>(null);
   const currentPathRef = useRef(currentPath);
   const computeRef = useRef<(() => void) | null>(null);
 
   currentPathRef.current = currentPath;
 
-  // --- Mouse/Touch tracking ---
+  // --- Mouse/Touch tracking (only when feature is enabled) ---
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (moveRafRef.current !== null) return;
@@ -63,6 +80,7 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
   }, []);
 
   useEffect(() => {
+    if (!firefliesEnabled) return;
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('touchstart', handleTouch, { passive: true });
     window.addEventListener('touchmove', handleTouch, { passive: true });
@@ -76,40 +94,63 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
       window.removeEventListener('touchstart', handleTouch);
       window.removeEventListener('touchmove', handleTouch);
     };
-  }, [handleMouseMove, handleTouch]);
+  }, [firefliesEnabled, handleMouseMove, handleTouch]);
 
-  // --- Heartbeat (stable reference; never resets interval on navigation) ---
+  // --- Heartbeat (only when enabled; skips redundant updates while idle) ---
 
   const sendUpdate = useCallback(() => {
-    if (!isConnected || !connection) return;
+    if (!firefliesEnabled || !isConnected || !connection) return;
     if (typeof document !== 'undefined' && document.hidden) return;
     const { x, y } = mousePos.current;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const normalizedLocation = normalizePath(currentPathRef.current);
+    const nowMs = Date.now();
+    const last = lastSentRef.current;
+    if (
+      last &&
+      last.location === normalizedLocation &&
+      Math.abs(last.x - x) < FIREFLY_MIN_MOVE_DELTA &&
+      Math.abs(last.y - y) < FIREFLY_MIN_MOVE_DELTA &&
+      nowMs - last.atMs < FIREFLY_KEEPALIVE_MS
+    ) {
+      return;
+    }
+    lastSentRef.current = { x, y, location: normalizedLocation, atMs: nowMs };
     connection.reducers.updateFirefly({
       x,
       y,
-      location: currentPathRef.current,
+      location: normalizedLocation,
     });
-  }, [isConnected, connection]);
+  }, [firefliesEnabled, isConnected, connection]);
 
   useEffect(() => {
-    if (!isConnected || !connection) return;
+    if (!firefliesEnabled || !isConnected || !connection) {
+      lastSentRef.current = null;
+      return;
+    }
     sendUpdate();
     const interval = setInterval(sendUpdate, 2000);
     return () => clearInterval(interval);
-  }, [isConnected, connection, sendUpdate]);
+  }, [firefliesEnabled, isConnected, connection, sendUpdate]);
 
-  // --- Listeners registered ONCE per connection (not per route change) ---
+  // --- Scoped, lazy subscription & listeners (active only when feature is enabled) ---
+
+  const normalizedPath = normalizePath(currentPath);
 
   useEffect(() => {
-    if (!isConnected || !connection || !identity) return;
+    if (!firefliesEnabled || !isConnected || !connection || !identity) {
+      setOtherFireflies((prev) => (prev.length === 0 ? prev : []));
+      setPresenceBySlug((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+      return;
+    }
 
+    let disposed = false;
     let rafId: number | null = null;
+    let subHandle: SubscriptionHandle | null = null;
 
     const computeFireflyData = () => {
-      if (!connection || !connection.db || !connection.db.firefly) return;
+      if (disposed || !connection || !connection.db || !connection.db.firefly) return;
 
-      const normalizedPath = normalizePath(currentPathRef.current);
       const nearby: any[] = [];
       const slugCounts: Record<string, number> = {};
 
@@ -151,30 +192,57 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
     };
 
     computeRef.current = scheduleCompute;
-    computeFireflyData();
-
     connection.db.firefly.onInsert(scheduleCompute);
     connection.db.firefly.onUpdate(scheduleCompute);
     connection.db.firefly.onDelete(scheduleCompute);
 
+    void import('@/spacetimedb/module_bindings')
+      .then(({ tables }) => {
+        if (disposed) return;
+        try {
+          subHandle = connection
+            .subscriptionBuilder()
+            .onApplied(() => {
+              if (!disposed) computeFireflyData();
+            })
+            .onError(() => {
+              /* ignore transient subscription errors */
+            })
+            .subscribe(buildFireflySubscriptionQueries(tables, normalizedPath));
+        } catch {
+          /* ignore if connection closed before subscribing */
+        }
+      })
+      .catch(() => {
+        /* ignore lazy chunk load failure */
+      });
+
     return () => {
+      disposed = true;
       computeRef.current = null;
       if (rafId !== null) cancelAnimationFrame(rafId);
       connection.db.firefly.removeOnInsert(scheduleCompute);
       connection.db.firefly.removeOnUpdate(scheduleCompute);
       connection.db.firefly.removeOnDelete(scheduleCompute);
+      if (subHandle && !subHandle.isEnded()) {
+        try {
+          subHandle.unsubscribe();
+        } catch {
+          /* ignore if socket already closed */
+        }
+      }
     };
-  }, [isConnected, connection, identity]);
+  }, [firefliesEnabled, isConnected, connection, identity, normalizedPath]);
 
   // On route change: notify server ONCE (deferred to next frame) and recompute overlay
   useEffect(() => {
-    if (!isConnected || !connection) return;
+    if (!firefliesEnabled || !isConnected || !connection) return;
     const raf = requestAnimationFrame(() => {
       sendUpdate();
       computeRef.current?.();
     });
     return () => cancelAnimationFrame(raf);
-  }, [currentPath, isConnected, connection, sendUpdate]);
+  }, [firefliesEnabled, normalizedPath, isConnected, connection, sendUpdate]);
 
   return (
     <FireflyPresenceContext.Provider value={presenceBySlug}>

@@ -14,4 +14,5 @@ export default __t.row({
   gameSlug: __t.string().primaryKey().name("game_slug"),
   totalHearts: __t.u64().name("total_hearts"),
   totalVisits: __t.u64().name("total_visits"),
+  scope: __t.string(),
 });

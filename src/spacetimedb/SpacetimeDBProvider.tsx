@@ -121,11 +121,10 @@ export function buildCoreSubscriptionQueries(
     hasAuthToken: boolean
 ) {
     return [
-        tables.game_stats,
+        tables.game_stats.where((row) => row.scope.eq('global')),
         tables.my_activity,
         tables.profile.where((row) => row.id.eq(currentIdentity)),
         tables.userPublicProfile.where((row) => row.id.eq(currentIdentity)),
-        tables.firefly,
         tables.myPermissions,
         tables.myRoles,
         tables.patchNote.where((row) => row.status.eq('published')),
@@ -772,7 +771,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 });
                 if (connInst !== c) return;
                 traceTableCounts('subscription:snapshot', c.db, [
-                    'firefly', 'game_stats', 'profile', 'my_activity',
+                    'game_stats', 'profile', 'my_activity',
                 ]);
                 isInitialSyncDoneRef.current = true;
                 syncStats(c);
@@ -800,11 +799,10 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             mode: 'targeted',
             identity: currentIdentity.toHexString().slice(0, 12),
             queries: [
-                'game_stats',
+                "game_stats WHERE scope = 'global'",
                 'my_activity',
                 'profile WHERE id = identity',
                 'user_public_profile WHERE id = identity',
-                'firefly',
                 'my_permissions',
                 'my_roles',
                 'community_banner WHERE is_enabled = true',

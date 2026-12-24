@@ -22,4 +22,5 @@ export default __t.row({
   linkedBy: __t.identity().name("linked_by"),
   createdAt: __t.u64().name("created_at"),
   updatedAt: __t.u64().name("updated_at"),
+  scope: __t.string(),
 });
