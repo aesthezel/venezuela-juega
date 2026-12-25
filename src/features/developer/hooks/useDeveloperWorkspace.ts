@@ -99,6 +99,15 @@ export interface EditableGameSummaryItem {
     studioHandle?: string;
 }
 
+export const DEVELOPER_WORKSPACE_SUBSCRIPTION_SQL = [
+    'SELECT * FROM my_developer_assignments',
+    'SELECT * FROM my_developer_claims',
+    'SELECT * FROM my_developer_edit_requests',
+    'SELECT * FROM my_developer_studio_memberships',
+    'SELECT * FROM my_developer_studios',
+    'SELECT * FROM my_developer_studio_games',
+] as const;
+
 export interface UseDeveloperWorkspaceOptions {
     includeCatalogRecords?: boolean;
 }
@@ -390,10 +399,33 @@ export function useDeveloperWorkspace(options?: UseDeveloperWorkspaceOptions) {
             return { handle, cb };
         });
 
+        let subHandle: SubscriptionHandle | null = null;
+        try {
+            subHandle = connection
+                .subscriptionBuilder()
+                .onApplied(() => {
+                    if (disposed) return;
+                    for (const { fn } of readers) fn();
+                })
+                .onError(() => {
+                    /* ignore transient subscription errors */
+                })
+                .subscribe([...DEVELOPER_WORKSPACE_SUBSCRIPTION_SQL]);
+        } catch {
+            /* ignore if connection closed before subscribing */
+        }
+
         return () => {
             disposed = true;
             if (typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
                 for (const id of rafs.values()) window.cancelAnimationFrame(id);
+            }
+            try {
+                if (subHandle && !subHandle.isEnded()) {
+                    subHandle.unsubscribe();
+                }
+            } catch {
+                /* ignore if socket already closed */
             }
             for (const { handle, cb } of listeners) {
                 try {

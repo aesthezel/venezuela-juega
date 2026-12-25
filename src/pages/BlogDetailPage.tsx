@@ -50,7 +50,7 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
         toggleLike,
         toggleSave,
         deletePost,
-    } = useBlogFeed();
+    } = useBlogFeed({ summaryOnly: true, fullPostSlug: blogSlug });
 
     const post = useMemo(() => {
         if (!blogSlug) return undefined;
@@ -348,12 +348,22 @@ const BlogDetailPage = ({ blogSlug }: BlogDetailPageProps) => {
                             </div>
                         )}
 
-                        <BlogContentRenderer
-                            document={post.content}
-                            accentColor={accent}
-                            postsById={postsById}
-                            postsBySlug={postsBySlug}
-                        />
+                        {post.hasFullContent === false && isLoading ? (
+                            <div className="space-y-4 py-4 animate-pulse motion-reduce:animate-none" aria-label="Cargando contenido del artículo">
+                                <div className="h-5 w-3/4 rounded-vj-sm bg-vj-surface" />
+                                <div className="h-4 w-full rounded-vj-sm bg-vj-surface" />
+                                <div className="h-4 w-11/12 rounded-vj-sm bg-vj-surface" />
+                                <div className="h-4 w-4/5 rounded-vj-sm bg-vj-surface" />
+                                <div className="h-36 w-full rounded-vj bg-vj-surface" />
+                            </div>
+                        ) : (
+                            <BlogContentRenderer
+                                document={post.content}
+                                accentColor={accent}
+                                postsById={postsById}
+                                postsBySlug={postsBySlug}
+                            />
+                        )}
 
                         {/* Tags & Editores */}
                         {(post.tags.length > 0 || editors.length > 0) && (

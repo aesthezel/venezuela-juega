@@ -9,29 +9,31 @@ import {
     AUTH_TOKEN_KEY,
     isSpacetimeAuthConfigured,
 } from './config';
-import { FRONTEND_SITE_CONFIG_KEYS } from './useSiteConfig';
+import { readCachedSiteConfig, writeCachedSiteConfig } from './siteConfigCache';
 import {
     AUTH_EXPLICIT_LOGOUT_KEY,
     AUTH_RENEW_LEAD_TIME_SECONDS,
     AuthUserInfo,
-    clearLocalAuthSession,
     clearPendingGuestClaim,
-    completeSpacetimeAuthCallback,
-    extractAuthUserInfo,
     generateClaimSecret,
     getOidcUserStorageKey,
-    getStoredAuthUser,
-    getUserManager,
     hasExplicitlyLoggedOut,
+    hasPotentialStoredAuthSession,
     readPendingGuestClaim,
-    recordSessionActivity,
-    renewAuthSession,
     savePendingGuestClaim,
-    startSpacetimeAuthLogin,
-} from './auth';
+} from './authStorage';
 import { generateSlug } from '@/utils/gameUtils';
 import { trace, traceTableCounts, measureSync, countEvent } from './debug/sdbTrace';
 import { getSpacetimeDBRetryDelay, isSpacetimeDBTokenAuthError } from './connectionRetry';
+
+type AuthModule = typeof import('./auth');
+let authModulePromise: Promise<AuthModule> | null = null;
+function loadAuthModule(): Promise<AuthModule> {
+    if (!authModulePromise) {
+        authModulePromise = import('./auth');
+    }
+    return authModulePromise;
+}
 
 /** Minimal interface for SpacetimeDB identity objects returned by the SDK. */
 interface SdbIdentity {
@@ -110,10 +112,49 @@ let connSessionSub: string | null | undefined = undefined;
 type TablesModule = typeof import('./module_bindings').tables;
 
 /**
- * Construye las consultas iniciales del frontend usando vistas e índices/PKs:
- * - `my_activity` es una vista ya acotada por `ctx.sender` (sin `.where(playerId)` redundante).
- * - `site_config` se suscribe por PK (`key`) para las claves exactas consumidas en el frontend.
+ * Tier 1 (crítico para el shell/navegación): se suscribe inmediatamente al conectar y
+ * desbloquea `isSiteConfigLoaded` en cuanto llega el snapshot mínimo (~6-7 queries).
+ * - `site_config` usa el índice `site_config_scope_idx` (`scope = 'global'`, 1 query vs 20 PKs).
  * - `rbac_role` se suscribe aparte solo para los slugs presentes en `myRoles`.
+ */
+export function buildCriticalSubscriptionQueries(
+    tables: TablesModule,
+    currentIdentity: NonNullable<DbConnection['identity']>,
+    hasAuthToken: boolean
+) {
+    return [
+        tables.siteConfig.where((row) => row.scope.eq('global')),
+        tables.profile.where((row) => row.id.eq(currentIdentity)),
+        tables.userPublicProfile.where((row) => row.id.eq(currentIdentity)),
+        tables.myPermissions,
+        tables.myRoles,
+        tables.communityBanner.where((row) => row.isEnabled.eq(true)),
+        ...(hasAuthToken ? [tables.myAccount] : []),
+    ];
+}
+
+/**
+ * Tier 2 (diferido, no bloquea `isSiteConfigLoaded`): estadísticas globales, actividad personal,
+ * resúmenes ligeros de notas de parche (sin `content_md`) y loot del usuario autenticado.
+ * El `content_md` de cada parche se suscribe bajo demanda por PK al abrir `PatchNotesModal`.
+ * Las 6 vistas del espacio de desarrollador (`my_developer_*`) se suscriben bajo demanda
+ * únicamente cuando se monta `useDeveloperWorkspace`.
+ */
+export function buildDeferredSubscriptionQueries(
+    tables: TablesModule,
+    hasAuthToken: boolean
+) {
+    return [
+        tables.game_stats.where((row) => row.scope.eq('global')),
+        tables.my_activity,
+        tables.publicPatchNoteSummaries,
+        tables.myPatchNoteRead,
+        ...(hasAuthToken ? [tables.myLootClaims, tables.myLootMedia] : []),
+    ];
+}
+
+/**
+ * Combinación de Tier 1 + Tier 2 para compatibilidad con herramientas y pruebas existentes.
  */
 export function buildCoreSubscriptionQueries(
     tables: TablesModule,
@@ -121,29 +162,8 @@ export function buildCoreSubscriptionQueries(
     hasAuthToken: boolean
 ) {
     return [
-        tables.game_stats.where((row) => row.scope.eq('global')),
-        tables.my_activity,
-        tables.profile.where((row) => row.id.eq(currentIdentity)),
-        tables.userPublicProfile.where((row) => row.id.eq(currentIdentity)),
-        tables.myPermissions,
-        tables.myRoles,
-        tables.patchNote.where((row) => row.status.eq('published')),
-        tables.myPatchNoteRead,
-        tables.communityBanner.where((row) => row.isEnabled.eq(true)),
-        ...FRONTEND_SITE_CONFIG_KEYS.map((key) => tables.siteConfig.where((row) => row.key.eq(key))),
-        ...(hasAuthToken
-            ? [
-                  tables.myAccount,
-                  tables.myLootClaims,
-                  tables.myLootMedia,
-                  tables.myDeveloperAssignments,
-                  tables.myDeveloperClaims,
-                  tables.myDeveloperEditRequests,
-                  tables.myDeveloperStudioMemberships,
-                  tables.myDeveloperStudios,
-                  tables.myDeveloperStudioGames,
-              ]
-            : []),
+        ...buildCriticalSubscriptionQueries(tables, currentIdentity, hasAuthToken),
+        ...buildDeferredSubscriptionQueries(tables, hasAuthToken),
     ];
 }
 
@@ -273,16 +293,25 @@ function areActivityMapsEqual(
 }
 
 export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren }) => {
+    const initialCachedSiteConfigRef = useRef<Record<string, string> | null | undefined>(undefined);
+    if (initialCachedSiteConfigRef.current === undefined) {
+        initialCachedSiteConfigRef.current = readCachedSiteConfig(MODULE_NAME);
+    }
+
     const [identity, setIdentity] = useState<string | null>(null);
     const [isConnected, setIsConnected] = useState(false);
-    const [isSiteConfigLoaded, setIsSiteConfigLoaded] = useState(false);
+    const [isSiteConfigLoaded, setIsSiteConfigLoaded] = useState<boolean>(
+        () => initialCachedSiteConfigRef.current !== null
+    );
     const [connectionRetryTick, setConnectionRetryTick] = useState(0);
     const [gameStatsMap, setGameStatsMap] = useState<Record<string, GameStats>>({});
     const [myActivityMap, setMyActivityMap] = useState<Record<string, MyActivity>>({});
     const [myPublicProfile, setMyPublicProfile] = useState<MyPublicProfile | null>(null);
     const [myPermissions, setMyPermissions] = useState<Set<string>>(EMPTY_PERMISSIONS);
     const [myRoles, setMyRoles] = useState<Set<string>>(EMPTY_ROLES);
-    const [siteConfigMap, setSiteConfigMap] = useState<Record<string, string>>({});
+    const [siteConfigMap, setSiteConfigMap] = useState<Record<string, string>>(
+        () => initialCachedSiteConfigRef.current ?? {}
+    );
     const [visitorPreviewMode, setVisitorPreviewModeState] = useState<boolean>(() => {
         if (typeof window === 'undefined') return false;
         try {
@@ -308,7 +337,15 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
     const [authUser, setAuthUser] = useState<AuthUserInfo | null>(null);
     const [authToken, setAuthToken] = useState<string | null>(null);
-    const [isAuthLoading, setIsAuthLoading] = useState<boolean>(isSpacetimeAuthConfigured);
+    // Only block initial connection on OIDC restoration when the browser actually has a
+    // stored/retained session. Anonymous visitors skip loading the ~69 KB oidc-client-ts bundle.
+    const shouldBootstrapOidc = useMemo(() => {
+        if (!isSpacetimeAuthConfigured || typeof window === 'undefined') return false;
+        const path = window.location.pathname;
+        if (path === '/auth/silent-callback' || path === '/auth/callback') return false;
+        return hasPotentialStoredAuthSession();
+    }, []);
+    const [isAuthLoading, setIsAuthLoading] = useState<boolean>(shouldBootstrapOidc);
     const [authError, setAuthError] = useState<string | null>(null);
 
     const authTokenRef = useRef<string | null>(null);
@@ -323,10 +360,9 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const clearedInvalidGuestTokenRef = useRef(false);
     const retriedOidc401Ref = useRef(false);
 
-    const applyOidcUser = useCallback((user: User | null) => {
-        const info = extractAuthUserInfo(user);
-        if (info && user?.id_token) {
-            authTokenRef.current = user.id_token;
+    const applyOidcUserInfo = useCallback((info: AuthUserInfo | null, idToken: string | null) => {
+        if (info && idToken) {
+            authTokenRef.current = idToken;
             setAuthUser((prev) => {
                 if (
                     prev &&
@@ -341,7 +377,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 }
                 return info;
             });
-            setAuthToken((prev) => (prev === user.id_token ? prev : user.id_token!));
+            setAuthToken((prev) => (prev === idToken ? prev : idToken));
         } else {
             authTokenRef.current = null;
             setAuthUser(null);
@@ -349,7 +385,20 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         }
     }, []);
 
-    // Initialize OIDC session from persistent storage & listen to token lifecycle events
+    const applyOidcUser = useCallback(
+        (user: User | null, authMod?: AuthModule) => {
+            if (!user || !user.id_token || !authMod) {
+                applyOidcUserInfo(null, null);
+                return;
+            }
+            const info = authMod.extractAuthUserInfo(user);
+            applyOidcUserInfo(info, user.id_token ?? null);
+        },
+        [applyOidcUserInfo]
+    );
+
+    // Initialize OIDC session lazily (only when a session exists, on /auth/callback, or when
+    // another tab logs in) so anonymous visitors never download oidc-client-ts on cold boot.
     useEffect(() => {
         if (!isSpacetimeAuthConfigured) {
             setIsAuthLoading(false);
@@ -362,119 +411,191 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         }
 
         let mounted = true;
-        const manager = getUserManager();
+        let cleanupOidcListeners: (() => void) | null = null;
+        let oidcAttached = false;
+        const oidcStorageKey = getOidcUserStorageKey();
         const isInteractiveCallback =
             typeof window !== 'undefined' && window.location.pathname === '/auth/callback';
 
+        const attachOidcLifecycle = async (restoreStoredUser: boolean) => {
+            if (oidcAttached) return;
+            oidcAttached = true;
+
+            let authMod: AuthModule;
+            try {
+                authMod = await loadAuthModule();
+            } catch {
+                if (mounted) setIsAuthLoading(false);
+                oidcAttached = false;
+                return;
+            }
+
+            if (!mounted) return;
+
+            if (restoreStoredUser) {
+                let authBootSettled = false;
+                const settleAuthBoot = () => {
+                    if (authBootSettled || !mounted) return;
+                    authBootSettled = true;
+                    setIsAuthLoading(false);
+                };
+                // Never allow a slow/unreachable IdP renewal or 15s iframe timeout to freeze
+                // SpacetimeDB boot: unblock after 2.5s while renewal finishes in the background.
+                const bootTimeoutId =
+                    typeof window !== 'undefined'
+                        ? window.setTimeout(settleAuthBoot, 2500)
+                        : null;
+                try {
+                    const user = await authMod.getStoredAuthUser();
+                    if (mounted) applyOidcUser(user, authMod);
+                } finally {
+                    if (bootTimeoutId !== null && typeof window !== 'undefined') {
+                        window.clearTimeout(bootTimeoutId);
+                    }
+                    settleAuthBoot();
+                }
+            } else if (mounted) {
+                setIsAuthLoading(false);
+            }
+
+            if (!mounted) return;
+            const manager = authMod.getUserManager();
+            if (!manager) return;
+
+            const handleUserLoaded = (user: User) => {
+                if (!mounted) return;
+                authMod.recordSessionActivity(user);
+                retriedOidc401Ref.current = false;
+                applyOidcUser(user, authMod);
+                setAuthError(null);
+            };
+            const handleUserUnloaded = () => {
+                if (!mounted) return;
+                applyOidcUser(null, authMod);
+            };
+            const handleTokenExpired = () => {
+                if (!mounted || hasExplicitlyLoggedOut()) return;
+                authMod
+                    .renewAuthSession({ allowIframeFallback: true })
+                    .then(({ user, terminal }) => {
+                        if (!mounted) return;
+                        if (user) {
+                            applyOidcUser(user, authMod);
+                            setAuthError(null);
+                        } else if (terminal) {
+                            applyOidcUser(null, authMod);
+                        }
+                    })
+                    .catch(() => {
+                        /* keep current state on transient failure */
+                    });
+            };
+            const handleSilentRenewError = (err: Error) => {
+                console.warn('[SpacetimeAuth] Silent renew failed:', err);
+            };
+
+            const checkSessionOnResume = () => {
+                if (!mounted || hasExplicitlyLoggedOut()) return;
+                if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+                manager
+                    .getUser()
+                    .then((current) => {
+                        if (!mounted) return;
+                        if (!current) {
+                            return authMod.getStoredAuthUser().then((recovered) => {
+                                if (mounted && recovered) {
+                                    applyOidcUser(recovered, authMod);
+                                    setAuthError(null);
+                                }
+                            });
+                        }
+                        const expiresIn =
+                            typeof current.expires_in === 'number' ? current.expires_in : Infinity;
+                        if (
+                            current.expired ||
+                            !current.id_token ||
+                            expiresIn <= AUTH_RENEW_LEAD_TIME_SECONDS
+                        ) {
+                            return authMod
+                                .renewAuthSession({ allowIframeFallback: true })
+                                .then(({ user, terminal }) => {
+                                    if (!mounted) return;
+                                    if (user) {
+                                        applyOidcUser(user, authMod);
+                                        setAuthError(null);
+                                    } else if (terminal) {
+                                        applyOidcUser(null, authMod);
+                                    }
+                                });
+                        }
+                        applyOidcUser(current, authMod);
+                    })
+                    .catch(() => {
+                        /* keep current state on transient resume check errors */
+                    });
+            };
+
+            manager.events.addUserLoaded(handleUserLoaded);
+            manager.events.addUserUnloaded(handleUserUnloaded);
+            manager.events.addAccessTokenExpired(handleTokenExpired);
+            manager.events.addSilentRenewError(handleSilentRenewError);
+
+            if (typeof document !== 'undefined') {
+                document.addEventListener('visibilitychange', checkSessionOnResume);
+            }
+            if (typeof window !== 'undefined') {
+                window.addEventListener('online', checkSessionOnResume);
+                window.addEventListener('focus', checkSessionOnResume);
+            }
+
+            cleanupOidcListeners = () => {
+                manager.events.removeUserLoaded(handleUserLoaded);
+                manager.events.removeUserUnloaded(handleUserUnloaded);
+                manager.events.removeAccessTokenExpired(handleTokenExpired);
+                manager.events.removeSilentRenewError(handleSilentRenewError);
+                if (typeof document !== 'undefined') {
+                    document.removeEventListener('visibilitychange', checkSessionOnResume);
+                }
+                if (typeof window !== 'undefined') {
+                    window.removeEventListener('online', checkSessionOnResume);
+                    window.removeEventListener('focus', checkSessionOnResume);
+                }
+            };
+        };
+
         if (isInteractiveCallback) {
-            // Avoid racing AuthCallbackPage's signinRedirectCallback(), but STILL attach
-            // lifecycle/resume/storage listeners so the SPA tab stays protected after route().
-            setIsAuthLoading(false);
+            void attachOidcLifecycle(false);
+        } else if (shouldBootstrapOidc) {
+            void attachOidcLifecycle(true);
         } else {
-            getStoredAuthUser()
-                .then((user) => {
-                    if (!mounted) return;
-                    applyOidcUser(user);
-                })
-                .finally(() => {
-                    if (mounted) setIsAuthLoading(false);
-                });
+            setIsAuthLoading(false);
         }
 
-        if (!manager) return () => { mounted = false; };
-
-        const handleUserLoaded = (user: User) => {
-            if (!mounted) return;
-            recordSessionActivity(user);
-            retriedOidc401Ref.current = false;
-            applyOidcUser(user);
-            setAuthError(null);
-        };
-        const handleUserUnloaded = () => {
-            if (!mounted) return;
-            applyOidcUser(null);
-        };
-        const handleTokenExpired = () => {
-            if (!mounted || hasExplicitlyLoggedOut()) return;
-            renewAuthSession({ allowIframeFallback: true })
-                .then(({ user, terminal }) => {
-                    if (!mounted) return;
-                    if (user) {
-                        applyOidcUser(user);
-                        setAuthError(null);
-                    } else if (terminal) {
-                        applyOidcUser(null);
-                    }
-                    // On transient network/timeout failures, keep current session state so
-                    // tab resume / online events recover automatically without dropping login.
-                })
-                .catch(() => {
-                    /* keep current state on transient failure */
-                });
-        };
-        const handleSilentRenewError = (err: Error) => {
-            console.warn('[SpacetimeAuth] Silent renew failed:', err);
-        };
-
-        const checkSessionOnResume = () => {
-            if (!mounted || hasExplicitlyLoggedOut()) return;
-            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-            manager
-                .getUser()
-                .then((current) => {
-                    if (!mounted) return;
-                    if (!current) {
-                        // Recover automatically from cache / IdP cookie if session was retained (<7d).
-                        return getStoredAuthUser().then((recovered) => {
-                            if (mounted && recovered) {
-                                applyOidcUser(recovered);
-                                setAuthError(null);
-                            }
-                        });
-                    }
-                    const expiresIn =
-                        typeof current.expires_in === 'number' ? current.expires_in : Infinity;
-                    if (
-                        current.expired ||
-                        !current.id_token ||
-                        expiresIn <= AUTH_RENEW_LEAD_TIME_SECONDS
-                    ) {
-                        return renewAuthSession({ allowIframeFallback: true }).then(
-                            ({ user, terminal }) => {
-                                if (!mounted) return;
-                                if (user) {
-                                    applyOidcUser(user);
-                                    setAuthError(null);
-                                } else if (terminal) {
-                                    applyOidcUser(null);
-                                }
-                            }
-                        );
-                    }
-                    // Sync token if another tab renewed it while this tab was backgrounded.
-                    applyOidcUser(current);
-                })
-                .catch(() => {
-                    /* keep current state on transient resume check errors */
-                });
-        };
-
-        const oidcStorageKey = getOidcUserStorageKey();
         const handleStorageChange = (event: StorageEvent) => {
             if (!mounted) return;
             if (event.key === AUTH_EXPLICIT_LOGOUT_KEY && event.newValue === '1') {
-                applyOidcUser(null);
+                applyOidcUserInfo(null, null);
                 return;
             }
             if (event.key === oidcStorageKey || event.key === null) {
-                manager
-                    .getUser()
-                    .then((updated) => {
+                if (!hasPotentialStoredAuthSession()) {
+                    if (hasExplicitlyLoggedOut()) applyOidcUserInfo(null, null);
+                    return;
+                }
+                void loadAuthModule()
+                    .then(async (authMod) => {
+                        if (!mounted) return;
+                        if (!oidcAttached) {
+                            await attachOidcLifecycle(false);
+                        }
+                        const manager = authMod.getUserManager();
+                        if (!manager) return;
+                        const updated = await manager.getUser();
                         if (!mounted) return;
                         if (updated && !updated.expired && updated.id_token) {
-                            applyOidcUser(updated);
+                            applyOidcUser(updated, authMod);
                         } else if (hasExplicitlyLoggedOut()) {
-                            applyOidcUser(null);
+                            applyOidcUserInfo(null, null);
                         }
                     })
                     .catch(() => {
@@ -483,36 +604,18 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             }
         };
 
-        manager.events.addUserLoaded(handleUserLoaded);
-        manager.events.addUserUnloaded(handleUserUnloaded);
-        manager.events.addAccessTokenExpired(handleTokenExpired);
-        manager.events.addSilentRenewError(handleSilentRenewError);
-
-        if (typeof document !== 'undefined') {
-            document.addEventListener('visibilitychange', checkSessionOnResume);
-        }
         if (typeof window !== 'undefined') {
-            window.addEventListener('online', checkSessionOnResume);
-            window.addEventListener('focus', checkSessionOnResume);
             window.addEventListener('storage', handleStorageChange);
         }
 
         return () => {
             mounted = false;
-            manager.events.removeUserLoaded(handleUserLoaded);
-            manager.events.removeUserUnloaded(handleUserUnloaded);
-            manager.events.removeAccessTokenExpired(handleTokenExpired);
-            manager.events.removeSilentRenewError(handleSilentRenewError);
-            if (typeof document !== 'undefined') {
-                document.removeEventListener('visibilitychange', checkSessionOnResume);
-            }
+            cleanupOidcListeners?.();
             if (typeof window !== 'undefined') {
-                window.removeEventListener('online', checkSessionOnResume);
-                window.removeEventListener('focus', checkSessionOnResume);
                 window.removeEventListener('storage', handleStorageChange);
             }
         };
-    }, [applyOidcUser]);
+    }, [applyOidcUser, applyOidcUserInfo, shouldBootstrapOidc]);
 
     const syncActivity = useCallback((c: DbConnection) => {
         if (!c || !c.identity) return;
@@ -630,6 +733,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             const key = String(r.key ?? '');
             if (key) out[key] = String(r.valueJson ?? '');
         }
+        writeCachedSiteConfig(MODULE_NAME, out);
         setSiteConfigMap((prev) => (areStringRecordsEqual(prev, out) ? prev : out));
     }, []);
 
@@ -663,12 +767,13 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const siteConfigRafRef = useRef<number | null>(null);
     const profileRafRef = useRef<number | null>(null);
     // Prevents RAF updates from firing during the initial SpacetimeDB snapshot flood.
-    // Set to true only inside onApplied, once the full initial state has arrived.
-    const isInitialSyncDoneRef = useRef(false);
+    // Tier 1 unlocks config/permissions/profile; Tier 2 unlocks stats/activity.
+    const isCriticalSyncDoneRef = useRef(false);
+    const isDeferredSyncDoneRef = useRef(false);
 
     const onStatEvt = useCallback(() => {
         countEvent('callbacks:game_stats');
-        if (!isInitialSyncDoneRef.current) return; // Block RAF during initial snapshot
+        if (!isDeferredSyncDoneRef.current) return; // Block RAF during initial Tier 2 snapshot
         if (statRafRef.current) return; // Already scheduled for this frame
         statRafRef.current = requestAnimationFrame(() => {
             statRafRef.current = null;
@@ -678,7 +783,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
     const onActivityEvt = useCallback(() => {
         countEvent('callbacks:my_activity');
-        if (!isInitialSyncDoneRef.current) return; // Block RAF during initial snapshot
+        if (!isDeferredSyncDoneRef.current) return; // Block RAF during initial Tier 2 snapshot
         if (activityRafRef.current) return;
         activityRafRef.current = requestAnimationFrame(() => {
             activityRafRef.current = null;
@@ -687,7 +792,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     }, [syncActivity]);
 
     const onPermissionsEvt = useCallback(() => {
-        if (!isInitialSyncDoneRef.current) return;
+        if (!isCriticalSyncDoneRef.current) return;
         if (permRafRef.current) return;
         permRafRef.current = requestAnimationFrame(() => {
             permRafRef.current = null;
@@ -696,7 +801,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     }, [syncPermissions]);
 
     const onSiteConfigEvt = useCallback(() => {
-        if (!isInitialSyncDoneRef.current) return;
+        if (!isCriticalSyncDoneRef.current) return;
         if (siteConfigRafRef.current) return;
         siteConfigRafRef.current = requestAnimationFrame(() => {
             siteConfigRafRef.current = null;
@@ -705,7 +810,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     }, [syncSiteConfig]);
 
     const onPublicProfileEvt = useCallback(() => {
-        if (!isInitialSyncDoneRef.current) return;
+        if (!isCriticalSyncDoneRef.current) return;
         if (profileRafRef.current) return;
         profileRafRef.current = requestAnimationFrame(() => {
             profileRafRef.current = null;
@@ -727,6 +832,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             return;
         }
         isSetupRef.current = true;
+        const activeTables = tablesRef;
+        const hasAuthToken = Boolean(authTokenRef.current);
 
         trace('subscription:listeners', {
             gameStats: ['insert', 'update'],
@@ -754,39 +861,84 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         c.db.userPublicProfile.onUpdate(onPublicProfileEvt);
         c.db.userPublicProfile.onDelete(onPublicProfileEvt);
 
-        // onApplied fires once when the full initial snapshot has been processed.
-        // This is the single safe moment to do the first bulk state sync,
-        // replacing the blind setTimeout(500) that could race with the snapshot arrival.
-        const requestedAt = performance.now();
-        const queries = buildCoreSubscriptionQueries(
-            tablesRef,
+        // Two-tier subscription:
+        // Tier 1 (critical shell): site_config (single indexed scope query) + permissions/roles/profile/banners.
+        // Unlocks `isSiteConfigLoaded` as fast as possible before downloading heavy stats & patch notes.
+        const tier1RequestedAt = performance.now();
+        const criticalQueries = buildCriticalSubscriptionQueries(
+            activeTables,
             currentIdentity,
-            Boolean(authTokenRef.current)
+            hasAuthToken
         );
+
+        const subscribeTier2 = () => {
+            if (connInst !== c) return;
+            const tier2RequestedAt = performance.now();
+            const coreDeferredQueries = [
+                activeTables.game_stats.where((row) => row.scope.eq('global')),
+                activeTables.my_activity,
+                activeTables.myPatchNoteRead,
+                ...(hasAuthToken ? [activeTables.myLootClaims, activeTables.myLootMedia] : []),
+            ];
+
+            c.subscriptionBuilder()
+                .onApplied(() => {
+                    trace('subscription:deferred-applied', {
+                        waitedMs: Math.round((performance.now() - tier2RequestedAt) * 100) / 100,
+                    });
+                    if (connInst !== c) return;
+                    traceTableCounts('subscription:snapshot', c.db, [
+                        'game_stats', 'profile', 'my_activity',
+                    ]);
+                    isDeferredSyncDoneRef.current = true;
+                    syncStats(c);
+                    syncActivity(c);
+                })
+                .onError((ctx) => {
+                    const error = ctx.event;
+                    trace('subscription:deferred-error', {
+                        error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+                    });
+                })
+                .subscribe(coreDeferredQueries);
+
+            // Lightweight patch-note summaries (without `content_md`) with automatic fallback to
+            // full `patch_note` if the remote module has not been republished with the view yet.
+            c.subscriptionBuilder()
+                .onError(() => {
+                    if (connInst !== c) return;
+                    try {
+                        c.subscriptionBuilder().subscribe([
+                            activeTables.patchNote.where((row) => row.status.eq('published')),
+                        ]);
+                    } catch {
+                        /* ignore if socket already closed */
+                    }
+                })
+                .subscribe([activeTables.publicPatchNoteSummaries]);
+        };
 
         c.subscriptionBuilder()
             .onApplied(() => {
                 trace('subscription:applied', {
-                    waitedMs: Math.round((performance.now() - requestedAt) * 100) / 100,
+                    tier: 'critical',
+                    waitedMs: Math.round((performance.now() - tier1RequestedAt) * 100) / 100,
                 });
                 if (connInst !== c) return;
-                traceTableCounts('subscription:snapshot', c.db, [
-                    'game_stats', 'profile', 'my_activity',
-                ]);
-                isInitialSyncDoneRef.current = true;
-                syncStats(c);
-                syncActivity(c);
+                isCriticalSyncDoneRef.current = true;
                 syncPermissions(c);
                 syncSiteConfig(c);
                 syncPublicProfile(c);
                 setIsSiteConfigLoaded(true);
+                subscribeTier2();
             })
             .onError((ctx) => {
                 const error = ctx.event;
                 trace('subscription:error', {
+                    tier: 'critical',
                     error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
                 });
-                if (!isInitialSyncDoneRef.current) {
+                if (!isCriticalSyncDoneRef.current) {
                     try {
                         c.disconnect();
                     } catch {
@@ -794,20 +946,25 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                     }
                 }
             })
-            .subscribe(queries);
+            .subscribe(criticalQueries);
         trace('subscription:requested', {
-            mode: 'targeted',
+            mode: 'two-tier',
             identity: currentIdentity.toHexString().slice(0, 12),
-            queries: [
-                "game_stats WHERE scope = 'global'",
-                'my_activity',
+            tier1Queries: [
+                "site_config WHERE scope = 'global'",
                 'profile WHERE id = identity',
                 'user_public_profile WHERE id = identity',
                 'my_permissions',
                 'my_roles',
                 'community_banner WHERE is_enabled = true',
-                `site_config (${FRONTEND_SITE_CONFIG_KEYS.length} PK keys)`,
-                ...(authTokenRef.current ? ['my_account', 'my_loot_claims'] : []),
+                ...(hasAuthToken ? ['my_account'] : []),
+            ],
+            tier2Queries: [
+                "game_stats WHERE scope = 'global'",
+                'my_activity',
+                'public_patch_note_summaries',
+                'my_patch_note_read',
+                ...(hasAuthToken ? ['my_loot_claims', 'my_loot_media'] : []),
             ],
         });
     }, [onStatEvt, onActivityEvt, onPermissionsEvt, onSiteConfigEvt, onPublicProfileEvt, syncStats, syncActivity, syncPermissions, syncSiteConfig, syncPublicProfile]);
@@ -889,7 +1046,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             connInst = null;
             connSessionSub = undefined;
             isSetupRef.current = false;
-            isInitialSyncDoneRef.current = false;
+            isCriticalSyncDoneRef.current = false;
+            isDeferredSyncDoneRef.current = false;
             setIdentity(null);
             setIsConnected(false);
             setMyActivityMap({});
@@ -1010,7 +1168,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         connInst = null;
                         connSessionSub = undefined;
                         isSetupRef.current = false;
-                        isInitialSyncDoneRef.current = false;
+                        isCriticalSyncDoneRef.current = false;
+                        isDeferredSyncDoneRef.current = false;
                         setIsConnected(false);
                         // Preserve last known siteConfig / permissions / profile during transient
                         // reconnects (stale-while-reconnecting) so routes and forms never unmount.
@@ -1021,16 +1180,20 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                                 if (!retriedOidc401Ref.current) {
                                     retriedOidc401Ref.current = true;
                                     console.warn('[SpacetimeDB] OIDC token rejected (401); renewing session silently before reconnecting.');
-                                    void renewAuthSession({ allowIframeFallback: true, force: true })
-                                        .then(({ user, terminal }) => {
+                                    void loadAuthModule()
+                                        .then(async (authMod) => {
+                                            const { user, terminal } = await authMod.renewAuthSession({
+                                                allowIframeFallback: true,
+                                                force: true,
+                                            });
                                             if (cancelled) return;
                                             if (user?.id_token) {
-                                                applyOidcUser(user);
+                                                applyOidcUser(user, authMod);
                                                 connectionRetryAttemptRef.current = 0;
                                                 setConnectionRetryTick((tick) => tick + 1);
                                             } else if (terminal) {
                                                 console.warn('[SpacetimeDB] OIDC session expired terminally; falling back to guest.');
-                                                applyOidcUser(null);
+                                                applyOidcUserInfo(null, null);
                                             } else {
                                                 scheduleRetry();
                                             }
@@ -1066,7 +1229,8 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         trace('conn:disconnect', {});
                         connInst = null;
                         connSessionSub = undefined;
-                        isInitialSyncDoneRef.current = false;
+                        isCriticalSyncDoneRef.current = false;
+                        isDeferredSyncDoneRef.current = false;
                         isSetupRef.current = false;
                         setIsConnected(false);
                         scheduleRetry();
@@ -1087,7 +1251,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             }
         };
 
-        // Connect immediately on login/logout transitions; defer initial guest/cold load on idle for LCP
+        // Connect immediately on login/logout transitions or retries.
         if (hasConnectedOnceRef.current || targetAuthToken || connectionRetryTick > 0) {
             initConnection();
             return () => {
@@ -1095,40 +1259,37 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             };
         }
 
-        // Defer WebSocket connection so it does not compete with initial paint / LCP
-        const idleCallback = typeof window !== 'undefined' && (window as any).requestIdleCallback;
-        const cancelIdle = typeof window !== 'undefined' && (window as any).cancelIdleCallback;
+        // Start connecting right after the first paint (~16ms) instead of waiting 1.5–2s on idle,
+        // so live site_config, banners, and dynamic sections resolve immediately without blocking LCP.
         const scheduledAt = performance.now();
-        const usesIdle = typeof idleCallback === 'function';
+        const usesRaf = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
         const runInit = () => {
             trace('idle:fire', {
-                api: usesIdle ? 'requestIdleCallback' : 'setTimeout',
+                api: usesRaf ? 'requestAnimationFrame' : 'setTimeout',
                 waitedMs: Math.round((performance.now() - scheduledAt) * 100) / 100,
             });
             initConnection();
         };
 
-        const handle = usesIdle
-            ? idleCallback(runInit, { timeout: 2000 })
-            : setTimeout(runInit, 1500);
+        const handle = usesRaf ? window.requestAnimationFrame(runInit) : setTimeout(runInit, 0);
         trace('idle:requested', {
-            api: usesIdle ? 'requestIdleCallback' : 'setTimeout',
-            timeoutMs: usesIdle ? 2000 : 1500,
+            api: usesRaf ? 'requestAnimationFrame' : 'setTimeout',
+            timeoutMs: 0,
         });
 
         return () => {
             cancelled = true;
             trace('idle:cancelled', {
-                api: usesIdle ? 'requestIdleCallback' : 'setTimeout',
+                api: usesRaf ? 'requestAnimationFrame' : 'setTimeout',
                 waitedMs: Math.round((performance.now() - scheduledAt) * 100) / 100,
             });
-            if (typeof cancelIdle === 'function') {
-                cancelIdle(handle);
+            if (usesRaf) {
+                window.cancelAnimationFrame(handle as number);
             } else {
-                clearTimeout(handle);
+                clearTimeout(handle as ReturnType<typeof setTimeout>);
             }
         };
-    }, [setup, isAuthLoading, authSessionSub, connectionRetryTick, applyOidcUser]);
+    }, [setup, isAuthLoading, authSessionSub, connectionRetryTick, applyOidcUser, applyOidcUserInfo]);
 
     useEffect(() => () => {
         if (connectionRetryTimerRef.current !== null) {
@@ -1204,20 +1365,22 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             }
         }
 
-        await startSpacetimeAuthLogin(returnTo);
+        const authMod = await loadAuthModule();
+        await authMod.startSpacetimeAuthLogin(returnTo);
     }, [isAuthenticated, identity]);
 
     const logout = useCallback(async () => {
         setAuthError(null);
         clearPendingGuestClaim();
-        await clearLocalAuthSession({ explicit: true });
-        setAuthUser(null);
-        setAuthToken(null);
-    }, []);
+        const authMod = await loadAuthModule();
+        await authMod.clearLocalAuthSession({ explicit: true });
+        applyOidcUserInfo(null, null);
+    }, [applyOidcUserInfo]);
 
     const handleCompleteAuthCallback = useCallback(async (): Promise<string> => {
-        const { user, returnTo } = await completeSpacetimeAuthCallback();
-        applyOidcUser(user);
+        const authMod = await loadAuthModule();
+        const { user, returnTo } = await authMod.completeSpacetimeAuthCallback();
+        applyOidcUser(user, authMod);
         setAuthError(null);
         return returnTo;
     }, [applyOidcUser]);

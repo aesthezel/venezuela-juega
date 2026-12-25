@@ -3,10 +3,16 @@ import { Identity } from 'spacetimedb';
 import { tables } from '@/spacetimedb/module_bindings';
 import {
     buildCoreSubscriptionQueries,
+    buildCriticalSubscriptionQueries,
+    buildDeferredSubscriptionQueries,
     buildRbacRoleSubscriptionQueries,
 } from '@/spacetimedb/SpacetimeDBProvider';
-import { FRONTEND_SITE_CONFIG_KEYS } from '@/spacetimedb/useSiteConfig';
-import { buildBlogPostSubscriptionQueries } from '@/features/blog/hooks/useBlogFeed';
+import { DEVELOPER_WORKSPACE_SUBSCRIPTION_SQL } from '@/features/developer/hooks/useDeveloperWorkspace';
+import {
+    buildBlogPostSubscriptionQueries,
+    buildBlogPostSummarySubscriptionQueries,
+} from '@/features/blog/hooks/useBlogFeed';
+import { buildLiveStreamEnrichmentQueries } from '@/features/streams/hooks/useStreamsFeed';
 import { buildFireflySubscriptionQueries } from '@/common/hooks/FireflyContext';
 
 const TEST_IDENTITY = Identity.fromString(
@@ -18,24 +24,27 @@ function toSqlList(queries: Array<{ toSql(): string }>): string[] {
 }
 
 describe('Frontend SpacetimeDB subscription queries', () => {
-    it('subscribes to my_activity directly without a redundant player_id WHERE filter', () => {
-        const sql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
+    it('subscribes to my_activity directly without a redundant player_id WHERE filter (Tier 2)', () => {
+        const criticalSql = toSqlList(buildCriticalSubscriptionQueries(tables, TEST_IDENTITY, false));
+        const deferredSql = toSqlList(buildDeferredSubscriptionQueries(tables, false));
 
-        expect(sql).toContain('SELECT * FROM "my_activity"');
-        expect(sql.some((q) => q.includes('my_activity') && q.includes('WHERE'))).toBe(false);
+        expect(criticalSql.some((q) => q.includes('my_activity'))).toBe(false);
+        expect(deferredSql).toContain('SELECT * FROM "my_activity"');
+        expect(deferredSql.some((q) => q.includes('my_activity') && q.includes('WHERE'))).toBe(false);
     });
 
-    it('subscribes to site_config by exact PK keys instead of a full-table scan', () => {
-        const sql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
+    it('subscribes to site_config in Tier 1 using a single indexed scope filter instead of 20 PK queries or full scan', () => {
+        const criticalSql = toSqlList(buildCriticalSubscriptionQueries(tables, TEST_IDENTITY, false));
+        const siteConfigQueries = criticalSql.filter((q) => q.includes('site_config'));
 
-        expect(sql).not.toContain('SELECT * FROM "site_config"');
-        for (const key of FRONTEND_SITE_CONFIG_KEYS) {
-            expect(sql.some((q) => q.includes('site_config') && q.includes(`'${key}'`))).toBe(true);
-        }
+        expect(criticalSql).not.toContain('SELECT * FROM "site_config"');
+        expect(siteConfigQueries).toHaveLength(1);
+        expect(siteConfigQueries[0]).toContain('scope');
+        expect(siteConfigQueries[0]).toContain("'global'");
     });
 
-    it('subscribes to community_banner using indexed is_enabled filter instead of a full-table scan', () => {
-        const sql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
+    it('subscribes to community_banner in Tier 1 using indexed is_enabled filter instead of a full-table scan', () => {
+        const sql = toSqlList(buildCriticalSubscriptionQueries(tables, TEST_IDENTITY, false));
 
         expect(sql).not.toContain('SELECT * FROM "community_banner"');
         expect(
@@ -59,21 +68,25 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(roleSql[1]).toContain("'blog_author'");
     });
 
-    it('scopes game_stats by indexed scope, moves firefly out of core queries, and gates auth views', () => {
-        const guestSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
-        expect(guestSql).not.toContain('SELECT * FROM "game_stats"');
-        expect(guestSql.some((q) => q.includes('game_stats') && q.includes('scope') && q.includes("'global'"))).toBe(true);
-        expect(guestSql.some((q) => q.includes('"firefly"'))).toBe(false);
-        expect(guestSql).not.toContain('SELECT * FROM "my_account"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_loot_claims"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_loot_media"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_developer_assignments"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_developer_claims"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_developer_edit_requests"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_developer_studio_memberships"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_developer_studios"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_developer_studio_games"');
-        expect(guestSql).not.toContain('SELECT * FROM "my_assigned_catalog_games"');
+    it('splits core boot into Tier 1 (critical shell) and Tier 2 (stats/activity/patch notes/loot) and moves developer views on-demand', () => {
+        const guestTier1 = toSqlList(buildCriticalSubscriptionQueries(tables, TEST_IDENTITY, false));
+        const guestTier2 = toSqlList(buildDeferredSubscriptionQueries(tables, false));
+        const guestCore = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, false));
+
+        // Tier 1 stays lean: no game_stats, patch_note, my_activity, firefly, or auth views
+        expect(guestTier1.some((q) => q.includes('game_stats'))).toBe(false);
+        expect(guestTier1.some((q) => q.includes('patch_note'))).toBe(false);
+        expect(guestTier1.some((q) => q.includes('"firefly"'))).toBe(false);
+        expect(guestTier1).not.toContain('SELECT * FROM "my_account"');
+
+        // Tier 2 scopes game_stats by indexed scope and uses lightweight patch_note summaries
+        expect(guestTier2).not.toContain('SELECT * FROM "game_stats"');
+        expect(guestTier2.some((q) => q.includes('game_stats') && q.includes('scope') && q.includes("'global'"))).toBe(true);
+        expect(guestTier2).toContain('SELECT * FROM "public_patch_note_summaries"');
+        expect(guestTier2.some((q) => q.includes('"patch_note"'))).toBe(false);
+        expect(guestTier2).toContain('SELECT * FROM "my_patch_note_read"');
+        expect(guestCore).not.toContain('SELECT * FROM "my_loot_claims"');
+        expect(guestCore).not.toContain('SELECT * FROM "my_loot_media"');
 
         const fireflySql = toSqlList(buildFireflySubscriptionQueries(tables, '/games/planetary-sim/'));
         expect(fireflySql).toHaveLength(1);
@@ -81,17 +94,31 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(fireflySql[0]).toContain('location');
         expect(fireflySql[0]).toContain("'/games/planetary-sim'");
 
-        const authSql = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, true));
-        expect(authSql).toContain('SELECT * FROM "my_account"');
-        expect(authSql).toContain('SELECT * FROM "my_loot_claims"');
-        expect(authSql).toContain('SELECT * FROM "my_loot_media"');
-        expect(authSql).toContain('SELECT * FROM "my_developer_assignments"');
-        expect(authSql).toContain('SELECT * FROM "my_developer_claims"');
-        expect(authSql).toContain('SELECT * FROM "my_developer_edit_requests"');
-        expect(authSql).toContain('SELECT * FROM "my_developer_studio_memberships"');
-        expect(authSql).toContain('SELECT * FROM "my_developer_studios"');
-        expect(authSql).toContain('SELECT * FROM "my_developer_studio_games"');
-        expect(authSql).not.toContain('SELECT * FROM "my_assigned_catalog_games"');
+        // Authenticated Tier 1 has my_account; Tier 2 has loot claims/media; developer views are on-demand
+        const authTier1 = toSqlList(buildCriticalSubscriptionQueries(tables, TEST_IDENTITY, true));
+        const authTier2 = toSqlList(buildDeferredSubscriptionQueries(tables, true));
+        const authCore = toSqlList(buildCoreSubscriptionQueries(tables, TEST_IDENTITY, true));
+
+        expect(authTier1).toContain('SELECT * FROM "my_account"');
+        expect(authTier2).toContain('SELECT * FROM "my_loot_claims"');
+        expect(authTier2).toContain('SELECT * FROM "my_loot_media"');
+        expect(authCore).not.toContain('SELECT * FROM "my_developer_assignments"');
+        expect(authCore).not.toContain('SELECT * FROM "my_developer_claims"');
+        expect(authCore).not.toContain('SELECT * FROM "my_developer_edit_requests"');
+        expect(authCore).not.toContain('SELECT * FROM "my_developer_studio_memberships"');
+        expect(authCore).not.toContain('SELECT * FROM "my_developer_studios"');
+        expect(authCore).not.toContain('SELECT * FROM "my_developer_studio_games"');
+        expect(authCore).not.toContain('SELECT * FROM "my_assigned_catalog_games"');
+
+        // On-demand developer workspace SQL covers all 6 developer views
+        expect(DEVELOPER_WORKSPACE_SUBSCRIPTION_SQL).toEqual([
+            'SELECT * FROM my_developer_assignments',
+            'SELECT * FROM my_developer_claims',
+            'SELECT * FROM my_developer_edit_requests',
+            'SELECT * FROM my_developer_studio_memberships',
+            'SELECT * FROM my_developer_studios',
+            'SELECT * FROM my_developer_studio_games',
+        ]);
     });
 
     it('filters blog_post by indexed status and author_id according to user role', () => {
@@ -128,5 +155,64 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(editorSql.some((q) => q.includes("'published'"))).toBe(true);
         expect(editorSql.some((q) => q.includes("'draft'"))).toBe(true);
         expect(editorSql.some((q) => q.includes("'archived'"))).toBe(true);
+    });
+
+    it('uses public_blog_post_summaries for listings and fetches full blog_post only for active slug/id or drafts', () => {
+        const listGuestSql = toSqlList(
+            buildBlogPostSummarySubscriptionQueries(tables, {
+                currentIdentity: TEST_IDENTITY,
+                isAuthenticated: false,
+                canEditAny: false,
+            })
+        );
+        expect(listGuestSql).toEqual(['SELECT * FROM "public_blog_post_summaries"']);
+
+        const detailGuestSql = toSqlList(
+            buildBlogPostSummarySubscriptionQueries(tables, {
+                currentIdentity: TEST_IDENTITY,
+                isAuthenticated: false,
+                canEditAny: false,
+                fullPostSlug: 'cronica-indie-ve',
+            })
+        );
+        expect(detailGuestSql).toContain('SELECT * FROM "public_blog_post_summaries"');
+        expect(detailGuestSql.some((q) => q.includes('blog_post') && q.includes("'cronica-indie-ve'"))).toBe(true);
+        expect(detailGuestSql.some((q) => q.includes("'published'"))).toBe(false);
+
+        const numericDetailSql = toSqlList(
+            buildBlogPostSummarySubscriptionQueries(tables, {
+                currentIdentity: TEST_IDENTITY,
+                isAuthenticated: false,
+                canEditAny: false,
+                fullPostSlug: '42',
+            })
+        );
+        expect(numericDetailSql.some((q) => q.includes('blog_post') && q.includes('id'))).toBe(true);
+    });
+
+    it('builds targeted live-stream enrichment queries only when live sessions exist', () => {
+        // 0 live streams -> 0 secondary subscriptions (no full user_public_profile or channel scans)
+        expect(buildLiveStreamEnrichmentQueries(tables, [])).toEqual([]);
+        expect(
+            buildLiveStreamEnrichmentQueries(tables, [
+                { id: 1n, channelId: 10n, ownerId: TEST_IDENTITY, status: 'offline' },
+            ])
+        ).toEqual([]);
+
+        // 1+ live streams -> targeted PK / indexed lookups only
+        const liveSql = toSqlList(
+            buildLiveStreamEnrichmentQueries(tables, [
+                { id: 7n, channelId: 42n, ownerId: TEST_IDENTITY, status: 'live' },
+                { id: 8n, channelId: 42n, ownerId: TEST_IDENTITY, status: 'live' },
+            ])
+        );
+        expect(liveSql).not.toContain('SELECT * FROM "user_public_profile"');
+        expect(liveSql).not.toContain('SELECT * FROM "streamer_channel"');
+        expect(liveSql).not.toContain('SELECT * FROM "stream_viewer_presence"');
+        expect(liveSql.filter((q) => q.includes('streamer_channel'))).toHaveLength(1);
+        expect(liveSql.filter((q) => q.includes('user_public_profile'))).toHaveLength(1);
+        expect(liveSql.filter((q) => q.includes('stream_viewer_presence'))).toHaveLength(2);
+        expect(liveSql.some((q) => q.includes("'stream:7'"))).toBe(true);
+        expect(liveSql.some((q) => q.includes("'stream:8'"))).toBe(true);
     });
 });

@@ -77,6 +77,8 @@ export interface BlogPostView {
     tags: string[];
     status: BlogStatus;
     content: BlogContentDocument;
+    /** False when hydrated from `public_blog_post_summaries` without `content_json`. */
+    hasFullContent?: boolean;
     createdAt: number;
     updatedAt: number;
     publishedAt: number;

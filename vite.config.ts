@@ -77,29 +77,34 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks(id: string) {
+                    const normalizedId = id.replace(/\\/g, '/');
                     // ── Charts library (Apache ECharts + ZRender) ────────────
-                    if (id.includes('echarts') || id.includes('zrender')) {
+                    // Scope strictly to node_modules so app files like echartsSetup.ts
+                    // (which imports shared enums from @/types) never pull ECharts into
+                    // the entry chunk via Rollup cross-chunk imports.
+                    if (
+                        normalizedId.includes('/node_modules/echarts/') ||
+                        normalizedId.includes('/node_modules/zrender/')
+                    ) {
                         return 'charts';
                     }
                     // ── GSAP animation engine ─────────────────────────────────
-                    if (id.includes('gsap')) {
+                    if (normalizedId.includes('/node_modules/gsap/')) {
                         return 'gsap';
                     }
-                    // Note: Let Rollup split FontAwesome icons per lazy route chunk
-                    // instead of bundling all 130+ icons eagerly into the critical path.
-                    // SpacetimeDB bindings are loaded with a dynamic import,
-                    // so let Rollup keep them in their own lazy chunk instead
-                    // of forcing a preloaded vendor chunk.
+                    // Note: Let Rollup split FontAwesome icons, PapaParse, and
+                    // SpacetimeDB bindings into their own natural lazy chunks instead
+                    // of forcing manualChunks that can trap shared CJS helpers into
+                    // preloaded entry dependencies.
                     // ── Preact ecosystem (signals, compat, router) ────────────
-                    if (id.includes('preact') || id.includes('@preact')) {
+                    if (
+                        normalizedId.includes('/node_modules/preact/') ||
+                        normalizedId.includes('/node_modules/@preact/')
+                    ) {
                         return 'preact';
                     }
-                    // ── PapaParse: lazy-loaded, but included in vendor chunk ──
-                    if (id.includes('papaparse')) {
-                        return 'papaparse';
-                    }
                     // ── SpacetimeAuth OIDC client ─────────────────────────────
-                    if (id.includes('oidc-client-ts')) {
+                    if (normalizedId.includes('/node_modules/oidc-client-ts/')) {
                         return 'oidc';
                     }
                 },

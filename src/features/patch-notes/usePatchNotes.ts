@@ -42,28 +42,58 @@ export function usePatchNotes() {
         }
 
         const db = connection.db as any;
-        if (!db?.patchNote) return;
+        if (!db?.patchNote && !db?.publicPatchNoteSummaries) return;
 
         const readPatches = () => {
-            const rows: PatchNoteItem[] = [];
-            for (const r of db.patchNote.iter()) {
-                if (String(r.status) !== 'published') continue;
-                const idBigInt = typeof r.id === 'bigint' ? r.id : BigInt(r.id);
-                rows.push({
-                    id: idBigInt.toString(),
-                    idBigInt,
-                    slug: String(r.slug),
-                    version: String(r.version),
-                    title: String(r.title),
-                    summary: String(r.summary ?? ''),
-                    category: String(r.category) as PatchNoteCategory,
-                    coverImage: String(r.coverImage ?? ''),
-                    contentMd: String(r.contentMd ?? ''),
-                    isPinned: Boolean(r.isPinned),
-                    publishedAtMs: microsToMs(r.publishedAt),
-                    updatedAtMs: microsToMs(r.updatedAt),
-                });
+            const byId = new Map<string, PatchNoteItem>();
+
+            // 1. Seed from lightweight summary view (no `contentMd` over the wire at boot)
+            if (db.publicPatchNoteSummaries) {
+                for (const r of db.publicPatchNoteSummaries.iter()) {
+                    if (String(r.status) !== 'published') continue;
+                    const idBigInt = typeof r.id === 'bigint' ? r.id : BigInt(r.id);
+                    const id = idBigInt.toString();
+                    byId.set(id, {
+                        id,
+                        idBigInt,
+                        slug: String(r.slug),
+                        version: String(r.version),
+                        title: String(r.title),
+                        summary: String(r.summary ?? ''),
+                        category: String(r.category) as PatchNoteCategory,
+                        coverImage: String(r.coverImage ?? ''),
+                        contentMd: '',
+                        isPinned: Boolean(r.isPinned),
+                        publishedAtMs: microsToMs(r.publishedAt),
+                        updatedAtMs: microsToMs(r.updatedAt),
+                    });
+                }
             }
+
+            // 2. Overlay full `patchNote` rows (loaded on-demand when modal opens or via fallback)
+            if (db.patchNote) {
+                for (const r of db.patchNote.iter()) {
+                    if (String(r.status) !== 'published') continue;
+                    const idBigInt = typeof r.id === 'bigint' ? r.id : BigInt(r.id);
+                    const id = idBigInt.toString();
+                    byId.set(id, {
+                        id,
+                        idBigInt,
+                        slug: String(r.slug),
+                        version: String(r.version),
+                        title: String(r.title),
+                        summary: String(r.summary ?? ''),
+                        category: String(r.category) as PatchNoteCategory,
+                        coverImage: String(r.coverImage ?? ''),
+                        contentMd: String(r.contentMd ?? ''),
+                        isPinned: Boolean(r.isPinned),
+                        publishedAtMs: microsToMs(r.publishedAt),
+                        updatedAtMs: microsToMs(r.updatedAt),
+                    });
+                }
+            }
+
+            const rows = Array.from(byId.values());
             rows.sort((a, b) => {
                 if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
                 const timeA = a.publishedAtMs || a.updatedAtMs;
@@ -123,9 +153,16 @@ export function usePatchNotes() {
         readPatches();
         readSeenState();
 
-        db.patchNote.onInsert(onPatchesEvt);
-        db.patchNote.onUpdate(onPatchesEvt);
-        db.patchNote.onDelete(onPatchesEvt);
+        if (db.publicPatchNoteSummaries) {
+            db.publicPatchNoteSummaries.onInsert(onPatchesEvt);
+            db.publicPatchNoteSummaries.onUpdate(onPatchesEvt);
+            db.publicPatchNoteSummaries.onDelete(onPatchesEvt);
+        }
+        if (db.patchNote) {
+            db.patchNote.onInsert(onPatchesEvt);
+            db.patchNote.onUpdate(onPatchesEvt);
+            db.patchNote.onDelete(onPatchesEvt);
+        }
 
         if (db.myPatchNoteRead) {
             db.myPatchNoteRead.onInsert(onSeenEvt);
@@ -140,9 +177,16 @@ export function usePatchNotes() {
                 rafId = null;
             }
             try {
-                db.patchNote.removeOnInsert(onPatchesEvt);
-                db.patchNote.removeOnUpdate(onPatchesEvt);
-                db.patchNote.removeOnDelete(onPatchesEvt);
+                if (db.publicPatchNoteSummaries) {
+                    db.publicPatchNoteSummaries.removeOnInsert(onPatchesEvt);
+                    db.publicPatchNoteSummaries.removeOnUpdate(onPatchesEvt);
+                    db.publicPatchNoteSummaries.removeOnDelete(onPatchesEvt);
+                }
+                if (db.patchNote) {
+                    db.patchNote.removeOnInsert(onPatchesEvt);
+                    db.patchNote.removeOnUpdate(onPatchesEvt);
+                    db.patchNote.removeOnDelete(onPatchesEvt);
+                }
                 if (db.myPatchNoteRead) {
                     db.myPatchNoteRead.removeOnInsert(onSeenEvt);
                     db.myPatchNoteRead.removeOnUpdate(onSeenEvt);

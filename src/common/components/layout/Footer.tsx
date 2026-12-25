@@ -8,6 +8,7 @@ import { useSiteConfig, type SectionState } from '@/spacetimedb/useSiteConfig';
 import { SITE_SECTIONS, type SiteSectionKey } from '@/spacetimedb/siteSections';
 import { useToast, formatFormErrorMessage } from '@/common/components/ui/Toast';
 import { trackNav } from '@/utils/analytics';
+import { prefetchRoute } from '@/utils/routePrefetch';
 
 export function isValidNewsletterEmail(raw: string): boolean {
     const email = raw.trim().toLowerCase();
@@ -291,6 +292,8 @@ const Footer = () => {
                                                     <a
                                                         href={link.path}
                                                         onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                                        onMouseEnter={() => prefetchRoute(link.path)}
+                                                        onFocus={() => prefetchRoute(link.path)}
                                                         title={isMaintenance ? 'En mantenimiento' : undefined}
                                                         className={`vj-hit-44 inline-flex items-center gap-1.5 py-1 min-h-[32px] text-vj-muted hover:text-vj-yellow transition-colors ${
                                                             isMaintenance ? 'opacity-80' : ''
@@ -421,6 +424,8 @@ const Footer = () => {
                                 key={link.label}
                                 href={link.path}
                                 onClick={(e) => handleInternalLinkClick(e, link.path)}
+                                onMouseEnter={() => prefetchRoute(link.path)}
+                                onFocus={() => prefetchRoute(link.path)}
                                 title={isMaintenance ? 'En mantenimiento' : undefined}
                                 className={`vj-hit-44 inline-flex items-center gap-1.5 py-1 min-h-[32px] hover:text-vj-text transition-colors ${
                                     isMaintenance ? 'opacity-80' : ''

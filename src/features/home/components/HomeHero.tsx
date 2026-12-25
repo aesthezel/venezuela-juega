@@ -22,6 +22,7 @@ import type { JamEvent } from '@/features/jam/types';
 import HeroMosaicBackdrop from '@/features/catalog/components/HeroMosaicBackdrop';
 import { getGameCoverSrc } from '@/common/components/layout/header/headerData';
 import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
+import { prefetchRoute } from '@/utils/routePrefetch';
 import { selectHomeFeaturedGames } from '../homeData';
 
 interface HomeHeroProps {
@@ -241,6 +242,8 @@ export const HomeHero = memo(({
                                         <button
                                             type="button"
                                             onClick={() => onNavigate('/games')}
+                                            onMouseEnter={() => prefetchRoute('/games')}
+                                            onFocus={() => prefetchRoute('/games')}
                                             className="h-11 px-5 rounded-vj-sm bg-vj-yellow hover:bg-[#f5c61d] active:scale-[0.98] text-vj-ink font-semibold text-sm flex items-center gap-2 transition-[background-color,transform] duration-150 cursor-pointer"
                                         >
                                             <FontAwesomeIcon
@@ -261,6 +264,8 @@ export const HomeHero = memo(({
                                         <button
                                             type="button"
                                             onClick={() => onNavigate('/jams')}
+                                            onMouseEnter={() => prefetchRoute('/jams')}
+                                            onFocus={() => prefetchRoute('/jams')}
                                             className="h-11 px-5 rounded-vj-sm bg-vj-surface-2 hover:bg-[#2b2e37] active:scale-[0.98] border border-vj-border text-vj-text font-medium text-sm flex items-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[background-color,border-color,transform] duration-150 cursor-pointer"
                                         >
                                             <FontAwesomeIcon
@@ -291,6 +296,8 @@ export const HomeHero = memo(({
                                         key={link.path}
                                         type="button"
                                         onClick={() => onNavigate(link.path)}
+                                        onMouseEnter={() => prefetchRoute(link.path)}
+                                        onFocus={() => prefetchRoute(link.path)}
                                         className="vj-hit-44 inline-flex items-center gap-2 min-h-[32px] py-1 rounded-vj-sm text-sm font-medium text-vj-muted hover:text-vj-text transition-colors cursor-pointer"
                                     >
                                         <FontAwesomeIcon
@@ -368,6 +375,16 @@ export const HomeHero = memo(({
                                             key={key}
                                             type="button"
                                             onClick={() => handleCardClick(game, index)}
+                                            onMouseEnter={() => {
+                                                if (isActive && gameDetailEnabled && game.slug) {
+                                                    prefetchRoute(`/game/${game.slug}`);
+                                                }
+                                            }}
+                                            onFocus={() => {
+                                                if (isActive && gameDetailEnabled && game.slug) {
+                                                    prefetchRoute(`/game/${game.slug}`);
+                                                }
+                                            }}
                                             tabIndex={isActive ? 0 : -1}
                                             aria-label={isActive ? undefined : `Mostrar ${game.title} en el slider`}
                                             aria-current={isActive ? 'true' : undefined}
