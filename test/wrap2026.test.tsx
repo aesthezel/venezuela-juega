@@ -473,10 +473,17 @@ describe('Wrap 2026 banner gating & Stories modal flow', () => {
         expect(modal.getAttribute('role')).toBe('dialog');
         expect(modal.getAttribute('aria-modal')).toBe('true');
 
-        // 8 progress tabs
+        // 8 progress tabs with active animated progress bar inside the active segment
         const tabs = within(modal).getAllByRole('tab');
         expect(tabs).toHaveLength(WRAP_2026_SLIDES.length);
         expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+        const activeBar = within(tabs[0]).getByTestId('wrap-2026-active-progress');
+        expect(activeBar).toBeTruthy();
+        // Guard against Tailwind v4 standalone `scale` overriding GSAP's `transform: scaleX(...)`
+        expect(activeBar.className).not.toContain('scale-x-0');
+        // GSAP normalizes `left center` to `0% 50%` and immediately attaches `transform: scale(...)`
+        expect(['left center', '0% 50%']).toContain(activeBar.style.transformOrigin);
+        expect(activeBar.style.transform).toContain('scale');
 
         // Navigate with buttons & keyboard arrows
         fireEvent.click(within(modal).getByRole('button', { name: 'Siguiente diapositiva' }));
@@ -555,5 +562,44 @@ describe('Wrap 2026 banner gating & Stories modal flow', () => {
             expect(queryByTestId('wrap-2026-stories-modal')).toBeNull();
         });
         expect(mockRoute).toHaveBeenCalledWith('/', true);
+    });
+
+    it('keeps progress bar animating even when prefers-reduced-motion: reduce is active', async () => {
+        const originalMatchMedia = window.matchMedia;
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+            matches: query.includes('prefers-reduced-motion: reduce'),
+            media: query,
+            onchange: null,
+            addListener: vi.fn(),
+            removeListener: vi.fn(),
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+            dispatchEvent: vi.fn(),
+        }));
+
+        try {
+            const { getByTestId } = render(
+                <HomePage
+                    path="/industria-2026"
+                    autoOpenWrap2026
+                    games={SAMPLE_CATALOG}
+                    jamGames={SAMPLE_JAMS}
+                    jamSettings={SAMPLE_SETTINGS}
+                    onGameClick={vi.fn()}
+                    onSelectCategoryPreset={vi.fn()}
+                    onSelectGenre={vi.fn()}
+                />
+            );
+
+            const modal = await waitFor(() => getByTestId('wrap-2026-stories-modal'));
+            const activeBar = within(modal).getByTestId('wrap-2026-active-progress');
+            expect(activeBar.className).not.toContain('scale-x-0');
+            // GSAP attaches an inline transform (scaleX) rather than freezing at static 100%
+            await waitFor(() => {
+                expect(activeBar.style.transform).toContain('scale');
+            });
+        } finally {
+            window.matchMedia = originalMatchMedia;
+        }
     });
 });
