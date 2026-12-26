@@ -27,7 +27,7 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
         can,
         createPost,
         updatePost,
-    } = useBlogFeed();
+    } = useBlogFeed({ summaryOnly: true, fullPostSlug: blogSlug });
 
     const existingPost = useMemo(() => {
         if (!blogSlug) return null;
@@ -78,7 +78,9 @@ const BlogEditorPage = ({ blogSlug }: BlogEditorPageProps) => {
         route(existingPost ? `/blog/${existingPost.slug}` : '/blog');
     }, [existingPost]);
 
-    if ((isLoading && isEditing && !existingPost) || (isEditing && existingPost && !canEditThis && isLoadingDetails)) {
+    const isWaitingForFullPost = isEditing && existingPost && existingPost.hasFullContent === false && isLoading;
+
+    if ((isLoading && isEditing && !existingPost) || isWaitingForFullPost || (isEditing && existingPost && !canEditThis && isLoadingDetails)) {
         return (
             <div className="min-h-screen bg-vj-bg">
                 <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse motion-reduce:animate-none">

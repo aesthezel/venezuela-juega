@@ -153,6 +153,7 @@ import * as TriggerStaticBuildDispatchProcedure from "./trigger_static_build_dis
 // Import all table schema definitions
 import AdminAuditFeedRow from "./admin_audit_feed_table";
 import AdminCatalogGamesRow from "./admin_catalog_games_table";
+import AdminCatalogSummaryRow from "./admin_catalog_summary_table";
 import AdminDeveloperAssignmentsRow from "./admin_developer_assignments_table";
 import AdminDeveloperClaimsRow from "./admin_developer_claims_table";
 import AdminDeveloperEditRequestsRow from "./admin_developer_edit_requests_table";
@@ -197,7 +198,9 @@ import MyPermissionsRow from "./my_permissions_table";
 import MyRolesRow from "./my_roles_table";
 import PatchNoteRow from "./patch_note_table";
 import ProfileRow from "./profile_table";
+import PublicBlogPostSummariesRow from "./public_blog_post_summaries_table";
 import PublicClaimedGamesRow from "./public_claimed_games_table";
+import PublicPatchNoteSummariesRow from "./public_patch_note_summaries_table";
 import RbacRoleRow from "./rbac_role_table";
 import SiteConfigRow from "./site_config_table";
 import StreamChatMessageRow from "./stream_chat_message_table";
@@ -343,6 +346,9 @@ const tablesSchema = __schema({
       { accessor: 'link_key', name: 'developer_studio_game_link_key_idx_btree', algorithm: 'btree', columns: [
         'linkKey',
       ] },
+      { accessor: 'dev_studio_game_scope_idx', name: 'developer_studio_game_scope_idx_btree', algorithm: 'btree', columns: [
+        'scope',
+      ] },
       { accessor: 'dev_studio_game_studio_idx', name: 'developer_studio_game_studio_uid_idx_btree', algorithm: 'btree', columns: [
         'studioUid',
       ] },
@@ -371,6 +377,9 @@ const tablesSchema = __schema({
     indexes: [
       { accessor: 'game_slug', name: 'game_stats_game_slug_idx_btree', algorithm: 'btree', columns: [
         'gameSlug',
+      ] },
+      { accessor: 'game_stats_scope_idx', name: 'game_stats_scope_idx_btree', algorithm: 'btree', columns: [
+        'scope',
       ] },
     ],
     constraints: [
@@ -429,6 +438,9 @@ const tablesSchema = __schema({
   rbacRole: __table({
     name: 'rbac_role',
     indexes: [
+      { accessor: 'rbac_role_system_idx', name: 'rbac_role_is_system_idx_btree', algorithm: 'btree', columns: [
+        'isSystem',
+      ] },
       { accessor: 'slug', name: 'rbac_role_slug_idx_btree', algorithm: 'btree', columns: [
         'slug',
       ] },
@@ -445,6 +457,9 @@ const tablesSchema = __schema({
       ] },
       { accessor: 'key', name: 'site_config_key_idx_btree', algorithm: 'btree', columns: [
         'key',
+      ] },
+      { accessor: 'site_config_scope_idx', name: 'site_config_scope_idx_btree', algorithm: 'btree', columns: [
+        'scope',
       ] },
     ],
     constraints: [
@@ -657,6 +672,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, AdminCatalogGamesRow),
+  adminCatalogSummary: __table({
+    name: 'admin_catalog_summary',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminCatalogSummaryRow),
   adminDeveloperAssignments: __table({
     name: 'admin_developer_assignments',
     indexes: [
@@ -881,6 +903,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyRolesRow),
+  publicBlogPostSummaries: __table({
+    name: 'public_blog_post_summaries',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, PublicBlogPostSummariesRow),
   publicClaimedGames: __table({
     name: 'public_claimed_games',
     indexes: [
@@ -888,6 +917,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, PublicClaimedGamesRow),
+  publicPatchNoteSummaries: __table({
+    name: 'public_patch_note_summaries',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, PublicPatchNoteSummariesRow),
 });
 
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
@@ -1065,6 +1101,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "admin_audit_feed": Omit<typeof tablesSchema.schemaType.tables["adminAuditFeed"], "accessorName"> & { readonly accessorName: "admin_audit_feed" };
     /** @deprecated Use `adminCatalogGames` instead. This alias will be removed in the next major version. */
     readonly "admin_catalog_games": Omit<typeof tablesSchema.schemaType.tables["adminCatalogGames"], "accessorName"> & { readonly accessorName: "admin_catalog_games" };
+    /** @deprecated Use `adminCatalogSummary` instead. This alias will be removed in the next major version. */
+    readonly "admin_catalog_summary": Omit<typeof tablesSchema.schemaType.tables["adminCatalogSummary"], "accessorName"> & { readonly accessorName: "admin_catalog_summary" };
     /** @deprecated Use `adminDeveloperAssignments` instead. This alias will be removed in the next major version. */
     readonly "admin_developer_assignments": Omit<typeof tablesSchema.schemaType.tables["adminDeveloperAssignments"], "accessorName"> & { readonly accessorName: "admin_developer_assignments" };
     /** @deprecated Use `adminDeveloperClaims` instead. This alias will be removed in the next major version. */
@@ -1129,8 +1167,12 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "my_permissions": Omit<typeof tablesSchema.schemaType.tables["myPermissions"], "accessorName"> & { readonly accessorName: "my_permissions" };
     /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
     readonly "my_roles": Omit<typeof tablesSchema.schemaType.tables["myRoles"], "accessorName"> & { readonly accessorName: "my_roles" };
+    /** @deprecated Use `publicBlogPostSummaries` instead. This alias will be removed in the next major version. */
+    readonly "public_blog_post_summaries": Omit<typeof tablesSchema.schemaType.tables["publicBlogPostSummaries"], "accessorName"> & { readonly accessorName: "public_blog_post_summaries" };
     /** @deprecated Use `publicClaimedGames` instead. This alias will be removed in the next major version. */
     readonly "public_claimed_games": Omit<typeof tablesSchema.schemaType.tables["publicClaimedGames"], "accessorName"> & { readonly accessorName: "public_claimed_games" };
+    /** @deprecated Use `publicPatchNoteSummaries` instead. This alias will be removed in the next major version. */
+    readonly "public_patch_note_summaries": Omit<typeof tablesSchema.schemaType.tables["publicPatchNoteSummaries"], "accessorName"> & { readonly accessorName: "public_patch_note_summaries" };
   };
 };
 
@@ -1175,6 +1217,7 @@ const tableAccessorAliases = {
   "user_public_profile": "userPublicProfile",
   "admin_audit_feed": "adminAuditFeed",
   "admin_catalog_games": "adminCatalogGames",
+  "admin_catalog_summary": "adminCatalogSummary",
   "admin_developer_assignments": "adminDeveloperAssignments",
   "admin_developer_claims": "adminDeveloperClaims",
   "admin_developer_edit_requests": "adminDeveloperEditRequests",
@@ -1207,7 +1250,9 @@ const tableAccessorAliases = {
   "my_patch_note_read": "myPatchNoteRead",
   "my_permissions": "myPermissions",
   "my_roles": "myRoles",
+  "public_blog_post_summaries": "publicBlogPostSummaries",
   "public_claimed_games": "publicClaimedGames",
+  "public_patch_note_summaries": "publicPatchNoteSummaries",
 } as const;
 
 function __withTableAccessorAliases<T extends object>(target: T, freeze = false): T {
@@ -1282,6 +1327,8 @@ export type Tables = __TablesBase & {
   readonly "admin_audit_feed": __TablesBase["adminAuditFeed"];
   /** @deprecated Use `adminCatalogGames` instead. This alias will be removed in the next major version. */
   readonly "admin_catalog_games": __TablesBase["adminCatalogGames"];
+  /** @deprecated Use `adminCatalogSummary` instead. This alias will be removed in the next major version. */
+  readonly "admin_catalog_summary": __TablesBase["adminCatalogSummary"];
   /** @deprecated Use `adminDeveloperAssignments` instead. This alias will be removed in the next major version. */
   readonly "admin_developer_assignments": __TablesBase["adminDeveloperAssignments"];
   /** @deprecated Use `adminDeveloperClaims` instead. This alias will be removed in the next major version. */
@@ -1346,8 +1393,12 @@ export type Tables = __TablesBase & {
   readonly "my_permissions": __TablesBase["myPermissions"];
   /** @deprecated Use `myRoles` instead. This alias will be removed in the next major version. */
   readonly "my_roles": __TablesBase["myRoles"];
+  /** @deprecated Use `publicBlogPostSummaries` instead. This alias will be removed in the next major version. */
+  readonly "public_blog_post_summaries": __TablesBase["publicBlogPostSummaries"];
   /** @deprecated Use `publicClaimedGames` instead. This alias will be removed in the next major version. */
   readonly "public_claimed_games": __TablesBase["publicClaimedGames"];
+  /** @deprecated Use `publicPatchNoteSummaries` instead. This alias will be removed in the next major version. */
+  readonly "public_patch_note_summaries": __TablesBase["publicPatchNoteSummaries"];
 };
 
 /** The tables available in this remote SpacetimeDB module. Each table reference doubles as a query builder. */

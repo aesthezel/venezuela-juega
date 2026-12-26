@@ -27,6 +27,17 @@ export type AdminAuditLog = __Infer<typeof AdminAuditLog>;
 export const AdminCatalogGames = __t.object("AdminCatalogGames", {});
 export type AdminCatalogGames = __Infer<typeof AdminCatalogGames>;
 
+export const AdminCatalogSummary = __t.object("AdminCatalogSummary", {});
+export type AdminCatalogSummary = __Infer<typeof AdminCatalogSummary>;
+
+export const AdminCatalogSummaryEntry = __t.object("AdminCatalogSummaryEntry", {
+  scope: __t.string(),
+  dirtyCount: __t.u32(),
+  conflictCount: __t.u32(),
+  activeSyncCount: __t.u32(),
+});
+export type AdminCatalogSummaryEntry = __Infer<typeof AdminCatalogSummaryEntry>;
+
 export const AdminDeveloperAssignments = __t.object("AdminDeveloperAssignments", {});
 export type AdminDeveloperAssignments = __Infer<typeof AdminDeveloperAssignments>;
 
@@ -334,6 +345,7 @@ export const DeveloperStudioGame = __t.object("DeveloperStudioGame", {
   linkedBy: __t.identity(),
   createdAt: __t.u64(),
   updatedAt: __t.u64(),
+  scope: __t.string(),
 });
 export type DeveloperStudioGame = __Infer<typeof DeveloperStudioGame>;
 
@@ -376,6 +388,7 @@ export const GameStats = __t.object("GameStats", {
   gameSlug: __t.string(),
   totalHearts: __t.u64(),
   totalVisits: __t.u64(),
+  scope: __t.string(),
 });
 export type GameStats = __Infer<typeof GameStats>;
 
@@ -628,6 +641,26 @@ export const Profile = __t.object("Profile", {
 });
 export type Profile = __Infer<typeof Profile>;
 
+export const PublicBlogPostSummaries = __t.object("PublicBlogPostSummaries", {});
+export type PublicBlogPostSummaries = __Infer<typeof PublicBlogPostSummaries>;
+
+export const PublicBlogPostSummary = __t.object("PublicBlogPostSummary", {
+  id: __t.u64(),
+  slug: __t.string(),
+  authorId: __t.identity(),
+  title: __t.string(),
+  excerpt: __t.string(),
+  coverImage: __t.string(),
+  category: __t.string(),
+  tagsJson: __t.string(),
+  status: __t.string(),
+  readingTimeMinutes: __t.u32(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+  publishedAt: __t.u64(),
+});
+export type PublicBlogPostSummary = __Infer<typeof PublicBlogPostSummary>;
+
 export const PublicClaimedGame = __t.object("PublicClaimedGame", {
   gameKey: __t.string(),
   gameUid: __t.string(),
@@ -638,6 +671,24 @@ export type PublicClaimedGame = __Infer<typeof PublicClaimedGame>;
 
 export const PublicClaimedGames = __t.object("PublicClaimedGames", {});
 export type PublicClaimedGames = __Infer<typeof PublicClaimedGames>;
+
+export const PublicPatchNoteSummaries = __t.object("PublicPatchNoteSummaries", {});
+export type PublicPatchNoteSummaries = __Infer<typeof PublicPatchNoteSummaries>;
+
+export const PublicPatchNoteSummary = __t.object("PublicPatchNoteSummary", {
+  id: __t.u64(),
+  slug: __t.string(),
+  version: __t.string(),
+  title: __t.string(),
+  summary: __t.string(),
+  category: __t.string(),
+  coverImage: __t.string(),
+  status: __t.string(),
+  isPinned: __t.bool(),
+  publishedAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type PublicPatchNoteSummary = __Infer<typeof PublicPatchNoteSummary>;
 
 export const RbacRole = __t.object("RbacRole", {
   slug: __t.string(),
@@ -656,6 +707,7 @@ export const SiteConfig = __t.object("SiteConfig", {
   description: __t.string(),
   updatedBy: __t.identity(),
   updatedAt: __t.u64(),
+  scope: __t.string(),
 });
 export type SiteConfig = __Infer<typeof SiteConfig>;
 

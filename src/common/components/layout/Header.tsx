@@ -15,6 +15,7 @@ import {
 import { route } from 'preact-router';
 import type { Game } from '@/types';
 import { trackNav } from '@/utils/analytics';
+import { prefetchRoute as prefetchRouteChunk } from '@/utils/routePrefetch';
 import { getActiveJams } from '@/features/jam/registry';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { PatchNotesButton } from '@/features/patch-notes/PatchNotesButton';
@@ -49,17 +50,6 @@ const HOVER_CLOSE_DELAY_MS = 160;
 const MAINTENANCE_STRIPE_STYLE = {
     backgroundImage:
         'repeating-linear-gradient(135deg, rgba(242,182,61,0.10) 0 6px, transparent 6px 12px)',
-};
-
-const PREFETCH_MAP: Record<string, () => void> = {
-    '/games': () => import('@/pages/CatalogPage'),
-    '/jams': () => import('@/pages/JamListPage'),
-    '/streams': () => import('@/pages/StreamsPage'),
-    '/blog': () => import('@/pages/BlogListPage'),
-    '/calendar': () => import('@/pages/CalendarPage'),
-    '/charts': () => import('@/pages/ChartsPage'),
-    '/docs': () => import('@/pages/DocsListPage'),
-    '/about': () => import('@/pages/AboutPage'),
 };
 
 function getDefaultMegaTab(path: string): MegaMenuTabId {
@@ -127,7 +117,7 @@ const Header = ({
     );
 
     const prefetchRoute = useCallback((path: string) => {
-        PREFETCH_MAP[path]?.();
+        prefetchRouteChunk(path);
     }, []);
 
     const navigateTo = useCallback(

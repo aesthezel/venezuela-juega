@@ -28,6 +28,8 @@ function identityHex(id: unknown): string {
     return String(id);
 }
 
+const EMPTY_BLOG_CONTENT: BlogContentDocument = { version: 1, blocks: [] };
+
 function mapBlogPost(row: any): BlogPostView {
     const content = parseBlogContent(String(row.contentJson ?? ''));
     const statusRaw = String(row.status ?? 'draft');
@@ -47,10 +49,38 @@ function mapBlogPost(row: any): BlogPostView {
         tags: parseStringArrayJson(String(row.tagsJson ?? '[]')),
         status,
         content,
+        hasFullContent: true,
         createdAt: microsToMs(row.createdAt),
         updatedAt: microsToMs(row.updatedAt),
         publishedAt: microsToMs(row.publishedAt),
         readingTimeMinutes: estimateBlogReadingTime(content),
+    };
+}
+
+function mapBlogPostSummary(row: any): BlogPostView {
+    const statusRaw = String(row.status ?? 'published');
+    const status: BlogStatus =
+        statusRaw === 'published' || statusRaw === 'archived' ? statusRaw : 'draft';
+    const idBigInt = typeof row.id === 'bigint' ? row.id : BigInt(row.id ?? 0);
+    const readingTimeMinutes = Math.max(1, Number(row.readingTimeMinutes ?? 1));
+
+    return {
+        id: idBigInt.toString(),
+        idBigInt,
+        slug: String(row.slug ?? ''),
+        authorId: identityHex(row.authorId),
+        title: String(row.title ?? ''),
+        excerpt: String(row.excerpt ?? ''),
+        coverImage: String(row.coverImage ?? ''),
+        category: String(row.category ?? 'general'),
+        tags: parseStringArrayJson(String(row.tagsJson ?? '[]')),
+        status,
+        content: EMPTY_BLOG_CONTENT,
+        hasFullContent: false,
+        createdAt: microsToMs(row.createdAt),
+        updatedAt: microsToMs(row.updatedAt),
+        publishedAt: microsToMs(row.publishedAt),
+        readingTimeMinutes,
     };
 }
 
@@ -107,10 +137,26 @@ const EMPTY_SNAPSHOT: FeedSnapshot = {
 };
 
 function readFeedFromCache(conn: DbConnection): FeedSnapshot {
-    const posts: BlogPostView[] = [];
-    for (const row of conn.db.blogPost.iter()) {
-        posts.push(mapBlogPost(row));
+    const postsByIdMap = new Map<string, BlogPostView>();
+
+    // 1. Seed published posts from lightweight summary view (zero `content_json` parsing)
+    const dbAny = conn.db as unknown as {
+        publicBlogPostSummaries?: { iter(): Iterable<unknown> };
+    };
+    if (dbAny.publicBlogPostSummaries) {
+        for (const row of dbAny.publicBlogPostSummaries.iter()) {
+            const summary = mapBlogPostSummary(row);
+            postsByIdMap.set(summary.id, summary);
+        }
     }
+
+    // 2. Overlay full `blog_post` rows (active detail/editor post, drafts, or fallback)
+    for (const row of conn.db.blogPost.iter()) {
+        const full = mapBlogPost(row);
+        postsByIdMap.set(full.id, full);
+    }
+
+    const posts = Array.from(postsByIdMap.values());
     // Orden determinista por publishedAt/createdAt descendente (nunca por autoInc id)
     posts.sort((a, b) => (b.publishedAt || b.createdAt) - (a.publishedAt || a.createdAt));
 
@@ -197,6 +243,46 @@ export function buildBlogPostSubscriptionQueries(
     return queries;
 }
 
+export interface BlogSummaryQueryOptions extends BlogPostQueryOptions {
+    /** Slug o ID numérico del artículo activo cuyo `content_json` completo sí debe cargarse. */
+    fullPostSlug?: string;
+}
+
+/**
+ * Construye suscripciones ligeras usando `public_blog_post_summaries` para artículos
+ * publicados (sin `content_json`) y cargando el cuerpo completo únicamente para:
+ * - el artículo activo (`fullPostSlug`, en detalle/editor)
+ * - borradores/archivados (editores globales) o propios (autores autenticados).
+ */
+export function buildBlogPostSummarySubscriptionQueries(
+    tablesMod: Pick<typeof tables, 'publicBlogPostSummaries' | 'blogPost'>,
+    { currentIdentity, isAuthenticated, canEditAny, fullPostSlug }: BlogSummaryQueryOptions
+) {
+    const queries: any[] = [tablesMod.publicBlogPostSummaries];
+    if (canEditAny) {
+        queries.push(
+            tablesMod.blogPost.where((row) => row.status.eq('draft')),
+            tablesMod.blogPost.where((row) => row.status.eq('archived'))
+        );
+    } else if (isAuthenticated && currentIdentity) {
+        queries.push(tablesMod.blogPost.where((row) => row.authorId.eq(currentIdentity)));
+    }
+
+    const trimmedSlug = fullPostSlug?.trim();
+    if (trimmedSlug) {
+        queries.push(tablesMod.blogPost.where((row) => row.slug.eq(trimmedSlug)));
+        if (/^\d+$/.test(trimmedSlug)) {
+            try {
+                const numericId = BigInt(trimmedSlug);
+                queries.push(tablesMod.blogPost.where((row) => row.id.eq(numericId)));
+            } catch {
+                /* ignore invalid bigint */
+            }
+        }
+    }
+    return queries;
+}
+
 /**
  * Hook reactivo principal para el sistema de Blog + Perfiles Públicos + Permisos.
  *
@@ -205,12 +291,18 @@ export function buildBlogPostSubscriptionQueries(
  * - Limpieza determinista de listeners, RAF y suscripción al desmontar.
  */
 export interface UseBlogFeedOptions {
-    /** Suscripción liviana solo a artículos publicados (ideal para HomeHub). */
+    /** Suscripción liviana solo a resúmenes de artículos publicados (ideal para HomeHub). */
     publicPostsOnly?: boolean;
+    /** Usa `public_blog_post_summaries` en lugar de descargar `content_json` de todos los publicados. */
+    summaryOnly?: boolean;
+    /** Cuando `summaryOnly` es true, descarga además el `content_json` completo de este slug/id puntual. */
+    fullPostSlug?: string;
 }
 
 export function useBlogFeed(options?: UseBlogFeedOptions) {
     const publicPostsOnly = Boolean(options?.publicPostsOnly);
+    const summaryOnly = Boolean(options?.summaryOnly);
+    const fullPostSlug = options?.fullPostSlug?.trim() || undefined;
     const { connection, identity, isConnected, isAuthenticated, myPermissions } = useSpacetimeDB();
     const canEditAny = !publicPostsOnly && myPermissions.has(BLOG_PERMISSIONS.BLOG_EDIT_ANY_POST);
     const [snapshot, setSnapshot] = useState<FeedSnapshot>(EMPTY_SNAPSHOT);
@@ -244,10 +336,18 @@ export function useBlogFeed(options?: UseBlogFeedOptions) {
             });
         };
 
-        const db = connection.db;
+        const db = connection.db as unknown as Record<string, any>;
+        const summaryTable = db.publicBlogPostSummaries;
         const watchedTables = publicPostsOnly
-            ? [db.blogPost]
-            : [db.blogPost, db.blogPostStats, db.userPublicProfile, db.myBlogActivity, db.myPermissions];
+            ? [db.blogPost, ...(summaryTable ? [summaryTable] : [])]
+            : [
+                  db.blogPost,
+                  ...(summaryTable ? [summaryTable] : []),
+                  db.blogPostStats,
+                  db.userPublicProfile,
+                  db.myBlogActivity,
+                  db.myPermissions,
+              ];
 
         for (const tbl of watchedTables) {
             tbl.onInsert(scheduleSync);
@@ -255,7 +355,33 @@ export function useBlogFeed(options?: UseBlogFeedOptions) {
             tbl.onDelete(scheduleSync);
         }
 
-        const subQueries = publicPostsOnly
+        const useSummaryView = publicPostsOnly || summaryOnly;
+        const primarySubQueries = publicPostsOnly
+            ? [tables.publicBlogPostSummaries]
+            : useSummaryView
+              ? [
+                    ...buildBlogPostSummarySubscriptionQueries(tables, {
+                        currentIdentity: connection.identity ?? null,
+                        isAuthenticated,
+                        canEditAny,
+                        fullPostSlug,
+                    }),
+                    tables.blogPostStats,
+                    tables.userPublicProfile,
+                    tables.myBlogActivity,
+                ]
+              : [
+                    ...buildBlogPostSubscriptionQueries(tables.blogPost, {
+                        currentIdentity: connection.identity ?? null,
+                        isAuthenticated,
+                        canEditAny,
+                    }),
+                    tables.blogPostStats,
+                    tables.userPublicProfile,
+                    tables.myBlogActivity,
+                ];
+
+        const fallbackSubQueries = publicPostsOnly
             ? [tables.blogPost.where((row) => row.status.eq('published'))]
             : [
                   ...buildBlogPostSubscriptionQueries(tables.blogPost, {
@@ -269,6 +395,8 @@ export function useBlogFeed(options?: UseBlogFeedOptions) {
               ];
 
         let subHandle: SubscriptionHandle | null = null;
+        let fallbackSubHandle: SubscriptionHandle | null = null;
+
         try {
             subHandle = connection
                 .subscriptionBuilder()
@@ -280,11 +408,35 @@ export function useBlogFeed(options?: UseBlogFeedOptions) {
                 })
                 .onError((ctx) => {
                     if (disposed) return;
+                    if (useSummaryView && !fallbackSubHandle) {
+                        // Graceful fallback if remote SpacetimeDB module hasn't published
+                        // `public_blog_post_summaries` yet.
+                        try {
+                            fallbackSubHandle = connection
+                                .subscriptionBuilder()
+                                .onApplied(() => {
+                                    if (disposed) return;
+                                    isInitialSyncDoneRef.current = true;
+                                    flushSync();
+                                    setIsLoading(false);
+                                })
+                                .onError((fallbackCtx) => {
+                                    if (disposed) return;
+                                    const err = fallbackCtx.event;
+                                    setSubError(err instanceof Error ? err.message : String(err));
+                                    setIsLoading(false);
+                                })
+                                .subscribe(fallbackSubQueries);
+                            return;
+                        } catch {
+                            /* fall through to report error */
+                        }
+                    }
                     const err = ctx.event;
                     setSubError(err instanceof Error ? err.message : String(err));
                     setIsLoading(false);
                 })
-                .subscribe(subQueries);
+                .subscribe(primarySubQueries);
         } catch (err) {
             setSubError(err instanceof Error ? err.message : String(err));
             setIsLoading(false);
@@ -310,8 +462,15 @@ export function useBlogFeed(options?: UseBlogFeedOptions) {
                     /* ignore if socket already closed */
                 }
             }
+            if (fallbackSubHandle && !fallbackSubHandle.isEnded()) {
+                try {
+                    fallbackSubHandle.unsubscribe();
+                } catch {
+                    /* ignore if socket already closed */
+                }
+            }
         };
-    }, [connection, isConnected, isAuthenticated, canEditAny, publicPostsOnly]);
+    }, [connection, isConnected, isAuthenticated, canEditAny, publicPostsOnly, summaryOnly, fullPostSlug]);
 
     const postsById = useMemo(() => {
         const map: Record<string, BlogPostView> = {};

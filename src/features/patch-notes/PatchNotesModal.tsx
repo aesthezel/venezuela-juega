@@ -8,6 +8,8 @@ import {
     faCalendarDays,
     faBolt,
 } from '@fortawesome/free-solid-svg-icons';
+import { useSpacetimeDB } from '@/spacetimedb/connection';
+import type { SubscriptionHandle } from '@/spacetimedb/module_bindings';
 import {
     PATCH_CATEGORY_META,
     getPatchCategoryMeta,
@@ -44,8 +46,10 @@ export const PatchNotesModal = ({
     unreadIds,
     onClose,
 }: PatchNotesModalProps) => {
+    const { connection, isConnected } = useSpacetimeDB();
     const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId ?? null);
     const [categoryFilter, setCategoryFilter] = useState<'all' | PatchNoteCategory>('all');
+    const [isLoadingBody, setIsLoadingBody] = useState(false);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -83,6 +87,60 @@ export const PatchNotesModal = ({
             null
         );
     }, [filteredPatches, patches, selectedId]);
+
+    const activePatchIdBigInt = activePatch?.idBigInt ?? null;
+    const activePatchHasBody = Boolean(activePatch?.contentMd);
+
+    // On-demand single-row PK subscription for `patch_note.content_md` only when the user opens
+    // the modal and selects a patch whose body wasn't loaded at boot (summary-only Tier 2).
+    useEffect(() => {
+        if (!isOpen || activePatchIdBigInt === null || activePatchHasBody) {
+            setIsLoadingBody(false);
+            return;
+        }
+        if (!connection || !isConnected || typeof connection.subscriptionBuilder !== 'function') {
+            setIsLoadingBody(false);
+            return;
+        }
+
+        let disposed = false;
+        let subHandle: SubscriptionHandle | null = null;
+        setIsLoadingBody(true);
+
+        void import('@/spacetimedb/module_bindings')
+            .then(({ tables }) => {
+                if (disposed) return;
+                try {
+                    subHandle = connection
+                        .subscriptionBuilder()
+                        .onApplied(() => {
+                            if (!disposed) setIsLoadingBody(false);
+                        })
+                        .onError(() => {
+                            if (!disposed) setIsLoadingBody(false);
+                        })
+                        .subscribe([
+                            tables.patchNote.where((row) => row.id.eq(activePatchIdBigInt)),
+                        ]);
+                } catch {
+                    if (!disposed) setIsLoadingBody(false);
+                }
+            })
+            .catch(() => {
+                if (!disposed) setIsLoadingBody(false);
+            });
+
+        return () => {
+            disposed = true;
+            if (subHandle && !subHandle.isEnded()) {
+                try {
+                    subHandle.unsubscribe();
+                } catch {
+                    /* ignore */
+                }
+            }
+        };
+    }, [isOpen, activePatchIdBigInt, activePatchHasBody, connection, isConnected]);
 
     if (!isOpen) return null;
 
@@ -287,10 +345,19 @@ export const PatchNotesModal = ({
                                             )}
                                         </header>
 
-                                        <PatchNoteMarkdown
-                                            content={activePatch.contentMd}
-                                            accentColor={activeMeta.accentColor}
-                                        />
+                                        {isLoadingBody && !activePatch.contentMd ? (
+                                            <div className="space-y-3 py-2" aria-label="Cargando detalle de actualización">
+                                                <div className="skeleton h-4 w-3/4 rounded-vj-sm opacity-40" />
+                                                <div className="skeleton h-4 w-full rounded-vj-sm opacity-35" />
+                                                <div className="skeleton h-4 w-5/6 rounded-vj-sm opacity-35" />
+                                                <div className="skeleton h-4 w-2/3 rounded-vj-sm opacity-30" />
+                                            </div>
+                                        ) : (
+                                            <PatchNoteMarkdown
+                                                content={activePatch.contentMd}
+                                                accentColor={activeMeta.accentColor}
+                                            />
+                                        )}
                                     </div>
                                 </div>
                             )}

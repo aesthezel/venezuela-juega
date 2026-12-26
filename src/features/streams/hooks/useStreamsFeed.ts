@@ -336,6 +336,60 @@ export interface UseStreamsFeedOptions {
     liveOnly?: boolean;
 }
 
+export interface LiveSessionEnrichmentRef {
+    id: bigint | number | string;
+    channelId?: bigint | number | string;
+    ownerId?: unknown;
+    status?: string;
+}
+
+/**
+ * Construye consultas puntuales (PK / índice) únicamente para los streams actualmente
+ * en vivo en modo `liveOnly`. Cuando no hay streams en vivo retorna `[]`, evitando
+ * descargar la tabla completa de `user_public_profile`, `streamer_channel` o presencia.
+ */
+export function buildLiveStreamEnrichmentQueries(
+    tablesMod: Pick<typeof tables, 'streamerChannel' | 'userPublicProfile' | 'streamViewerPresence'>,
+    liveRows: Iterable<LiveSessionEnrichmentRef>
+) {
+    type SdbIdentityValue = NonNullable<DbConnection['identity']>;
+    const channelIds = new Map<string, bigint>();
+    const ownerIds = new Map<string, SdbIdentityValue>();
+    const roomKeys = new Set<string>();
+
+    for (const row of liveRows) {
+        if (row.status !== undefined && String(row.status) !== 'live') continue;
+        const idBigInt = typeof row.id === 'bigint' ? row.id : BigInt(row.id ?? 0);
+        if (idBigInt > 0n) {
+            roomKeys.add(`stream:${idBigInt.toString()}`);
+        }
+        if (row.channelId !== undefined && row.channelId !== null) {
+            const chBigInt = typeof row.channelId === 'bigint' ? row.channelId : BigInt(row.channelId);
+            if (chBigInt > 0n) {
+                channelIds.set(chBigInt.toString(), chBigInt);
+            }
+        }
+        const ownerHex = identityHex(row.ownerId);
+        if (ownerHex && row.ownerId && typeof row.ownerId !== 'string') {
+            ownerIds.set(ownerHex, row.ownerId as SdbIdentityValue);
+        }
+    }
+
+    const queries: any[] = [];
+    for (const key of Array.from(channelIds.keys()).sort()) {
+        const chId = channelIds.get(key)!;
+        queries.push(tablesMod.streamerChannel.where((r) => r.id.eq(chId)));
+    }
+    for (const hex of Array.from(ownerIds.keys()).sort()) {
+        const ownerId = ownerIds.get(hex)!;
+        queries.push(tablesMod.userPublicProfile.where((r) => r.id.eq(ownerId)));
+    }
+    for (const roomKey of Array.from(roomKeys).sort()) {
+        queries.push(tablesMod.streamViewerPresence.where((r) => r.roomKey.eq(roomKey)));
+    }
+    return queries;
+}
+
 export function useStreamsFeed(options?: UseStreamsFeedOptions) {
     const liveOnly = Boolean(options?.liveOnly);
     const { connection, identity, isConnected, isAuthenticated, myPermissions } = useSpacetimeDB();
@@ -375,26 +429,74 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
             setSnapshot(readStreamsSnapshot(connection));
         };
 
-        const scheduleFlush = () => {
+        let sub: SubscriptionHandle | null = null;
+        let liveEnrichmentSub: SubscriptionHandle | null = null;
+        let lastLiveEnrichmentSig = '';
+
+        const syncLiveEnrichmentSubscription = () => {
+            if (!liveOnly || cancelled) return;
+            const liveRows: LiveSessionEnrichmentRef[] = [];
+            const sigParts: string[] = [];
+            for (const row of connection.db.streamSession.iter()) {
+                if (String(row.status ?? '') !== 'live') continue;
+                liveRows.push(row);
+                sigParts.push(
+                    `${String(row.id ?? '')}:${String(row.channelId ?? '')}:${identityHex(row.ownerId)}`
+                );
+            }
+            sigParts.sort();
+            const nextSig = sigParts.join('|');
+            if (nextSig === lastLiveEnrichmentSig) return;
+            lastLiveEnrichmentSig = nextSig;
+
+            if (liveEnrichmentSub && !liveEnrichmentSub.isEnded()) {
+                try {
+                    liveEnrichmentSub.unsubscribe();
+                } catch {
+                    /* ignore */
+                }
+            }
+            liveEnrichmentSub = null;
+
+            const enrichmentQueries = buildLiveStreamEnrichmentQueries(tables, liveRows);
+            if (enrichmentQueries.length === 0) return;
+
+            try {
+                liveEnrichmentSub = connection
+                    .subscriptionBuilder()
+                    .onApplied(() => {
+                        if (!cancelled) flush();
+                    })
+                    .onError(() => {
+                        /* non-fatal: stream cards still render with fallback display info */
+                    })
+                    .subscribe(enrichmentQueries);
+            } catch {
+                /* ignore if connection closed before subscribing */
+            }
+        };
+
+        const flushWithLiveSync = () => {
+            if (cancelled) return;
+            if (liveOnly) syncLiveEnrichmentSubscription();
+            flush();
+        };
+
+        const scheduleFlushWithLiveSync = () => {
             if (cancelled) return;
             if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
                 if (rafRef.current !== null) return;
                 rafRef.current = window.requestAnimationFrame(() => {
                     rafRef.current = null;
-                    flush();
+                    flushWithLiveSync();
                 });
             } else {
-                flush();
+                flushWithLiveSync();
             }
         };
 
         const queries: any[] = liveOnly
-            ? [
-                  tables.streamSession.where((r) => r.status.eq('live')),
-                  tables.streamerChannel,
-                  tables.userPublicProfile,
-                  tables.streamViewerPresence,
-              ]
+            ? [tables.streamSession.where((r) => r.status.eq('live'))]
             : [
                   tables.streamSession.where((r) => r.status.eq('live')),
                   tables.streamSession.where((r) => r.status.eq('scheduled')),
@@ -414,14 +516,13 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
             queries.push(tables.streamSession.where((r) => r.ownerId.eq(currentId)));
         }
 
-        let sub: SubscriptionHandle | null = null;
         try {
             sub = connection
                 .subscriptionBuilder()
                 .onApplied(() => {
                     if (cancelled) return;
                     hasSyncedOnceRef.current = true;
-                    flush();
+                    flushWithLiveSync();
                     setIsLoading(false);
                 })
                 .onError(() => {
@@ -451,13 +552,13 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
               ];
 
         for (const tbl of watchedTables) {
-            tbl.onInsert(scheduleFlush);
-            tbl.onUpdate(scheduleFlush);
-            tbl.onDelete(scheduleFlush);
+            tbl.onInsert(scheduleFlushWithLiveSync);
+            tbl.onUpdate(scheduleFlushWithLiveSync);
+            tbl.onDelete(scheduleFlushWithLiveSync);
         }
 
         // Lectura inmediata del caché actual mientras llega onApplied
-        flush();
+        flushWithLiveSync();
 
         return () => {
             cancelled = true;
@@ -466,9 +567,14 @@ export function useStreamsFeed(options?: UseStreamsFeedOptions) {
                 rafRef.current = null;
             }
             for (const tbl of watchedTables) {
-                tbl.removeOnInsert(scheduleFlush);
-                tbl.removeOnUpdate(scheduleFlush);
-                tbl.removeOnDelete(scheduleFlush);
+                tbl.removeOnInsert(scheduleFlushWithLiveSync);
+                tbl.removeOnUpdate(scheduleFlushWithLiveSync);
+                tbl.removeOnDelete(scheduleFlushWithLiveSync);
+            }
+            try {
+                if (liveEnrichmentSub && !liveEnrichmentSub.isEnded()) liveEnrichmentSub.unsubscribe();
+            } catch {
+                /* ignore */
             }
             try {
                 if (sub && !sub.isEnded()) sub.unsubscribe();

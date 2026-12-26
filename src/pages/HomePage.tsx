@@ -1,20 +1,19 @@
 import { lazy, Suspense } from 'preact/compat';
-import { useCallback, useMemo } from 'preact/hooks';
+import { useCallback, useEffect, useMemo } from 'preact/hooks';
 import { route, type RoutableProps } from 'preact-router';
 import type { Game } from '@/types';
 import type { CategoryPreset } from '@/features/catalog/components/hero';
 import { getActiveJams } from '@/features/jam/registry';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { trackNav } from '@/utils/analytics';
-import {
-    HomeAboutBand,
-    HomeCategoriesSection,
-    HomeCommunityBanner,
-    HomeHero,
-    HomeMetricsSection,
-    HomeReleaseCalendarSection,
-    HomeSpotlightBanner,
-} from '@/features/home';
+import { prefetchHomeDynamicSections } from '@/utils/routePrefetch';
+import HomeAboutBand from '@/features/home/components/HomeAboutBand';
+import HomeCategoriesSection from '@/features/home/components/HomeCategoriesSection';
+import HomeCommunityBanner from '@/features/home/components/HomeCommunityBanner';
+import HomeHero from '@/features/home/components/HomeHero';
+import HomeMetricsSection from '@/features/home/components/HomeMetricsSection';
+import HomeReleaseCalendarSection from '@/features/home/components/HomeReleaseCalendarSection';
+import HomeSpotlightBanner from '@/features/home/components/HomeSpotlightBanner';
 
 const HomeLiveStreamsSection = lazy(
     () => import('@/features/home/components/HomeLiveStreamsSection')
@@ -127,6 +126,16 @@ const HomePage = ({
         isSiteConfigLoaded && getSectionState(SITE_SECTIONS.BLOG).status === 'enabled';
     const streamsEnabled =
         isSiteConfigLoaded && getSectionState(SITE_SECTIONS.STREAMS).status === 'enabled';
+
+    // Warm up HomePage's lazy dynamic section chunks in parallel with SpacetimeDB boot
+    // so they don't wait sequentially behind `isSiteConfigLoaded` to begin downloading.
+    useEffect(() => {
+        if (!isSiteConfigLoaded) {
+            prefetchHomeDynamicSections({ blog: true, streams: true });
+            return;
+        }
+        prefetchHomeDynamicSections({ blog: blogEnabled, streams: streamsEnabled });
+    }, [isSiteConfigLoaded, blogEnabled, streamsEnabled]);
 
     const activeJams = useMemo(
         () =>

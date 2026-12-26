@@ -35,7 +35,7 @@ const BlogListPage = (_props: BlogListPageProps) => {
         can,
         toggleLike,
         toggleSave,
-    } = useBlogFeed();
+    } = useBlogFeed({ summaryOnly: true });
 
     const [searchTerm, setSearchTerm] = useState('');
     const [activeCategory, setActiveCategory] = useState<string | null>(null);

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'preact/hooks';
 import { route } from 'preact-router';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import { SITE_FEATURE_FLAGS, SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
-import { useMyLootClaims } from '@/features/loot';
+import { useMyLootClaims } from '@/features/loot/hooks/useMyLootClaims';
 import { Game } from '@/types';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {

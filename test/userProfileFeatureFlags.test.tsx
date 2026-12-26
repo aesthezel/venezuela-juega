@@ -9,7 +9,7 @@ vi.mock('@/spacetimedb/connection', () => ({
     useSpacetimeDB: () => mockUseSpacetimeDB(),
 }));
 
-vi.mock('@/features/loot', () => ({
+vi.mock('@/features/loot/hooks/useMyLootClaims', () => ({
     useMyLootClaims: () => mockUseMyLootClaims(),
 }));
 

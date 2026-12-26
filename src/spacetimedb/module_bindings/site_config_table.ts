@@ -17,4 +17,5 @@ export default __t.row({
   description: __t.string(),
   updatedBy: __t.identity().name("updated_by"),
   updatedAt: __t.u64().name("updated_at"),
+  scope: __t.string(),
 });
