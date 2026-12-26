@@ -1,5 +1,12 @@
 import { createPortal } from 'preact/compat';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'preact/hooks';
 import type { RefObject } from 'preact';
 import gsap from 'gsap';
 import confetti from 'canvas-confetti';
@@ -69,8 +76,10 @@ export const Wrap2026StoriesModal = ({
     const stageRef = useRef<HTMLDivElement>(null);
     const backdropImgRef = useRef<HTMLImageElement>(null);
     const closeBtnRef = useRef<HTMLButtonElement>(null);
-    const progressBarRefs = useRef<Array<HTMLSpanElement | null>>([]);
+    const activeProgressBarRef = useRef<HTMLSpanElement>(null);
     const progressTweenRef = useRef<gsap.core.Tween | null>(null);
+    const isPausedRef = useRef(false);
+    isPausedRef.current = isUserPaused || isHoldPaused || isEndedOnFinale;
     const confettiPlayedRef = useRef(false);
     const holdTimerRef = useRef<number | null>(null);
     const pointerStateRef = useRef<{
@@ -247,36 +256,40 @@ export const Wrap2026StoriesModal = ({
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [isOpen, onClose, goNext, goPrev, goToSlide]);
 
-    // GSAP per-slide entrance timeline + progress segment tween
+    // GSAP per-slide entrance timeline (respects prefers-reduced-motion)
     useEffect(() => {
         if (!isOpen) return;
         const stageEl = stageRef.current;
-        const activeBarEl = progressBarRefs.current[activeIndex];
         const prefersReducedMotion =
             typeof window !== 'undefined' &&
             typeof window.matchMedia === 'function' &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const runSlideAnimations = (reduceMotion: boolean) => {
-            if (!stageEl) return;
+        if (!stageEl) return;
 
-            if (reduceMotion) {
-                gsap.set(stageEl.querySelectorAll('[data-wrap-anim]'), {
-                    clearProps: 'transform,opacity,visibility',
-                    autoAlpha: 1,
-                });
-                gsap.set(stageEl.querySelectorAll('[data-wrap-card]'), {
-                    clearProps: 'transform,opacity,visibility',
-                    autoAlpha: 1,
-                });
-                gsap.set(stageEl.querySelectorAll('[data-wrap-bar-x]'), {
-                    scaleX: 1,
-                });
-                gsap.set(stageEl.querySelectorAll('[data-wrap-bar-y]'), {
-                    scaleY: 1,
-                });
-                if (activeBarEl) {
-                    gsap.set(activeBarEl, { scaleX: 1, transformOrigin: 'left center' });
+        const ctx = gsap.context(() => {
+            if (prefersReducedMotion) {
+                const animEls = stageEl.querySelectorAll('[data-wrap-anim]');
+                if (animEls.length > 0) {
+                    gsap.set(animEls, {
+                        clearProps: 'transform,opacity,visibility',
+                        autoAlpha: 1,
+                    });
+                }
+                const cardEls = stageEl.querySelectorAll('[data-wrap-card]');
+                if (cardEls.length > 0) {
+                    gsap.set(cardEls, {
+                        clearProps: 'transform,opacity,visibility',
+                        autoAlpha: 1,
+                    });
+                }
+                const barXEls = stageEl.querySelectorAll('[data-wrap-bar-x]');
+                if (barXEls.length > 0) {
+                    gsap.set(barXEls, { scaleX: 1 });
+                }
+                const barYEls = stageEl.querySelectorAll('[data-wrap-bar-y]');
+                if (barYEls.length > 0) {
+                    gsap.set(barYEls, { scaleY: 1 });
                 }
                 return;
             }
@@ -374,44 +387,7 @@ export const Wrap2026StoriesModal = ({
                     0.1
                 );
             });
-
-            if (activeBarEl) {
-                progressTweenRef.current = gsap.fromTo(
-                    activeBarEl,
-                    { scaleX: 0, transformOrigin: 'left center' },
-                    {
-                        scaleX: 1,
-                        duration: activeSlide.durationSec,
-                        ease: 'none',
-                        paused: isUserPaused || isHoldPaused || isEndedOnFinale,
-                        onComplete: () => {
-                            if (activeIndex < WRAP_2026_SLIDES.length - 1) {
-                                setActiveIndex((prev) =>
-                                    prev < WRAP_2026_SLIDES.length - 1 ? prev + 1 : prev
-                                );
-                            } else {
-                                setIsEndedOnFinale(true);
-                            }
-                        },
-                    }
-                );
-            }
-        };
-
-        let mm: gsap.MatchMedia | null = null;
-        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-            mm = gsap.matchMedia();
-            mm.add(
-                { reduceMotion: '(prefers-reduced-motion: reduce)' },
-                (context) => {
-                    const reduceMotion = Boolean(context.conditions?.reduceMotion);
-                    runSlideAnimations(reduceMotion);
-                },
-                stageEl ?? undefined
-            );
-        } else {
-            runSlideAnimations(prefersReducedMotion);
-        }
+        }, stageEl);
 
         // Trigger controlled celebratory confetti once when entering finale
         if (
@@ -435,16 +411,46 @@ export const Wrap2026StoriesModal = ({
         }
 
         return () => {
-            if (progressTweenRef.current) {
-                progressTweenRef.current.kill();
+            ctx.revert();
+        };
+    }, [isOpen, activeIndex, activeSlide.id]);
+
+    // Dedicated story progress bar & auto-advance tween.
+    // Runs unconditionally (including when prefers-reduced-motion is enabled on mobile)
+    // and never relies on Tailwind v4's standalone `scale-x-0` property.
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+        const activeBarEl = activeProgressBarRef.current;
+        if (!activeBarEl) return;
+
+        const tween = gsap.fromTo(
+            activeBarEl,
+            { scaleX: 0, transformOrigin: 'left center' },
+            {
+                scaleX: 1,
+                duration: activeSlide.durationSec,
+                ease: 'none',
+                paused: isPausedRef.current,
+                onComplete: () => {
+                    if (activeIndex < WRAP_2026_SLIDES.length - 1) {
+                        setActiveIndex((prev) =>
+                            prev < WRAP_2026_SLIDES.length - 1 ? prev + 1 : prev
+                        );
+                    } else {
+                        setIsEndedOnFinale(true);
+                    }
+                },
+            }
+        );
+        progressTweenRef.current = tween;
+
+        return () => {
+            tween.kill();
+            if (progressTweenRef.current === tween) {
                 progressTweenRef.current = null;
             }
-            if (mm) {
-                mm.revert();
-            }
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, activeIndex, activeSlide.durationSec, activeSlide.id]);
+    }, [isOpen, activeIndex, activeSlide.durationSec]);
 
     // Sync pause/resume state on active progress tween
     useEffect(() => {
@@ -590,7 +596,7 @@ export const Wrap2026StoriesModal = ({
                                         [activeBackdrop.url]: true,
                                     }))
                                 }
-                                className="w-full h-full object-cover object-center opacity-50 blur-[1.5px] scale-[1.03]"
+                                className="w-full h-full object-cover object-center opacity-50 blur-[1.5px]"
                             />
                             <div
                                 className="absolute inset-0"
@@ -612,7 +618,7 @@ export const Wrap2026StoriesModal = ({
                     {/* Story Progress Bar & Minimal Controls */}
                     <header
                         data-wrap-interactive="true"
-                        className="relative z-20 px-4 sm:px-8 lg:px-10 pt-4 sm:pt-6 pb-3 space-y-3 border-b border-vj-hairline"
+                        className="relative z-20 shrink-0 px-4 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6 pb-3 space-y-3 border-b border-vj-hairline"
                     >
                         <div
                             className="flex items-center gap-1.5"
@@ -630,26 +636,20 @@ export const Wrap2026StoriesModal = ({
                                         aria-selected={isCurrent}
                                         aria-label={`Ir a diapositiva ${idx + 1} de ${WRAP_2026_SLIDES.length}: ${slide.label}`}
                                         onClick={() => goToSlide(idx)}
-                                        className="vj-hit-44 flex-1 py-1.5 flex items-center cursor-pointer"
+                                        className="vj-hit-44 flex-1 min-w-0 py-1.5 flex items-center cursor-pointer"
                                     >
-                                        <span className="relative block w-full h-1 rounded-vj-pill bg-vj-surface-2 overflow-hidden">
-                                            <span
-                                                ref={(el) => {
-                                                    progressBarRefs.current[idx] = el;
-                                                }}
-                                                className={`block h-full w-full origin-left ${
-                                                    isCompleted || isCurrent
-                                                        ? 'bg-vj-yellow'
-                                                        : 'bg-vj-surface-2'
-                                                }`}
-                                                style={{
-                                                    transform: isCompleted
-                                                        ? 'scaleX(1)'
-                                                        : isCurrent
-                                                          ? undefined
-                                                          : 'scaleX(0)',
-                                                }}
-                                            />
+                                        <span className="relative block w-full h-1.5 rounded-vj-pill bg-vj-text/20 overflow-hidden">
+                                            {isCompleted ? (
+                                                <span className="block h-full w-full bg-vj-yellow rounded-vj-pill" />
+                                            ) : isCurrent ? (
+                                                <span
+                                                    key={slide.id}
+                                                    ref={activeProgressBarRef}
+                                                    data-testid="wrap-2026-active-progress"
+                                                    className="block h-full w-full bg-vj-yellow rounded-vj-pill will-change-transform"
+                                                    style={{ transformOrigin: 'left center' }}
+                                                />
+                                            ) : null}
                                         </span>
                                     </button>
                                 );
@@ -663,6 +663,7 @@ export const Wrap2026StoriesModal = ({
                                 </h2>
                                 <p className="text-xs font-mono text-vj-muted truncate tabular-nums">
                                     {activeIndex + 1} / {WRAP_2026_SLIDES.length} {activeSlide.label}
+                                    {isUserPaused || isHoldPaused ? ' (Pausado)' : ''}
                                 </p>
                             </div>
 
