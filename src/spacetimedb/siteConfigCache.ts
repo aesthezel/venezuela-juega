@@ -17,6 +17,7 @@ const ALLOWED_CACHE_KEYS = new Set<string>([
     'feature_xp_enabled',
     'feature_patch_notes_enabled',
     'feature_loot_keys_enabled',
+    'feature_wrap_2026_enabled',
     SITE_SECTIONS.CATALOG,
     SITE_SECTIONS.GAME_DETAIL,
     SITE_SECTIONS.JAMS,
