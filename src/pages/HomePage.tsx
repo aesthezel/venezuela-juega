@@ -1,12 +1,12 @@
 import { lazy, Suspense } from 'preact/compat';
-import { useCallback, useEffect, useMemo } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { route, type RoutableProps } from 'preact-router';
-import type { Game } from '@/types';
+import type { Game, JamSettingRow } from '@/types';
 import type { CategoryPreset } from '@/features/catalog/components/hero';
 import { getActiveJams } from '@/features/jam/registry';
-import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_FEATURE_FLAGS, SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { trackNav } from '@/utils/analytics';
-import { prefetchHomeDynamicSections } from '@/utils/routePrefetch';
+import { prefetchHomeDynamicSections, prefetchWrap2026Modal } from '@/utils/routePrefetch';
 import HomeAboutBand from '@/features/home/components/HomeAboutBand';
 import HomeCategoriesSection from '@/features/home/components/HomeCategoriesSection';
 import HomeCommunityBanner from '@/features/home/components/HomeCommunityBanner';
@@ -14,12 +14,16 @@ import HomeHero from '@/features/home/components/HomeHero';
 import HomeMetricsSection from '@/features/home/components/HomeMetricsSection';
 import HomeReleaseCalendarSection from '@/features/home/components/HomeReleaseCalendarSection';
 import HomeSpotlightBanner from '@/features/home/components/HomeSpotlightBanner';
+import Wrap2026Banner from '@/features/wrap2026/components/Wrap2026Banner';
 
 const HomeLiveStreamsSection = lazy(
     () => import('@/features/home/components/HomeLiveStreamsSection')
 );
 const HomeBlogSection = lazy(
     () => import('@/features/home/components/HomeBlogSection')
+);
+const Wrap2026StoriesModal = lazy(
+    () => import('@/features/wrap2026/components/Wrap2026StoriesModal')
 );
 
 const HomeCategoriesSkeleton = () => (
@@ -88,23 +92,35 @@ const HomeAboutBandSkeleton = () => (
 export interface HomePageProps extends RoutableProps {
     games: Game[];
     jamGames: Game[];
+    jamSettings?: JamSettingRow[];
     isLoading?: boolean;
+    autoOpenWrap2026?: boolean;
     onGameClick: (game: Game) => void;
     onSelectCategoryPreset: (preset: CategoryPreset) => void;
     onSelectGenre: (genre: string) => void;
+    onEnsureJamData?: () => void;
 }
 
 const HomePage = ({
     games,
     jamGames,
+    jamSettings = [],
     isLoading = false,
+    autoOpenWrap2026 = false,
     onGameClick,
     onSelectCategoryPreset,
     onSelectGenre,
+    onEnsureJamData,
 }: HomePageProps) => {
-    const { getSectionState, isSiteConfigLoaded } = useSiteConfig();
+    const { getSectionState, isFeatureEnabled, isSiteConfigLoaded } = useSiteConfig();
+    const [isWrap2026Open, setIsWrap2026Open] = useState(false);
+    const autoOpenedWrapRef = useRef(false);
+    const wrapBannerTriggerRef = useRef<HTMLButtonElement>(null);
 
     const isConfigLoading = !isSiteConfigLoaded;
+    const wrap2026Enabled = isFeatureEnabled(SITE_FEATURE_FLAGS.WRAP_2026, true);
+    const developerEnabled =
+        isSiteConfigLoaded && getSectionState(SITE_SECTIONS.DEVELOPER).status === 'enabled';
 
     const catalogEnabled =
         isSiteConfigLoaded && getSectionState(SITE_SECTIONS.CATALOG).status === 'enabled';
@@ -145,6 +161,41 @@ const HomePage = ({
         []
     );
 
+    useEffect(() => {
+        if (!wrap2026Enabled && isWrap2026Open) {
+            setIsWrap2026Open(false);
+        }
+    }, [wrap2026Enabled, isWrap2026Open]);
+
+    useEffect(() => {
+        if (!autoOpenWrap2026) {
+            autoOpenedWrapRef.current = false;
+            return;
+        }
+        if (wrap2026Enabled && !autoOpenedWrapRef.current) {
+            autoOpenedWrapRef.current = true;
+            onEnsureJamData?.();
+            setIsWrap2026Open(true);
+        }
+    }, [autoOpenWrap2026, wrap2026Enabled, onEnsureJamData]);
+
+    const handleCloseWrap2026 = useCallback(() => {
+        setIsWrap2026Open(false);
+        if (autoOpenWrap2026) {
+            route('/', true);
+        }
+    }, [autoOpenWrap2026]);
+
+    const handlePrefetchWrap2026 = useCallback(() => {
+        prefetchWrap2026Modal();
+        onEnsureJamData?.();
+    }, [onEnsureJamData]);
+
+    const handleOpenWrap2026 = useCallback(() => {
+        onEnsureJamData?.();
+        setIsWrap2026Open(true);
+    }, [onEnsureJamData]);
+
     const handleNavigate = useCallback((path: string) => {
         trackNav(path, 'home_hub');
         route(path);
@@ -152,6 +203,16 @@ const HomePage = ({
 
     return (
         <div className="w-full min-h-screen" data-testid="home-hub-page">
+            {wrap2026Enabled && (
+                <Wrap2026Banner
+                    games={games}
+                    jamGames={jamGames}
+                    triggerRef={wrapBannerTriggerRef}
+                    onPrefetch={handlePrefetchWrap2026}
+                    onOpen={handleOpenWrap2026}
+                />
+            )}
+
             <HomeHero
                 games={games}
                 jamGames={jamGames}
@@ -258,6 +319,25 @@ const HomePage = ({
                     />
                 )}
             </div>
+
+            {wrap2026Enabled && isWrap2026Open && (
+                <Suspense fallback={null}>
+                    <Wrap2026StoriesModal
+                        isOpen={isWrap2026Open}
+                        games={games}
+                        jamGames={jamGames}
+                        jamSettings={jamSettings}
+                        catalogEnabled={catalogEnabled}
+                        chartsEnabled={chartsEnabled}
+                        developerEnabled={developerEnabled}
+                        gameDetailEnabled={gameDetailEnabled}
+                        returnFocusRef={wrapBannerTriggerRef}
+                        onClose={handleCloseWrap2026}
+                        onNavigate={handleNavigate}
+                        onGameClick={onGameClick}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 };

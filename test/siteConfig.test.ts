@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { parseSiteConfigValue, SITE_SECTIONS } from '@/spacetimedb/useSiteConfig';
+import { parseSiteConfigValue, SITE_FEATURE_FLAGS, SITE_SECTIONS } from '@/spacetimedb/useSiteConfig';
 import {
     readCachedSiteConfig,
     writeCachedSiteConfig,
@@ -35,6 +35,7 @@ describe('site_config SWR localStorage cache', () => {
             {
                 [SITE_SECTIONS.BLOG]: '{"status":"enabled","message":""}',
                 [SITE_SECTIONS.STREAMS]: '{"status":"disabled","message":""}',
+                [SITE_FEATURE_FLAGS.WRAP_2026]: 'false',
                 maintenance_mode: '{"enabled":true,"message":"En pausa"}',
                 catalog_sync_meta: '{"mainSheetUpdatedAtMs":123}',
                 unknown_internal_key: '"secret"',
@@ -46,6 +47,7 @@ describe('site_config SWR localStorage cache', () => {
         expect(cached).toEqual({
             [SITE_SECTIONS.BLOG]: '{"status":"enabled","message":""}',
             [SITE_SECTIONS.STREAMS]: '{"status":"disabled","message":""}',
+            [SITE_FEATURE_FLAGS.WRAP_2026]: 'false',
         });
 
         // Different module name discards cache

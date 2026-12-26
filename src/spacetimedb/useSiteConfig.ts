@@ -20,6 +20,7 @@ export const SITE_FEATURE_FLAGS = {
     STREAMS: SITE_SECTIONS.STREAMS,
     PATCH_NOTES: 'feature_patch_notes_enabled',
     LOOT_KEYS: 'feature_loot_keys_enabled',
+    WRAP_2026: 'feature_wrap_2026_enabled',
 } as const;
 
 /**
@@ -31,6 +32,7 @@ export const FRONTEND_SITE_CONFIG_KEYS = [
     SITE_FEATURE_FLAGS.XP,
     SITE_FEATURE_FLAGS.PATCH_NOTES,
     SITE_FEATURE_FLAGS.LOOT_KEYS,
+    SITE_FEATURE_FLAGS.WRAP_2026,
     SITE_SECTIONS.CATALOG,
     SITE_SECTIONS.GAME_DETAIL,
     SITE_SECTIONS.JAMS,

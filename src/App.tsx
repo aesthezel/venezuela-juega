@@ -390,11 +390,26 @@ const App = () => {
                                             path="/"
                                             games={games}
                                             jamGames={jamGames}
+                                            jamSettings={jamSettings}
                                             isLoading={loading}
                                             onGameClick={handleOpenModal}
                                             onSelectCategoryPreset={handleHomeCategoryPreset}
                                             onSelectGenre={handleHomeSelectGenre}
+                                            onEnsureJamData={loadJamCatalogData}
                                         />
+                                        <HomePage
+                                            path="/industria-2026"
+                                            autoOpenWrap2026
+                                            games={games}
+                                            jamGames={jamGames}
+                                            jamSettings={jamSettings}
+                                            isLoading={loading}
+                                            onGameClick={handleOpenModal}
+                                            onSelectCategoryPreset={handleHomeCategoryPreset}
+                                            onSelectGenre={handleHomeSelectGenre}
+                                            onEnsureJamData={loadJamCatalogData}
+                                        />
+                                        <Redirect path="/2026" to="/industria-2026" />
                                         <SectionRoute
                                             path="/games"
                                             sectionKey={SITE_SECTIONS.CATALOG}

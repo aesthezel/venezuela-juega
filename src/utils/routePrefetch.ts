@@ -101,3 +101,14 @@ export function prefetchHomeDynamicSections(options?: {
         triggerOnce('home:streams', () => import('@/features/home/components/HomeLiveStreamsSection'));
     }
 }
+
+/**
+ * Prefetches the lazy Wrap 2026 interactive Stories modal (including GSAP and
+ * canvas-confetti) on hover/focus intent over the homepage Wrap banner.
+ */
+export function prefetchWrap2026Modal(): void {
+    triggerOnce(
+        'modal:wrap-2026',
+        () => import('@/features/wrap2026/components/Wrap2026StoriesModal')
+    );
+}
