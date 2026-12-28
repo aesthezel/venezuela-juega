@@ -108,13 +108,6 @@ export function useJamDetail(
         [isAuthenticated, myPermissions, myRoles]
     );
 
-    const canUseStudio = useMemo(
-        () =>
-            isAuthenticated &&
-            (canModerate || myPermissions.has(JAM_PERMISSIONS.JAM_CREATE_PAGE)),
-        [isAuthenticated, canModerate, myPermissions]
-    );
-
     const cleanSlug = (slug || '').trim().toLowerCase();
     const cleanEdition = edition?.trim().toLowerCase();
 
@@ -193,7 +186,7 @@ export function useJamDetail(
             }
 
             const draftRows: JamEvent[] = [];
-            if (canUseStudio && db.myJamEvents) {
+            if (isAuthenticated && db.myJamEvents) {
                 for (const row of db.myJamEvents.iter()) {
                     draftRows.push(
                         mapSpacetimeJamRow(row as Record<string, unknown>, {
@@ -229,7 +222,7 @@ export function useJamDetail(
                 cleanEdition
             );
 
-            const matchedMyDraft = canUseStudio
+            const matchedMyDraft = isAuthenticated
                 ? resolveJamBySlugAndEdition(
                       Array.from(db.myJamEvents ? db.myJamEvents.iter() : []).map((row: any) =>
                           mapSpacetimeJamRow(row as Record<string, unknown>, {
@@ -314,7 +307,7 @@ export function useJamDetail(
             const queries = buildJamDetailSubscriptionQueries(tablesMod, {
                 slug: cleanSlug,
                 edition: cleanEdition,
-                includeMyDrafts: canUseStudio,
+                includeMyDrafts: isAuthenticated,
                 includeAdminDrafts: canModerate,
             });
             if (queries.length === 0) {
@@ -325,7 +318,7 @@ export function useJamDetail(
             const db = connection.db as Record<string, any> | undefined;
             const trackedTables = [
                 db?.jamEventPublished,
-                canUseStudio ? db?.myJamEvents : null,
+                isAuthenticated ? db?.myJamEvents : null,
                 canModerate ? db?.adminJamEvents : null,
             ].filter(Boolean);
 
@@ -382,7 +375,7 @@ export function useJamDetail(
                 }
             }
         };
-    }, [connection, isConnected, cleanSlug, cleanEdition, previewDraft, canUseStudio, canModerate]);
+    }, [connection, isConnected, cleanSlug, cleanEdition, previewDraft, isAuthenticated, canModerate]);
 
     const canEditThisJam = useMemo(
         () =>
