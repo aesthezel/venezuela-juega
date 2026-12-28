@@ -46,7 +46,15 @@ export const SITE_SECTION_DEFINITIONS: readonly SiteSectionDefinition[] = [
         id: 'jams',
         key: SITE_SECTIONS.JAMS,
         label: 'Game Jams',
-        paths: ['/jams', '/jam/:jamName', '/jam/:jamName/:edition'],
+        paths: [
+            '/jams',
+            '/jams/studio',
+            '/jams/new',
+            '/jam/:jamName/edit',
+            '/jam/:jamName/:edition/edit',
+            '/jam/:jamName',
+            '/jam/:jamName/:edition',
+        ],
     },
     {
         id: 'streams',

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { route, type RoutableProps } from 'preact-router';
 import type { Game, JamSettingRow } from '@/types';
 import type { CategoryPreset } from '@/features/catalog/components/hero';
-import { getActiveJams } from '@/features/jam/registry';
+import { useJamSummaries } from '@/features/jam/hooks/useJamSummaries';
 import { SITE_FEATURE_FLAGS, SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { trackNav } from '@/utils/analytics';
 import { prefetchHomeDynamicSections, prefetchWrap2026Modal } from '@/utils/routePrefetch';
@@ -153,12 +153,13 @@ const HomePage = ({
         prefetchHomeDynamicSections({ blog: blogEnabled, streams: streamsEnabled });
     }, [isSiteConfigLoaded, blogEnabled, streamsEnabled]);
 
+    const { activeJams: allActiveJams } = useJamSummaries();
     const activeJams = useMemo(
         () =>
-            getActiveJams().filter((j) =>
+            allActiveJams.filter((j) =>
                 ['active', 'open', 'upcoming', 'voting'].includes(j.status)
             ),
-        []
+        [allActiveJams]
     );
 
     useEffect(() => {

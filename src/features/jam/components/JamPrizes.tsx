@@ -1,17 +1,19 @@
 import { h } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { JamEvent } from '../types';
+import type { JamEvent, JamPrizesSection } from '../types';
 import { renderRichText } from '../renderRichText';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 
 interface JamPrizesProps {
     jam: JamEvent;
+    section?: JamPrizesSection;
 }
 
 const SCROLL_AMOUNT = 340;
 
-const JamPrizes = ({ jam }: JamPrizesProps) => {
+const JamPrizes = ({ jam, section }: JamPrizesProps) => {
+    const items = section?.items ?? jam.prizes ?? [];
     const trackRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
@@ -25,7 +27,7 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
 
     useEffect(() => {
         const el = trackRef.current;
-        if (!el) return;
+        if (!el || items.length === 0) return;
         updateScrollArrows();
         el.addEventListener('scroll', updateScrollArrows, { passive: true });
         window.addEventListener('resize', updateScrollArrows);
@@ -33,19 +35,25 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
             el.removeEventListener('scroll', updateScrollArrows);
             window.removeEventListener('resize', updateScrollArrows);
         };
-    }, [updateScrollArrows]);
+    }, [updateScrollArrows, items.length]);
 
     const scrollPrizes = useCallback(
         (dir: 'left' | 'right') => {
             const el = trackRef.current;
             if (!el) return;
-            el.scrollBy({ left: dir === 'left' ? -SCROLL_AMOUNT : SCROLL_AMOUNT, behavior: 'smooth' });
+            el.scrollBy({
+                left: dir === 'left' ? -SCROLL_AMOUNT : SCROLL_AMOUNT,
+                behavior: 'smooth',
+            });
             setTimeout(updateScrollArrows, 350);
         },
         [updateScrollArrows]
     );
 
-    if (!jam.prizes?.length) return null;
+    if (!items.length) return null;
+
+    const title = section?.title || 'Categorías de premios';
+    const subtitle = section?.subtitle ?? 'Reconocemos la excelencia en cada área';
 
     return (
         <section className="py-20 px-6 bg-vj-surface/40">
@@ -53,12 +61,14 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
                 {/* Header + arrows */}
                 <div className="flex items-end justify-between gap-4 mb-4">
                     <div>
-                        <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-center sm:text-left text-vj-text mb-4 font-medium">
-                            Categorías de premios
+                        <h2 className="text-[length:var(--vj-text-h2)] font-semibold text-center sm:text-left text-vj-text mb-4">
+                            {title}
                         </h2>
-                        <p className="text-vj-muted text-center sm:text-left text-sm tracking-[0.01em]">
-                            Reconocemos la excelencia en cada área
-                        </p>
+                        {subtitle && (
+                            <p className="text-vj-muted text-center sm:text-left text-sm tracking-[0.01em]">
+                                {subtitle}
+                            </p>
+                        )}
                     </div>
 
                     <div className="hidden sm:flex items-center gap-2 shrink-0 pb-1">
@@ -89,10 +99,12 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
                         ref={trackRef}
                         className="flex gap-6 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory -mx-1 px-1 py-2"
                     >
-                        {jam.prizes.map((prize, i) => (
-                            <div key={prize.category} className="snap-center shrink-0 w-72 sm:w-80">
+                        {items.map((prize, i) => (
+                            <div key={`${prize.category}-${i}`} className="snap-center shrink-0 w-72 sm:w-80">
                                 <div className="bg-vj-surface border border-vj-border rounded-vj p-6 hover:border-vj-cyan/60 transition-colors duration-200 h-full flex flex-col items-center text-center gap-3">
-                                    <span className="text-5xl" aria-hidden="true">{prize.emoji}</span>
+                                    <span className="text-5xl" aria-hidden="true">
+                                        {prize.emoji}
+                                    </span>
                                     <h3 className={`text-${prize.color ?? 'secondary'} font-semibold text-lg`}>
                                         {prize.category}
                                     </h3>
@@ -111,7 +123,6 @@ const JamPrizes = ({ jam }: JamPrizesProps) => {
                         ))}
                     </div>
 
-                    {/* Fade edges */}
                     {canScrollLeft && (
                         <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-vj-bg to-transparent z-10" />
                     )}

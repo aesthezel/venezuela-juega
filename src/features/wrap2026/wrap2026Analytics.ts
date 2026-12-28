@@ -1,6 +1,7 @@
 import { GameStatus, type Game, type JamSettingRow } from '@/types';
 import type { JamEvent } from '@/features/jam/types';
 import { getAllJams } from '@/features/jam/registry';
+import { getLatestLiveJamSummaries } from '@/features/jam/jamSummariesCache';
 import {
     getGameCoverSrc,
     parseReleaseDate,
@@ -202,10 +203,15 @@ function resolveJamEvents2026(jamEvents?: JamEvent[]): JamEvent[] {
     if (jamEvents) {
         source = jamEvents;
     } else {
-        try {
-            source = getAllJams();
-        } catch {
-            source = [];
+        const live = getLatestLiveJamSummaries();
+        if (live.length > 0) {
+            source = live;
+        } else {
+            try {
+                source = getAllJams();
+            } catch {
+                source = [];
+            }
         }
     }
 

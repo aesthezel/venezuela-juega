@@ -1,4 +1,176 @@
 export type JamStatus = 'draft' | 'upcoming' | 'open' | 'active' | 'voting' | 'ended';
+export type JamEventLifecycleStatus = 'upcoming' | 'open' | 'active' | 'voting' | 'ended';
+export type JamPublicationStatus =
+    | 'draft'
+    | 'pending_review'
+    | 'published'
+    | 'rejected'
+    | 'archived';
+
+export const JAM_PERMISSIONS = {
+    JAM_CREATE_PAGE: 'jam_create_page',
+    JAM_EDIT_ANY_PAGE: 'jam_edit_any_page',
+    JAM_MODERATE_PAGES: 'jam_moderate_pages',
+    JAM_DELETE_ANY_PAGE: 'jam_delete_any_page',
+    JAM_MANAGE_ORGANIZERS: 'jam_manage_organizers',
+} as const;
+
+export type JamPermissionKey = (typeof JAM_PERMISSIONS)[keyof typeof JAM_PERMISSIONS];
+
+export interface JamStatItem {
+    label: string;
+    value: number;
+    suffix?: string;
+}
+
+export interface JamBaseSectionBlock {
+    id: string;
+    enabled?: boolean;
+}
+
+export interface JamHeroSection extends JamBaseSectionBlock {
+    type: 'hero';
+}
+
+export interface JamCountdownSection extends JamBaseSectionBlock {
+    type: 'countdown';
+    label?: string;
+    targetDate?: string;
+}
+
+export interface JamStatsSection extends JamBaseSectionBlock {
+    type: 'stats';
+    title?: string;
+    items?: JamStatItem[];
+}
+
+export interface JamAboutSection extends JamBaseSectionBlock {
+    type: 'about';
+    title?: string;
+    subtitle?: string;
+    badge?: string;
+    items?: JamObjective[];
+}
+
+export interface JamSponsorsSection extends JamBaseSectionBlock {
+    type: 'sponsors';
+    title?: string;
+    subtitle?: string;
+    items?: JamSponsor[];
+}
+
+export interface JamPrizesSection extends JamBaseSectionBlock {
+    type: 'prizes';
+    title?: string;
+    subtitle?: string;
+    items?: JamPrize[];
+}
+
+export interface JamDonationSection extends JamBaseSectionBlock {
+    type: 'donation';
+    title?: string;
+    description?: string;
+    imageUrl?: string;
+    donationUrl?: string;
+    goal?: string | number;
+    ctaLabel?: string;
+}
+
+export interface JamScheduleItem {
+    label: string;
+    icon?: string;
+    startDate?: string | Date | null;
+    endDate?: string | Date | null;
+    description?: string;
+}
+
+export interface JamScheduleSection extends JamBaseSectionBlock {
+    type: 'schedule';
+    title?: string;
+    subtitle?: string;
+    items?: JamScheduleItem[];
+}
+
+export interface JamGamesSection extends JamBaseSectionBlock {
+    type: 'games';
+    title?: string;
+    subtitle?: string;
+}
+
+export interface JamVenueSectionBlock extends JamBaseSectionBlock {
+    type: 'venue';
+    title?: string;
+    subtitle?: string;
+    badge?: string;
+    venueName?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    scheduleNote?: string;
+    descriptionMd?: string;
+    mapUrl?: string;
+    embedUrl?: string;
+    onlineUrl?: string;
+    theme?: JamCustomSection['theme'];
+}
+
+export interface JamMarkdownBlockSection extends JamBaseSectionBlock {
+    type: 'markdown';
+    title?: string;
+    subtitle?: string;
+    badge?: string;
+    theme?: JamCustomSection['theme'];
+    contentMd?: string;
+}
+
+export interface JamEmbedSection extends JamBaseSectionBlock {
+    type: 'embed';
+    title?: string;
+    subtitle?: string;
+    badge?: string;
+    theme?: JamCustomSection['theme'];
+    embedUrl?: string;
+}
+
+export interface JamFaqSection extends JamBaseSectionBlock {
+    type: 'faq';
+    title?: string;
+    subtitle?: string;
+    items?: JamFAQ[];
+}
+
+export interface JamCtaSection extends JamBaseSectionBlock {
+    type: 'cta';
+    title?: string;
+    description?: string;
+    icon?: string;
+    primaryLabel?: string;
+    primaryUrl?: string;
+    secondaryLabel?: string;
+    secondaryUrl?: string;
+}
+
+export type JamSectionBlock =
+    | JamHeroSection
+    | JamCountdownSection
+    | JamStatsSection
+    | JamAboutSection
+    | JamSponsorsSection
+    | JamPrizesSection
+    | JamDonationSection
+    | JamScheduleSection
+    | JamGamesSection
+    | JamVenueSectionBlock
+    | JamMarkdownBlockSection
+    | JamEmbedSection
+    | JamFaqSection
+    | JamCtaSection;
+
+export interface JamSectionsDocument {
+    version: 1;
+    sections: JamSectionBlock[];
+}
 
 export interface JamSponsor {
     name: string;
@@ -120,4 +292,19 @@ export interface JamEvent {
     onlineUrl?: string;
     /** Nombre formal de los organizadores */
     organizerName?: string;
+    /** Campos opcionales del backend SpacetimeDB (retrocompatibles) */
+    id?: string;
+    idBigInt?: bigint;
+    slugEditionKey?: string;
+    ownerId?: string;
+    publicationStatus?: JamPublicationStatus;
+    isPublished?: boolean;
+    isFeatured?: boolean;
+    sortPriority?: number;
+    changeSummary?: string;
+    reviewNotes?: string;
+    publishedAtMs?: number;
+    updatedAtMs?: number;
+    sections?: JamSectionBlock[];
+    hasFullContent?: boolean;
 }

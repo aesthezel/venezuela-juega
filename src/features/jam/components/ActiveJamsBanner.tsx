@@ -4,7 +4,7 @@ import { useRef, useEffect, useMemo, useState } from 'preact/hooks';
 import { route } from 'preact-router';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
-import { getAllJams } from '../registry';
+import { useJamSummaries } from '../hooks/useJamSummaries';
 import type { JamEvent, JamStatus } from '../types';
 
 const isJamActiveOrUpcoming = (jam: JamEvent): boolean => {
@@ -32,7 +32,8 @@ const ActiveJamsBanner = () => {
     const [isUserPaused, setIsUserPaused] = useState(false);
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
 
-    const activeJams = useMemo(() => getAllJams().filter(isJamActiveOrUpcoming), []);
+    const { jams: allJams } = useJamSummaries({ fallbackSource: 'all' });
+    const activeJams = useMemo(() => allJams.filter(isJamActiveOrUpcoming), [allJams]);
 
     useEffect(() => {
         if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

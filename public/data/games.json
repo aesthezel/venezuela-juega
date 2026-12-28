@@ -356,8 +356,8 @@
       "InLoop Studios"
     ],
     "releaseDate": "12/23/2026",
-    "lastUpdateDate": "12/23/2026",
-    "status": "En desarrollo",
+    "lastUpdateDate": "12/26/2026",
+    "status": "Lanzado",
     "stores": [
       {
         "name": "Steam",
@@ -10947,6 +10947,7 @@
   },
   {
     "id": 221,
+    "uid": "vj_makvkkcampxaamwc",
     "slug": "mazinger-rescue-c64-palntsc",
     "title": "Mazinger Rescue (C64 PAL/NTSC)",
     "platform": [
@@ -11007,6 +11008,7 @@
   },
   {
     "id": 222,
+    "uid": "vj_makvkkcagfv3dcn9",
     "slug": "dr-hell-invasion",
     "title": "Dr. Hell Invasion",
     "platform": [
@@ -11044,6 +11046,7 @@
   },
   {
     "id": 223,
+    "uid": "vj_makvkkca1dn6pkh8",
     "slug": "encavas-venezuela",
     "title": "Encavas Venezuela",
     "platform": [
