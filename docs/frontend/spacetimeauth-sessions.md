@@ -81,8 +81,8 @@ sequenceDiagram
 | Tipo de error | Ejemplos | Acción |
 |---|---|---|
 | **Transitorio** | `Failed to fetch`, sin internet, timeout de red/iframe, HTTP 5xx | **No borra** `User` ni `refresh_token`, ni desloguea la UI. Reintenta automáticamente al volver la pestaña (`visibilitychange` / `focus`) o al volver la conexión (`online`). |
-| **Terminal en `refresh_token`** | `invalid_grant` | Intenta **una vez** recuperación silenciosa vía iframe SSO (`signinSilent({ forceIframeAuth: true })`) aprovechando la cookie de sesión del IdP. |
-| **Terminal definitivo** | `login_required`, `interaction_required`, `consent_required`, o fallo terminal del fallback iframe | Limpia `manager.removeUser()` y `vj_auth_session_meta` (sin marcar logout explícito). |
+| **Terminal en `refresh_token` o ausencia de `refresh_token`** | `invalid_grant` o sesión sin `refresh_token` | Elimina el `User` obsoleto de `oidc-client-ts` pero **conserva** `vj_auth_session_meta` (ventana de 7 días) y devuelve `needsTopLevelSso: true`. En arranque en frío o ante `401` (fuera de rutas de edición), ejecuta un redirect top-level `prompt=none` hacia `/auth/callback` (protegido contra bucles con `vj_auth_silent_sso_attempted` en `sessionStorage`), que **sí envía cookies `SameSite=Lax`** de SpacetimeAuth y recupera la sesión automáticamente sin clicks. |
+| **Terminal definitivo (top-level `prompt=none`)** | `login_required`, `interaction_required`, `consent_required` devueltos en `/auth/callback` para un intento `silentSso` | Confirma de forma autoritativa con cookies first-party que no hay sesión activa en SpacetimeAuth: limpia `manager.removeUser()` y `vj_auth_session_meta`, y retorna silenciosamente a `returnTo` sin mostrar pantalla de error ni entrar en bucle. |
 
 ### 3.4 Recuperación ante `401` del WebSocket de SpacetimeDB
 
@@ -95,11 +95,12 @@ sequenceDiagram
 
 ## 4. Causas históricas resueltas (Antipatrones a evitar)
 
-1. **Llamar `manager.signinSilent()` directamente desde el provider:** provocaba carreras con `SilentRenewService` o con otra pestaña abierta, quemando el `refresh_token` rotativo y generando `invalid_grant`.
-2. **Desloguear en `.catch(() => applyOidcUser(null))`:** cualquier suspensión del navegador o corte breve de red destruía la sesión.
-3. **Retornar temprano en `/auth/callback` antes de registrar listeners:** al volver del login y navegar por SPA con `route('/')`, la pestaña quedaba sin listeners de expiración, `visibilitychange` ni `storage`.
-4. **`monitorSession: true` o `stateStore` en `sessionStorage`:** el bloqueo de cookies de terceros disparaba falsos `userSignedOut` y el estado PKCE se perdía al restaurar pestañas.
-5. **No limpiar `spacetimedb_auth_token` en `401`:** un token invitado de otra base o entorno bloqueaba toda la carga de SpacetimeDB en un bucle de reintentos infinito.
+1. **Llamar `manager.signinSilent()` directamente (o dejar `automaticSilentRenew: true`):** `SilentRenewService` dentro de `oidc-client-ts` invoca `manager.signinSilent()` directamente, saltándose `renewAuthSession()` y `navigator.locks`, lo que provoca carreras entre pestañas/arranque que queman el `refresh_token` rotativo (`invalid_grant`). Se desactiva `automaticSilentRenew: false` y se enlaza `manager.events.addAccessTokenExpiring` a `renewAuthSession()`.
+2. **Depender de iframe oculto cross-site (`venezuelajuega.com` → `auth.spacetimedb.com`):** SpacetimeAuth emite cookies `SameSite=Lax` (y los navegadores modernos bloquean cookies de terceros en iframes) y `/auth/silent-callback` devuelve `400 invalid_redirect_uri` si no está registrado. El fallback confiable usa `prompt=none` top-level hacia `/auth/callback` (protegido contra bucles).
+3. **Desloguear en `.catch(() => applyOidcUser(null))` o ignorar `exp` del `id_token`:** cualquier suspensión del navegador o corte breve de red destruía la sesión, y `user.expired` solo valida `access_token`, no el claim `exp` del `id_token` usado por SpacetimeDB.
+4. **Retornar temprano en `/auth/callback` antes de registrar listeners:** al volver del login y navegar por SPA con `route('/')`, la pestaña quedaba sin listeners de expiración, `visibilitychange` ni `storage`.
+5. **`monitorSession: true` o `stateStore` en `sessionStorage`:** el bloqueo de cookies de terceros disparaba falsos `userSignedOut` y el estado PKCE se perdía al restaurar pestañas.
+6. **No limpiar `spacetimedb_auth_token` en `401`:** un token invitado de otra base o entorno bloqueaba toda la carga de SpacetimeDB en un bucle de reintentos infinito.
 
 ---
 

@@ -11,7 +11,7 @@ These rules prevent sudden logouts during navigation, `refresh_token` rotation r
 - **Storage:** Both `userStore` and `stateStore` MUST use `WebStorageStateStore({ store: window.localStorage })` (never default `sessionStorage` for `stateStore`, which breaks redirects across tab restores).
 - **Scopes & Renewal:**
   - `scope: 'openid profile email offline_access'`
-  - `automaticSilentRenew: true`
+  - `automaticSilentRenew: false` — MUST be `false` because `oidc-client-ts`'s internal `SilentRenewService` calls `manager.signinSilent()` directly, bypassing `renewAuthSession()` and its cross-tab `navigator.locks` lock (burning rotating `refresh_token`s across tabs/reloads). Proactive renewal is wired instead via `manager.events.addAccessTokenExpiring` → `renewAuthSession()`.
   - `accessTokenExpiringNotificationTimeInSeconds: 180` (renew 3 minutes before expiry, not 60s)
   - `silentRequestTimeoutInSeconds: 15`
   - `silent_redirect_uri: SPACETIMEAUTH_SILENT_REDIRECT_URI` (`/auth/silent-callback`)
@@ -32,7 +32,7 @@ SpacetimeAuth rotates single-use `refresh_token` values on every exchange. Two c
 - ❌ **NEVER** call `applyOidcUser(null)` or `manager.removeUser()` inside a generic `.catch()` of `signinSilent` / `renewAuthSession` / `getUser`.
 - ✅ Classify errors via `isTerminalAuthError(err)` (`invalid_grant`, `login_required`, `interaction_required`, `consent_required`, `account_selection_required`, `unauthorized_client`, `invalid_client`).
   - **Transient errors** (offline, `Failed to fetch`, timeout, 5xx): preserve the stored `User` and `refresh_token` intact so `visibilitychange` / `focus` / `online` recovers automatically.
-  - **Terminal `refresh_token` rejection:** attempt **one** silent iframe SSO fallback (`signinSilent({ forceIframeAuth: true })`) before clearing the session. Only clear local OIDC storage if that also fails terminally.
+  - **Terminal `refresh_token` rejection or missing `refresh_token`:** Avoid blocking on cross-site hidden iframes by default (SpacetimeAuth uses `SameSite=Lax` cookies and browsers block 3P iframe cookies). Preserve `vj_auth_session_meta` and return `needsTopLevelSso: true` so cold boot / 401 recovery can run a loop-guarded top-level `prompt=none` redirect to the registered `/auth/callback` (sending first-party cookies). Only clear `vj_auth_session_meta` when a top-level `prompt=none` callback authoritatively returns `login_required` (or on explicit logout).
 
 ## 4. 7-Day Minimum Retention & Automatic Cache Login
 - Maintain a sliding retention window of **at least 7 days** (`AUTH_SESSION_MIN_RETENTION_DAYS = 7` in `src/spacetimedb/config.ts`) tracked in `vj_auth_session_meta` (`{ sub, startedAt, lastActiveAt }`).
@@ -40,7 +40,7 @@ SpacetimeAuth rotates single-use `refresh_token` values on every exchange. Two c
   - `logout()` MUST call `clearLocalAuthSession({ explicit: true })`, setting `vj_auth_explicit_logout = '1'`.
   - When `hasExplicitlyLoggedOut()` is `true`, `getStoredAuthUser()` and `renewAuthSession()` MUST return `null` without attempting silent SSO.
   - Explicit login (`startSpacetimeAuthLogin` / `completeSpacetimeAuthCallback`) MUST clear `vj_auth_explicit_logout`.
-- **Auto-login from cache:** On startup or tab resume, if `oidc-client-ts` storage has an expired user — OR even no user while `hasRetainedSessionInCache()` is `true` and `!hasExplicitlyLoggedOut()` — automatically invoke `renewAuthSession({ allowIframeFallback: true })`.
+- **Auto-login from cache:** On startup, if `oidc-client-ts` storage has an expired user (checking BOTH `access_token` expiry AND `id_token` JWT `exp`) — OR even no user while `hasRetainedSessionInCache()` is `true` and `!hasExplicitlyLoggedOut()` — first try serialized `refresh_token` renewal (`renewAuthSession()`), and if `needsTopLevelSso` is returned, trigger a loop-guarded top-level `prompt=none` redirect (`startSilentSsoRedirect()`) to `/auth/callback` on safe non-editor routes.
 
 ## 5. Callback Route Rules (`/auth/callback` & `/auth/silent-callback`)
 - **`/auth/silent-callback`:** Early-return completely in `SpacetimeDBProvider` (ephemeral iframe).
