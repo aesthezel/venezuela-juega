@@ -56,6 +56,12 @@ export type AdminGameSubmissions = __Infer<typeof AdminGameSubmissions>;
 export const AdminJamCollections = __t.object("AdminJamCollections", {});
 export type AdminJamCollections = __Infer<typeof AdminJamCollections>;
 
+export const AdminJamEvents = __t.object("AdminJamEvents", {});
+export type AdminJamEvents = __Infer<typeof AdminJamEvents>;
+
+export const AdminJamOrganizers = __t.object("AdminJamOrganizers", {});
+export type AdminJamOrganizers = __Infer<typeof AdminJamOrganizers>;
+
 export const AdminLootCampaigns = __t.object("AdminLootCampaigns", {});
 export type AdminLootCampaigns = __Infer<typeof AdminLootCampaigns>;
 
@@ -439,6 +445,120 @@ export const JamCollectionSource = __t.object("JamCollectionSource", {
 });
 export type JamCollectionSource = __Infer<typeof JamCollectionSource>;
 
+export const JamEvent = __t.object("JamEvent", {
+  id: __t.u64(),
+  scope: __t.string(),
+  slugEditionKey: __t.string(),
+  slug: __t.string(),
+  edition: __t.string(),
+  ownerId: __t.identity(),
+  publicationStatus: __t.string(),
+  isPublished: __t.bool(),
+  eventStatus: __t.string(),
+  isFeatured: __t.bool(),
+  sortPriority: __t.i32(),
+  name: __t.string(),
+  shortName: __t.string(),
+  tagline: __t.string(),
+  organizerName: __t.string(),
+  platform: __t.string(),
+  startDateIso: __t.string(),
+  endDateIso: __t.string(),
+  registrationOpenIso: __t.string(),
+  registrationCloseIso: __t.string(),
+  registrationUrl: __t.string(),
+  registrationLabel: __t.string(),
+  submissionUrl: __t.string(),
+  onlineUrl: __t.string(),
+  heroImage: __t.string(),
+  heroGradient: __t.string(),
+  logoUrl: __t.string(),
+  accentColor: __t.string(),
+  accentTextColor: __t.string(),
+  isCharity: __t.bool(),
+  donationUrl: __t.string(),
+  donationGoal: __t.string(),
+  attendanceMode: __t.string(),
+  locationVenue: __t.string(),
+  locationAddress: __t.string(),
+  locationCity: __t.string(),
+  locationState: __t.string(),
+  locationCountry: __t.string(),
+  jamOrgUid: __t.string(),
+  gamesTitle: __t.string(),
+  gamesSubtitle: __t.string(),
+  statsJson: __t.string(),
+  sectionsJson: __t.string(),
+  changeSummary: __t.string(),
+  reviewNotes: __t.string(),
+  reviewedBy: __t.identity(),
+  reviewedAt: __t.u64(),
+  updatedBy: __t.identity(),
+  createdAt: __t.u64(),
+  updatedAt: __t.u64(),
+  publishedAt: __t.u64(),
+});
+export type JamEvent = __Infer<typeof JamEvent>;
+
+export const JamEventOrganizer = __t.object("JamEventOrganizer", {
+  id: __t.u64(),
+  assignmentKey: __t.string(),
+  scope: __t.string(),
+  jamId: __t.u64(),
+  userId: __t.identity(),
+  role: __t.string(),
+  addedBy: __t.identity(),
+  createdAt: __t.u64(),
+});
+export type JamEventOrganizer = __Infer<typeof JamEventOrganizer>;
+
+export const JamEventPublished = __t.object("JamEventPublished", {
+  jamId: __t.u64(),
+  scope: __t.string(),
+  slugEditionKey: __t.string(),
+  slug: __t.string(),
+  edition: __t.string(),
+  ownerId: __t.identity(),
+  eventStatus: __t.string(),
+  isFeatured: __t.bool(),
+  sortPriority: __t.i32(),
+  name: __t.string(),
+  shortName: __t.string(),
+  tagline: __t.string(),
+  organizerName: __t.string(),
+  platform: __t.string(),
+  startDateIso: __t.string(),
+  endDateIso: __t.string(),
+  registrationOpenIso: __t.string(),
+  registrationCloseIso: __t.string(),
+  registrationUrl: __t.string(),
+  registrationLabel: __t.string(),
+  submissionUrl: __t.string(),
+  onlineUrl: __t.string(),
+  heroImage: __t.string(),
+  heroGradient: __t.string(),
+  logoUrl: __t.string(),
+  accentColor: __t.string(),
+  accentTextColor: __t.string(),
+  isCharity: __t.bool(),
+  donationUrl: __t.string(),
+  donationGoal: __t.string(),
+  attendanceMode: __t.string(),
+  locationVenue: __t.string(),
+  locationAddress: __t.string(),
+  locationCity: __t.string(),
+  locationState: __t.string(),
+  locationCountry: __t.string(),
+  jamOrgUid: __t.string(),
+  gamesTitle: __t.string(),
+  gamesSubtitle: __t.string(),
+  statsJson: __t.string(),
+  sectionsJson: __t.string(),
+  publishedAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type JamEventPublished = __Infer<typeof JamEventPublished>;
+
 export const LootCampaign = __t.object("LootCampaign", {
   id: __t.u64(),
   scope: __t.string(),
@@ -568,6 +688,12 @@ export type MyDeveloperStudios = __Infer<typeof MyDeveloperStudios>;
 export const MyGameSubmissions = __t.object("MyGameSubmissions", {});
 export type MyGameSubmissions = __Infer<typeof MyGameSubmissions>;
 
+export const MyJamEvents = __t.object("MyJamEvents", {});
+export type MyJamEvents = __Infer<typeof MyJamEvents>;
+
+export const MyJamOrganizerMemberships = __t.object("MyJamOrganizerMemberships", {});
+export type MyJamOrganizerMemberships = __Infer<typeof MyJamOrganizerMemberships>;
+
 export const MyLootClaims = __t.object("MyLootClaims", {});
 export type MyLootClaims = __Infer<typeof MyLootClaims>;
 
@@ -671,6 +797,54 @@ export type PublicClaimedGame = __Infer<typeof PublicClaimedGame>;
 
 export const PublicClaimedGames = __t.object("PublicClaimedGames", {});
 export type PublicClaimedGames = __Infer<typeof PublicClaimedGames>;
+
+export const PublicJamEventSummaries = __t.object("PublicJamEventSummaries", {});
+export type PublicJamEventSummaries = __Infer<typeof PublicJamEventSummaries>;
+
+export const PublicJamEventSummary = __t.object("PublicJamEventSummary", {
+  jamId: __t.u64(),
+  slugEditionKey: __t.string(),
+  slug: __t.string(),
+  edition: __t.string(),
+  ownerId: __t.identity(),
+  eventStatus: __t.string(),
+  isFeatured: __t.bool(),
+  sortPriority: __t.i32(),
+  name: __t.string(),
+  shortName: __t.string(),
+  tagline: __t.string(),
+  organizerName: __t.string(),
+  platform: __t.string(),
+  startDateIso: __t.string(),
+  endDateIso: __t.string(),
+  registrationOpenIso: __t.string(),
+  registrationCloseIso: __t.string(),
+  registrationUrl: __t.string(),
+  registrationLabel: __t.string(),
+  submissionUrl: __t.string(),
+  onlineUrl: __t.string(),
+  heroImage: __t.string(),
+  heroGradient: __t.string(),
+  logoUrl: __t.string(),
+  accentColor: __t.string(),
+  accentTextColor: __t.string(),
+  isCharity: __t.bool(),
+  donationUrl: __t.string(),
+  donationGoal: __t.string(),
+  attendanceMode: __t.string(),
+  locationVenue: __t.string(),
+  locationAddress: __t.string(),
+  locationCity: __t.string(),
+  locationState: __t.string(),
+  locationCountry: __t.string(),
+  jamOrgUid: __t.string(),
+  gamesTitle: __t.string(),
+  gamesSubtitle: __t.string(),
+  statsJson: __t.string(),
+  publishedAt: __t.u64(),
+  updatedAt: __t.u64(),
+});
+export type PublicJamEventSummary = __Infer<typeof PublicJamEventSummary>;
 
 export const PublicPatchNoteSummaries = __t.object("PublicPatchNoteSummaries", {});
 export type PublicPatchNoteSummaries = __Infer<typeof PublicPatchNoteSummaries>;
