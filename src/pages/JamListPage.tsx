@@ -4,15 +4,17 @@ import { RoutableProps, route } from 'preact-router';
 import { Game } from '@/types';
 import { SearchBar, AlphaFilter, PageLayout } from '@/components';
 import { buildGameSearchIndex, normalizeFirstAlphaChar, searchIndexedGames } from '@/utils';
-import { getActiveJams } from '@/features/jam/registry';
-import type { JamEvent } from '@/features/jam/types';
+import { useJamSummaries } from '@/features/jam/hooks/useJamSummaries';
+import { JAM_PERMISSIONS, type JamEvent } from '@/features/jam/types';
+import { useSpacetimeDB } from '@/spacetimedb/connection';
+import { prefetchRoute } from '@/utils/routePrefetch';
 import GameCard from '@/features/jam/components/JamGameCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faTrophy, faMapMarkerAlt, faCalendarAlt,
     faChevronDown, faChevronUp, faGamepad, faGlobe,
     faFire, faLocationDot, faLayerGroup, faArrowRight,
-    faClock, faRocket
+    faClock, faRocket, faPlus, faPen
 } from '@fortawesome/free-solid-svg-icons';
 import {
     faDiscord, faInstagram, faTwitter, faYoutube,
@@ -645,7 +647,16 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
     const [activeAlpha, setActiveAlpha] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<HubTab>('all');
 
-    const cmsJams = useMemo(() => getActiveJams(), []);
+    const { isAuthenticated, myPermissions, myRoles } = useSpacetimeDB();
+    const canOpenStudio = Boolean(
+        isAuthenticated &&
+            (myPermissions?.has(JAM_PERMISSIONS.JAM_CREATE_PAGE) ||
+                myPermissions?.has(JAM_PERMISSIONS.JAM_EDIT_ANY_PAGE) ||
+                myPermissions?.has(JAM_PERMISSIONS.JAM_MODERATE_PAGES) ||
+                myRoles?.has('superadmin'))
+    );
+
+    const { activeJams: cmsJams } = useJamSummaries();
     const inProgressOrUpcomingJams = useMemo(
         () => cmsJams.filter((j) => ['active', 'open', 'upcoming', 'voting'].includes(j.status)),
         [cmsJams]
@@ -798,6 +809,36 @@ const JamListPage = ({ games = [], settings = [], onGameClick }: JamListPageProp
                             Videojuegos desarrollados por la comunidad en maratones de 48 horas.
                             Participa en eventos en vivo, apoya causas benéficas y descubre todo el catálogo de juegos creados en Venezuela.
                         </p>
+                        {canOpenStudio && (
+                            <div className="flex flex-wrap items-center gap-3 mt-5">
+                                <a
+                                    href="/jams/studio"
+                                    onMouseEnter={() => prefetchRoute('/jams/studio')}
+                                    onFocus={() => prefetchRoute('/jams/studio')}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        route('/jams/studio');
+                                    }}
+                                    className="min-h-[40px] px-4 rounded-vj-sm border border-vj-border bg-vj-surface-2 hover:border-vj-cyan text-vj-text text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                                >
+                                    <FontAwesomeIcon icon={faPen} className="text-xs" aria-hidden="true" />
+                                    <span>Mis Jams (Studio)</span>
+                                </a>
+                                <a
+                                    href="/jams/new"
+                                    onMouseEnter={() => prefetchRoute('/jams/new')}
+                                    onFocus={() => prefetchRoute('/jams/new')}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        route('/jams/new');
+                                    }}
+                                    className="min-h-[40px] px-4 rounded-vj-sm bg-vj-yellow text-vj-ink text-xs font-semibold inline-flex items-center gap-2 hover:opacity-90 transition-opacity"
+                                >
+                                    <FontAwesomeIcon icon={faPlus} className="text-xs" aria-hidden="true" />
+                                    <span>Crear Game Jam</span>
+                                </a>
+                            </div>
+                        )}
                     </div>
 
                     {/* Dashboard Stats */}

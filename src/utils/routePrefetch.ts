@@ -23,6 +23,8 @@ const EXACT_PREFETCHERS: Record<string, () => Promise<unknown>> = {
     '/catalog': () => import('@/pages/CatalogPage'),
     '/catalogo': () => import('@/pages/CatalogPage'),
     '/jams': () => import('@/pages/JamListPage'),
+    '/jams/studio': () => import('@/pages/JamStudioPage'),
+    '/jams/new': () => import('@/pages/JamEditorPage'),
     '/game-jams': () => import('@/pages/JamListPage'),
     '/streams': () => import('@/pages/StreamsPage'),
     '/blog': () => import('@/pages/BlogListPage'),
@@ -71,6 +73,11 @@ export function prefetchRoute(rawPath: string): void {
     const exact = EXACT_PREFETCHERS[cleanPath];
     if (exact) {
         triggerOnce(`exact:${cleanPath}`, exact);
+        return;
+    }
+
+    if (/^\/jam\/[^/]+(?:\/[^/]+)?\/edit$/.test(cleanPath)) {
+        triggerOnce('pattern:jam-edit', () => import('@/pages/JamEditorPage'));
         return;
     }
 

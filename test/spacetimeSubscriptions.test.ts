@@ -14,6 +14,11 @@ import {
 } from '@/features/blog/hooks/useBlogFeed';
 import { buildLiveStreamEnrichmentQueries } from '@/features/streams/hooks/useStreamsFeed';
 import { buildFireflySubscriptionQueries } from '@/common/hooks/FireflyContext';
+import { buildJamDetailSubscriptionQueries } from '@/features/jam/hooks/useJamDetail';
+import {
+    buildJamProfileEnrichmentQueries,
+    buildJamWorkspaceSubscriptionQueries,
+} from '@/features/jam/hooks/useJamWorkspace';
 
 const TEST_IDENTITY = Identity.fromString(
     'c200000000000000000000000000000000000000000000000000000000000001'
@@ -76,15 +81,18 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         // Tier 1 stays lean: no game_stats, patch_note, my_activity, firefly, or auth views
         expect(guestTier1.some((q) => q.includes('game_stats'))).toBe(false);
         expect(guestTier1.some((q) => q.includes('patch_note'))).toBe(false);
+        expect(guestTier1.some((q) => q.includes('jam_event'))).toBe(false);
         expect(guestTier1.some((q) => q.includes('"firefly"'))).toBe(false);
         expect(guestTier1).not.toContain('SELECT * FROM "my_account"');
 
-        // Tier 2 scopes game_stats by indexed scope and uses lightweight patch_note summaries
+        // Tier 2 scopes game_stats by indexed scope and uses lightweight patch_note & jam summaries
         expect(guestTier2).not.toContain('SELECT * FROM "game_stats"');
         expect(guestTier2.some((q) => q.includes('game_stats') && q.includes('scope') && q.includes("'global'"))).toBe(true);
         expect(guestTier2).toContain('SELECT * FROM "public_patch_note_summaries"');
         expect(guestTier2.some((q) => q.includes('"patch_note"'))).toBe(false);
         expect(guestTier2).toContain('SELECT * FROM "my_patch_note_read"');
+        expect(guestTier2).toContain('SELECT * FROM "public_jam_event_summaries"');
+        expect(guestTier2.some((q) => q.includes('"jam_event_published"'))).toBe(false);
         expect(guestCore).not.toContain('SELECT * FROM "my_loot_claims"');
         expect(guestCore).not.toContain('SELECT * FROM "my_loot_media"');
 
@@ -214,5 +222,74 @@ describe('Frontend SpacetimeDB subscription queries', () => {
         expect(liveSql.filter((q) => q.includes('stream_viewer_presence'))).toHaveLength(2);
         expect(liveSql.some((q) => q.includes("'stream:7'"))).toBe(true);
         expect(liveSql.some((q) => q.includes("'stream:8'"))).toBe(true);
+    });
+
+    it('builds targeted jam detail queries by slug or slug_edition_key and optional editorial views', () => {
+        const bySlugSql = toSqlList(
+            buildJamDetailSubscriptionQueries(tables, { slug: 'GGJ-Caracas' })
+        );
+        expect(bySlugSql).toHaveLength(1);
+        expect(bySlugSql[0]).toContain('jam_event_published');
+        expect(bySlugSql[0]).toContain('slug');
+        expect(bySlugSql[0]).toContain("'ggj-caracas'");
+        expect(bySlugSql).not.toContain('SELECT * FROM "jam_event_published"');
+
+        const byEditionSql = toSqlList(
+            buildJamDetailSubscriptionQueries(tables, {
+                slug: 'ggj-caracas',
+                edition: '2027',
+            })
+        );
+        expect(byEditionSql).toHaveLength(1);
+        expect(byEditionSql[0]).toContain('slug_edition_key');
+        expect(byEditionSql[0]).toContain("'ggj-caracas::2027'");
+
+        const withDraftsSql = toSqlList(
+            buildJamDetailSubscriptionQueries(tables, {
+                slug: 'ggj-caracas',
+                edition: '2027',
+                includeMyDrafts: true,
+                includeAdminDrafts: true,
+            })
+        );
+        expect(withDraftsSql).toContain('SELECT * FROM "my_jam_events"');
+        expect(withDraftsSql).toContain('SELECT * FROM "admin_jam_events"');
+    });
+
+    it('builds Tier 3 jam workspace queries and targeted PK profile enrichment queries', () => {
+        const organizerSql = toSqlList(
+            buildJamWorkspaceSubscriptionQueries(tables, { includeAdmin: false })
+        );
+        expect(organizerSql).toEqual([
+            'SELECT * FROM "my_jam_events"',
+            'SELECT * FROM "my_jam_organizer_memberships"',
+        ]);
+
+        const adminSql = toSqlList(
+            buildJamWorkspaceSubscriptionQueries(tables, { includeAdmin: true })
+        );
+        expect(adminSql).toEqual([
+            'SELECT * FROM "my_jam_events"',
+            'SELECT * FROM "my_jam_organizer_memberships"',
+            'SELECT * FROM "admin_jam_events"',
+            'SELECT * FROM "admin_jam_organizers"',
+        ]);
+
+        expect(buildJamProfileEnrichmentQueries(tables, [])).toEqual([]);
+        expect(buildJamProfileEnrichmentQueries(tables, ['invalid-hex', ''])).toEqual([]);
+
+        const testHex2 = 'c200000000000000000000000000000000000000000000000000000000000002';
+        const profileSql = toSqlList(
+            buildJamProfileEnrichmentQueries(tables, [
+                testHex2.toUpperCase(),
+                TEST_IDENTITY.toHexString(),
+                testHex2,
+                'not-a-valid-identity',
+            ])
+        );
+        expect(profileSql).toHaveLength(2);
+        expect(profileSql[0]).toContain('user_public_profile');
+        expect(profileSql[1]).toContain('user_public_profile');
+        expect(profileSql.some((q) => q === 'SELECT * FROM "user_public_profile"')).toBe(false);
     });
 });

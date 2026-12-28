@@ -1,8 +1,11 @@
-# Game Jams CMS — Venezuela Juega
+# Game Jams CMS — Respaldo Local (Legacy Markdown)
 
-Este directorio almacena los eventos de Game Jams del sitio web. El sistema carga e indexa automáticamente cualquier archivo `.md` o `.json` colocado aquí mediante Vite (`import.meta.glob`).
+> **Fuente de verdad actual:** Las Game Jams publicadas y editables viven en **SpacetimeDB** (`jam_event`, `jam_event_published`, `jam_event_organizer`).
+> - Los usuarios con rol **`Organizador de Jam`** (`jam_organizer`) crean y editan sus páginas y segmentos desde la web en **`/jams/studio`**, **`/jams/new`**, **`/jam/:slug/edit`** y **`/jam/:slug/:edition/edit`**.
+> - Toda publicación o actualización pasa por **moderación estricta (Opción B)** en el **Backoffice** (**`/jams`**), sin alterar la versión pública en vivo hasta ser aprobada.
+> - Los archivos `.md` y `manifest.json` de este directorio se conservan únicamente como **fallback offline** y **fixture de pruebas** (`test/jamMarkdownSection.test.ts`). No es necesario crear nuevos `.md` aquí para nuevas jams o sedes de la Global Game Jam.
 
-## Cómo añadir un nuevo Game Jam
+## Formato histórico de respaldo (referencia)
 
 Simplemente crea un archivo `.md` (ej: `mi-nuevo-jam.md`) en esta carpeta con la siguiente estructura:
 

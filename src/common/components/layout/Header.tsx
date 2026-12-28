@@ -16,7 +16,7 @@ import { route } from 'preact-router';
 import type { Game } from '@/types';
 import { trackNav } from '@/utils/analytics';
 import { prefetchRoute as prefetchRouteChunk } from '@/utils/routePrefetch';
-import { getActiveJams } from '@/features/jam/registry';
+import { useJamSummaries } from '@/features/jam/hooks/useJamSummaries';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { PatchNotesButton } from '@/features/patch-notes/PatchNotesButton';
 import UserProfile from './UserProfile';
@@ -296,12 +296,13 @@ const Header = ({
     const aboutState = resolveSectionState(SITE_SECTIONS.ABOUT);
     const addGameState = resolveSectionState(SITE_SECTIONS.ADD_GAME);
 
+    const { activeJams: allActiveJams } = useJamSummaries();
     const activeJams = useMemo(
         () =>
-            getActiveJams().filter((j) =>
+            allActiveJams.filter((j) =>
                 ['active', 'open', 'upcoming', 'voting'].includes(j.status)
             ),
-        []
+        [allActiveJams]
     );
     const activeJamCount = activeJams.length;
 

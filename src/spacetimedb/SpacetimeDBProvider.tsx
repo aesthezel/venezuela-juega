@@ -149,6 +149,7 @@ export function buildDeferredSubscriptionQueries(
         tables.my_activity,
         tables.publicPatchNoteSummaries,
         tables.myPatchNoteRead,
+        tables.publicJamEventSummaries,
         ...(hasAuthToken ? [tables.myLootClaims, tables.myLootMedia] : []),
     ];
 }
@@ -916,6 +917,25 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                     }
                 })
                 .subscribe([activeTables.publicPatchNoteSummaries]);
+
+            // Lightweight jam event summaries (without `sections_json`) with automatic fallback to
+            // `jam_event_published` if the remote module lacks the view yet.
+            c.subscriptionBuilder()
+                .onError(() => {
+                    if (connInst !== c) return;
+                    try {
+                        c.subscriptionBuilder()
+                            .onError(() => {
+                                /* remote module has not published Game Jams tables yet */
+                            })
+                            .subscribe([
+                                activeTables.jamEventPublished.where((row) => row.scope.eq('global')),
+                            ]);
+                    } catch {
+                        /* ignore if socket already closed */
+                    }
+                })
+                .subscribe([activeTables.publicJamEventSummaries]);
         };
 
         c.subscriptionBuilder()
@@ -964,6 +984,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                 'my_activity',
                 'public_patch_note_summaries',
                 'my_patch_note_read',
+                'public_jam_event_summaries',
                 ...(hasAuthToken ? ['my_loot_claims', 'my_loot_media'] : []),
             ],
         });

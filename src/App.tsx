@@ -27,6 +27,8 @@ const AboutPage = lazy(() => import('@/pages/AboutPage'));
 const DeveloperPage = lazy(() => import('@/pages/DeveloperPage'));
 const JamListPage = lazy(() => import('@/pages/JamListPage'));
 const JamDetailPage = lazy(() => import('@/pages/JamDetailPage'));
+const JamStudioPage = lazy(() => import('@/pages/JamStudioPage'));
+const JamEditorPage = lazy(() => import('@/pages/JamEditorPage'));
 const DocsListPage = lazy(() => import('@/pages/DocsListPage'));
 const DocDetailPage = lazy(() => import('@/pages/DocDetailPage'));
 const BlogListPage = lazy(() => import('@/pages/BlogListPage'));
@@ -430,11 +432,43 @@ const App = () => {
                                             notFound={notFoundElement}
                                             render={(routeProps) => <JamListPage {...routeProps} games={jamGames} settings={jamSettings} onGameClick={handleOpenModal} />}
                                         />
+                                        <SectionRoute
+                                            path="/jams/studio"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Estudio de Game Jams"
+                                            allowBeforeConfigLoaded
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <JamStudioPage {...routeProps} />}
+                                        />
+                                        <SectionRoute
+                                            path="/jams/new"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Nueva Game Jam"
+                                            allowBeforeConfigLoaded
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <JamEditorPage {...routeProps} jamGames={jamGames} jamSettings={jamSettings} />}
+                                        />
                                         <Redirect path="/game-jams" to="/jams" />
                                         <Redirect path="/game-jams/" to="/jams" />
                                         <Redirect path="/jams/" to="/jams" />
                                         <SectionRoute
-                                            path="/jam/:jamName"
+                                            path="/jam/:jamName/:edition/edit"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Editar Game Jam"
+                                            allowBeforeConfigLoaded
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <JamEditorPage {...routeProps} jamGames={jamGames} jamSettings={jamSettings} />}
+                                        />
+                                        <SectionRoute
+                                            path="/jam/:jamName/edit"
+                                            sectionKey={SITE_SECTIONS.JAMS}
+                                            sectionLabel="Editar Game Jam"
+                                            allowBeforeConfigLoaded
+                                            notFound={notFoundElement}
+                                            render={(routeProps) => <JamEditorPage {...routeProps} jamGames={jamGames} jamSettings={jamSettings} />}
+                                        />
+                                        <SectionRoute
+                                            path="/jam/:jamName/:edition"
                                             sectionKey={SITE_SECTIONS.JAMS}
                                             sectionLabel="Game Jams"
                                             allowBeforeConfigLoaded
@@ -442,7 +476,7 @@ const App = () => {
                                             render={(routeProps) => <JamDetailPage {...routeProps} games={jamGames} onGameClick={handleOpenModal} />}
                                         />
                                         <SectionRoute
-                                            path="/jam/:jamName/:edition"
+                                            path="/jam/:jamName"
                                             sectionKey={SITE_SECTIONS.JAMS}
                                             sectionLabel="Game Jams"
                                             allowBeforeConfigLoaded

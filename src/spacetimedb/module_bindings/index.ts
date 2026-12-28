@@ -35,6 +35,7 @@ import {
 
 // Import all reducer arg schemas
 import AddBlogEditorReducer from "./add_blog_editor_reducer";
+import AddJamOrganizerReducer from "./add_jam_organizer_reducer";
 import AdminAddNewsletterSubscriberReducer from "./admin_add_newsletter_subscriber_reducer";
 import AdminAdjustUserProfileReducer from "./admin_adjust_user_profile_reducer";
 import AdminApproveDeveloperGameEditReducer from "./admin_approve_developer_game_edit_reducer";
@@ -42,16 +43,21 @@ import AdminAssignGameToDeveloperReducer from "./admin_assign_game_to_developer_
 import AdminAssignStudioMemberReducer from "./admin_assign_studio_member_reducer";
 import AdminCreateLootCampaignReducer from "./admin_create_loot_campaign_reducer";
 import AdminCreateLootDropReducer from "./admin_create_loot_drop_reducer";
+import AdminDeleteJamEventReducer from "./admin_delete_jam_event_reducer";
 import AdminDeleteLootCampaignReducer from "./admin_delete_loot_campaign_reducer";
 import AdminDeleteLootClaimReducer from "./admin_delete_loot_claim_reducer";
 import AdminDeleteLootDropReducer from "./admin_delete_loot_drop_reducer";
 import AdminDeleteNewsletterSubscriberReducer from "./admin_delete_newsletter_subscriber_reducer";
+import AdminEnsureLegacyJamsSeededReducer from "./admin_ensure_legacy_jams_seeded_reducer";
 import AdminLinkGameToStudioReducer from "./admin_link_game_to_studio_reducer";
+import AdminReassignJamOwnerReducer from "./admin_reassign_jam_owner_reducer";
 import AdminRejectDeveloperGameEditReducer from "./admin_reject_developer_game_edit_reducer";
 import AdminReviewDeveloperClaimReducer from "./admin_review_developer_claim_reducer";
+import AdminReviewJamEventReducer from "./admin_review_jam_event_reducer";
 import AdminRevokeDeveloperGameAssignmentReducer from "./admin_revoke_developer_game_assignment_reducer";
 import AdminRevokeLootMagicLinkReducer from "./admin_revoke_loot_magic_link_reducer";
 import AdminRevokeStudioMemberReducer from "./admin_revoke_studio_member_reducer";
+import AdminSetJamPublicationStatusReducer from "./admin_set_jam_publication_status_reducer";
 import AdminSetLootCampaignEnabledReducer from "./admin_set_loot_campaign_enabled_reducer";
 import AdminSetLootDropEnabledReducer from "./admin_set_loot_drop_enabled_reducer";
 import AdminSyncStudiosFromCatalogReducer from "./admin_sync_studios_from_catalog_reducer";
@@ -59,6 +65,7 @@ import AdminUnlinkGameFromStudioReducer from "./admin_unlink_game_from_studio_re
 import AdminUpdateBlogStatusReducer from "./admin_update_blog_status_reducer";
 import AdminUpdateDeveloperEditDraftReducer from "./admin_update_developer_edit_draft_reducer";
 import AdminUpdateGameStatsReducer from "./admin_update_game_stats_reducer";
+import AdminUpdateJamGovernanceReducer from "./admin_update_jam_governance_reducer";
 import AdminUpdateLootCampaignReducer from "./admin_update_loot_campaign_reducer";
 import AdminUpdateLootDropReducer from "./admin_update_loot_drop_reducer";
 import AdminUpdateNewsletterSubscriberReducer from "./admin_update_newsletter_subscriber_reducer";
@@ -76,12 +83,14 @@ import CreateBlogCommentReducer from "./create_blog_comment_reducer";
 import CreateBlogPostReducer from "./create_blog_post_reducer";
 import CreateCommunityBannerReducer from "./create_community_banner_reducer";
 import CreateCostreamRoomReducer from "./create_costream_room_reducer";
+import CreateJamEventReducer from "./create_jam_event_reducer";
 import CreatePatchNoteReducer from "./create_patch_note_reducer";
 import CreateStreamPollReducer from "./create_stream_poll_reducer";
 import DeleteBlogCommentReducer from "./delete_blog_comment_reducer";
 import DeleteBlogPostReducer from "./delete_blog_post_reducer";
 import DeleteCommunityBannerReducer from "./delete_community_banner_reducer";
 import DeleteJamCollectionSourceReducer from "./delete_jam_collection_source_reducer";
+import DeleteOwnDraftJamReducer from "./delete_own_draft_jam_reducer";
 import DeletePatchNoteReducer from "./delete_patch_note_reducer";
 import DeleteRbacRoleReducer from "./delete_rbac_role_reducer";
 import DeleteSiteConfigReducer from "./delete_site_config_reducer";
@@ -89,6 +98,7 @@ import DeleteStreamChatMessageReducer from "./delete_stream_chat_message_reducer
 import DeleteStreamSessionReducer from "./delete_stream_session_reducer";
 import DeleteStreamerChannelReducer from "./delete_streamer_channel_reducer";
 import DiscardCatalogGameDraftReducer from "./discard_catalog_game_draft_reducer";
+import DiscardJamWorkingChangesReducer from "./discard_jam_working_changes_reducer";
 import InviteToCostreamReducer from "./invite_to_costream_reducer";
 import JoinStreamPresenceReducer from "./join_stream_presence_reducer";
 import LeaveCostreamRoomReducer from "./leave_costream_room_reducer";
@@ -100,6 +110,7 @@ import PrepareGuestMigrationReducer from "./prepare_guest_migration_reducer";
 import RecordBlogViewReducer from "./record_blog_view_reducer";
 import RejectGameSubmissionReducer from "./reject_game_submission_reducer";
 import RemoveBlogEditorReducer from "./remove_blog_editor_reducer";
+import RemoveJamOrganizerReducer from "./remove_jam_organizer_reducer";
 import RemoveUserRoleReducer from "./remove_user_role_reducer";
 import ReorderCommunityBannersReducer from "./reorder_community_banners_reducer";
 import RespondCostreamInviteReducer from "./respond_costream_invite_reducer";
@@ -114,6 +125,7 @@ import SetUserPermissionBySubjectReducer from "./set_user_permission_by_subject_
 import SubmitDeveloperAuthorshipClaimReducer from "./submit_developer_authorship_claim_reducer";
 import SubmitDeveloperGameEditReducer from "./submit_developer_game_edit_reducer";
 import SubmitGameProposalReducer from "./submit_game_proposal_reducer";
+import SubmitJamForReviewReducer from "./submit_jam_for_review_reducer";
 import SubmitStreamQuestionReducer from "./submit_stream_question_reducer";
 import SubscribeNewsletterReducer from "./subscribe_newsletter_reducer";
 import ToggleBlogLikeReducer from "./toggle_blog_like_reducer";
@@ -126,6 +138,7 @@ import UpdateCatalogCronConfigReducer from "./update_catalog_cron_config_reducer
 import UpdateCommunityBannerReducer from "./update_community_banner_reducer";
 import UpdateCommunityBannersSettingsReducer from "./update_community_banners_settings_reducer";
 import UpdateFireflyReducer from "./update_firefly_reducer";
+import UpdateJamEventReducer from "./update_jam_event_reducer";
 import UpdateMyDeveloperStudioProfileReducer from "./update_my_developer_studio_profile_reducer";
 import UpdatePatchNoteReducer from "./update_patch_note_reducer";
 import UpdateStreamSessionStatusReducer from "./update_stream_session_status_reducer";
@@ -138,6 +151,7 @@ import UpsertStreamSessionReducer from "./upsert_stream_session_reducer";
 import UpsertStreamerChannelReducer from "./upsert_streamer_channel_reducer";
 import VisitGameReducer from "./visit_game_reducer";
 import VoteStreamPollReducer from "./vote_stream_poll_reducer";
+import WithdrawJamSubmissionReducer from "./withdraw_jam_submission_reducer";
 
 // Import all procedure arg schemas
 import * as ApproveAndPublishSubmissionProcedure from "./approve_and_publish_submission_procedure";
@@ -160,6 +174,8 @@ import AdminDeveloperEditRequestsRow from "./admin_developer_edit_requests_table
 import AdminDeveloperStudioMembersRow from "./admin_developer_studio_members_table";
 import AdminGameSubmissionsRow from "./admin_game_submissions_table";
 import AdminJamCollectionsRow from "./admin_jam_collections_table";
+import AdminJamEventsRow from "./admin_jam_events_table";
+import AdminJamOrganizersRow from "./admin_jam_organizers_table";
 import AdminLootCampaignsRow from "./admin_loot_campaigns_table";
 import AdminLootClaimsRow from "./admin_loot_claims_table";
 import AdminLootKeyDropsRow from "./admin_loot_key_drops_table";
@@ -179,6 +195,7 @@ import DeveloperStudioRow from "./developer_studio_table";
 import DeveloperStudioGameRow from "./developer_studio_game_table";
 import FireflyRow from "./firefly_table";
 import GameStatsRow from "./game_stats_table";
+import JamEventPublishedRow from "./jam_event_published_table";
 import LootDropSlotRow from "./loot_drop_slot_table";
 import MyAccountRow from "./my_account_table";
 import MyActivityRow from "./my_activity_table";
@@ -191,6 +208,8 @@ import MyDeveloperStudioGamesRow from "./my_developer_studio_games_table";
 import MyDeveloperStudioMembershipsRow from "./my_developer_studio_memberships_table";
 import MyDeveloperStudiosRow from "./my_developer_studios_table";
 import MyGameSubmissionsRow from "./my_game_submissions_table";
+import MyJamEventsRow from "./my_jam_events_table";
+import MyJamOrganizerMembershipsRow from "./my_jam_organizer_memberships_table";
 import MyLootClaimsRow from "./my_loot_claims_table";
 import MyLootMediaRow from "./my_loot_media_table";
 import MyPatchNoteReadRow from "./my_patch_note_read_table";
@@ -200,6 +219,7 @@ import PatchNoteRow from "./patch_note_table";
 import ProfileRow from "./profile_table";
 import PublicBlogPostSummariesRow from "./public_blog_post_summaries_table";
 import PublicClaimedGamesRow from "./public_claimed_games_table";
+import PublicJamEventSummariesRow from "./public_jam_event_summaries_table";
 import PublicPatchNoteSummariesRow from "./public_patch_note_summaries_table";
 import RbacRoleRow from "./rbac_role_table";
 import SiteConfigRow from "./site_config_table";
@@ -386,6 +406,30 @@ const tablesSchema = __schema({
       { name: 'game_stats_game_slug_key', constraint: 'unique', columns: ['gameSlug'] },
     ],
   }, GameStatsRow),
+  jamEventPublished: __table({
+    name: 'jam_event_published',
+    indexes: [
+      { accessor: 'jam_pub_status_idx', name: 'jam_event_published_event_status_idx_btree', algorithm: 'btree', columns: [
+        'eventStatus',
+      ] },
+      { accessor: 'jam_id', name: 'jam_event_published_jam_id_idx_btree', algorithm: 'btree', columns: [
+        'jamId',
+      ] },
+      { accessor: 'jam_pub_scope_idx', name: 'jam_event_published_scope_idx_btree', algorithm: 'btree', columns: [
+        'scope',
+      ] },
+      { accessor: 'slug_edition_key', name: 'jam_event_published_slug_edition_key_idx_btree', algorithm: 'btree', columns: [
+        'slugEditionKey',
+      ] },
+      { accessor: 'jam_pub_slug_idx', name: 'jam_event_published_slug_idx_btree', algorithm: 'btree', columns: [
+        'slug',
+      ] },
+    ],
+    constraints: [
+      { name: 'jam_event_published_jam_id_key', constraint: 'unique', columns: ['jamId'] },
+      { name: 'jam_event_published_slug_edition_key_key', constraint: 'unique', columns: ['slugEditionKey'] },
+    ],
+  }, JamEventPublishedRow),
   lootDropSlot: __table({
     name: 'loot_drop_slot',
     indexes: [
@@ -721,6 +765,20 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, AdminJamCollectionsRow),
+  adminJamEvents: __table({
+    name: 'admin_jam_events',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminJamEventsRow),
+  adminJamOrganizers: __table({
+    name: 'admin_jam_organizers',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, AdminJamOrganizersRow),
   adminLootCampaigns: __table({
     name: 'admin_loot_campaigns',
     indexes: [
@@ -868,6 +926,20 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, MyGameSubmissionsRow),
+  myJamEvents: __table({
+    name: 'my_jam_events',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyJamEventsRow),
+  myJamOrganizerMemberships: __table({
+    name: 'my_jam_organizer_memberships',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyJamOrganizerMembershipsRow),
   myLootClaims: __table({
     name: 'my_loot_claims',
     indexes: [
@@ -917,6 +989,13 @@ const tablesSchema = __schema({
     constraints: [
     ],
   }, PublicClaimedGamesRow),
+  publicJamEventSummaries: __table({
+    name: 'public_jam_event_summaries',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, PublicJamEventSummariesRow),
   publicPatchNoteSummaries: __table({
     name: 'public_patch_note_summaries',
     indexes: [
@@ -929,6 +1008,7 @@ const tablesSchema = __schema({
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
 const reducersSchema = __reducers(
   __reducerSchema("add_blog_editor", AddBlogEditorReducer),
+  __reducerSchema("add_jam_organizer", AddJamOrganizerReducer),
   __reducerSchema("admin_add_newsletter_subscriber", AdminAddNewsletterSubscriberReducer),
   __reducerSchema("admin_adjust_user_profile", AdminAdjustUserProfileReducer),
   __reducerSchema("admin_approve_developer_game_edit", AdminApproveDeveloperGameEditReducer),
@@ -936,16 +1016,21 @@ const reducersSchema = __reducers(
   __reducerSchema("admin_assign_studio_member", AdminAssignStudioMemberReducer),
   __reducerSchema("admin_create_loot_campaign", AdminCreateLootCampaignReducer),
   __reducerSchema("admin_create_loot_drop", AdminCreateLootDropReducer),
+  __reducerSchema("admin_delete_jam_event", AdminDeleteJamEventReducer),
   __reducerSchema("admin_delete_loot_campaign", AdminDeleteLootCampaignReducer),
   __reducerSchema("admin_delete_loot_claim", AdminDeleteLootClaimReducer),
   __reducerSchema("admin_delete_loot_drop", AdminDeleteLootDropReducer),
   __reducerSchema("admin_delete_newsletter_subscriber", AdminDeleteNewsletterSubscriberReducer),
+  __reducerSchema("admin_ensure_legacy_jams_seeded", AdminEnsureLegacyJamsSeededReducer),
   __reducerSchema("admin_link_game_to_studio", AdminLinkGameToStudioReducer),
+  __reducerSchema("admin_reassign_jam_owner", AdminReassignJamOwnerReducer),
   __reducerSchema("admin_reject_developer_game_edit", AdminRejectDeveloperGameEditReducer),
   __reducerSchema("admin_review_developer_claim", AdminReviewDeveloperClaimReducer),
+  __reducerSchema("admin_review_jam_event", AdminReviewJamEventReducer),
   __reducerSchema("admin_revoke_developer_game_assignment", AdminRevokeDeveloperGameAssignmentReducer),
   __reducerSchema("admin_revoke_loot_magic_link", AdminRevokeLootMagicLinkReducer),
   __reducerSchema("admin_revoke_studio_member", AdminRevokeStudioMemberReducer),
+  __reducerSchema("admin_set_jam_publication_status", AdminSetJamPublicationStatusReducer),
   __reducerSchema("admin_set_loot_campaign_enabled", AdminSetLootCampaignEnabledReducer),
   __reducerSchema("admin_set_loot_drop_enabled", AdminSetLootDropEnabledReducer),
   __reducerSchema("admin_sync_studios_from_catalog", AdminSyncStudiosFromCatalogReducer),
@@ -953,6 +1038,7 @@ const reducersSchema = __reducers(
   __reducerSchema("admin_update_blog_status", AdminUpdateBlogStatusReducer),
   __reducerSchema("admin_update_developer_edit_draft", AdminUpdateDeveloperEditDraftReducer),
   __reducerSchema("admin_update_game_stats", AdminUpdateGameStatsReducer),
+  __reducerSchema("admin_update_jam_governance", AdminUpdateJamGovernanceReducer),
   __reducerSchema("admin_update_loot_campaign", AdminUpdateLootCampaignReducer),
   __reducerSchema("admin_update_loot_drop", AdminUpdateLootDropReducer),
   __reducerSchema("admin_update_newsletter_subscriber", AdminUpdateNewsletterSubscriberReducer),
@@ -970,12 +1056,14 @@ const reducersSchema = __reducers(
   __reducerSchema("create_blog_post", CreateBlogPostReducer),
   __reducerSchema("create_community_banner", CreateCommunityBannerReducer),
   __reducerSchema("create_costream_room", CreateCostreamRoomReducer),
+  __reducerSchema("create_jam_event", CreateJamEventReducer),
   __reducerSchema("create_patch_note", CreatePatchNoteReducer),
   __reducerSchema("create_stream_poll", CreateStreamPollReducer),
   __reducerSchema("delete_blog_comment", DeleteBlogCommentReducer),
   __reducerSchema("delete_blog_post", DeleteBlogPostReducer),
   __reducerSchema("delete_community_banner", DeleteCommunityBannerReducer),
   __reducerSchema("delete_jam_collection_source", DeleteJamCollectionSourceReducer),
+  __reducerSchema("delete_own_draft_jam", DeleteOwnDraftJamReducer),
   __reducerSchema("delete_patch_note", DeletePatchNoteReducer),
   __reducerSchema("delete_rbac_role", DeleteRbacRoleReducer),
   __reducerSchema("delete_site_config", DeleteSiteConfigReducer),
@@ -983,6 +1071,7 @@ const reducersSchema = __reducers(
   __reducerSchema("delete_stream_session", DeleteStreamSessionReducer),
   __reducerSchema("delete_streamer_channel", DeleteStreamerChannelReducer),
   __reducerSchema("discard_catalog_game_draft", DiscardCatalogGameDraftReducer),
+  __reducerSchema("discard_jam_working_changes", DiscardJamWorkingChangesReducer),
   __reducerSchema("invite_to_costream", InviteToCostreamReducer),
   __reducerSchema("join_stream_presence", JoinStreamPresenceReducer),
   __reducerSchema("leave_costream_room", LeaveCostreamRoomReducer),
@@ -994,6 +1083,7 @@ const reducersSchema = __reducers(
   __reducerSchema("record_blog_view", RecordBlogViewReducer),
   __reducerSchema("reject_game_submission", RejectGameSubmissionReducer),
   __reducerSchema("remove_blog_editor", RemoveBlogEditorReducer),
+  __reducerSchema("remove_jam_organizer", RemoveJamOrganizerReducer),
   __reducerSchema("remove_user_role", RemoveUserRoleReducer),
   __reducerSchema("reorder_community_banners", ReorderCommunityBannersReducer),
   __reducerSchema("respond_costream_invite", RespondCostreamInviteReducer),
@@ -1008,6 +1098,7 @@ const reducersSchema = __reducers(
   __reducerSchema("submit_developer_authorship_claim", SubmitDeveloperAuthorshipClaimReducer),
   __reducerSchema("submit_developer_game_edit", SubmitDeveloperGameEditReducer),
   __reducerSchema("submit_game_proposal", SubmitGameProposalReducer),
+  __reducerSchema("submit_jam_for_review", SubmitJamForReviewReducer),
   __reducerSchema("submit_stream_question", SubmitStreamQuestionReducer),
   __reducerSchema("subscribe_newsletter", SubscribeNewsletterReducer),
   __reducerSchema("toggle_blog_like", ToggleBlogLikeReducer),
@@ -1020,6 +1111,7 @@ const reducersSchema = __reducers(
   __reducerSchema("update_community_banner", UpdateCommunityBannerReducer),
   __reducerSchema("update_community_banners_settings", UpdateCommunityBannersSettingsReducer),
   __reducerSchema("update_firefly", UpdateFireflyReducer),
+  __reducerSchema("update_jam_event", UpdateJamEventReducer),
   __reducerSchema("update_my_developer_studio_profile", UpdateMyDeveloperStudioProfileReducer),
   __reducerSchema("update_patch_note", UpdatePatchNoteReducer),
   __reducerSchema("update_stream_session_status", UpdateStreamSessionStatusReducer),
@@ -1032,6 +1124,7 @@ const reducersSchema = __reducers(
   __reducerSchema("upsert_streamer_channel", UpsertStreamerChannelReducer),
   __reducerSchema("visit_game", VisitGameReducer),
   __reducerSchema("vote_stream_poll", VoteStreamPollReducer),
+  __reducerSchema("withdraw_jam_submission", WithdrawJamSubmissionReducer),
 );
 
 /** The schema information for all procedures in this module. This is defined the same way as the procedures would have been defined in the server. */
@@ -1065,6 +1158,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "developer_studio_game": Omit<typeof tablesSchema.schemaType.tables["developerStudioGame"], "accessorName"> & { readonly accessorName: "developer_studio_game" };
     /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
     readonly "game_stats": Omit<typeof tablesSchema.schemaType.tables["gameStats"], "accessorName"> & { readonly accessorName: "game_stats" };
+    /** @deprecated Use `jamEventPublished` instead. This alias will be removed in the next major version. */
+    readonly "jam_event_published": Omit<typeof tablesSchema.schemaType.tables["jamEventPublished"], "accessorName"> & { readonly accessorName: "jam_event_published" };
     /** @deprecated Use `lootDropSlot` instead. This alias will be removed in the next major version. */
     readonly "loot_drop_slot": Omit<typeof tablesSchema.schemaType.tables["lootDropSlot"], "accessorName"> & { readonly accessorName: "loot_drop_slot" };
     /** @deprecated Use `patchNote` instead. This alias will be removed in the next major version. */
@@ -1115,6 +1210,10 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "admin_game_submissions": Omit<typeof tablesSchema.schemaType.tables["adminGameSubmissions"], "accessorName"> & { readonly accessorName: "admin_game_submissions" };
     /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
     readonly "admin_jam_collections": Omit<typeof tablesSchema.schemaType.tables["adminJamCollections"], "accessorName"> & { readonly accessorName: "admin_jam_collections" };
+    /** @deprecated Use `adminJamEvents` instead. This alias will be removed in the next major version. */
+    readonly "admin_jam_events": Omit<typeof tablesSchema.schemaType.tables["adminJamEvents"], "accessorName"> & { readonly accessorName: "admin_jam_events" };
+    /** @deprecated Use `adminJamOrganizers` instead. This alias will be removed in the next major version. */
+    readonly "admin_jam_organizers": Omit<typeof tablesSchema.schemaType.tables["adminJamOrganizers"], "accessorName"> & { readonly accessorName: "admin_jam_organizers" };
     /** @deprecated Use `adminLootCampaigns` instead. This alias will be removed in the next major version. */
     readonly "admin_loot_campaigns": Omit<typeof tablesSchema.schemaType.tables["adminLootCampaigns"], "accessorName"> & { readonly accessorName: "admin_loot_campaigns" };
     /** @deprecated Use `adminLootClaims` instead. This alias will be removed in the next major version. */
@@ -1157,6 +1256,10 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "my_developer_studios": Omit<typeof tablesSchema.schemaType.tables["myDeveloperStudios"], "accessorName"> & { readonly accessorName: "my_developer_studios" };
     /** @deprecated Use `myGameSubmissions` instead. This alias will be removed in the next major version. */
     readonly "my_game_submissions": Omit<typeof tablesSchema.schemaType.tables["myGameSubmissions"], "accessorName"> & { readonly accessorName: "my_game_submissions" };
+    /** @deprecated Use `myJamEvents` instead. This alias will be removed in the next major version. */
+    readonly "my_jam_events": Omit<typeof tablesSchema.schemaType.tables["myJamEvents"], "accessorName"> & { readonly accessorName: "my_jam_events" };
+    /** @deprecated Use `myJamOrganizerMemberships` instead. This alias will be removed in the next major version. */
+    readonly "my_jam_organizer_memberships": Omit<typeof tablesSchema.schemaType.tables["myJamOrganizerMemberships"], "accessorName"> & { readonly accessorName: "my_jam_organizer_memberships" };
     /** @deprecated Use `myLootClaims` instead. This alias will be removed in the next major version. */
     readonly "my_loot_claims": Omit<typeof tablesSchema.schemaType.tables["myLootClaims"], "accessorName"> & { readonly accessorName: "my_loot_claims" };
     /** @deprecated Use `myLootMedia` instead. This alias will be removed in the next major version. */
@@ -1171,6 +1274,8 @@ type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "ta
     readonly "public_blog_post_summaries": Omit<typeof tablesSchema.schemaType.tables["publicBlogPostSummaries"], "accessorName"> & { readonly accessorName: "public_blog_post_summaries" };
     /** @deprecated Use `publicClaimedGames` instead. This alias will be removed in the next major version. */
     readonly "public_claimed_games": Omit<typeof tablesSchema.schemaType.tables["publicClaimedGames"], "accessorName"> & { readonly accessorName: "public_claimed_games" };
+    /** @deprecated Use `publicJamEventSummaries` instead. This alias will be removed in the next major version. */
+    readonly "public_jam_event_summaries": Omit<typeof tablesSchema.schemaType.tables["publicJamEventSummaries"], "accessorName"> & { readonly accessorName: "public_jam_event_summaries" };
     /** @deprecated Use `publicPatchNoteSummaries` instead. This alias will be removed in the next major version. */
     readonly "public_patch_note_summaries": Omit<typeof tablesSchema.schemaType.tables["publicPatchNoteSummaries"], "accessorName"> & { readonly accessorName: "public_patch_note_summaries" };
   };
@@ -1199,6 +1304,7 @@ const tableAccessorAliases = {
   "developer_studio": "developerStudio",
   "developer_studio_game": "developerStudioGame",
   "game_stats": "gameStats",
+  "jam_event_published": "jamEventPublished",
   "loot_drop_slot": "lootDropSlot",
   "patch_note": "patchNote",
   "rbac_role": "rbacRole",
@@ -1224,6 +1330,8 @@ const tableAccessorAliases = {
   "admin_developer_studio_members": "adminDeveloperStudioMembers",
   "admin_game_submissions": "adminGameSubmissions",
   "admin_jam_collections": "adminJamCollections",
+  "admin_jam_events": "adminJamEvents",
+  "admin_jam_organizers": "adminJamOrganizers",
   "admin_loot_campaigns": "adminLootCampaigns",
   "admin_loot_claims": "adminLootClaims",
   "admin_loot_key_drops": "adminLootKeyDrops",
@@ -1245,6 +1353,8 @@ const tableAccessorAliases = {
   "my_developer_studio_memberships": "myDeveloperStudioMemberships",
   "my_developer_studios": "myDeveloperStudios",
   "my_game_submissions": "myGameSubmissions",
+  "my_jam_events": "myJamEvents",
+  "my_jam_organizer_memberships": "myJamOrganizerMemberships",
   "my_loot_claims": "myLootClaims",
   "my_loot_media": "myLootMedia",
   "my_patch_note_read": "myPatchNoteRead",
@@ -1252,6 +1362,7 @@ const tableAccessorAliases = {
   "my_roles": "myRoles",
   "public_blog_post_summaries": "publicBlogPostSummaries",
   "public_claimed_games": "publicClaimedGames",
+  "public_jam_event_summaries": "publicJamEventSummaries",
   "public_patch_note_summaries": "publicPatchNoteSummaries",
 } as const;
 
@@ -1291,6 +1402,8 @@ export type Tables = __TablesBase & {
   readonly "developer_studio_game": __TablesBase["developerStudioGame"];
   /** @deprecated Use `gameStats` instead. This alias will be removed in the next major version. */
   readonly "game_stats": __TablesBase["gameStats"];
+  /** @deprecated Use `jamEventPublished` instead. This alias will be removed in the next major version. */
+  readonly "jam_event_published": __TablesBase["jamEventPublished"];
   /** @deprecated Use `lootDropSlot` instead. This alias will be removed in the next major version. */
   readonly "loot_drop_slot": __TablesBase["lootDropSlot"];
   /** @deprecated Use `patchNote` instead. This alias will be removed in the next major version. */
@@ -1341,6 +1454,10 @@ export type Tables = __TablesBase & {
   readonly "admin_game_submissions": __TablesBase["adminGameSubmissions"];
   /** @deprecated Use `adminJamCollections` instead. This alias will be removed in the next major version. */
   readonly "admin_jam_collections": __TablesBase["adminJamCollections"];
+  /** @deprecated Use `adminJamEvents` instead. This alias will be removed in the next major version. */
+  readonly "admin_jam_events": __TablesBase["adminJamEvents"];
+  /** @deprecated Use `adminJamOrganizers` instead. This alias will be removed in the next major version. */
+  readonly "admin_jam_organizers": __TablesBase["adminJamOrganizers"];
   /** @deprecated Use `adminLootCampaigns` instead. This alias will be removed in the next major version. */
   readonly "admin_loot_campaigns": __TablesBase["adminLootCampaigns"];
   /** @deprecated Use `adminLootClaims` instead. This alias will be removed in the next major version. */
@@ -1383,6 +1500,10 @@ export type Tables = __TablesBase & {
   readonly "my_developer_studios": __TablesBase["myDeveloperStudios"];
   /** @deprecated Use `myGameSubmissions` instead. This alias will be removed in the next major version. */
   readonly "my_game_submissions": __TablesBase["myGameSubmissions"];
+  /** @deprecated Use `myJamEvents` instead. This alias will be removed in the next major version. */
+  readonly "my_jam_events": __TablesBase["myJamEvents"];
+  /** @deprecated Use `myJamOrganizerMemberships` instead. This alias will be removed in the next major version. */
+  readonly "my_jam_organizer_memberships": __TablesBase["myJamOrganizerMemberships"];
   /** @deprecated Use `myLootClaims` instead. This alias will be removed in the next major version. */
   readonly "my_loot_claims": __TablesBase["myLootClaims"];
   /** @deprecated Use `myLootMedia` instead. This alias will be removed in the next major version. */
@@ -1397,6 +1518,8 @@ export type Tables = __TablesBase & {
   readonly "public_blog_post_summaries": __TablesBase["publicBlogPostSummaries"];
   /** @deprecated Use `publicClaimedGames` instead. This alias will be removed in the next major version. */
   readonly "public_claimed_games": __TablesBase["publicClaimedGames"];
+  /** @deprecated Use `publicJamEventSummaries` instead. This alias will be removed in the next major version. */
+  readonly "public_jam_event_summaries": __TablesBase["publicJamEventSummaries"];
   /** @deprecated Use `publicPatchNoteSummaries` instead. This alias will be removed in the next major version. */
   readonly "public_patch_note_summaries": __TablesBase["publicPatchNoteSummaries"];
 };

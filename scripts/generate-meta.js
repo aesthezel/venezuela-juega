@@ -488,6 +488,145 @@ ${urls.join('\n')}
 `;
 }
 
+// ─── Fetch published Jam summaries from SpacetimeDB HTTP SQL API ──────────────
+function unwrapSdbValue(value) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+        if ('some' in value) return unwrapSdbValue(value.some);
+        if ('none' in value) return null;
+    }
+    return value;
+}
+
+function parseOptionalJsonObject(raw) {
+    if (!raw || typeof raw !== 'string') return undefined;
+    try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+function microsToIsoDateString(raw) {
+    if (!raw) return new Date().toISOString().split('T')[0];
+    try {
+        const ms = typeof raw === 'bigint'
+            ? Number(raw / 1000n)
+            : Math.floor(Number(raw) / 1000);
+        if (!Number.isFinite(ms) || ms <= 0) return new Date().toISOString().split('T')[0];
+        return new Date(ms).toISOString().split('T')[0];
+    } catch {
+        return new Date().toISOString().split('T')[0];
+    }
+}
+
+async function fetchJamsFromSpacetimeDB() {
+    const rawUri = (process.env.VITE_SPACETIMEDB_URI || '').trim();
+    const moduleName = (process.env.VITE_SPACETIMEDB_MODULE_NAME || 'venezuela-juega').trim();
+    if (!rawUri || !moduleName) return [];
+
+    const httpBase = rawUri
+        .replace(/^wss:\/\//i, 'https://')
+        .replace(/^ws:\/\//i, 'http://')
+        .replace(/\/+$/, '');
+    const url = `${httpBase}/v1/database/${encodeURIComponent(moduleName)}/sql`;
+
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: 'SELECT * FROM public_jam_event_summaries',
+            signal: AbortSignal.timeout(10000),
+        });
+        if (!res.ok) {
+            console.warn(`⚠️ SpacetimeDB SQL returned HTTP ${res.status} for public_jam_event_summaries.`);
+            return [];
+        }
+
+        const payload = await res.json();
+        const resultSet = Array.isArray(payload) ? payload[0] : payload;
+        const elements = resultSet?.schema?.elements || [];
+        const rows = resultSet?.rows || [];
+        if (!Array.isArray(elements) || !Array.isArray(rows) || rows.length === 0) {
+            return [];
+        }
+
+        const colNames = elements.map((el) => {
+            if (typeof el?.name === 'string') return el.name;
+            if (el?.name && typeof el.name === 'object' && 'some' in el.name) {
+                return String(el.name.some);
+            }
+            return '';
+        });
+
+        const mapped = [];
+        for (const row of rows) {
+            if (!Array.isArray(row)) continue;
+            const rec = {};
+            for (let i = 0; i < colNames.length; i++) {
+                if (colNames[i]) rec[colNames[i]] = unwrapSdbValue(row[i]);
+            }
+            const slug = rec.slug ? String(rec.slug).trim() : '';
+            if (!slug) continue;
+
+            mapped.push({
+                slug,
+                edition: rec.edition ? String(rec.edition) : '',
+                name: rec.name || 'Game Jam',
+                shortName: rec.short_name || rec.name || 'Game Jam',
+                tagline: rec.tagline || '',
+                status: rec.event_status || 'upcoming',
+                startDate: rec.start_date_iso || null,
+                endDate: rec.end_date_iso || null,
+                submissionUrl: rec.submission_url || null,
+                registrationUrl: rec.registration_url || null,
+                registrationLabel: rec.registration_label || 'Inscríbete',
+                registrationOpenDate: rec.registration_open_iso || null,
+                registrationCloseDate: rec.registration_close_iso || null,
+                platform: rec.platform || 'itch.io',
+                heroGradient: rec.hero_gradient || null,
+                heroImage: rec.hero_image || null,
+                logo: rec.logo_url || null,
+                accentColor: rec.accent_color || null,
+                accentTextColor: rec.accent_text_color || null,
+                isCharity: Boolean(rec.is_charity),
+                donationUrl: rec.donation_url || null,
+                donationGoal: rec.donation_goal || null,
+                attendanceMode: rec.attendance_mode || null,
+                locationVenue: rec.location_venue || null,
+                locationAddress: rec.location_address || null,
+                locationCity: rec.location_city || null,
+                locationState: rec.location_state || null,
+                locationCountry: rec.location_country || 'VE',
+                onlineUrl: rec.online_url || null,
+                organizerName: rec.organizer_name || 'Venezuela Juega',
+                jamUid: rec.jam_org_uid || null,
+                gamesTitle: rec.games_title || null,
+                gamesSubtitle: rec.games_subtitle || null,
+                stats: parseOptionalJsonObject(rec.stats_json) || null,
+                isFeatured: Boolean(rec.is_featured),
+                sortPriority: Number.isFinite(Number(rec.sort_priority)) ? Number(rec.sort_priority) : 0,
+                lastmod: microsToIsoDateString(rec.updated_at || rec.published_at),
+            });
+        }
+
+        return mapped;
+    } catch (err) {
+        console.warn(`⚠️ Failed to fetch jams from SpacetimeDB SQL (${url}):`, err.message);
+        return [];
+    }
+}
+
+function loadPreviousJamSnapshot(snapshotPath) {
+    if (!fs.existsSync(snapshotPath)) return [];
+    try {
+        const parsed = JSON.parse(fs.readFileSync(snapshotPath, 'utf-8'));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
 // ─── Main Execution ─────────────────────────────────────────────────────────
 async function main() {
     console.log('🚀 Starting Metadata & SEO Pre-rendering (Games + Game Jams + Sitemap)...');
@@ -502,16 +641,35 @@ async function main() {
 
     const indexHtml = fs.readFileSync(indexPath, 'utf-8');
 
-    // 1. Process Game Jams from Markdown
+    // 1. Process Game Jams: SpacetimeDB -> previous jam-events.json snapshot -> Markdown fallback
     const jamContentDir = path.resolve(process.cwd(), 'src/features/jam/content');
-    const jams = loadJams(jamContentDir);
-    console.log(`📦 Loaded ${jams.length} Game Jams from ${jamContentDir}`);
+    const publicDataDir = path.resolve(process.cwd(), 'public/data');
+    const distDataDir = path.join(distPath, 'data');
+    fs.mkdirSync(publicDataDir, { recursive: true });
+    fs.mkdirSync(distDataDir, { recursive: true });
+
+    const jamSnapshotPath = path.join(publicDataDir, 'jam-events.json');
+    let jams = await fetchJamsFromSpacetimeDB();
+    let jamSource = 'SpacetimeDB';
+
+    if (jams.length === 0) {
+        jams = loadPreviousJamSnapshot(jamSnapshotPath);
+        jamSource = 'public/data/jam-events.json';
+    }
+    if (jams.length === 0) {
+        jams = loadJams(jamContentDir);
+        jamSource = jamContentDir;
+    }
+    jams = jams.filter((j) => j.status !== 'draft');
+    console.log(`📦 Loaded ${jams.length} published Game Jams from ${jamSource}`);
 
     const docsContentDir = path.resolve(process.cwd(), 'src/features/docs/content');
     const docs = loadDocs(docsContentDir);
     console.log(`📚 Loaded ${docs.length} published docs from ${docsContentDir}`);
 
-    // Update manifest.json for lightweight client registry
+    // Save snapshots for instant client hydration and fallback manifest sync
+    fs.writeFileSync(jamSnapshotPath, JSON.stringify(jams, null, 2));
+    fs.writeFileSync(path.join(distDataDir, 'jam-events.json'), JSON.stringify(jams, null, 2));
     const manifestPath = path.join(jamContentDir, 'manifest.json');
     fs.writeFileSync(manifestPath, JSON.stringify(jams, null, 2));
 
@@ -596,8 +754,6 @@ async function main() {
         jamSettingsCount: jamSettings.length,
     };
 
-    const publicDataDir = path.resolve(process.cwd(), 'public/data');
-    fs.mkdirSync(publicDataDir, { recursive: true });
     fs.writeFileSync(path.join(publicDataDir, 'games.json'), JSON.stringify(mainGames, null, 2));
     fs.writeFileSync(path.join(publicDataDir, 'jams.json'), JSON.stringify({
         jamGames,
@@ -606,8 +762,6 @@ async function main() {
     }, null, 2));
     fs.writeFileSync(path.join(publicDataDir, 'meta.json'), JSON.stringify(catalogMeta, null, 2));
 
-    const distDataDir = path.join(distPath, 'data');
-    fs.mkdirSync(distDataDir, { recursive: true });
     fs.writeFileSync(path.join(distDataDir, 'games.json'), JSON.stringify(mainGames, null, 2));
     fs.writeFileSync(path.join(distDataDir, 'jams.json'), JSON.stringify({
         jamGames,
