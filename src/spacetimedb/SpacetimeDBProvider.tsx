@@ -435,25 +435,31 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
             if (restoreStoredUser) {
                 let authBootSettled = false;
+                let redirectingForSilentSso = false;
                 const settleAuthBoot = () => {
                     if (authBootSettled || !mounted) return;
                     authBootSettled = true;
                     setIsAuthLoading(false);
                 };
-                // Never allow a slow/unreachable IdP renewal or 15s iframe timeout to freeze
-                // SpacetimeDB boot: unblock after 2.5s while renewal finishes in the background.
+                // Never allow a slow/unreachable IdP renewal to freeze SpacetimeDB boot:
+                // unblock after 2.5s while renewal finishes in the background.
                 const bootTimeoutId =
                     typeof window !== 'undefined'
                         ? window.setTimeout(settleAuthBoot, 2500)
                         : null;
                 try {
-                    const user = await authMod.getStoredAuthUser();
-                    if (mounted) applyOidcUser(user, authMod);
-                } finally {
-                    if (bootTimeoutId !== null && typeof window !== 'undefined') {
-                        window.clearTimeout(bootTimeoutId);
+                    const user = await authMod.getStoredAuthUser({ allowTopLevelSso: true });
+                    redirectingForSilentSso = !user && Boolean(authMod.readPendingSilentSso());
+                    if (mounted && !redirectingForSilentSso) {
+                        applyOidcUser(user, authMod);
                     }
-                    settleAuthBoot();
+                } finally {
+                    if (!redirectingForSilentSso) {
+                        if (bootTimeoutId !== null && typeof window !== 'undefined') {
+                            window.clearTimeout(bootTimeoutId);
+                        }
+                        settleAuthBoot();
+                    }
                 }
             } else if (mounted) {
                 setIsAuthLoading(false);
@@ -472,18 +478,37 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             };
             const handleUserUnloaded = () => {
                 if (!mounted) return;
-                applyOidcUser(null, authMod);
+                if (hasExplicitlyLoggedOut()) {
+                    applyOidcUser(null, authMod);
+                }
             };
-            const handleTokenExpired = () => {
+            // Proactive serialized renewal (replaces oidc-client-ts's built-in SilentRenewService
+            // so rotating refresh_tokens are always serialized across tabs via navigator.locks).
+            const handleTokenExpiring = () => {
                 if (!mounted || hasExplicitlyLoggedOut()) return;
                 authMod
-                    .renewAuthSession({ allowIframeFallback: true })
-                    .then(({ user, terminal }) => {
+                    .renewAuthSession({ allowIframeFallback: false })
+                    .then(({ user }) => {
                         if (!mounted) return;
                         if (user) {
                             applyOidcUser(user, authMod);
                             setAuthError(null);
-                        } else if (terminal) {
+                        }
+                    })
+                    .catch(() => {
+                        /* keep current state on transient failure */
+                    });
+            };
+            const handleTokenExpired = () => {
+                if (!mounted || hasExplicitlyLoggedOut()) return;
+                authMod
+                    .renewAuthSession({ allowIframeFallback: false })
+                    .then(({ user, terminal, needsTopLevelSso }) => {
+                        if (!mounted) return;
+                        if (user) {
+                            applyOidcUser(user, authMod);
+                            setAuthError(null);
+                        } else if (terminal && !needsTopLevelSso && !connInst?.isActive) {
                             applyOidcUser(null, authMod);
                         }
                     })
@@ -503,28 +528,32 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                     .then((current) => {
                         if (!mounted) return;
                         if (!current) {
-                            return authMod.getStoredAuthUser().then((recovered) => {
-                                if (mounted && recovered) {
-                                    applyOidcUser(recovered, authMod);
-                                    setAuthError(null);
-                                }
-                            });
+                            return authMod
+                                .getStoredAuthUser({ allowTopLevelSso: !authTokenRef.current })
+                                .then((recovered) => {
+                                    if (mounted && recovered) {
+                                        applyOidcUser(recovered, authMod);
+                                        setAuthError(null);
+                                    }
+                                });
                         }
-                        const expiresIn =
-                            typeof current.expires_in === 'number' ? current.expires_in : Infinity;
+                        const remaining = authMod.getEffectiveTokenRemainingSeconds(current);
                         if (
-                            current.expired ||
-                            !current.id_token ||
-                            expiresIn <= AUTH_RENEW_LEAD_TIME_SECONDS
+                            !authMod.isUserFresh(current) ||
+                            (remaining !== null && remaining <= AUTH_RENEW_LEAD_TIME_SECONDS)
                         ) {
                             return authMod
-                                .renewAuthSession({ allowIframeFallback: true })
-                                .then(({ user, terminal }) => {
+                                .renewAuthSession({ allowIframeFallback: false })
+                                .then(({ user, terminal, needsTopLevelSso }) => {
                                     if (!mounted) return;
                                     if (user) {
                                         applyOidcUser(user, authMod);
                                         setAuthError(null);
-                                    } else if (terminal) {
+                                    } else if (
+                                        terminal &&
+                                        !needsTopLevelSso &&
+                                        !connInst?.isActive
+                                    ) {
                                         applyOidcUser(null, authMod);
                                     }
                                 });
@@ -538,6 +567,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
 
             manager.events.addUserLoaded(handleUserLoaded);
             manager.events.addUserUnloaded(handleUserUnloaded);
+            manager.events.addAccessTokenExpiring(handleTokenExpiring);
             manager.events.addAccessTokenExpired(handleTokenExpired);
             manager.events.addSilentRenewError(handleSilentRenewError);
 
@@ -552,6 +582,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             cleanupOidcListeners = () => {
                 manager.events.removeUserLoaded(handleUserLoaded);
                 manager.events.removeUserUnloaded(handleUserUnloaded);
+                manager.events.removeAccessTokenExpiring(handleTokenExpiring);
                 manager.events.removeAccessTokenExpired(handleTokenExpired);
                 manager.events.removeSilentRenewError(handleSilentRenewError);
                 if (typeof document !== 'undefined') {
@@ -593,7 +624,7 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                         if (!manager) return;
                         const updated = await manager.getUser();
                         if (!mounted) return;
-                        if (updated && !updated.expired && updated.id_token) {
+                        if (authMod.isUserFresh(updated)) {
                             applyOidcUser(updated, authMod);
                         } else if (hasExplicitlyLoggedOut()) {
                             applyOidcUserInfo(null, null);
@@ -1203,15 +1234,27 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
                                     console.warn('[SpacetimeDB] OIDC token rejected (401); renewing session silently before reconnecting.');
                                     void loadAuthModule()
                                         .then(async (authMod) => {
-                                            const { user, terminal } = await authMod.renewAuthSession({
-                                                allowIframeFallback: true,
-                                                force: true,
-                                            });
+                                            const { user, terminal, needsTopLevelSso } =
+                                                await authMod.renewAuthSession({
+                                                    allowIframeFallback: false,
+                                                    force: true,
+                                                });
                                             if (cancelled) return;
                                             if (user?.id_token) {
                                                 applyOidcUser(user, authMod);
                                                 connectionRetryAttemptRef.current = 0;
                                                 setConnectionRetryTick((tick) => tick + 1);
+                                            } else if (needsTopLevelSso) {
+                                                const redirected =
+                                                    await authMod.startSilentSsoRedirect();
+                                                if (!redirected && !cancelled) {
+                                                    if (terminal) {
+                                                        console.warn('[SpacetimeDB] OIDC session expired; falling back to guest.');
+                                                        applyOidcUserInfo(null, null);
+                                                    } else {
+                                                        scheduleRetry();
+                                                    }
+                                                }
                                             } else if (terminal) {
                                                 console.warn('[SpacetimeDB] OIDC session expired terminally; falling back to guest.');
                                                 applyOidcUserInfo(null, null);
@@ -1401,10 +1444,14 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
     const handleCompleteAuthCallback = useCallback(async (): Promise<string> => {
         const authMod = await loadAuthModule();
         const { user, returnTo } = await authMod.completeSpacetimeAuthCallback();
-        applyOidcUser(user, authMod);
+        if (user) {
+            applyOidcUser(user, authMod);
+        } else {
+            applyOidcUserInfo(null, null);
+        }
         setAuthError(null);
         return returnTo;
-    }, [applyOidcUser]);
+    }, [applyOidcUser, applyOidcUserInfo]);
 
     const val = useMemo(
         () => ({
