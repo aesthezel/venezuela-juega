@@ -11,8 +11,8 @@ import { route } from 'preact-router';
 import { Game } from '@/types';
 import { useDebounce } from '@/hooks';
 import { CoverImage } from '@/components/index.ts';
+import { getSharedGameSearchIndex } from '@/features/catalog/hooks/useCatalogFilters';
 import {
-    buildGameSearchIndex,
     clearRecentSearches,
     DEFAULT_RECENT_SEARCHES_KEY,
     GameSearchMatch,
@@ -120,8 +120,6 @@ const SearchBar = ({
         setRecentSearches(loadRecentSearches(recentStorageKey));
     }, [recentStorageKey]);
 
-    const searchIndex = useMemo(() => buildGameSearchIndex(games), [games]);
-
     const { suggestions, totalMatches, allAreFuzzy } = useMemo(() => {
         const trimmed = debouncedLocalTerm.trim();
         if (trimmed.length < 2) {
@@ -132,6 +130,7 @@ const SearchBar = ({
             };
         }
 
+        const searchIndex = getSharedGameSearchIndex(games);
         const allMatches = searchIndexedGames(searchIndex, trimmed, {
             includeDescription: true,
             allowFuzzy: true,
@@ -145,7 +144,7 @@ const SearchBar = ({
             totalMatches: allMatches.length,
             allAreFuzzy: onlyFuzzy,
         };
-    }, [debouncedLocalTerm, searchIndex]);
+    }, [debouncedLocalTerm, games]);
 
     // Open/close dropdown and update polite screen-reader announcement
     useEffect(() => {

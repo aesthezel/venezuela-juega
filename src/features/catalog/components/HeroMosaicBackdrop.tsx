@@ -1,6 +1,6 @@
 import type { Ref } from 'preact';
 import { memo } from 'preact/compat';
-import { useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Game } from '@/types';
 import { CoverImage } from '@/components';
 
@@ -9,17 +9,43 @@ interface HeroMosaicBackdropProps {
     gridRef?: Ref<HTMLDivElement>;
 }
 
-const MAX_MOSAIC_COVERS = 35;
+const MAX_MOSAIC_COVERS_MOBILE = 10;
+const MAX_MOSAIC_COVERS_DESKTOP = 21;
+const MOBILE_MEDIA_QUERY = '(max-width: 767px)';
+
+function detectIsMobile(): boolean {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.matchMedia === 'function') {
+        return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+    }
+    return window.innerWidth < 768;
+}
 
 const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
+    const [isMobile, setIsMobile] = useState<boolean>(detectIsMobile);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+        const mql = window.matchMedia(MOBILE_MEDIA_QUERY);
+        const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+        setIsMobile(mql.matches);
+        if (typeof mql.addEventListener === 'function') {
+            mql.addEventListener('change', onChange);
+            return () => mql.removeEventListener('change', onChange);
+        }
+        return undefined;
+    }, []);
+
+    const maxCovers = isMobile ? MAX_MOSAIC_COVERS_MOBILE : MAX_MOSAIC_COVERS_DESKTOP;
+
     const mosaicGames = useMemo(() => {
         const pool = games.filter((game) => {
             const src = game.imageCover || game.imageUrl;
             return src && src.length > 5;
         });
 
-        // Partial Fisher-Yates shuffle: O(min(N, 35)) unbiased sampling
-        const count = Math.min(pool.length, MAX_MOSAIC_COVERS);
+        // Partial Fisher-Yates shuffle: O(min(N, maxCovers)) unbiased sampling
+        const count = Math.min(pool.length, maxCovers);
         for (let i = 0; i < count; i++) {
             const j = i + Math.floor(Math.random() * (pool.length - i));
             const tmp = pool[i];
@@ -27,7 +53,7 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
             pool[j] = tmp;
         }
         return pool.slice(0, count);
-    }, [games]);
+    }, [games, maxCovers]);
 
     return (
         <div
@@ -37,7 +63,7 @@ const HeroMosaicBackdrop = ({ games, gridRef }: HeroMosaicBackdropProps) => {
         >
             <div
                 ref={gridRef}
-                className="absolute -left-[10vw] -top-[35vh] z-0 grid h-[170vh] w-[120vw] -rotate-3 grid-cols-4 gap-3 will-change-transform sm:grid-cols-5 md:grid-cols-7 md:gap-4"
+                className="absolute -left-[10vw] -top-[35vh] z-0 grid h-[170vh] w-[120vw] -rotate-3 grid-cols-4 gap-3 sm:grid-cols-5 md:grid-cols-7 md:gap-4"
             >
                 {mosaicGames.map((game) => (
                     <div

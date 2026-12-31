@@ -203,10 +203,12 @@ export class GameCase3DScene {
     private prizeTitle: string;
     private platformLabel: string;
     private claimMessage: string;
+    private isMobileViewport: boolean;
 
     constructor(options: GameCaseSceneOptions) {
         this.canvas = options.canvas;
         this.stage = options.initialStage;
+        this.isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
         this.accentColorHex = options.cardColor || '#FFD02B';
         this.accentColor = new THREE.Color(this.accentColorHex);
         // Vibrant translucent Blu-ray sapphire plastic subtly tinted toward the card accent color
@@ -229,7 +231,9 @@ export class GameCase3DScene {
         });
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.NoToneMapping;
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, this.isMobileViewport ? 1.5 : 2)
+        );
 
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
@@ -253,10 +257,10 @@ export class GameCase3DScene {
         this.toonGradientMap.needsUpdate = true;
         this.disposableTextures.push(this.toonGradientMap);
 
-        // Generate 2:3 high-DPI canvas textures
+        // Generate 2:3 canvas textures (512x768 on mobile to cut VRAM ~75%, 1000x1500 on desktop)
         this.mysteryCanvas = document.createElement('canvas');
-        this.mysteryCanvas.width = 1000;
-        this.mysteryCanvas.height = 1500;
+        this.mysteryCanvas.width = this.isMobileViewport ? 512 : 1000;
+        this.mysteryCanvas.height = this.isMobileViewport ? 768 : 1500;
         const mCtx = this.mysteryCanvas.getContext('2d');
         if (!mCtx) {
             throw new Error('2D context unavailable for 3D mystery texture');
@@ -428,13 +432,16 @@ export class GameCase3DScene {
         this.applyCurrentStagePose();
         this.bindEvents();
         this.resize();
-        this.animate();
+        if (typeof document === 'undefined' || !document.hidden) {
+            this.animate();
+        }
     }
 
     private createCanvasTex(canvas: HTMLCanvasElement): THREE.CanvasTexture {
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        const maxAnisotropy = this.isMobileViewport ? 4 : 8;
+        tex.anisotropy = Math.min(maxAnisotropy, this.renderer.capabilities.getMaxAnisotropy());
         tex.flipY = !this.gltfLoaded;
         this.disposableTextures.push(tex);
         return tex;
@@ -662,7 +669,7 @@ export class GameCase3DScene {
     }
 
     private createBackGlowTexture(): THREE.CanvasTexture {
-        const size = 512;
+        const size = this.isMobileViewport ? 256 : 512;
         const canvas = document.createElement('canvas');
         canvas.width = size;
         canvas.height = size;
@@ -723,169 +730,179 @@ export class GameCase3DScene {
     private renderMysteryTexture(crackProgress: number): void {
         this.mysteryChargeProgress = crackProgress;
         const ctx = this.mysteryCtx;
-        const w = this.mysteryCanvas.width;
-        const h = this.mysteryCanvas.height;
+        const w = 1000;
+        const h = 1500;
+        const scaleX = this.mysteryCanvas.width / w;
+        const scaleY = this.mysteryCanvas.height / h;
         const accentStyle = this.accentColor.getStyle();
 
-        if (this.loadedMysteryCoverImg) {
-            ctx.fillStyle = '#141519';
-            ctx.fillRect(0, 0, w, h);
-            try {
-                drawCoverImageCoverFit(ctx, this.loadedMysteryCoverImg, 0, 0, w, h);
-            } catch {
-                /* fallback to solid fill if drawing fails */
-            }
-
-            // Subtle energy shimmer as the player taps toward reveal
-            if (crackProgress > 0) {
-                ctx.save();
-                ctx.globalCompositeOperation = 'screen';
-                ctx.globalAlpha = Math.min(0.32, crackProgress * 0.3);
-                const pulse = ctx.createRadialGradient(
-                    w * 0.5,
-                    h * 0.46,
-                    24,
-                    w * 0.5,
-                    h * 0.46,
-                    520
-                );
-                pulse.addColorStop(0, accentStyle);
-                pulse.addColorStop(0.55, '#22D3EE');
-                pulse.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = pulse;
+        ctx.save();
+        ctx.scale(scaleX, scaleY);
+        try {
+            if (this.loadedMysteryCoverImg) {
+                ctx.fillStyle = '#141519';
                 ctx.fillRect(0, 0, w, h);
-                ctx.restore();
+                try {
+                    drawCoverImageCoverFit(ctx, this.loadedMysteryCoverImg, 0, 0, w, h);
+                } catch {
+                    /* fallback to solid fill if drawing fails */
+                }
+
+                // Subtle energy shimmer as the player taps toward reveal
+                if (crackProgress > 0) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'screen';
+                    ctx.globalAlpha = Math.min(0.32, crackProgress * 0.3);
+                    const pulse = ctx.createRadialGradient(
+                        w * 0.5,
+                        h * 0.46,
+                        24,
+                        w * 0.5,
+                        h * 0.46,
+                        520
+                    );
+                    pulse.addColorStop(0, accentStyle);
+                    pulse.addColorStop(0.55, '#22D3EE');
+                    pulse.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = pulse;
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.restore();
+                }
+
+                // Subtle paper edge crease highlight along spine side
+                const spineCrease = ctx.createLinearGradient(0, 0, 28, 0);
+                spineCrease.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
+                spineCrease.addColorStop(0.45, 'rgba(255, 255, 255, 0.08)');
+                spineCrease.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = spineCrease;
+                ctx.fillRect(0, 0, 28, h);
+                return;
             }
 
-            // Subtle paper edge crease highlight along spine side
-            const spineCrease = ctx.createLinearGradient(0, 0, 28, 0);
-            spineCrease.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
-            spineCrease.addColorStop(0.45, 'rgba(255, 255, 255, 0.08)');
-            spineCrease.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = spineCrease;
-            ctx.fillRect(0, 0, 28, h);
-            return;
-        }
+            const whiteStyle = new THREE.Color(0xffffff).getStyle();
+            const brightIndigo = new THREE.Color(0x2c2344).getStyle();
+            const deepViolet = new THREE.Color(0x1c1533).getStyle();
 
-        const whiteStyle = new THREE.Color(0xffffff).getStyle();
-        const brightIndigo = new THREE.Color(0x2c2344).getStyle();
-        const deepViolet = new THREE.Color(0x1c1533).getStyle();
+            // Luminous foil-printed mystery cover (bright and crisp, never murky black)
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, brightIndigo);
+            grad.addColorStop(0.5, '#1A1B21');
+            grad.addColorStop(1, deepViolet);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
 
-        // Luminous foil-printed mystery cover (bright and crisp, never murky black)
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, brightIndigo);
-        grad.addColorStop(0.5, '#1A1B21');
-        grad.addColorStop(1, deepViolet);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
+            // Radiant ambient backdrop sheen
+            ctx.save();
+            ctx.globalAlpha = 0.24 + crackProgress * 0.2;
+            const sheen = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.42, 540);
+            sheen.addColorStop(0, accentStyle);
+            sheen.addColorStop(0.45, '#22D3EE');
+            sheen.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
 
-        // Radiant ambient backdrop sheen
-        ctx.save();
-        ctx.globalAlpha = 0.24 + crackProgress * 0.2;
-        const sheen = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.42, 540);
-        sheen.addColorStop(0, accentStyle);
-        sheen.addColorStop(0.45, '#22D3EE');
-        sheen.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = sheen;
-        ctx.fillRect(0, 0, w, h);
-        ctx.restore();
+            // Crisp geometric foil pattern
+            ctx.save();
+            ctx.globalAlpha = 0.12;
+            ctx.strokeStyle = '#22D3EE';
+            ctx.lineWidth = 2.5;
+            for (let i = -h; i < w + h; i += 52) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i + h * 0.42, h);
+                ctx.stroke();
+            }
+            ctx.restore();
 
-        // Crisp geometric foil pattern
-        ctx.save();
-        ctx.globalAlpha = 0.12;
-        ctx.strokeStyle = '#22D3EE';
-        ctx.lineWidth = 2.5;
-        for (let i = -h; i < w + h; i += 52) {
+            // Collector double frame
+            ctx.save();
+            ctx.strokeStyle = accentStyle;
+            ctx.lineWidth = 10;
+            ctx.strokeRect(32, 32, w - 64, h - 64);
+            ctx.globalAlpha = 0.55;
+            ctx.strokeStyle = '#22D3EE';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(52, 52, w - 104, h - 104);
+            ctx.restore();
+
+            // Top edition banner
+            ctx.save();
+            ctx.fillStyle = accentStyle;
+            ctx.fillRect(32, 32, w - 64, 108);
+            ctx.fillStyle = '#141519';
+            ctx.font = '900 40px Lato, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('VENEZUELA JUEGA · LOOT', w / 2, 100);
+            ctx.restore();
+
+            // Central luminous medallion ring
+            ctx.save();
+            ctx.globalAlpha = 0.24 + crackProgress * 0.35;
+            const glow = ctx.createRadialGradient(w / 2, h * 0.45, 32, w / 2, h * 0.45, 290);
+            glow.addColorStop(0, accentStyle);
+            glow.addColorStop(0.55, '#22D3EE');
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glow;
             ctx.beginPath();
-            ctx.moveTo(i, 0);
-            ctx.lineTo(i + h * 0.42, h);
+            ctx.arc(w / 2, h * 0.45, 290, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = accentStyle;
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(w / 2, h * 0.45, 195, 0, Math.PI * 2);
             ctx.stroke();
+            ctx.strokeStyle = whiteStyle;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(w / 2, h * 0.45, 224, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Big glowing mystery ?
+            ctx.save();
+            ctx.fillStyle = '#EDEDEF';
+            ctx.shadowColor = accentStyle;
+            ctx.shadowBlur = 32 + crackProgress * 36;
+            ctx.font = '900 280px Lato, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('?', w / 2, h * 0.458);
+            ctx.restore();
+
+            // Bottom teaser typography
+            ctx.save();
+            ctx.fillStyle = '#EDEDEF';
+            ctx.font = '900 48px Lato, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            wrapCanvasText(ctx, this.teaserLabel.toUpperCase(), w / 2, h * 0.77, w - 140, 58, 2);
+
+            ctx.fillStyle = '#22D3EE';
+            ctx.font = '800 30px Lato, system-ui, sans-serif';
+            ctx.fillText('TOCA PARA DESBLOQUEAR TU PREMIO', w / 2, h * 0.895);
+            ctx.restore();
+        } finally {
+            ctx.restore();
         }
-        ctx.restore();
-
-        // Collector double frame
-        ctx.save();
-        ctx.strokeStyle = accentStyle;
-        ctx.lineWidth = 10;
-        ctx.strokeRect(32, 32, w - 64, h - 64);
-        ctx.globalAlpha = 0.55;
-        ctx.strokeStyle = '#22D3EE';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(52, 52, w - 104, h - 104);
-        ctx.restore();
-
-        // Top edition banner
-        ctx.save();
-        ctx.fillStyle = accentStyle;
-        ctx.fillRect(32, 32, w - 64, 108);
-        ctx.fillStyle = '#141519';
-        ctx.font = '900 40px Lato, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('VENEZUELA JUEGA · LOOT', w / 2, 100);
-        ctx.restore();
-
-        // Central luminous medallion ring
-        ctx.save();
-        ctx.globalAlpha = 0.24 + crackProgress * 0.35;
-        const glow = ctx.createRadialGradient(w / 2, h * 0.45, 32, w / 2, h * 0.45, 290);
-        glow.addColorStop(0, accentStyle);
-        glow.addColorStop(0.55, '#22D3EE');
-        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(w / 2, h * 0.45, 290, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.save();
-        ctx.strokeStyle = accentStyle;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(w / 2, h * 0.45, 195, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = whiteStyle;
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(w / 2, h * 0.45, 224, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        // Big glowing mystery ?
-        ctx.save();
-        ctx.fillStyle = '#EDEDEF';
-        ctx.shadowColor = accentStyle;
-        ctx.shadowBlur = 32 + crackProgress * 36;
-        ctx.font = '900 280px Lato, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('?', w / 2, h * 0.458);
-        ctx.restore();
-
-        // Bottom teaser typography
-        ctx.save();
-        ctx.fillStyle = '#EDEDEF';
-        ctx.font = '900 48px Lato, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        wrapCanvasText(ctx, this.teaserLabel.toUpperCase(), w / 2, h * 0.77, w - 140, 58, 2);
-
-        ctx.fillStyle = '#22D3EE';
-        ctx.font = '800 30px Lato, system-ui, sans-serif';
-        ctx.fillText('TOCA PARA DESBLOQUEAR TU PREMIO', w / 2, h * 0.895);
-        ctx.restore();
     }
 
     private createRevealedCoverTexture(img: HTMLImageElement | null): THREE.CanvasTexture {
-        // Exact 2:3 aspect ratio matching 600x900 covers (1000x1500 high-DPI)
+        // Exact 2:3 aspect ratio (512x768 on mobile, 1000x1500 high-DPI on desktop)
         const canvas = document.createElement('canvas');
-        canvas.width = 1000;
-        canvas.height = 1500;
+        canvas.width = this.isMobileViewport ? 512 : 1000;
+        canvas.height = this.isMobileViewport ? 768 : 1500;
         const ctx = canvas.getContext('2d');
         const accentStyle = this.accentColor.getStyle();
 
         if (ctx) {
-            const w = canvas.width;
-            const h = canvas.height;
+            const w = 1000;
+            const h = 1500;
+            ctx.save();
+            ctx.scale(canvas.width / w, canvas.height / h);
 
             if (img) {
                 // Full-bleed edge-to-edge 2:3 game cover art just like a real printed insert
@@ -946,6 +963,7 @@ export class GameCase3DScene {
                 ctx.lineWidth = 10;
                 ctx.strokeRect(5, 5, w - 10, h - 10);
             }
+            ctx.restore();
         }
 
         return this.createCanvasTex(canvas);
@@ -953,14 +971,16 @@ export class GameCase3DScene {
 
     private createBackCoverTexture(): THREE.CanvasTexture {
         const canvas = document.createElement('canvas');
-        canvas.width = 768;
-        canvas.height = 1152;
+        canvas.width = this.isMobileViewport ? 512 : 768;
+        canvas.height = this.isMobileViewport ? 768 : 1152;
         const ctx = canvas.getContext('2d');
         const accentStyle = this.accentColor.getStyle();
 
         if (ctx) {
-            const w = canvas.width;
-            const h = canvas.height;
+            const w = 768;
+            const h = 1152;
+            ctx.save();
+            ctx.scale(canvas.width / w, canvas.height / h);
 
             const grad = ctx.createLinearGradient(0, 0, w, h);
             grad.addColorStop(0, '#23252D');
@@ -1002,6 +1022,7 @@ export class GameCase3DScene {
                 const bw = (bx * 13) % 5 === 0 ? 4 : 2;
                 ctx.fillRect(bx, h - 138, bw, 68);
             }
+            ctx.restore();
         }
 
         return this.createCanvasTex(canvas);
@@ -1012,14 +1033,17 @@ export class GameCase3DScene {
         logoImg: HTMLImageElement | null
     ): THREE.CanvasTexture {
         const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 1024;
+        const texSize = this.isMobileViewport ? 512 : 1024;
+        canvas.width = texSize;
+        canvas.height = texSize;
         const ctx = canvas.getContext('2d');
         const accentStyle = this.accentColor.getStyle();
         const shellStyle = this.shellBaseColor.getStyle();
 
         if (ctx) {
             const size = 1024;
+            ctx.save();
+            ctx.scale(texSize / size, texSize / size);
             const cx = size / 2;
             const cy = size / 2;
 
@@ -1132,6 +1156,7 @@ export class GameCase3DScene {
             ctx.font = '800 24px Lato, system-ui, sans-serif';
             ctx.fillText('VENEZUELA JUEGA · COPIA VIRTUAL', cx, 875);
             ctx.restore();
+            ctx.restore();
         }
 
         return this.createCanvasTex(canvas);
@@ -1199,11 +1224,13 @@ export class GameCase3DScene {
 
     private createSpineTexture(): THREE.CanvasTexture {
         const canvas = document.createElement('canvas');
-        canvas.width = 160;
-        canvas.height = 1200;
+        canvas.width = this.isMobileViewport ? 80 : 160;
+        canvas.height = this.isMobileViewport ? 600 : 1200;
         const ctx = canvas.getContext('2d');
         const accentStyle = this.accentColor.getStyle();
         if (ctx) {
+            ctx.save();
+            ctx.scale(canvas.width / 160, canvas.height / 1200);
             ctx.fillStyle = '#1A1B21';
             ctx.fillRect(0, 0, 160, 1200);
             ctx.fillStyle = accentStyle;
@@ -1220,6 +1247,7 @@ export class GameCase3DScene {
             ctx.font = '900 42px Lato, system-ui, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(this.prizeTitle.slice(0, 28), 0, 14);
+            ctx.restore();
             ctx.restore();
         }
         return this.createCanvasTex(canvas);
@@ -1241,11 +1269,13 @@ export class GameCase3DScene {
 
     private createBookletTexture(brandLogoImg: HTMLImageElement | null): THREE.CanvasTexture {
         const canvas = document.createElement('canvas');
-        canvas.width = 640;
-        canvas.height = 960;
+        canvas.width = this.isMobileViewport ? 384 : 640;
+        canvas.height = this.isMobileViewport ? 576 : 960;
         const ctx = canvas.getContext('2d');
         const accentStyle = this.accentColor.getStyle();
         if (ctx) {
+            ctx.save();
+            ctx.scale(canvas.width / 640, canvas.height / 960);
             const bg = ctx.createLinearGradient(0, 0, 640, 960);
             bg.addColorStop(0, '#23252D');
             bg.addColorStop(1, '#141519');
@@ -1286,6 +1316,7 @@ export class GameCase3DScene {
             ctx.fillStyle = '#22D3EE';
             ctx.font = '800 16px Lato, system-ui, sans-serif';
             ctx.fillText('CLIC AL DISCO PARA VER TU LLAVE DE CANJEO', 320, 845);
+            ctx.restore();
         }
         return this.createCanvasTex(canvas);
     }
@@ -1588,6 +1619,9 @@ export class GameCase3DScene {
         this.canvas.addEventListener('pointerdown', this.handlePointerDown);
         window.addEventListener('pointermove', this.handlePointerMove);
         window.addEventListener('pointerup', this.handlePointerUp);
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', this.handleVisibilityChange);
+        }
 
         if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
             this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -1595,6 +1629,19 @@ export class GameCase3DScene {
         }
         window.addEventListener('resize', this.resize);
     }
+
+    private handleVisibilityChange = (): void => {
+        if (this.disposed || typeof document === 'undefined') return;
+        if (document.hidden) {
+            if (this.rafId !== null) {
+                cancelAnimationFrame(this.rafId);
+                this.rafId = null;
+            }
+        } else if (this.rafId === null) {
+            this.clock.getDelta();
+            this.animate();
+        }
+    };
 
     private handlePointerDown = (e: PointerEvent): void => {
         this.isDragging = true;
@@ -1684,6 +1731,13 @@ export class GameCase3DScene {
                 : baseZ;
         this.camera.position.z = Math.max(baseZ, aspectFitZ);
         this.camera.updateProjectionMatrix();
+        const isMobileNow = typeof window !== 'undefined' && window.innerWidth < 768;
+        if (isMobileNow !== this.isMobileViewport) {
+            this.isMobileViewport = isMobileNow;
+            this.renderer.setPixelRatio(
+                Math.min(window.devicePixelRatio || 1, this.isMobileViewport ? 1.5 : 2)
+            );
+        }
         this.renderer.setSize(width, height, false);
         if (this.stage === 'key_revealed') {
             this.syncKeyRevealedDiscHeight();
@@ -1691,7 +1745,10 @@ export class GameCase3DScene {
     };
 
     private animate = (): void => {
-        if (this.disposed) return;
+        if (this.disposed || (typeof document !== 'undefined' && document.hidden)) {
+            this.rafId = null;
+            return;
+        }
         this.rafId = requestAnimationFrame(this.animate);
 
         const dt = Math.min(0.05, this.clock.getDelta());
@@ -1764,6 +1821,9 @@ export class GameCase3DScene {
         this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
         window.removeEventListener('pointermove', this.handlePointerMove);
         window.removeEventListener('pointerup', this.handlePointerUp);
+        if (typeof document !== 'undefined') {
+            document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+        }
         window.removeEventListener('resize', this.resize);
         this.resizeObserver?.disconnect();
 

@@ -8,7 +8,8 @@ import {
     faArrowLeft, faGamepad, faCode, faCubes, faCalendarAlt,
     faUsers, faLayerGroup, faGlobe, faCircleCheck, faPenToSquare, faArrowUpRightFromSquare
 } from '@fortawesome/free-solid-svg-icons';
-import { GameCard, PageLayout } from '@/components';
+import { PageLayout } from '@/components';
+import GameCard from '@/features/catalog/components/GameCard';
 import {
     STUDIO_KIND_LABELS,
     StudioProfileEditorModal,

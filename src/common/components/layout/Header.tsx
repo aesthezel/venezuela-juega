@@ -1,4 +1,4 @@
-import { memo } from 'preact/compat';
+import { lazy, memo, Suspense } from 'preact/compat';
 import { useRef, useEffect, useState, useMemo, useCallback } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -17,13 +17,17 @@ import type { Game } from '@/types';
 import { trackNav } from '@/utils/analytics';
 import { prefetchRoute as prefetchRouteChunk } from '@/utils/routePrefetch';
 import { useJamSummaries } from '@/features/jam/hooks/useJamSummaries';
-import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
+import { SITE_SECTIONS, useSiteConfig, type SectionState } from '@/spacetimedb/useSiteConfig';
 import { PatchNotesButton } from '@/features/patch-notes/PatchNotesButton';
 import UserProfile from './UserProfile';
-import { GamesMegaMenu } from './header/GamesMegaMenu';
 import { CommunityDropdown } from './header/CommunityDropdown';
 import { MobileNavDrawer } from './header/MobileNavDrawer';
 import { HeaderSearch } from './header/HeaderSearch';
+
+const loadGamesMegaMenu = () =>
+    import('./header/GamesMegaMenu').then((mod) => ({ default: mod.GamesMegaMenu }));
+
+const GamesMegaMenu = lazy(loadGamesMegaMenu);
 import type {
     CatalogFilterPreset,
     CommunityMenuItem,
@@ -46,6 +50,12 @@ interface HeaderProps {
 
 const LOGO_URL = '/brand/venezuela-juega-white.png';
 const HOVER_CLOSE_DELAY_MS = 160;
+const EMPTY_GAMES: Game[] = [];
+const DISABLED_SECTION_STATE: SectionState = { status: 'disabled', message: '' };
+
+function useStableSectionState(state: SectionState): SectionState {
+    return useMemo(() => state, [state.status, state.message]);
+}
 
 const MAINTENANCE_STRIPE_STYLE = {
     backgroundImage:
@@ -282,19 +292,17 @@ const Header = ({
     const { getSectionState, isSiteConfigLoaded, canBypassFeatures } = useSiteConfig();
 
     const resolveSectionState = (key: string) =>
-        isSiteConfigLoaded
-            ? getSectionState(key)
-            : { status: 'disabled' as const, message: '' };
+        isSiteConfigLoaded ? getSectionState(key) : DISABLED_SECTION_STATE;
 
-    const catalogState = resolveSectionState(SITE_SECTIONS.CATALOG);
-    const jamsState = resolveSectionState(SITE_SECTIONS.JAMS);
-    const calendarState = resolveSectionState(SITE_SECTIONS.CALENDAR);
-    const streamsState = resolveSectionState(SITE_SECTIONS.STREAMS);
-    const blogState = resolveSectionState(SITE_SECTIONS.BLOG);
-    const docsState = resolveSectionState(SITE_SECTIONS.DOCS);
-    const chartsState = resolveSectionState(SITE_SECTIONS.CHARTS);
-    const aboutState = resolveSectionState(SITE_SECTIONS.ABOUT);
-    const addGameState = resolveSectionState(SITE_SECTIONS.ADD_GAME);
+    const catalogState = useStableSectionState(resolveSectionState(SITE_SECTIONS.CATALOG));
+    const jamsState = useStableSectionState(resolveSectionState(SITE_SECTIONS.JAMS));
+    const calendarState = useStableSectionState(resolveSectionState(SITE_SECTIONS.CALENDAR));
+    const streamsState = useStableSectionState(resolveSectionState(SITE_SECTIONS.STREAMS));
+    const blogState = useStableSectionState(resolveSectionState(SITE_SECTIONS.BLOG));
+    const docsState = useStableSectionState(resolveSectionState(SITE_SECTIONS.DOCS));
+    const chartsState = useStableSectionState(resolveSectionState(SITE_SECTIONS.CHARTS));
+    const aboutState = useStableSectionState(resolveSectionState(SITE_SECTIONS.ABOUT));
+    const addGameState = useStableSectionState(resolveSectionState(SITE_SECTIONS.ADD_GAME));
 
     const { activeJams: allActiveJams } = useJamSummaries();
     const activeJams = useMemo(
@@ -718,33 +726,36 @@ const Header = ({
 
                     {/* Desktop Super Menu for Videojuegos */}
                     {openMenu === 'games' && showVideojuegosTrigger && (
-                        <GamesMegaMenu
-                            currentPath={currentPath}
-                            games={games}
-                            jamGames={jamGames}
-                            activeTab={activeMegaTab}
-                            onTabChange={setActiveMegaTab}
-                            activeJams={activeJams}
-                            catalogState={catalogState}
-                            jamsState={jamsState}
-                            calendarState={calendarState}
-                            onNavigate={navigateTo}
-                            onSelectCatalogFilter={handleSelectCatalogFilter}
-                            onPrefetch={prefetchRoute}
-                            onEnsureJamData={onEnsureJamData}
-                            onMouseEnter={clearCloseTimer}
-                            onMouseLeave={scheduleCloseMenu}
-                        />
+                        <Suspense fallback={null}>
+                            <GamesMegaMenu
+                                currentPath={currentPath}
+                                games={games}
+                                jamGames={jamGames}
+                                activeTab={activeMegaTab}
+                                onTabChange={setActiveMegaTab}
+                                activeJams={activeJams}
+                                catalogState={catalogState}
+                                jamsState={jamsState}
+                                calendarState={calendarState}
+                                onNavigate={navigateTo}
+                                onSelectCatalogFilter={handleSelectCatalogFilter}
+                                onPrefetch={prefetchRoute}
+                                onEnsureJamData={onEnsureJamData}
+                                onMouseEnter={clearCloseTimer}
+                                onMouseLeave={scheduleCloseMenu}
+                            />
+                        </Suspense>
                     )}
                 </div>
             </header>
 
-            {/* Compact Mobile Drawer (Kept mounted for smooth slide & existing feature-flag tests) */}
+            {/* Compact Mobile Drawer (Kept mounted for smooth slide & existing feature-flag tests;
+                stable section refs + EMPTY_GAMES when closed avoid wasted renders and array scans) */}
             <MobileNavDrawer
                 isOpen={isMenuOpen}
                 logoUrl={LOGO_URL}
                 currentPath={currentPath}
-                games={games}
+                games={isMenuOpen ? games : EMPTY_GAMES}
                 activeJamCount={activeJamCount}
                 catalogState={catalogState}
                 jamsState={jamsState}

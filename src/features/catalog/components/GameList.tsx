@@ -17,6 +17,7 @@ interface GameListProps {
 
 const INITIAL_GAMES_TO_SHOW = 12;
 const GAMES_TO_LOAD_ON_SCROLL = 10;
+const HOVER_TRAILER_DEBOUNCE_MS = 400;
 
 interface GameRowItemProps {
   game: Game;
@@ -29,14 +30,38 @@ const GameRowItem = memo(({ game, idx, onGameClick }: GameRowItemProps) => {
   const fireflyCount = useFireflyPresence(game.slug);
 
   const [isHovered, setIsHovered] = useState(false);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trailerInfo = useMemo(() => getTrailerInfo(game.trailerUrl), [game.trailerUrl]);
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const handleMouseEnter = () => setIsHovered(true);
-  const handleMouseLeave = () => setIsHovered(false);
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleMouseEnter = useCallback(() => {
+    if (!trailerInfo || prefersReducedMotion) return;
+    if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null;
+      setIsHovered(true);
+    }, HOVER_TRAILER_DEBOUNCE_MS);
+  }, [trailerInfo, prefersReducedMotion]);
+
+  const handleMouseLeave = useCallback(() => {
+    if (hoverTimerRef.current !== null) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setIsHovered(false);
+  }, []);
 
   const handleToggleLike = (e: MouseEvent) => {
     e.stopPropagation();

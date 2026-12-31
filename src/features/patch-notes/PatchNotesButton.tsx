@@ -1,10 +1,14 @@
-import { createPortal, memo } from 'preact/compat';
+import { createPortal, lazy, memo, Suspense } from 'preact/compat';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBullhorn, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { usePatchNotes } from './usePatchNotes';
-import { PatchNotesModal } from './PatchNotesModal';
+
+const loadPatchNotesModal = () =>
+    import('./PatchNotesModal').then((mod) => ({ default: mod.PatchNotesModal }));
+
+const PatchNotesModal = lazy(loadPatchNotesModal);
 
 export const PatchNotesButton = memo(() => {
     const { isFeatureEnabled, isSiteConfigLoaded } = useSiteConfig();
@@ -126,6 +130,12 @@ export const PatchNotesButton = memo(() => {
                     type="button"
                     data-testid="patch-notes-trigger"
                     onClick={handleOpenModal}
+                    onMouseEnter={() => {
+                        void loadPatchNotesModal();
+                    }}
+                    onFocus={() => {
+                        void loadPatchNotesModal();
+                    }}
                     title={
                         unreadCount > 0
                             ? `Notas de actualización (${unreadCount} nueva${unreadCount > 1 ? 's' : ''})`
@@ -159,13 +169,15 @@ export const PatchNotesButton = memo(() => {
                 : toastNode}
 
             {isModalOpen && (
-                <PatchNotesModal
-                    isOpen={isModalOpen}
-                    patches={patches}
-                    initialSelectedId={initialSelectedId}
-                    unreadIds={unreadSnapshotIds}
-                    onClose={handleCloseModal}
-                />
+                <Suspense fallback={null}>
+                    <PatchNotesModal
+                        isOpen={isModalOpen}
+                        patches={patches}
+                        initialSelectedId={initialSelectedId}
+                        unreadIds={unreadSnapshotIds}
+                        onClose={handleCloseModal}
+                    />
+                </Suspense>
             )}
         </>
     );

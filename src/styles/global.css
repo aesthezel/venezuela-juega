@@ -481,9 +481,9 @@ body {
 }
 
 /* ─── Content Visibility: skip layout for off-screen cards ─── */
-article, .game-card-item {
+.game-card-item {
     content-visibility: auto;
-    contain-intrinsic-size: 0 340px;
+    contain-intrinsic-size: auto 340px;
 }
 
 /* ─── Accessibility: skip link + visible keyboard focus + focus not obscured ─── */

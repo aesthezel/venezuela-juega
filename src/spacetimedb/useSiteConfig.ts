@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'preact/hooks';
-import { useSpacetimeDB } from './connection';
+import * as spacetimeConn from './connection';
 import {
     hasFeatureBypassAccess,
     hasFeatureBypassRole,
@@ -83,35 +83,68 @@ export function parseSiteConfigValue<T>(raw: string | undefined, fallback: T): T
     }
 }
 
+function getOptionalDedicatedSiteConfigHook():
+    | typeof spacetimeConn.useSpacetimeSiteConfig
+    | null {
+    try {
+        const fn = spacetimeConn.useSpacetimeSiteConfig;
+        return typeof fn === 'function' ? fn : null;
+    } catch {
+        return null;
+    }
+}
+
 export function useSiteConfig() {
-    const {
-        siteConfigMap,
-        isSiteConfigLoaded,
-        myPermissions,
-        myRoles,
-        authUser,
-        visitorPreviewMode,
-        setVisitorPreviewMode,
-    } = useSpacetimeDB();
+    // In production, useSpacetimeSiteConfig subscribes ONLY to the pre-parsed
+    // SiteConfig context (zero re-renders on stats, activity, or connection ticks).
+    // In unit tests that mock `@/spacetimedb/connection` with only `useSpacetimeDB`,
+    // gracefully fall back to `useSpacetimeDB()`.
+    const dedicatedHook = getOptionalDedicatedSiteConfigHook();
+    const dedicated = dedicatedHook ? dedicatedHook() : null;
+    const legacy = dedicatedHook ? null : spacetimeConn.useSpacetimeDB();
 
-    const { canBypassFeatures, isSuperAdminBypass } = useMemo(() => {
-        const combinedRoles: string[] = [];
-        if (myRoles) {
-            myRoles.forEach((r) => combinedRoles.push(r));
-        }
-        if (authUser?.roles) {
-            authUser.roles.forEach((r) => combinedRoles.push(r));
-        }
-        return {
-            canBypassFeatures: hasFeatureBypassAccess(combinedRoles, myPermissions),
-            isSuperAdminBypass: hasFeatureBypassRole(combinedRoles),
-        };
-    }, [myRoles, myPermissions, authUser?.roles]);
+    const siteConfigMap = dedicated ? dedicated.siteConfigMap : legacy!.siteConfigMap;
+    const isSiteConfigLoaded = dedicated ? dedicated.isSiteConfigLoaded : legacy!.isSiteConfigLoaded;
+    const setVisitorPreviewMode = dedicated
+        ? dedicated.setVisitorPreviewMode
+        : legacy!.setVisitorPreviewMode;
 
-    const isVisitorPreview = canBypassFeatures && Boolean(visitorPreviewMode);
-    const bypassDisabledFeatures = canBypassFeatures && !isVisitorPreview;
+    const { canBypassFeatures, isSuperAdminBypass, isVisitorPreview, bypassDisabledFeatures } =
+        useMemo(() => {
+            if (dedicated) {
+                return {
+                    canBypassFeatures: dedicated.canBypassFeatures,
+                    isSuperAdminBypass: dedicated.isSuperAdminBypass,
+                    isVisitorPreview: dedicated.isVisitorPreview,
+                    bypassDisabledFeatures: dedicated.bypassDisabledFeatures,
+                };
+            }
+            const combinedRoles: string[] = [];
+            if (legacy?.myRoles) {
+                legacy.myRoles.forEach((r) => combinedRoles.push(r));
+            }
+            if (legacy?.authUser?.roles) {
+                legacy.authUser.roles.forEach((r) => combinedRoles.push(r));
+            }
+            const canBypass = hasFeatureBypassAccess(combinedRoles, legacy?.myPermissions);
+            const superAdmin = hasFeatureBypassRole(combinedRoles);
+            const visitorPrev = canBypass && Boolean(legacy?.visitorPreviewMode);
+            return {
+                canBypassFeatures: canBypass,
+                isSuperAdminBypass: superAdmin,
+                isVisitorPreview: visitorPrev,
+                bypassDisabledFeatures: canBypass && !visitorPrev,
+            };
+        }, [
+            dedicated,
+            legacy?.myRoles,
+            legacy?.myPermissions,
+            legacy?.authUser?.roles,
+            legacy?.visitorPreviewMode,
+        ]);
 
     const parsedSectionStates = useMemo(() => {
+        if (dedicated) return dedicated.parsedSectionStates;
         const cache = new Map<string, SectionState>();
         if (siteConfigMap) {
             for (const [key, raw] of Object.entries(siteConfigMap)) {
@@ -119,12 +152,28 @@ export function useSiteConfig() {
             }
         }
         return cache;
-    }, [siteConfigMap]);
+    }, [dedicated, siteConfigMap]);
+
+    const parsedConfigValues = dedicated?.parsedConfigValues ?? null;
 
     const isFeatureEnabled = useCallback(
         (key: string, defaultValue = true): boolean => {
             if (!isSiteConfigLoaded) return false;
             if (bypassDisabledFeatures) return true;
+            if (parsedConfigValues) {
+                if (!parsedConfigValues.has(key)) {
+                    return siteConfigMap?.[key] === undefined ? defaultValue : defaultValue;
+                }
+                const parsed = parsedConfigValues.get(key);
+                if (typeof parsed === 'boolean') return parsed;
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    const status = (parsed as Record<string, unknown>).status;
+                    if (typeof status === 'string') {
+                        return status === 'enabled';
+                    }
+                }
+                return defaultValue;
+            }
             const raw = siteConfigMap?.[key];
             if (raw === undefined) return defaultValue;
             const parsed = parseSiteConfigValue<unknown>(raw, defaultValue);
@@ -137,7 +186,7 @@ export function useSiteConfig() {
             }
             return defaultValue;
         },
-        [isSiteConfigLoaded, bypassDisabledFeatures, siteConfigMap]
+        [isSiteConfigLoaded, bypassDisabledFeatures, parsedConfigValues, siteConfigMap]
     );
 
     const getSectionState = useCallback(
@@ -150,37 +199,49 @@ export function useSiteConfig() {
 
     const announcementBanner = useMemo<AnnouncementBannerConfig>(
         () =>
-            parseSiteConfigValue<AnnouncementBannerConfig>(siteConfigMap?.['banner_announcement'], {
-                enabled: false,
-                title: '',
-                message: '',
-                url: '',
-                ctaLabel: '',
-                variant: 'info',
-            }),
-        [siteConfigMap]
+            dedicated
+                ? dedicated.announcementBanner
+                : parseSiteConfigValue<AnnouncementBannerConfig>(
+                      siteConfigMap?.['banner_announcement'],
+                      {
+                          enabled: false,
+                          title: '',
+                          message: '',
+                          url: '',
+                          ctaLabel: '',
+                          variant: 'info',
+                      }
+                  ),
+        [dedicated, siteConfigMap]
     );
 
     const maintenanceMode = useMemo<MaintenanceModeConfig>(
         () =>
-            parseSiteConfigValue<MaintenanceModeConfig>(siteConfigMap?.['maintenance_mode'], {
-                enabled: false,
-                message: '',
-            }),
-        [siteConfigMap]
+            dedicated
+                ? dedicated.maintenanceMode
+                : parseSiteConfigValue<MaintenanceModeConfig>(siteConfigMap?.['maintenance_mode'], {
+                      enabled: false,
+                      message: '',
+                  }),
+        [dedicated, siteConfigMap]
     );
 
     const catalogSyncMeta = useMemo<CatalogSyncMetaConfig>(
         () =>
-            parseSiteConfigValue<CatalogSyncMetaConfig>(siteConfigMap?.['catalog_sync_meta'], {
-                envLabel: 'production',
-                mainSheetUpdatedAtMs: 0,
-                jamsSheetUpdatedAtMs: 0,
-                lastStaticBuildTriggeredAtMs: 0,
-                mainCount: 0,
-                jamsCount: 0,
-            }),
-        [siteConfigMap]
+            dedicated
+                ? dedicated.catalogSyncMeta
+                : parseSiteConfigValue<CatalogSyncMetaConfig>(
+                      siteConfigMap?.['catalog_sync_meta'],
+                      {
+                          envLabel: 'production',
+                          mainSheetUpdatedAtMs: 0,
+                          jamsSheetUpdatedAtMs: 0,
+                          lastStaticBuildTriggeredAtMs: 0,
+                          mainCount: 0,
+                          jamsCount: 0,
+                      }
+                  ),
+        [dedicated, siteConfigMap]
     );
 
     return {

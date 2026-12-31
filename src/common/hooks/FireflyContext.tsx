@@ -44,6 +44,7 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
   const [otherFireflies, setOtherFireflies] = useState<any[]>([]);
   const [presenceBySlug, setPresenceBySlug] = useState<Record<string, number>>({});
   const mousePos = useRef({ x: 50, y: 50 });
+  const pendingPointerRef = useRef<{ pageX: number; pageY: number } | null>(null);
   const lastSentRef = useRef<{ x: number; y: number; location: string; atMs: number } | null>(null);
   const moveRafRef = useRef<number | null>(null);
   const currentPathRef = useRef(currentPath);
@@ -53,48 +54,55 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
 
   // --- Mouse/Touch tracking (only when feature is enabled) ---
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
+  const schedulePointerMeasure = useCallback((pageX: number, pageY: number) => {
+    pendingPointerRef.current = { pageX, pageY };
     if (moveRafRef.current !== null) return;
     moveRafRef.current = requestAnimationFrame(() => {
       moveRafRef.current = null;
+      const point = pendingPointerRef.current;
+      pendingPointerRef.current = null;
+      if (!point) return;
       const scrollWidth = document.documentElement.scrollWidth || document.body.scrollWidth;
       const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
       if (scrollWidth <= 0 || scrollHeight <= 0) return;
-      const x = (e.pageX / scrollWidth) * 100;
-      const y = (e.pageY / scrollHeight) * 100;
+      const x = (point.pageX / scrollWidth) * 100;
+      const y = (point.pageY / scrollHeight) * 100;
       if (!Number.isFinite(x) || !Number.isFinite(y)) return;
       mousePos.current = { x, y };
     });
   }, []);
 
-  const handleTouch = useCallback((e: TouchEvent) => {
-    if (e.touches && e.touches.length > 0) {
-      const scrollWidth = document.documentElement.scrollWidth || document.body.scrollWidth;
-      const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
-      if (scrollWidth <= 0 || scrollHeight <= 0) return;
-      const x = (e.touches[0].pageX / scrollWidth) * 100;
-      const y = (e.touches[0].pageY / scrollHeight) * 100;
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-      mousePos.current = { x, y };
-    }
-  }, []);
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      schedulePointerMeasure(e.pageX, e.pageY);
+    },
+    [schedulePointerMeasure]
+  );
+
+  const handleTouchStart = useCallback(
+    (e: TouchEvent) => {
+      if (e.touches && e.touches.length > 0) {
+        schedulePointerMeasure(e.touches[0].pageX, e.touches[0].pageY);
+      }
+    },
+    [schedulePointerMeasure]
+  );
 
   useEffect(() => {
     if (!firefliesEnabled) return;
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('touchstart', handleTouch, { passive: true });
-    window.addEventListener('touchmove', handleTouch, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
 
     return () => {
       if (moveRafRef.current !== null) {
         cancelAnimationFrame(moveRafRef.current);
         moveRafRef.current = null;
       }
+      pendingPointerRef.current = null;
       window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('touchstart', handleTouch);
-      window.removeEventListener('touchmove', handleTouch);
+      window.removeEventListener('touchstart', handleTouchStart);
     };
-  }, [firefliesEnabled, handleMouseMove, handleTouch]);
+  }, [firefliesEnabled, handleMouseMove, handleTouchStart]);
 
   // --- Heartbeat (only when enabled; skips redundant updates while idle) ---
 
@@ -169,8 +177,17 @@ export const FireflyProvider = ({ currentPath, children }: FireflyProviderProps)
       }
 
       setOtherFireflies((prev) => {
-        if (prev.length === 0 && nearby.length === 0) return prev;
-        return nearby;
+        if (prev.length !== nearby.length) return nearby;
+        if (prev.length === 0) return prev;
+        const isSame = prev.every((item, idx) => {
+          const next = nearby[idx];
+          return (
+            item.playerId.toHexString() === next.playerId.toHexString() &&
+            item.x === next.x &&
+            item.y === next.y
+          );
+        });
+        return isSame ? prev : nearby;
       });
 
       setPresenceBySlug((prev) => {

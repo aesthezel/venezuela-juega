@@ -2,6 +2,24 @@ import { useCallback, useReducer, useMemo } from 'preact/hooks';
 import { Game } from '@/types';
 import { buildGameSearchIndex, IndexedGame, searchIndexedGames } from '@/utils';
 
+// ─── Shared Lazy Search Index (WeakMap by games array reference) ─────────────
+
+const sharedSearchIndexCache = new WeakMap<Game[], IndexedGame[]>();
+
+/**
+ * Returns a cached search index for a given `games` array reference,
+ * building it lazily on first actual search so cold boot and idle catalog
+ * renders pay zero indexing cost.
+ */
+export function getSharedGameSearchIndex(games: Game[]): IndexedGame[] {
+    let cached = sharedSearchIndexCache.get(games);
+    if (!cached) {
+        cached = buildGameSearchIndex(games);
+        sharedSearchIndexCache.set(games, cached);
+    }
+    return cached;
+}
+
 // ─── Types ─────────────────────────────────────────────────────────────────
 
 export interface FilterState {
@@ -64,9 +82,60 @@ export function filterReducer(state: FilterState, action: FilterAction): FilterS
     }
 }
 
-// ─── Pure filtering logic ────────────────────────────────────────────────────
+// ─── Pure filtering & facet logic ────────────────────────────────────────────
 
-function applyFilters(games: Game[], searchIndex: IndexedGame[], state: FilterState): Game[] {
+export interface CatalogFacets {
+    allGenres: string[];
+    allPlatforms: string[];
+    allStores: string[];
+    allOrigins: string[];
+    minYear: number;
+    maxYear: number;
+}
+
+export function computeCatalogFacets(games: Game[]): CatalogFacets {
+    const currentYear = new Date().getFullYear();
+    if (games.length === 0) {
+        return {
+            allGenres: [],
+            allPlatforms: [],
+            allStores: [],
+            allOrigins: [],
+            minYear: 1980,
+            maxYear: currentYear,
+        };
+    }
+    const genresSet = new Set<string>();
+    const platformsSet = new Set<string>();
+    const storesSet = new Set<string>();
+    const originsSet = new Set<string>();
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    for (const g of games) {
+        for (const item of g.genre) genresSet.add(item);
+        for (const item of g.platform) platformsSet.add(item);
+        for (const st of g.stores) storesSet.add(st.name);
+        if (g.origin) originsSet.add(g.origin);
+        const m = g.releaseDate.match(/\b\d{4}\b/);
+        if (m) {
+            const y = parseInt(m[0], 10);
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+        }
+    }
+
+    return {
+        allGenres: Array.from(genresSet).sort(),
+        allPlatforms: Array.from(platformsSet).sort(),
+        allStores: Array.from(storesSet).sort(),
+        allOrigins: Array.from(originsSet).sort(),
+        minYear: minY !== Infinity ? minY : 1980,
+        maxYear: maxY !== -Infinity ? Math.max(maxY, currentYear) : currentYear,
+    };
+}
+
+export function applyCatalogFilters(games: Game[], state: FilterState): Game[] {
     const { searchTerm, activeFilters, yearRange, isYearFilterManuallySet } = state;
     const trimmedSearch = searchTerm.trim();
     const hasSearch = trimmedSearch !== '';
@@ -93,9 +162,9 @@ function applyFilters(games: Game[], searchIndex: IndexedGame[], state: FilterSt
         return games;
     }
 
-    // When searching, rank candidates by accent-insensitive + fuzzy relevance first
+    // Build/reuse search index lazily ONLY when the user actually searches
     const candidateGames = hasSearch
-        ? searchIndexedGames(searchIndex, trimmedSearch, {
+        ? searchIndexedGames(getSharedGameSearchIndex(games), trimmedSearch, {
               includeDescription: true,
               allowFuzzy: true,
           }).map((m) => m.game)
@@ -157,53 +226,15 @@ export interface CatalogFiltersResult {
 export function useCatalogFilters(games: Game[]): CatalogFiltersResult {
     const [state, dispatch] = useReducer(filterReducer, INITIAL_FILTER_STATE);
 
-    const searchIndex = useMemo(() => buildGameSearchIndex(games), [games]);
     const filteredGames = useMemo(
-        () => applyFilters(games, searchIndex, state),
-        [games, searchIndex, state]
+        () => applyCatalogFilters(games, state),
+        [games, state]
     );
 
-    const { allGenres, allPlatforms, allStores, allOrigins, minYear, maxYear } = useMemo(() => {
-        const currentYear = new Date().getFullYear();
-        if (games.length === 0) {
-            return {
-                allGenres: [] as string[],
-                allPlatforms: [] as string[],
-                allStores: [] as string[],
-                allOrigins: [] as string[],
-                minYear: 1980,
-                maxYear: currentYear,
-            };
-        }
-        const genresSet = new Set<string>();
-        const platformsSet = new Set<string>();
-        const storesSet = new Set<string>();
-        const originsSet = new Set<string>();
-        let minY = Infinity;
-        let maxY = -Infinity;
-
-        for (const g of games) {
-            for (const item of g.genre) genresSet.add(item);
-            for (const item of g.platform) platformsSet.add(item);
-            for (const st of g.stores) storesSet.add(st.name);
-            if (g.origin) originsSet.add(g.origin);
-            const m = g.releaseDate.match(/\b\d{4}\b/);
-            if (m) {
-                const y = parseInt(m[0], 10);
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
-            }
-        }
-
-        return {
-            allGenres: Array.from(genresSet).sort(),
-            allPlatforms: Array.from(platformsSet).sort(),
-            allStores: Array.from(storesSet).sort(),
-            allOrigins: Array.from(originsSet).sort(),
-            minYear: minY !== Infinity ? minY : 1980,
-            maxYear: maxY !== -Infinity ? Math.max(maxY, currentYear) : currentYear,
-        };
-    }, [games]);
+    const { allGenres, allPlatforms, allStores, allOrigins, minYear, maxYear } = useMemo(
+        () => computeCatalogFacets(games),
+        [games]
+    );
 
     // Stable handler references (dispatch identity is stable)
     const handleSearchChange = useCallback((value: string) => dispatch({ type: 'SET_SEARCH', payload: value }), []);

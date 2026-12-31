@@ -1,3 +1,5 @@
+import { memo } from 'preact/compat';
+
 interface FireflyProps {
   x: number; // 0-100 percentage
   y: number; // 0-100 percentage
@@ -24,7 +26,6 @@ const Firefly = ({ x, y, id }: FireflyProps) => {
         top: `${y}%`,
         transition: 'left 2s ease-in-out, top 2s ease-in-out',
         animationDelay: `${wanderDelay}ms`,
-        willChange: 'left, top, transform',
       }}
     >
       <div className="vj-firefly-glow absolute inset-0 rounded-full" />
@@ -32,4 +33,4 @@ const Firefly = ({ x, y, id }: FireflyProps) => {
   );
 };
 
-export default Firefly;
+export default memo(Firefly);

@@ -127,10 +127,11 @@ declare global {
     }
 }
 
+const SDB_TRACE_BUILD_ENABLED =
+    import.meta.env.DEV || import.meta.env.VITE_SDB_DEBUG === 'true';
+
 const MAX_ENTRIES = 3000;
 const MAX_LONG_TASKS = 200;
-
-const env = ((import.meta as ImportMeta & { env?: Record<string, unknown> }).env ?? {}) as Record<string, unknown>;
 
 function readFlag(value: unknown): boolean {
     const normalized = String(value ?? '').trim().toLowerCase();
@@ -138,7 +139,7 @@ function readFlag(value: unknown): boolean {
 }
 
 function detectEnabled(): boolean {
-    if (typeof window === 'undefined') return readFlag(env.VITE_SDB_DEBUG);
+    if (typeof window === 'undefined') return readFlag(import.meta.env.VITE_SDB_DEBUG);
 
     try {
         const params = new URLSearchParams(window.location.search);
@@ -156,14 +157,18 @@ function detectEnabled(): boolean {
         } catch { /* private mode */ }
     } catch { /* ignore */ }
 
-    return readFlag(env.VITE_SDB_DEBUG);
+    return readFlag(import.meta.env.VITE_SDB_DEBUG);
 }
 
-const enabled = detectEnabled();
-const configuredSlowMs = Number(env.VITE_SDB_TRACE_SLOW_MS);
-const SLOW_MS = Number.isFinite(configuredSlowMs) && configuredSlowMs > 0 ? configuredSlowMs : 50;
+function resolveSlowMs(): number {
+    const configuredSlowMs = Number(import.meta.env.VITE_SDB_TRACE_SLOW_MS);
+    return Number.isFinite(configuredSlowMs) && configuredSlowMs > 0 ? configuredSlowMs : 50;
+}
 
-const startedAt = typeof performance !== 'undefined' ? performance.now() : 0;
+const enabled = SDB_TRACE_BUILD_ENABLED ? detectEnabled() : false;
+const SLOW_MS = SDB_TRACE_BUILD_ENABLED ? resolveSlowMs() : 50;
+
+const startedAt = SDB_TRACE_BUILD_ENABLED && typeof performance !== 'undefined' ? performance.now() : 0;
 const entries: TraceEntry[] = [];
 const longTasks: LongTaskEntry[] = [];
 const counters: Record<string, number> = {};
@@ -264,18 +269,19 @@ function pushEntry(event: string, detail: TraceDetail | undefined, logToConsole:
 
 /** Record a traced event. No-op when debug mode is off. */
 export function trace(event: string, detail?: TraceDetail): void {
-    if (!enabled) return;
+    if (!SDB_TRACE_BUILD_ENABLED || !enabled) return;
     pushEntry(event, detail, true);
 }
 
 /** Record a high-frequency event without writing it to the console. */
 export function traceQuiet(event: string, detail?: TraceDetail): void {
-    if (!enabled) return;
+    if (!SDB_TRACE_BUILD_ENABLED || !enabled) return;
     pushEntry(event, detail, false);
 }
 
 /** Increment an aggregated counter (callback floods, message counts, etc.). */
 export function countEvent(name: string, by = 1): void {
+    if (!SDB_TRACE_BUILD_ENABLED) return;
     bumpCounter(name, by);
 }
 
@@ -288,7 +294,7 @@ export function measureSync<T>(
     fn: () => T,
     detail?: (result: T, durationMs: number) => TraceDetail,
 ): T {
-    if (!enabled) return fn();
+    if (!SDB_TRACE_BUILD_ENABLED || !enabled) return fn();
 
     const id = ++measureSeq;
     const startMark = `sdb.${event}.${id}.start`;
@@ -321,7 +327,7 @@ export function measureSync<T>(
 
 /** Table row counts without iterating rows (`count()` is O(1) in the SpacetimeDB SDK). */
 export function traceTableCounts(event: string, db: unknown, tableNames: string[]): void {
-    if (!enabled) return;
+    if (!SDB_TRACE_BUILD_ENABLED || !enabled) return;
 
     const tables: Record<string, number | string> = {};
     for (const name of tableNames) {
@@ -803,10 +809,24 @@ function clearTrace(): void {
 }
 
 export function isSdbTraceEnabled(): boolean {
-    return enabled;
+    return SDB_TRACE_BUILD_ENABLED && enabled;
 }
 
 export function getTraceSnapshot(): TraceSnapshot {
+    if (!SDB_TRACE_BUILD_ENABLED) {
+        return {
+            enabled: false,
+            startedAt: 0,
+            now: 0,
+            entries: [],
+            longTasks: [],
+            counters: {},
+            maxLongTaskMs: 0,
+            totalLongTaskMs: 0,
+            lastEntry: null,
+        };
+    }
+
     const totalLongTaskMs = longTasks.reduce((sum, task) => sum + task.durationMs, 0);
     const maxLongTaskMs = longTasks.reduce((max, task) => Math.max(max, task.durationMs), 0);
 
@@ -824,12 +844,30 @@ export function getTraceSnapshot(): TraceSnapshot {
 }
 
 export function getTraceReport(): TraceReport {
+    if (!SDB_TRACE_BUILD_ENABLED) {
+        return {
+            schemaVersion: 1,
+            enabled: false,
+            url: '',
+            userAgent: '',
+            startedAt: 0,
+            exportedAt: '',
+            durationMs: 0,
+            counters: {},
+            longTasks: { count: 0, totalMs: 0, maxMs: 0, items: [] },
+            slowestSpans: [],
+            connection: { builderToAppliedMs: null, events: [] },
+            sockets: [],
+            pageEvents: [],
+            entries: [],
+        };
+    }
     return buildReport();
 }
 
 /** Install all instrumentation. Safe to call more than once. */
 export function installSdbTrace(): void {
-    if (installed || typeof window === 'undefined') return;
+    if (!SDB_TRACE_BUILD_ENABLED || installed || typeof window === 'undefined') return;
     installed = true;
 
     const api: SdbTraceApi = {
@@ -850,7 +888,7 @@ export function installSdbTrace(): void {
         href: location.href,
         referrer: document.referrer || null,
         slowThresholdMs: SLOW_MS,
-        debugSource: readFlag(env.VITE_SDB_DEBUG) ? 'VITE_SDB_DEBUG' : 'query/localStorage',
+        debugSource: readFlag(import.meta.env.VITE_SDB_DEBUG) ? 'VITE_SDB_DEBUG' : 'query/localStorage',
     });
 
     installLongTaskObserver();
@@ -869,4 +907,6 @@ export function installSdbTrace(): void {
 }
 
 // Side-effect install when this module is imported (see src/index.tsx).
-installSdbTrace();
+if (SDB_TRACE_BUILD_ENABLED) {
+    installSdbTrace();
+}

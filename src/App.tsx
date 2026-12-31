@@ -3,10 +3,13 @@ import { lazy, Suspense } from 'preact/compat';
 import type { ComponentChildren } from 'preact';
 import { Router, route, type RoutableProps } from 'preact-router';
 import { Game } from '@/types';
-import { useMetadata, useCatalogFilters } from '@/hooks';
+import { useMetadata } from '@/hooks';
 import { FireflyProvider } from '@/common/hooks/FireflyContext';
-import { Header, LoadingSpinner, Footer, ScrollToTop, ToastProvider } from '@/components';
-import type { CatalogFilterPreset } from '@/common/components/layout/Header';
+import Header, { type CatalogFilterPreset } from '@/common/components/layout/Header';
+import Footer from '@/common/components/layout/Footer';
+import LoadingSpinner from '@/common/components/ui/LoadingSpinner';
+import ScrollToTop from '@/common/components/ui/ScrollToTop';
+import { ToastProvider } from '@/common/components/ui/Toast';
 import { SiteAnnouncementBanner, SiteConfigRuntime } from '@/common/components/layout/SiteConfigBanner';
 import { SiteMaintenanceGate } from '@/common/components/layout/SiteMaintenanceGate';
 import { SectionMaintenancePage } from '@/common/components/layout/SectionMaintenancePage';
@@ -55,9 +58,13 @@ import {
     catalogErrorSignal,
     isRefreshingSignal,
     allGamesSignal,
+    catalogFacetsSignal,
     loadCatalogGames,
     loadJamCatalogData,
     refreshAllCatalog,
+    setCatalogSearch,
+    toggleCatalogFilter,
+    clearAllCatalogFilters,
 } from '@/state/catalogSignals';
 
 interface SectionRouteProps extends RoutableProps {
@@ -152,23 +159,6 @@ const App = () => {
 
     useMetadata(currentPath, allGames);
 
-    // Catalog filtering
-    const {
-        filteredGames,
-        state: filterState,
-        allGenres,
-        allPlatforms,
-        allStores,
-        allOrigins,
-        minYear,
-        maxYear,
-        handleSearchChange,
-        handleFilterChange,
-        handleClearCategory,
-        handleClearAll,
-        handleYearRangeChange,
-    } = useCatalogFilters(games);
-
     const currentPathRef = useRef(currentPath);
     currentPathRef.current = currentPath;
 
@@ -215,43 +205,44 @@ const App = () => {
                 return;
             }
 
-            handleClearAll();
+            clearAllCatalogFilters();
 
             if (preset.filterRecord) {
                 Object.entries(preset.filterRecord).forEach(([category, values]) => {
-                    values.forEach((value) => handleFilterChange(category, value));
+                    values.forEach((value) => toggleCatalogFilter(category, value));
                 });
             } else if (preset.filterFn) {
+                const platforms = catalogFacetsSignal.peek().allPlatforms;
                 switch (preset.id) {
                     case 'pc':
-                        allPlatforms
+                        platforms
                             .filter((p) => /windows|linux|mac/i.test(p))
-                            .forEach((p) => handleFilterChange('platform', p));
+                            .forEach((p) => toggleCatalogFilter('platform', p));
                         break;
                     case 'mobile':
-                        allPlatforms
+                        platforms
                             .filter((p) => /android|ios|móvil|mobile/i.test(p))
-                            .forEach((p) => handleFilterChange('platform', p));
+                            .forEach((p) => toggleCatalogFilter('platform', p));
                         break;
                     case 'console':
-                        allPlatforms
+                        platforms
                             .filter((p) =>
                                 /playstation|xbox|switch|nintendo|consola|ps[0-9]|wii/i.test(p)
                             )
-                            .forEach((p) => handleFilterChange('platform', p));
+                            .forEach((p) => toggleCatalogFilter('platform', p));
                         break;
                 }
             }
 
             route('/games');
         },
-        [allPlatforms, handleClearAll, handleFilterChange]
+        []
     );
     const handleHeaderCatalogFilter = useCallback(
         (preset?: CatalogFilterPreset) => {
-            handleClearAll();
+            clearAllCatalogFilters();
             if (preset) {
-                handleFilterChange(preset.category, preset.value);
+                toggleCatalogFilter(preset.category, preset.value);
             }
             const path = currentPathRef.current;
             const onCatalog =
@@ -272,7 +263,7 @@ const App = () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         },
-        [handleClearAll, handleFilterChange]
+        []
     );
     const handleHomeSelectGenre = useCallback(
         (genre: string) => {
@@ -285,8 +276,8 @@ const App = () => {
     );
     const handleHeaderSearch = useCallback(
         (query: string) => {
-            handleClearAll();
-            handleSearchChange(query);
+            clearAllCatalogFilters();
+            setCatalogSearch(query);
             const path = currentPathRef.current;
             const onCatalog =
                 path === '/games' ||
@@ -302,7 +293,7 @@ const App = () => {
                     ?.scrollIntoView({ behavior: 'smooth' });
             }, onCatalog ? 50 : 180);
         },
-        [handleClearAll, handleSearchChange]
+        []
     );
 
     const notFoundElement = useMemo(
@@ -312,45 +303,15 @@ const App = () => {
 
     const catalogPageProps = useMemo(() => ({
         games,
-        filteredGames,
-        allGenres,
-        allPlatforms,
-        allStores,
-        allOrigins,
-        searchTerm: filterState.searchTerm,
-        onSearchChange: handleSearchChange,
-        activeFilters: filterState.activeFilters,
-        onFilterChange: handleFilterChange,
-        onClearCategory: handleClearCategory,
-        onClearAllFilters: handleClearAll,
         onGameClick: handleOpenModal,
         jamGames,
-        minYear,
-        maxYear,
-        yearRange: filterState.yearRange,
-        onYearRangeChange: handleYearRangeChange,
         isLoading: loading,
         isRefreshing,
         onRefresh: handleRefreshCatalog,
     }), [
         games,
-        filteredGames,
-        allGenres,
-        allPlatforms,
-        allStores,
-        allOrigins,
-        filterState.searchTerm,
-        filterState.activeFilters,
-        filterState.yearRange,
-        handleSearchChange,
-        handleFilterChange,
-        handleClearCategory,
-        handleClearAll,
         handleOpenModal,
         jamGames,
-        minYear,
-        maxYear,
-        handleYearRangeChange,
         loading,
         isRefreshing,
         handleRefreshCatalog,
