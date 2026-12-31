@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import { createPortal } from 'preact/compat';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { createPortal, memo } from 'preact/compat';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faBullhorn,
@@ -16,7 +16,38 @@ import {
     type PatchNoteCategory,
     type PatchNoteItem,
 } from './types';
+import { hasCachedPatchBody } from './usePatchNotes';
 import { PatchNoteMarkdown } from './PatchNoteMarkdown';
+
+type TablesModule = typeof import('@/spacetimedb/module_bindings').tables;
+
+let cachedTables: TablesModule | null = null;
+let tablesLoadPromise: Promise<TablesModule> | null = null;
+
+function loadTables(): Promise<TablesModule> {
+    if (cachedTables) return Promise.resolve(cachedTables);
+    if (!tablesLoadPromise) {
+        tablesLoadPromise = import('@/spacetimedb/module_bindings')
+            .then((mod) => {
+                cachedTables = mod.tables;
+                return mod.tables;
+            })
+            .catch((err) => {
+                tablesLoadPromise = null;
+                throw err;
+            });
+    }
+    return tablesLoadPromise;
+}
+
+const PATCH_DATE_FORMATTER =
+    typeof Intl !== 'undefined'
+        ? new Intl.DateTimeFormat('es-VE', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+          })
+        : null;
 
 interface PatchNotesModalProps {
     isOpen: boolean;
@@ -29,17 +60,19 @@ interface PatchNotesModalProps {
 function formatPatchDate(ms: number): string {
     if (!ms) return '';
     try {
-        return new Date(ms).toLocaleDateString('es-VE', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-        });
+        return PATCH_DATE_FORMATTER
+            ? PATCH_DATE_FORMATTER.format(new Date(ms))
+            : new Date(ms).toLocaleDateString('es-VE', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+              });
     } catch {
         return '';
     }
 }
 
-export const PatchNotesModal = ({
+export const PatchNotesModal = memo(({
     isOpen,
     patches,
     initialSelectedId,
@@ -50,14 +83,35 @@ export const PatchNotesModal = ({
     const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId ?? null);
     const [categoryFilter, setCategoryFilter] = useState<'all' | PatchNoteCategory>('all');
     const [isLoadingBody, setIsLoadingBody] = useState(false);
+    const wasOpenRef = useRef(false);
+    const articleRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
-        if (!isOpen) return;
-        if (initialSelectedId && patches.some((p) => p.id === initialSelectedId)) {
-            setSelectedId(initialSelectedId);
-        } else if (patches.length > 0) {
-            setSelectedId((prev) => (prev && patches.some((p) => p.id === prev) ? prev : patches[0].id));
+        if (!isOpen) {
+            wasOpenRef.current = false;
+            return;
         }
+        const justOpened = !wasOpenRef.current;
+        wasOpenRef.current = true;
+
+        if (justOpened) {
+            setCategoryFilter('all');
+            if (initialSelectedId && patches.some((p) => p.id === initialSelectedId)) {
+                setSelectedId(initialSelectedId);
+            } else {
+                setSelectedId(patches[0]?.id ?? null);
+            }
+            return;
+        }
+
+        // While already open, preserve the user's current selection unless it disappeared or was unset.
+        setSelectedId((prev) => {
+            if (prev && patches.some((p) => p.id === prev)) return prev;
+            if (initialSelectedId && patches.some((p) => p.id === initialSelectedId)) {
+                return initialSelectedId;
+            }
+            return patches[0]?.id ?? null;
+        });
     }, [isOpen, initialSelectedId, patches]);
 
     useEffect(() => {
@@ -74,6 +128,14 @@ export const PatchNotesModal = ({
         };
     }, [isOpen, onClose]);
 
+    const categoryCounts = useMemo(() => {
+        const counts: Partial<Record<PatchNoteCategory, number>> = {};
+        for (const p of patches) {
+            counts[p.category] = (counts[p.category] ?? 0) + 1;
+        }
+        return counts;
+    }, [patches]);
+
     const filteredPatches = useMemo(() => {
         if (categoryFilter === 'all') return patches;
         return patches.filter((p) => p.category === categoryFilter);
@@ -88,13 +150,33 @@ export const PatchNotesModal = ({
         );
     }, [filteredPatches, patches, selectedId]);
 
+    const activePatchId = activePatch?.id ?? null;
     const activePatchIdBigInt = activePatch?.idBigInt ?? null;
-    const activePatchHasBody = Boolean(activePatch?.contentMd);
+    const activePatchUpdatedAtMs = activePatch?.updatedAtMs ?? 0;
+    const activePatchHasFullContent = Boolean(activePatch?.hasFullContent);
+    const activePatchHasFullContentRef = useRef(activePatchHasFullContent);
+    activePatchHasFullContentRef.current = activePatchHasFullContent;
 
-    // On-demand single-row PK subscription for `patch_note.content_md` only when the user opens
-    // the modal and selects a patch whose body wasn't loaded at boot (summary-only Tier 2).
+    // Reset detail scroll position when switching to a different patch note.
     useEffect(() => {
-        if (!isOpen || activePatchIdBigInt === null || activePatchHasBody) {
+        if (articleRef.current) {
+            articleRef.current.scrollTop = 0;
+        }
+    }, [activePatchId]);
+
+    // On-demand single-row PK subscription for `patch_note.content_md`.
+    // IMPORTANT: `activePatchHasFullContent` is intentionally excluded from deps!
+    // Including it would unsubscribe as soon as the row arrives, evicting it from
+    // SpacetimeDB's local cache and causing an infinite subscribe/unsubscribe flicker loop.
+    useEffect(() => {
+        if (!isOpen || activePatchId === null || activePatchIdBigInt === null) {
+            setIsLoadingBody(false);
+            return;
+        }
+        if (
+            activePatchHasFullContentRef.current ||
+            hasCachedPatchBody(activePatchId, activePatchUpdatedAtMs)
+        ) {
             setIsLoadingBody(false);
             return;
         }
@@ -107,28 +189,44 @@ export const PatchNotesModal = ({
         let subHandle: SubscriptionHandle | null = null;
         setIsLoadingBody(true);
 
-        void import('@/spacetimedb/module_bindings')
-            .then(({ tables }) => {
-                if (disposed) return;
-                try {
-                    subHandle = connection
-                        .subscriptionBuilder()
-                        .onApplied(() => {
-                            if (!disposed) setIsLoadingBody(false);
-                        })
-                        .onError(() => {
-                            if (!disposed) setIsLoadingBody(false);
-                        })
-                        .subscribe([
-                            tables.patchNote.where((row) => row.id.eq(activePatchIdBigInt)),
-                        ]);
-                } catch {
-                    if (!disposed) setIsLoadingBody(false);
-                }
-            })
-            .catch(() => {
+        const finishLoading = () => {
+            if (disposed) return;
+            // Defer clearing loading by one microtask so `usePatchNotes` microtask flush
+            // commits `hasFullContent: true` in the same render batch (zero blank frame).
+            const clear = () => {
                 if (!disposed) setIsLoadingBody(false);
-            });
+            };
+            if (typeof queueMicrotask === 'function') {
+                queueMicrotask(clear);
+            } else {
+                Promise.resolve().then(clear);
+            }
+        };
+
+        const startSubscription = (tables: TablesModule) => {
+            if (disposed) return;
+            try {
+                subHandle = connection
+                    .subscriptionBuilder()
+                    .onApplied(finishLoading)
+                    .onError(finishLoading)
+                    .subscribe([
+                        tables.patchNote.where((row) => row.id.eq(activePatchIdBigInt)),
+                    ]);
+            } catch {
+                if (!disposed) setIsLoadingBody(false);
+            }
+        };
+
+        if (cachedTables) {
+            startSubscription(cachedTables);
+        } else {
+            void loadTables()
+                .then(startSubscription)
+                .catch(() => {
+                    if (!disposed) setIsLoadingBody(false);
+                });
+        }
 
         return () => {
             disposed = true;
@@ -140,7 +238,7 @@ export const PatchNotesModal = ({
                 }
             }
         };
-    }, [isOpen, activePatchIdBigInt, activePatchHasBody, connection, isConnected]);
+    }, [isOpen, activePatchId, activePatchIdBigInt, activePatchUpdatedAtMs, connection, isConnected]);
 
     if (!isOpen) return null;
 
@@ -219,7 +317,7 @@ export const PatchNotesModal = ({
                                     Todas ({patches.length})
                                 </button>
                                 {(Object.keys(PATCH_CATEGORY_META) as PatchNoteCategory[]).map((cat) => {
-                                    const count = patches.filter((p) => p.category === cat).length;
+                                    const count = categoryCounts[cat] ?? 0;
                                     if (count === 0) return null;
                                     const meta = PATCH_CATEGORY_META[cat];
                                     return (
@@ -295,7 +393,7 @@ export const PatchNotesModal = ({
                         </aside>
 
                         {/* Right Panel: Selected Patch Note Details */}
-                        <article className="flex-1 min-w-0 overflow-y-auto">
+                        <article ref={articleRef} className="flex-1 min-w-0 overflow-y-auto">
                             {activePatch && activeMeta && (
                                 <div>
                                     {activePatch.coverImage && (
@@ -345,7 +443,7 @@ export const PatchNotesModal = ({
                                             )}
                                         </header>
 
-                                        {isLoadingBody && !activePatch.contentMd ? (
+                                        {isLoadingBody && !activePatch.hasFullContent ? (
                                             <div className="space-y-3 py-2" aria-label="Cargando detalle de actualización">
                                                 <div className="skeleton h-4 w-3/4 rounded-vj-sm opacity-40" />
                                                 <div className="skeleton h-4 w-full rounded-vj-sm opacity-35" />
@@ -369,6 +467,6 @@ export const PatchNotesModal = ({
     );
 
     return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
-};
+});
 
 export default PatchNotesModal;

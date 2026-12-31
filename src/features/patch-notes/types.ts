@@ -10,6 +10,7 @@ export interface PatchNoteItem {
     category: PatchNoteCategory;
     coverImage: string;
     contentMd: string;
+    hasFullContent: boolean;
     isPinned: boolean;
     publishedAtMs: number;
     updatedAtMs: number;
