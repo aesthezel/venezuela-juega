@@ -1,13 +1,15 @@
 import { memo } from 'preact/compat';
-import { useState, useMemo } from 'preact/hooks';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'preact/hooks';
 import { Game } from '@/types';
-import { useMeasure, useTextLayout, useGameStats } from '@/hooks';
+import { useGameStats } from '../hooks/useGameStats';
 import { useFireflyPresence } from '@/hooks/FireflyContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart as faHeartSolid } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartReg } from '@fortawesome/free-regular-svg-icons';
 import { CoverImage, StatusBadge } from '@/components';
 import { getTrailerInfo } from '@/utils';
+
+const HOVER_TRAILER_DEBOUNCE_MS = 400;
 
 interface GameCardProps {
     game: Game;
@@ -21,6 +23,7 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
     
     const [isExpanded, setIsExpanded] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
+    const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const trailerInfo = useMemo(() => getTrailerInfo(game.trailerUrl), [game.trailerUrl]);
     const fireflyCount = useFireflyPresence(game.slug);
 
@@ -29,18 +32,48 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const { ref: containerRef, width: containerWidth } = useMeasure<HTMLElement>();
-    
-    const { lineCount } = useTextLayout(game.description, containerWidth - 40, { // -40 for p-5 padding
-        fontSize: 14,
-        lineHeight: 20
-    });
+    // Lightweight length / line-break check instead of ResizeObserver + Canvas 2D pretext
+    const needsExpansion = useMemo(() => {
+        const desc = game.description?.trim();
+        if (!desc) return false;
+        const maxLines = layout === 'masonry' ? 6 : 2;
+        const charThreshold = layout === 'masonry' ? 240 : 90;
+        if (desc.length > charThreshold) return true;
+        let lineBreaks = 0;
+        for (let i = 0; i < desc.length; i++) {
+            if (desc.charCodeAt(i) === 10) {
+                lineBreaks += 1;
+                if (lineBreaks >= maxLines) return true;
+            }
+        }
+        return false;
+    }, [game.description, layout]);
 
-    const maskLines = layout === 'masonry' ? 6 : 2;
-    const needsExpansion = lineCount > maskLines;
+    useEffect(() => {
+        return () => {
+            if (hoverTimerRef.current !== null) {
+                clearTimeout(hoverTimerRef.current);
+                hoverTimerRef.current = null;
+            }
+        };
+    }, []);
 
-    const handleMouseEnter = () => setIsHovered(true);
-    const handleMouseLeave = () => setIsHovered(false);
+    const handleMouseEnter = useCallback(() => {
+        if (!trailerInfo || prefersReducedMotion) return;
+        if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = setTimeout(() => {
+            hoverTimerRef.current = null;
+            setIsHovered(true);
+        }, HOVER_TRAILER_DEBOUNCE_MS);
+    }, [trailerInfo, prefersReducedMotion]);
+
+    const handleMouseLeave = useCallback(() => {
+        if (hoverTimerRef.current !== null) {
+            clearTimeout(hoverTimerRef.current);
+            hoverTimerRef.current = null;
+        }
+        setIsHovered(false);
+    }, []);
 
     const handleReadMoreClick = (e: MouseEvent) => {
         e.stopPropagation();
@@ -59,7 +92,6 @@ const GameCard = ({ game, onClick, layout = 'grid' }: GameCardProps) => {
 
     return (
         <article
-            ref={containerRef}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             className={`relative bg-vj-surface border overflow-hidden rounded-vj transition-colors duration-150 group flex flex-col focus-within:border-vj-yellow ${

@@ -1,5 +1,5 @@
 import { memo } from 'preact/compat';
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -219,10 +219,37 @@ export const HomeCommunityBanner = memo(({
         [config.banners]
     );
 
+    const carouselRef = useRef<HTMLElement>(null);
     const layoutMode = config.layoutMode === 'grid' ? 'grid' : 'carousel';
     const [activeIndex, setActiveIndex] = useState(0);
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
     const [isUserPaused, setIsUserPaused] = useState(false);
+    const [isPageVisible, setIsPageVisible] = useState(
+        () => typeof document === 'undefined' || !document.hidden
+    );
+    const [isInViewport, setIsInViewport] = useState(true);
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const handleVisibilityChange = () => {
+            setIsPageVisible(!document.hidden);
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, []);
+
+    useEffect(() => {
+        const el = carouselRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry) setIsInViewport(entry.isIntersecting);
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [layoutMode, config.enabled, activeBanners.length]);
 
     useEffect(() => {
         if (activeBanners.length > 0 && activeIndex >= activeBanners.length) {
@@ -249,7 +276,8 @@ export const HomeCommunityBanner = memo(({
         resistance: 0.5,
     });
 
-    const isPaused = isHoverOrFocusPaused || isUserPaused || isTouching;
+    const isPaused =
+        isHoverOrFocusPaused || isUserPaused || isTouching || !isPageVisible || !isInViewport;
 
     useEffect(() => {
         if (layoutMode !== 'carousel' || !config.enabled || activeBanners.length <= 1 || isPaused) {
@@ -332,6 +360,7 @@ export const HomeCommunityBanner = memo(({
 
     return (
         <section
+            ref={carouselRef}
             aria-label="Anuncios de comunidad"
             aria-roledescription={activeBanners.length > 1 ? 'carousel' : undefined}
             data-testid="home-community-banner"

@@ -175,7 +175,7 @@ describe('Patch Notes UI (Steam-style megaphone + toast + modal)', () => {
         cleanup();
     });
 
-    it('shows unread toast when a new published patch exists, opens modal on click, and marks patches as seen', () => {
+    it('shows unread toast when a new published patch exists, opens modal on click, and marks patches as seen', async () => {
         const patches = [
             {
                 id: 2n,
@@ -216,14 +216,14 @@ describe('Patch Notes UI (Steam-style megaphone + toast + modal)', () => {
             isSiteConfigLoaded: true,
         });
 
-        const { getByTestId, queryByTestId, getAllByText } = render(<PatchNotesButton />);
+        const { getByTestId, findByTestId, queryByTestId, getAllByText } = render(<PatchNotesButton />);
 
         expect(getByTestId('patch-notes-unread-dot').textContent).toBe('1');
         expect(getByTestId('patch-notes-toast')).toBeTruthy();
 
         fireEvent.click(getByTestId('patch-notes-trigger'));
 
-        expect(getByTestId('patch-notes-modal')).toBeTruthy();
+        expect(await findByTestId('patch-notes-modal')).toBeTruthy();
         expect(queryByTestId('patch-notes-toast')).toBeNull();
         expect(getAllByText('Mantenimiento modular por sección').length).toBeGreaterThan(0);
         expect(mockMarkPatchNotesSeen).toHaveBeenCalledWith({ lastSeenPatchId: 2n });

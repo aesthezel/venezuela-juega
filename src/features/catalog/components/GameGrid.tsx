@@ -1,7 +1,8 @@
+import { memo } from 'preact/compat';
 import { useState, useEffect, useRef, useCallback } from 'preact/hooks';
 import { useMeasure } from '@/hooks/useMeasure';
 import { Game } from '@/types';
-import { GameCard } from '@/components';
+import GameCard from './GameCard';
 import { trackGameCardClick } from '@/utils/analytics';
 
 interface GameGridProps {
@@ -11,6 +12,13 @@ interface GameGridProps {
 
 const INITIAL_GAMES_TO_SHOW = 12;
 const GAMES_TO_LOAD_ON_SCROLL = 8;
+
+const isMasonryViewportNow = () =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(min-width: 640px)').matches
+        : typeof window !== 'undefined'
+          ? window.innerWidth >= 640
+          : true;
 
 /** On phones the grid is single-column, so fewer cards are needed above the fold. */
 const getInitialGamesToShow = () =>
@@ -34,8 +42,46 @@ const MasonryItem = ({ children }: { children: any }) => {
     );
 };
 
+interface GameGridItemProps {
+    game: Game;
+    idx: number;
+    onGameClick: (game: Game) => void;
+    useMasonry: boolean;
+}
+
+const GameGridItem = memo(({ game, idx, onGameClick, useMasonry }: GameGridItemProps) => {
+    const handleClick = useCallback(() => {
+        trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'grid');
+        onGameClick(game);
+    }, [game, idx, onGameClick]);
+
+    if (useMasonry) {
+        return (
+            <MasonryItem>
+                <GameCard game={game} onClick={handleClick} layout="masonry" />
+            </MasonryItem>
+        );
+    }
+
+    return (
+        <div className="game-card-wrapper animate-fade-in-up [content-visibility:auto] [contain-intrinsic-size:0_360px]">
+            <GameCard game={game} onClick={handleClick} layout="masonry" />
+        </div>
+    );
+});
+
 const GameGrid = ({ games, onGameClick }: GameGridProps) => {
     const [displayedCount, setDisplayedCount] = useState(getInitialGamesToShow);
+    const [useMasonry, setUseMasonry] = useState(isMasonryViewportNow);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+        const query = window.matchMedia('(min-width: 640px)');
+        setUseMasonry(query.matches);
+        const onChange = (event: MediaQueryListEvent) => setUseMasonry(event.matches);
+        query.addEventListener('change', onChange);
+        return () => query.removeEventListener('change', onChange);
+    }, []);
 
     const gridRef = useRef<HTMLDivElement | null>(null);
     const prevGamesSignatureRef = useRef<string>('');
@@ -97,16 +143,20 @@ const GameGrid = ({ games, onGameClick }: GameGridProps) => {
         <>
             <div
                 ref={gridRef}
-                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-0 auto-rows-[10px] items-start"
+                className={
+                    useMasonry
+                        ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-0 auto-rows-[10px] items-start'
+                        : 'grid grid-cols-1 gap-6 items-start'
+                }
             >
                 {gamesToShow.map((game, idx) => (
-                    <MasonryItem key={game.id}>
-                        <GameCard
-                            game={game}
-                            onClick={() => { trackGameCardClick({ slug: game.slug, title: game.title }, idx, 'grid'); onGameClick(game); }}
-                            layout="masonry"
-                        />
-                    </MasonryItem>
+                    <GameGridItem
+                        key={game.id}
+                        game={game}
+                        idx={idx}
+                        onGameClick={onGameClick}
+                        useMasonry={useMasonry}
+                    />
                 ))}
             </div>
 

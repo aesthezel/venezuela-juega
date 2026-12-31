@@ -1,6 +1,7 @@
 import { createContext } from 'preact';
 import { ComponentChildren } from 'preact';
 import { useContext, useEffect, useState, useMemo, useCallback, useRef } from 'preact/hooks';
+import { signal, batch, type Signal } from '@preact/signals';
 import type { User } from 'oidc-client-ts';
 import type { DbConnection, SubscriptionHandle } from './module_bindings';
 import {
@@ -10,6 +11,14 @@ import {
     isSpacetimeAuthConfigured,
 } from './config';
 import { readCachedSiteConfig, writeCachedSiteConfig } from './siteConfigCache';
+import {
+    hasFeatureBypassAccess,
+    hasFeatureBypassRole,
+} from './featureBypassRoles';
+import {
+    parseSectionState,
+    type SectionState,
+} from './siteSections';
 import {
     AUTH_EXPLICIT_LOGOUT_KEY,
     AUTH_RENEW_LEAD_TIME_SECONDS,
@@ -78,9 +87,168 @@ interface SpacetimeDBContextType {
     completeAuthCallback: () => Promise<string>;
 }
 
+export interface SpacetimeAnnouncementBannerConfig {
+    enabled: boolean;
+    title: string;
+    message: string;
+    url: string;
+    ctaLabel: string;
+    variant: 'info' | 'warning' | 'success';
+}
+
+export interface SpacetimeMaintenanceModeConfig {
+    enabled: boolean;
+    message: string;
+}
+
+export interface SpacetimeCatalogSyncMetaConfig {
+    envLabel: string;
+    mainSheetUpdatedAtMs: number;
+    jamsSheetUpdatedAtMs: number;
+    lastStaticBuildTriggeredAtMs: number;
+    mainCount: number;
+    jamsCount: number;
+}
+
+function parseJsonOrFallback<T>(raw: string | undefined, fallback: T): T {
+    if (!raw) return fallback;
+    try {
+        return JSON.parse(raw) as T;
+    } catch {
+        return fallback;
+    }
+}
+
+const DEFAULT_ANNOUNCEMENT_BANNER: SpacetimeAnnouncementBannerConfig = {
+    enabled: false,
+    title: '',
+    message: '',
+    url: '',
+    ctaLabel: '',
+    variant: 'info',
+};
+
+const DEFAULT_MAINTENANCE_MODE: SpacetimeMaintenanceModeConfig = {
+    enabled: false,
+    message: '',
+};
+
+const DEFAULT_CATALOG_SYNC_META: SpacetimeCatalogSyncMetaConfig = {
+    envLabel: 'production',
+    mainSheetUpdatedAtMs: 0,
+    jamsSheetUpdatedAtMs: 0,
+    lastStaticBuildTriggeredAtMs: 0,
+    mainCount: 0,
+    jamsCount: 0,
+};
+
 const EMPTY_PERMISSIONS = new Set<string>();
 const EMPTY_ROLES = new Set<string>();
+const EMPTY_PARSED_SECTIONS = new Map<string, SectionState>();
+const EMPTY_PARSED_VALUES = new Map<string, unknown>();
 const VISITOR_PREVIEW_STORAGE_KEY = 'vj_visitor_preview_mode';
+
+// ─── Granular Reactive Store for Game Stats & Activity ───────────────────────
+// Stored in @preact/signals so live stats/activity ticks NEVER re-render
+// SpacetimeDBProvider or consumers of useSpacetimeDB() that don't read them,
+// and each GameCard only subscribes to its own slug signal.
+const gameStatsMapSignal = signal<Record<string, GameStats>>({});
+const myActivityMapSignal = signal<Record<string, MyActivity>>({});
+const gameStatsSlugSignals = new Map<string, Signal<GameStats | undefined>>();
+const myActivitySlugSignals = new Map<string, Signal<MyActivity | undefined>>();
+
+function getGameStatsSignal(slug: string): Signal<GameStats | undefined> {
+    let sig = gameStatsSlugSignals.get(slug);
+    if (!sig) {
+        sig = signal<GameStats | undefined>(gameStatsMapSignal.peek()[slug]);
+        gameStatsSlugSignals.set(slug, sig);
+    }
+    return sig;
+}
+
+function getMyActivitySignal(slug: string): Signal<MyActivity | undefined> {
+    let sig = myActivitySlugSignals.get(slug);
+    if (!sig) {
+        sig = signal<MyActivity | undefined>(myActivityMapSignal.peek()[slug]);
+        myActivitySlugSignals.set(slug, sig);
+    }
+    return sig;
+}
+
+/** Non-subscribing snapshot of the current gameStatsMap (e.g. for modals). */
+export function getGameStatsMapSnapshot(): Record<string, GameStats> {
+    return gameStatsMapSignal.peek();
+}
+
+interface SpacetimeConnectionContextType {
+    connection: DbConnection | null;
+    identity: string | null;
+    isConnected: boolean;
+    error: string | null;
+    myPublicProfile: MyPublicProfile | null;
+    isAuthenticated: boolean;
+    isAuthLoading: boolean;
+    isAuthConfigured: boolean;
+    authUser: AuthUserInfo | null;
+    myPermissions: Set<string>;
+    myRoles: Set<string>;
+    visitorPreviewMode: boolean;
+    setVisitorPreviewMode: (enabled: boolean) => void;
+    authError: string | null;
+    login: () => Promise<void>;
+    logout: () => Promise<void>;
+    completeAuthCallback: () => Promise<string>;
+}
+
+export interface SpacetimeSiteConfigContextType {
+    siteConfigMap: Record<string, string>;
+    isSiteConfigLoaded: boolean;
+    parsedSectionStates: Map<string, SectionState>;
+    parsedConfigValues: Map<string, unknown>;
+    announcementBanner: SpacetimeAnnouncementBannerConfig;
+    maintenanceMode: SpacetimeMaintenanceModeConfig;
+    catalogSyncMeta: SpacetimeCatalogSyncMetaConfig;
+    canBypassFeatures: boolean;
+    isSuperAdminBypass: boolean;
+    isVisitorPreview: boolean;
+    bypassDisabledFeatures: boolean;
+    setVisitorPreviewMode: (enabled: boolean) => void;
+}
+
+const SpacetimeConnectionContext = createContext<SpacetimeConnectionContextType>({
+    connection: null,
+    identity: null,
+    isConnected: false,
+    error: null,
+    myPublicProfile: null,
+    isAuthenticated: false,
+    isAuthLoading: false,
+    isAuthConfigured: false,
+    authUser: null,
+    myPermissions: EMPTY_PERMISSIONS,
+    myRoles: EMPTY_ROLES,
+    visitorPreviewMode: false,
+    setVisitorPreviewMode: () => {},
+    authError: null,
+    login: async () => {},
+    logout: async () => {},
+    completeAuthCallback: async () => '/',
+});
+
+const SpacetimeSiteConfigContext = createContext<SpacetimeSiteConfigContextType>({
+    siteConfigMap: {},
+    isSiteConfigLoaded: false,
+    parsedSectionStates: EMPTY_PARSED_SECTIONS,
+    parsedConfigValues: EMPTY_PARSED_VALUES,
+    announcementBanner: DEFAULT_ANNOUNCEMENT_BANNER,
+    maintenanceMode: DEFAULT_MAINTENANCE_MODE,
+    catalogSyncMeta: DEFAULT_CATALOG_SYNC_META,
+    canBypassFeatures: false,
+    isSuperAdminBypass: false,
+    isVisitorPreview: false,
+    bypassDisabledFeatures: false,
+    setVisitorPreviewMode: () => {},
+});
 
 const SpacetimeDBContext = createContext<SpacetimeDBContextType>({
     connection: null,
@@ -305,8 +473,6 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         () => initialCachedSiteConfigRef.current !== null
     );
     const [connectionRetryTick, setConnectionRetryTick] = useState(0);
-    const [gameStatsMap, setGameStatsMap] = useState<Record<string, GameStats>>({});
-    const [myActivityMap, setMyActivityMap] = useState<Record<string, MyActivity>>({});
     const [myPublicProfile, setMyPublicProfile] = useState<MyPublicProfile | null>(null);
     const [myPermissions, setMyPermissions] = useState<Set<string>>(EMPTY_PERMISSIONS);
     const [myRoles, setMyRoles] = useState<Set<string>>(EMPTY_ROLES);
@@ -683,7 +849,23 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             games: Object.keys(out).length,
         }));
 
-        setMyActivityMap((prev) => (areActivityMapsEqual(prev, result.out) ? prev : result.out));
+        const prevMap = myActivityMapSignal.peek();
+        if (areActivityMapsEqual(prevMap, result.out)) return;
+        batch(() => {
+            myActivityMapSignal.value = result.out;
+            for (const [slug, sig] of myActivitySlugSignals) {
+                const next = result.out[slug];
+                const prev = sig.peek();
+                if (
+                    prev?.hasLiked !== next?.hasLiked ||
+                    prev?.isFavorite !== next?.isFavorite ||
+                    prev?.visitCount !== next?.visitCount ||
+                    prev?.lastVisitAt !== next?.lastVisitAt
+                ) {
+                    sig.value = next;
+                }
+            }
+        });
     }, []);
 
     const syncStats = useCallback((c: DbConnection) => {
@@ -710,7 +892,21 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             games: Object.keys(out).length,
         }));
 
-        setGameStatsMap((prev) => (areGameStatsEqual(prev, result.out) ? prev : result.out));
+        const prevMap = gameStatsMapSignal.peek();
+        if (areGameStatsEqual(prevMap, result.out)) return;
+        batch(() => {
+            gameStatsMapSignal.value = result.out;
+            for (const [slug, sig] of gameStatsSlugSignals) {
+                const next = result.out[slug];
+                const prev = sig.peek();
+                if (
+                    prev?.totalHearts !== next?.totalHearts ||
+                    prev?.totalVisits !== next?.totalVisits
+                ) {
+                    sig.value = next;
+                }
+            }
+        });
     }, []);
 
     const syncPermissions = useCallback((c: DbConnection) => {
@@ -1102,7 +1298,12 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             isDeferredSyncDoneRef.current = false;
             setIdentity(null);
             setIsConnected(false);
-            setMyActivityMap({});
+            batch(() => {
+                myActivityMapSignal.value = {};
+                for (const sig of myActivitySlugSignals.values()) {
+                    if (sig.peek() !== undefined) sig.value = undefined;
+                }
+            });
             setMyPublicProfile(null);
             setMyPermissions(EMPTY_PERMISSIONS);
             setMyRoles(EMPTY_ROLES);
@@ -1453,15 +1654,131 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         return returnTo;
     }, [applyOidcUser, applyOidcUserInfo]);
 
-    const val = useMemo(
+    const parsedSiteConfig = useMemo(() => {
+        const parsedSectionStates = new Map<string, SectionState>();
+        const parsedConfigValues = new Map<string, unknown>();
+        for (const [key, raw] of Object.entries(siteConfigMap)) {
+            parsedSectionStates.set(key, parseSectionState(raw));
+            try {
+                parsedConfigValues.set(key, JSON.parse(raw));
+            } catch {
+                /* keep unset so fallback is used */
+            }
+        }
+        return {
+            parsedSectionStates,
+            parsedConfigValues,
+            announcementBanner: parseJsonOrFallback<SpacetimeAnnouncementBannerConfig>(
+                siteConfigMap['banner_announcement'],
+                DEFAULT_ANNOUNCEMENT_BANNER
+            ),
+            maintenanceMode: parseJsonOrFallback<SpacetimeMaintenanceModeConfig>(
+                siteConfigMap['maintenance_mode'],
+                DEFAULT_MAINTENANCE_MODE
+            ),
+            catalogSyncMeta: parseJsonOrFallback<SpacetimeCatalogSyncMetaConfig>(
+                siteConfigMap['catalog_sync_meta'],
+                DEFAULT_CATALOG_SYNC_META
+            ),
+        };
+    }, [siteConfigMap]);
+
+    const { canBypassFeatures, isSuperAdminBypass } = useMemo(() => {
+        const combinedRoles: string[] = [];
+        myRoles.forEach((r) => combinedRoles.push(r));
+        if (authUser?.roles) {
+            authUser.roles.forEach((r) => combinedRoles.push(r));
+        }
+        return {
+            canBypassFeatures: hasFeatureBypassAccess(combinedRoles, myPermissions),
+            isSuperAdminBypass: hasFeatureBypassRole(combinedRoles),
+        };
+    }, [myRoles, myPermissions, authUser?.roles]);
+
+    const isVisitorPreview = canBypassFeatures && Boolean(visitorPreviewMode);
+    const bypassDisabledFeatures = canBypassFeatures && !isVisitorPreview;
+
+    const connectionContextVal = useMemo<SpacetimeConnectionContextType>(
+        () => ({
+            connection: connInst,
+            identity,
+            isConnected,
+            error: null,
+            myPublicProfile,
+            isAuthenticated,
+            isAuthLoading,
+            isAuthConfigured: isSpacetimeAuthConfigured,
+            authUser,
+            myPermissions,
+            myRoles,
+            visitorPreviewMode,
+            setVisitorPreviewMode,
+            authError,
+            login,
+            logout,
+            completeAuthCallback: handleCompleteAuthCallback,
+        }),
+        [
+            identity,
+            isConnected,
+            myPublicProfile,
+            isAuthenticated,
+            isAuthLoading,
+            authUser,
+            myPermissions,
+            myRoles,
+            visitorPreviewMode,
+            setVisitorPreviewMode,
+            authError,
+            login,
+            logout,
+            handleCompleteAuthCallback,
+        ]
+    );
+
+    const siteConfigContextVal = useMemo<SpacetimeSiteConfigContextType>(
+        () => ({
+            siteConfigMap,
+            isSiteConfigLoaded,
+            parsedSectionStates: parsedSiteConfig.parsedSectionStates,
+            parsedConfigValues: parsedSiteConfig.parsedConfigValues,
+            announcementBanner: parsedSiteConfig.announcementBanner,
+            maintenanceMode: parsedSiteConfig.maintenanceMode,
+            catalogSyncMeta: parsedSiteConfig.catalogSyncMeta,
+            canBypassFeatures,
+            isSuperAdminBypass,
+            isVisitorPreview,
+            bypassDisabledFeatures,
+            setVisitorPreviewMode,
+        }),
+        [
+            siteConfigMap,
+            isSiteConfigLoaded,
+            parsedSiteConfig,
+            canBypassFeatures,
+            isSuperAdminBypass,
+            isVisitorPreview,
+            bypassDisabledFeatures,
+            setVisitorPreviewMode,
+        ]
+    );
+
+    // Lazy signal getters for gameStatsMap & myActivityMap:
+    // Consumers of useSpacetimeDB() that do NOT read these properties never subscribe
+    // to stats/activity ticks and never re-render when hearts/visits change.
+    const val = useMemo<SpacetimeDBContextType>(
         () => ({
             connection: connInst,
             identity,
             isConnected,
             isSiteConfigLoaded,
             error: null,
-            gameStatsMap,
-            myActivityMap,
+            get gameStatsMap() {
+                return gameStatsMapSignal.value;
+            },
+            get myActivityMap() {
+                return myActivityMapSignal.value;
+            },
             myPublicProfile,
             isAuthenticated,
             isAuthLoading,
@@ -1481,8 +1798,6 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
             identity,
             isConnected,
             isSiteConfigLoaded,
-            gameStatsMap,
-            myActivityMap,
             myPublicProfile,
             isAuthenticated,
             isAuthLoading,
@@ -1499,7 +1814,33 @@ export const SpacetimeDBProvider = ({ children }: { children: ComponentChildren 
         ]
     );
 
-    return <SpacetimeDBContext.Provider value={val}>{children}</SpacetimeDBContext.Provider>;
+    return (
+        <SpacetimeConnectionContext.Provider value={connectionContextVal}>
+            <SpacetimeSiteConfigContext.Provider value={siteConfigContextVal}>
+                <SpacetimeDBContext.Provider value={val}>{children}</SpacetimeDBContext.Provider>
+            </SpacetimeSiteConfigContext.Provider>
+        </SpacetimeConnectionContext.Provider>
+    );
 };
 
 export const useSpacetimeDB = () => useContext(SpacetimeDBContext);
+export const useSpacetimeConnection = () => useContext(SpacetimeConnectionContext);
+export const useSpacetimeSiteConfig = () => useContext(SpacetimeSiteConfigContext);
+
+/**
+ * Granular per-slug subscription for GameCard / GameList / GameDetail.
+ * Subscribes ONLY to this slug's stats & activity signals and connection status.
+ */
+export function useGameStatsForSlug(slug: string) {
+    const { connection, isConnected, identity, error } = useContext(SpacetimeConnectionContext);
+    const stats = slug ? getGameStatsSignal(slug).value : undefined;
+    const activity = slug ? getMyActivitySignal(slug).value : undefined;
+    return {
+        connection,
+        isConnected,
+        identity,
+        error,
+        stats,
+        activity,
+    };
+}

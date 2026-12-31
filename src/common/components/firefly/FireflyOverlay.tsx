@@ -9,14 +9,10 @@ const FireflyOverlay = () => {
 
   return (
     <div className="absolute inset-0 w-full h-full pointer-events-none z-[-1] overflow-hidden select-none">
-      {otherFireflies.map((f) => (
-        <Firefly 
-          key={f.playerId.toHexString()} 
-          id={f.playerId.toHexString()} 
-          x={f.x} 
-          y={f.y} 
-        />
-      ))}
+      {otherFireflies.map((f) => {
+        const id = f.playerId.toHexString();
+        return <Firefly key={id} id={id} x={f.x} y={f.y} />;
+      })}
     </div>
   );
 };

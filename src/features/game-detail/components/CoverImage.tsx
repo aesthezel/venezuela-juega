@@ -1,5 +1,5 @@
 import { JSX } from 'preact/jsx-runtime';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGamepad } from '@fortawesome/free-solid-svg-icons';
 
@@ -27,6 +27,10 @@ const CoverImage = ({
   fetchpriority = 'auto',
 }: CoverImageProps): JSX.Element => {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   const handleError = () => {
     setHasError(true);

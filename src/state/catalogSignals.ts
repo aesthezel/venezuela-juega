@@ -9,6 +9,15 @@ import {
     readCache,
     MAIN_CACHE_KEY,
 } from '@/services/catalogService';
+import {
+    applyCatalogFilters,
+    computeCatalogFacets,
+    filterReducer,
+    INITIAL_FILTER_STATE,
+    type CatalogFacets,
+    type FilterAction,
+    type FilterState,
+} from '@/features/catalog/hooks/useCatalogFilters';
 
 // ─── Reactive Signals ────────────────────────────────────────────────────────
 
@@ -39,6 +48,43 @@ export const allGamesSignal = computed<Game[]>(() => [
     ...gamesSignal.value,
     ...jamGamesSignal.value,
 ]);
+
+// ─── Catalog Filter Signals (decoupled from <App> to avoid full-tree re-renders) ──
+
+export const catalogFilterStateSignal = signal<FilterState>(INITIAL_FILTER_STATE);
+
+export const catalogFacetsSignal = computed<CatalogFacets>(() =>
+    computeCatalogFacets(gamesSignal.value)
+);
+
+export const filteredCatalogGamesSignal = computed<Game[]>(() =>
+    applyCatalogFilters(gamesSignal.value, catalogFilterStateSignal.value)
+);
+
+export function dispatchCatalogFilter(action: FilterAction): void {
+    catalogFilterStateSignal.value = filterReducer(catalogFilterStateSignal.peek(), action);
+}
+
+export function setCatalogSearch(value: string): void {
+    if (catalogFilterStateSignal.peek().searchTerm === value) return;
+    dispatchCatalogFilter({ type: 'SET_SEARCH', payload: value });
+}
+
+export function toggleCatalogFilter(category: string, value: string): void {
+    dispatchCatalogFilter({ type: 'TOGGLE_FILTER', category, value });
+}
+
+export function clearCatalogFilterCategory(category: string): void {
+    dispatchCatalogFilter({ type: 'CLEAR_CATEGORY', category });
+}
+
+export function clearAllCatalogFilters(): void {
+    dispatchCatalogFilter({ type: 'CLEAR_ALL' });
+}
+
+export function setCatalogYearRange(range: { min: number; max: number }): void {
+    dispatchCatalogFilter({ type: 'SET_YEAR_RANGE', range });
+}
 
 // ─── Actions ─────────────────────────────────────────────────────────────────
 

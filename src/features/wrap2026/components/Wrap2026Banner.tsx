@@ -2,7 +2,7 @@ import { memo } from 'preact/compat';
 import { useMemo } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Game } from '@/types';
-import { extractGameYear } from '../wrap2026Analytics';
+import { extractGameYear } from '../yearUtils';
 
 export interface Wrap2026BannerProps {
     games: Game[];

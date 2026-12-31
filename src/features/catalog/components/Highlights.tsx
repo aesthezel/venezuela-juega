@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from 'preact/hooks';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'preact/hooks';
 import { Game } from '@/types';
-import { HighlightCard } from '@/components';
+import HighlightCard from './HighlightCard';
 import { IndicatorLeftIcon, IndicatorRightIcon } from '@/components/icons';
 import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 
@@ -20,11 +20,38 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const sectionRef = useRef<HTMLElement>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isUserPaused, setIsUserPaused] = useState(prefersReducedMotion);
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
+    const [isPageVisible, setIsPageVisible] = useState(
+        () => typeof document === 'undefined' || !document.hidden
+    );
+    const [isInViewport, setIsInViewport] = useState(true);
 
     const hasMultipleGames = highlightedGames.length > 1;
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const handleVisibilityChange = () => {
+            setIsPageVisible(!document.hidden);
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, []);
+
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry) setIsInViewport(entry.isIntersecting);
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [highlightedGames.length]);
     const safeIndex =
         highlightedGames.length > 0
             ? Math.min(currentIndex, highlightedGames.length - 1)
@@ -53,7 +80,8 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
         threshold: 40,
     });
 
-    const isPaused = isUserPaused || isHoverOrFocusPaused || isTouching;
+    const isPaused =
+        isUserPaused || isHoverOrFocusPaused || isTouching || !isPageVisible || !isInViewport;
 
     useEffect(() => {
         if (!hasMultipleGames || isPaused) return;
@@ -66,7 +94,7 @@ const Highlights = ({ games, onGameClick }: HighlightsProps) => {
     }
 
     return (
-        <section className="mb-12" aria-labelledby="highlights-title">
+        <section ref={sectionRef} className="mb-12" aria-labelledby="highlights-title">
             <div className="flex items-center justify-between gap-3 mb-3">
                 <h2 id="highlights-title" className="text-[length:var(--vj-text-h3)] font-semibold text-vj-text tracking-tight">
                     Juegos destacados

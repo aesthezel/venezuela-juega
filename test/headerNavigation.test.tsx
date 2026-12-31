@@ -216,11 +216,11 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         expect(within(nav).queryByRole('button', { name: 'Blog' })).toBeNull();
     });
 
-    it('opens Videojuegos Super Menu, swaps between Catálogo, Game Jams, Calendario, and genres, and routes cleanly', () => {
+    it('opens Videojuegos Super Menu, swaps between Catálogo, Game Jams, Calendario, and genres, and routes cleanly', async () => {
         const onSelectCatalogFilter = vi.fn();
         const onEnsureJamData = vi.fn();
 
-        const { getByRole, queryByRole } = render(
+        const { getByRole, findByRole, queryByRole } = render(
             <Header
                 currentPath="/"
                 games={SAMPLE_GAMES}
@@ -237,7 +237,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         fireEvent.click(trigger);
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
-        const megaMenu = getByRole('region', { name: 'Menú de Videojuegos' });
+        const megaMenu = await findByRole('region', { name: 'Menú de Videojuegos' });
         expect(within(megaMenu).getByRole('heading', { name: 'Catálogo general' })).toBeTruthy();
         expect(within(megaMenu).getByText('Alma Criolla')).toBeTruthy();
 
@@ -262,7 +262,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
 
         // Reopen and click a genre filter
         fireEvent.click(trigger);
-        const reopened = getByRole('region', { name: 'Menú de Videojuegos' });
+        const reopened = await findByRole('region', { name: 'Menú de Videojuegos' });
         fireEvent.click(within(reopened).getByRole('button', { name: /^RPG/ }));
         expect(onSelectCatalogFilter).toHaveBeenCalledWith({
             category: 'genre',
@@ -340,7 +340,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         expect(queryByRole('dialog', { name: 'Menú de navegación' })).toBeNull();
     });
 
-    it('treats /games as active catalog route while keeping / Hub neutral, and falls back to /games without filter callback', () => {
+    it('treats /games as active catalog route while keeping / Hub neutral, and falls back to /games without filter callback', async () => {
         const homeRender = render(
             <Header currentPath="/" games={SAMPLE_GAMES} jamGames={SAMPLE_JAM_GAMES} />
         );
@@ -349,7 +349,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         expect(homeTrigger.className).not.toContain('text-vj-yellow');
 
         fireEvent.click(homeTrigger);
-        const homeMegaMenu = homeRender.getByRole('region', { name: 'Menú de Videojuegos' });
+        const homeMegaMenu = await homeRender.findByRole('region', { name: 'Menú de Videojuegos' });
         const homeCatalogItem = within(homeMegaMenu).getByRole('button', { name: /Catálogo general/ });
         expect(homeCatalogItem.getAttribute('aria-current')).toBeNull();
         fireEvent.click(homeCatalogItem);
@@ -364,7 +364,7 @@ describe('Header Super Menu, Comunidad Dropdown & Compact Mobile Drawer', () => 
         expect(gamesTrigger.className).toContain('bg-vj-surface-2');
 
         fireEvent.click(gamesTrigger);
-        const gamesMegaMenu = gamesRender.getByRole('region', { name: 'Menú de Videojuegos' });
+        const gamesMegaMenu = await gamesRender.findByRole('region', { name: 'Menú de Videojuegos' });
         expect(
             within(gamesMegaMenu)
                 .getByRole('button', { name: /Catálogo general/ })

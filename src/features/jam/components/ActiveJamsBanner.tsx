@@ -113,7 +113,7 @@ const ActiveJamsBanner = () => {
             onMouseLeave={() => setIsHoverOrFocusPaused(false)}
             onFocusCapture={() => setIsHoverOrFocusPaused(true)}
             onBlurCapture={() => setIsHoverOrFocusPaused(false)}
-            className="relative z-30 w-full bg-vj-surface/95 backdrop-blur-md border-b border-vj-border px-4 py-2 overflow-hidden"
+            className="relative z-30 w-full bg-vj-surface/95 md:backdrop-blur-md border-b border-vj-border px-4 py-2 overflow-hidden"
         >
             <div
                 className="pointer-events-none absolute inset-0 opacity-60"

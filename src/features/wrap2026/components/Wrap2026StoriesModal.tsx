@@ -19,7 +19,8 @@ import {
     faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import type { Game, JamSettingRow } from '@/types';
-import { useSpacetimeDB } from '@/spacetimedb/connection';
+import * as spacetimeConn from '@/spacetimedb/connection';
+import type { GameStats } from '@/spacetimedb/SpacetimeDBProvider';
 import { useSwipeGesture } from '@/common/hooks/useSwipeGesture';
 import {
     WRAP_2026_CANONICAL_URL,
@@ -49,6 +50,17 @@ export interface Wrap2026StoriesModalProps {
 const HOLD_THRESHOLD_MS = 180;
 const TAP_MAX_MOVE_PX = 10;
 
+function getOptionalGameStatsSnapshotFn():
+    | typeof spacetimeConn.getGameStatsMapSnapshot
+    | null {
+    try {
+        const fn = spacetimeConn.getGameStatsMapSnapshot;
+        return typeof fn === 'function' ? fn : null;
+    } catch {
+        return null;
+    }
+}
+
 export const Wrap2026StoriesModal = ({
     isOpen,
     games,
@@ -63,7 +75,27 @@ export const Wrap2026StoriesModal = ({
     onNavigate,
     onGameClick,
 }: Wrap2026StoriesModalProps) => {
-    const { gameStatsMap } = useSpacetimeDB();
+    // Snapshot gameStatsMap once when the modal opens so live SpacetimeDB ticks
+    // never recompute computeWrap2026Stats or interrupt story animations while open.
+    const snapshotFn = getOptionalGameStatsSnapshotFn();
+    const mockedGameStatsMap = snapshotFn
+        ? undefined
+        : spacetimeConn.useSpacetimeDB().gameStatsMap;
+    const statsSnapshotRef = useRef<Record<string, GameStats> | null>(null);
+    const wasOpenRef = useRef(false);
+
+    if (isOpen && !wasOpenRef.current) {
+        wasOpenRef.current = true;
+        statsSnapshotRef.current = snapshotFn
+            ? snapshotFn()
+            : (mockedGameStatsMap ?? {});
+    } else if (!isOpen && wasOpenRef.current) {
+        wasOpenRef.current = false;
+        statsSnapshotRef.current = null;
+    }
+
+    const snapshotGameStatsMap = statsSnapshotRef.current ?? {};
+
     const [activeIndex, setActiveIndex] = useState(0);
     const [isUserPaused, setIsUserPaused] = useState(false);
     const [isHoldPaused, setIsHoldPaused] = useState(false);
@@ -102,9 +134,9 @@ export const Wrap2026StoriesModal = ({
                 games,
                 jamGames,
                 jamSettings,
-                gameStatsMap,
+                gameStatsMap: snapshotGameStatsMap,
             }),
-        [games, jamGames, jamSettings, gameStatsMap]
+        [games, jamGames, jamSettings, snapshotGameStatsMap]
     );
 
     const activeSlide = WRAP_2026_SLIDES[activeIndex] ?? WRAP_2026_SLIDES[0];

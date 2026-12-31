@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 
 export interface UseSwipeGestureOptions {
@@ -84,13 +84,27 @@ export function useSwipeGesture({
         lastSwipeTimestamp: 0,
     });
 
+    const rafIdRef = useRef<number | null>(null);
+    const pendingDragOffsetRef = useRef<number | null>(null);
+
+    const cancelPendingRaf = useCallback(() => {
+        if (rafIdRef.current !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(rafIdRef.current);
+        }
+        rafIdRef.current = null;
+        pendingDragOffsetRef.current = null;
+    }, []);
+
+    useEffect(() => () => cancelPendingRaf(), [cancelPendingRaf]);
+
     const resetDrag = useCallback(() => {
+        cancelPendingRaf();
         stateRef.current.active = false;
         stateRef.current.axis = null;
         setIsTouching(false);
         setIsDragging(false);
         setDragOffset(0);
-    }, []);
+    }, [cancelPendingRaf]);
 
     const onTouchStart = useCallback(
         (e: JSX.TargetedTouchEvent<HTMLElement>) => {
@@ -140,7 +154,25 @@ export function useSwipeGesture({
             if (state.axis === 'x') {
                 const damped = dx * resistance;
                 const clamped = Math.max(-maxDragOffset, Math.min(maxDragOffset, damped));
-                setDragOffset(clamped);
+                if (typeof requestAnimationFrame === 'function') {
+                    pendingDragOffsetRef.current = clamped;
+                    if (rafIdRef.current === null) {
+                        rafIdRef.current = requestAnimationFrame(() => {
+                            rafIdRef.current = null;
+                            const nextOffset = pendingDragOffsetRef.current;
+                            pendingDragOffsetRef.current = null;
+                            if (
+                                nextOffset !== null &&
+                                stateRef.current.active &&
+                                stateRef.current.axis === 'x'
+                            ) {
+                                setDragOffset((prev) => (prev === nextOffset ? prev : nextOffset));
+                            }
+                        });
+                    }
+                } else {
+                    setDragOffset((prev) => (prev === clamped ? prev : clamped));
+                }
             }
         },
         [disabled, lockThreshold, maxDragOffset, resistance, resetDrag]

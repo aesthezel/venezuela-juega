@@ -76,11 +76,38 @@ export const HomeHero = memo(({
     onGameClick,
     onNavigate,
 }: HomeHeroProps) => {
+    const sectionRef = useRef<HTMLElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
     const [activeIndex, setActiveIndex] = useState(0);
     const [isHoverOrFocusPaused, setIsHoverOrFocusPaused] = useState(false);
     const [isUserPaused, setIsUserPaused] = useState(false);
+    const [isPageVisible, setIsPageVisible] = useState(
+        () => typeof document === 'undefined' || !document.hidden
+    );
+    const [isInViewport, setIsInViewport] = useState(true);
     const [brokenCovers, setBrokenCovers] = useState<Record<string, boolean>>({});
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const handleVisibilityChange = () => {
+            setIsPageVisible(!document.hidden);
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }, []);
+
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry) setIsInViewport(entry.isIntersecting);
+            },
+            { threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     const heroSlides = useMemo(() => {
         const candidates = selectHomeFeaturedGames(games, 18);
@@ -119,7 +146,8 @@ export const HomeHero = memo(({
         maxDragOffset: 150,
     });
 
-    const isPaused = isHoverOrFocusPaused || isUserPaused || isTouching;
+    const isPaused =
+        isHoverOrFocusPaused || isUserPaused || isTouching || !isPageVisible || !isInViewport;
 
     // Auto-advance stacked deck (respects hover/touch pause & reduced-motion)
     useEffect(() => {
@@ -174,6 +202,7 @@ export const HomeHero = memo(({
 
     return (
         <section
+            ref={sectionRef}
             aria-label="Inicio de Venezuela Juega"
             className="relative w-full overflow-hidden border-b border-vj-hairline pt-6 md:pt-8 pb-6 md:pb-8"
         >

@@ -8,9 +8,20 @@ import {
     GameList,
     PageLayout,
 } from '@/components';
-import { CatalogPageProps, ViewMode } from '@/types';
+import { CatalogPageProps, Game, ViewMode } from '@/types';
 import { SITE_SECTIONS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { normalizeFirstAlphaChar } from '@/utils';
+import {
+    catalogFacetsSignal,
+    catalogFilterStateSignal,
+    clearAllCatalogFilters,
+    clearCatalogFilterCategory,
+    filteredCatalogGamesSignal,
+    gamesSignal,
+    setCatalogSearch,
+    setCatalogYearRange,
+    toggleCatalogFilter,
+} from '@/state/catalogSignals';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
     faFilter,
@@ -25,25 +36,47 @@ import {
     faUsers,
 } from '@fortawesome/free-solid-svg-icons';
 
+type CatalogPageComponentProps = Partial<CatalogPageProps> & {
+    onGameClick: (game: Game) => void;
+};
+
 const CatalogPage = ({
-    games,
-    filteredGames,
-    allGenres,
-    allPlatforms,
-    allStores,
-    searchTerm,
-    onSearchChange,
-    activeFilters,
-    onFilterChange,
-    onClearCategory,
-    onClearAllFilters,
+    games: gamesProp,
+    filteredGames: filteredGamesProp,
+    allGenres: allGenresProp,
+    allPlatforms: allPlatformsProp,
+    allStores: allStoresProp,
+    searchTerm: searchTermProp,
+    onSearchChange: onSearchChangeProp,
+    activeFilters: activeFiltersProp,
+    onFilterChange: onFilterChangeProp,
+    onClearCategory: onClearCategoryProp,
+    onClearAllFilters: onClearAllFiltersProp,
     onGameClick,
-    minYear,
-    maxYear,
-    yearRange,
-    onYearRangeChange,
+    minYear: minYearProp,
+    maxYear: maxYearProp,
+    yearRange: yearRangeProp,
+    onYearRangeChange: onYearRangeChangeProp,
     isLoading,
-}: CatalogPageProps) => {
+}: CatalogPageComponentProps) => {
+    const games = gamesProp ?? gamesSignal.value;
+    const filterState = catalogFilterStateSignal.value;
+    const facets = catalogFacetsSignal.value;
+
+    const filteredGames = filteredGamesProp ?? filteredCatalogGamesSignal.value;
+    const allGenres = allGenresProp ?? facets.allGenres;
+    const allPlatforms = allPlatformsProp ?? facets.allPlatforms;
+    const allStores = allStoresProp ?? facets.allStores;
+    const minYear = minYearProp ?? facets.minYear;
+    const maxYear = maxYearProp ?? facets.maxYear;
+    const searchTerm = searchTermProp ?? filterState.searchTerm;
+    const activeFilters = activeFiltersProp ?? filterState.activeFilters;
+    const yearRange = yearRangeProp !== undefined ? yearRangeProp : filterState.yearRange;
+    const onSearchChange = onSearchChangeProp ?? setCatalogSearch;
+    const onFilterChange = onFilterChangeProp ?? toggleCatalogFilter;
+    const onClearCategory = onClearCategoryProp ?? clearCatalogFilterCategory;
+    const onClearAllFilters = onClearAllFiltersProp ?? clearAllCatalogFilters;
+    const onYearRangeChange = onYearRangeChangeProp ?? setCatalogYearRange;
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
     const [alpha, setAlpha] = useState<string | null>(null);
     // Avoid rendering both the desktop filter panel and the mobile dialog at
@@ -200,7 +233,7 @@ const CatalogPage = ({
 
             {catalogReady && (
                 <>
-                    <div className="sticky top-0 z-30 bg-vj-bg/95 backdrop-blur-md py-4 -mx-4 px-4 border-y border-vj-border/70 mb-8 shadow-2xl transition-colors duration-300 will-change-transform">
+                    <div className="sticky top-0 z-30 bg-vj-bg/95 md:backdrop-blur-md py-4 -mx-4 px-4 border-y border-vj-border/70 mb-8 shadow-2xl transition-colors duration-300">
                         <div className="container mx-auto">
                             <div className="flex gap-2 md:gap-4 items-center justify-between">
                                 <div className="flex-1 relative">
@@ -293,7 +326,7 @@ const CatalogPage = ({
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 relative">
                         {isDesktopViewport && (
                             <aside className="hidden lg:block lg:col-span-3">
-                                <div className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-xl p-5 sticky top-24 transition-colors z-10 will-change-transform">
+                                <div className="bg-vj-surface border border-vj-border/60 rounded-vj shadow-xl p-5 sticky top-24 transition-colors z-10">
                                     {isLoading ? (
                                         <div className="space-y-6">
                                             <div className="skeleton rounded-vj-sm bg-vj-surface-2 h-8 w-1/2"></div>

@@ -8,6 +8,8 @@ import {
 } from '@/common/components/layout/header/headerData';
 import type { GameStats } from '@/spacetimedb/connection';
 import { generateSlug } from '@/utils/gameUtils';
+import { extractGameYear } from './yearUtils';
+export { extractGameYear };
 import type {
     Wrap2026BackdropAsset,
     Wrap2026CreatorStat,
@@ -88,22 +90,6 @@ function getGameUniqueKey(game: Game): string {
     if (game.uid && game.uid.trim()) return `uid:${game.uid.trim()}`;
     if (game.slug && game.slug.trim()) return `slug:${game.slug.trim()}`;
     return `id:${game.id}:${game.title}`;
-}
-
-export function extractGameYear(game: Game): number | null {
-    const parsed = parseReleaseDate(game.releaseDate);
-    if (parsed) {
-        const y = parsed.getFullYear();
-        if (y >= 1980 && y <= 2099) return y;
-    }
-
-    const releaseMatch = String(game.releaseDate || '').match(/\b(19|20)\d{2}\b/);
-    if (releaseMatch) return Number(releaseMatch[0]);
-
-    const editionMatch = String(game.Jam_Edition || '').match(/\b(19|20)\d{2}\b/);
-    if (editionMatch) return Number(editionMatch[0]);
-
-    return null;
 }
 
 export function extractGameMonth(game: Game): number | null {

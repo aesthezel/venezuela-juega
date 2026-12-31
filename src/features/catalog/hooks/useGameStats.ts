@@ -1,12 +1,25 @@
 import { useState, useCallback, useMemo, useEffect } from 'preact/hooks';
-import { useSpacetimeDB } from '@/spacetimedb/connection';
+import * as spacetimeConn from '@/spacetimedb/connection';
 import { generateSlug } from '@/utils/gameUtils';
+
+function getOptionalGranularStatsHook():
+    | typeof spacetimeConn.useGameStatsForSlug
+    | null {
+    try {
+        const fn = spacetimeConn.useGameStatsForSlug;
+        return typeof fn === 'function' ? fn : null;
+    } catch {
+        return null;
+    }
+}
 
 /**
  * useGameStats - Custom hook to manage real-time game statistics (likes, visits)
  * and player-specific activity (if they liked or favorited a game).
- * 
- * Supports Optimistic UI updates to provide instant feedback.
+ *
+ * Uses per-slug signal subscriptions in production so updates to one game never
+ * re-render unrelated GameCards, while staying 100% compatible with tests that
+ * mock only `useSpacetimeDB`.
  */
 export const useGameStats = (gameSlugRaw: string) => {
     const gameSlug = useMemo(() => {
@@ -14,20 +27,28 @@ export const useGameStats = (gameSlugRaw: string) => {
         return slug;
     }, [gameSlugRaw]);
 
-    const { 
-        connection, 
-        isConnected, 
-        identity, 
-        error: dbError,
-        gameStatsMap,
-        myActivityMap
-    } = useSpacetimeDB();
+    const granularHook = getOptionalGranularStatsHook();
+    const granular = granularHook ? granularHook(gameSlug) : null;
+    const legacy = granularHook ? null : spacetimeConn.useSpacetimeDB();
 
-    // Raw values from global state
-    const serverTotalHearts = gameStatsMap[gameSlug]?.totalHearts ?? 0;
-    const serverTotalVisits = gameStatsMap[gameSlug]?.totalVisits ?? 0;
-    const serverHasLiked = myActivityMap[gameSlug]?.hasLiked ?? false;
-    const serverIsFavorite = myActivityMap[gameSlug]?.isFavorite ?? false;
+    const connection = granular ? granular.connection : legacy!.connection;
+    const isConnected = granular ? granular.isConnected : legacy!.isConnected;
+    const identity = granular ? granular.identity : legacy!.identity;
+    const dbError = granular ? granular.error : legacy!.error;
+
+    // Raw values from granular slug signal (production) or mocked map (tests)
+    const serverTotalHearts = granular
+        ? (granular.stats?.totalHearts ?? 0)
+        : (legacy!.gameStatsMap?.[gameSlug]?.totalHearts ?? 0);
+    const serverTotalVisits = granular
+        ? (granular.stats?.totalVisits ?? 0)
+        : (legacy!.gameStatsMap?.[gameSlug]?.totalVisits ?? 0);
+    const serverHasLiked = granular
+        ? (granular.activity?.hasLiked ?? false)
+        : (legacy!.myActivityMap?.[gameSlug]?.hasLiked ?? false);
+    const serverIsFavorite = granular
+        ? (granular.activity?.isFavorite ?? false)
+        : (legacy!.myActivityMap?.[gameSlug]?.isFavorite ?? false);
 
     // Local optimistic overrides
     const [optHasLiked, setOptHasLiked] = useState<boolean | null>(null);
