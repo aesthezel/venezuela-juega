@@ -1,8 +1,69 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { useSpacetimeDB } from '@/spacetimedb/connection';
 import type { PatchNoteCategory, PatchNoteItem } from './types';
 
 const STORAGE_KEY = 'vj_last_seen_patch_id';
+const MAX_CACHED_PATCH_BODIES = 100;
+
+interface CachedPatchBody {
+    updatedAtMs: number;
+    contentMd: string;
+}
+
+/**
+ * In-memory cache of downloaded `patch_note.content_md` bodies keyed by patch id.
+ * Invalidated automatically when `updatedAtMs` changes in `public_patch_note_summaries`.
+ * Prevents losing loaded markdown and re-fetching when switching patches or reopening the modal.
+ */
+const patchBodyCache = new Map<string, CachedPatchBody>();
+
+export function hasCachedPatchBody(id: string, updatedAtMs: number): boolean {
+    const entry = patchBodyCache.get(id);
+    return entry !== undefined && entry.updatedAtMs === updatedAtMs;
+}
+
+export function clearPatchBodyCache(): void {
+    patchBodyCache.clear();
+}
+
+function storeCachedPatchBody(id: string, updatedAtMs: number, contentMd: string): void {
+    if (patchBodyCache.has(id)) {
+        patchBodyCache.delete(id);
+    }
+    patchBodyCache.set(id, { updatedAtMs, contentMd });
+    if (patchBodyCache.size > MAX_CACHED_PATCH_BODIES) {
+        const oldestKey = patchBodyCache.keys().next().value;
+        if (oldestKey !== undefined) {
+            patchBodyCache.delete(oldestKey);
+        }
+    }
+}
+
+function arePatchListsEqual(prev: PatchNoteItem[], next: PatchNoteItem[]): boolean {
+    if (prev === next) return true;
+    if (prev.length !== next.length) return false;
+    for (let i = 0; i < prev.length; i++) {
+        const a = prev[i];
+        const b = next[i];
+        if (
+            a.id !== b.id ||
+            a.slug !== b.slug ||
+            a.version !== b.version ||
+            a.title !== b.title ||
+            a.summary !== b.summary ||
+            a.category !== b.category ||
+            a.coverImage !== b.coverImage ||
+            a.contentMd !== b.contentMd ||
+            a.hasFullContent !== b.hasFullContent ||
+            a.isPinned !== b.isPinned ||
+            a.publishedAtMs !== b.publishedAtMs ||
+            a.updatedAtMs !== b.updatedAtMs
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
 
 function microsToMs(val: unknown): number {
     if (typeof val === 'bigint') return Number(val / 1000n);
@@ -47,12 +108,17 @@ export function usePatchNotes() {
         const readPatches = () => {
             const byId = new Map<string, PatchNoteItem>();
 
-            // 1. Seed from lightweight summary view (no `contentMd` over the wire at boot)
+            // 1. Seed from lightweight summary view (no `contentMd` over the wire at boot),
+            //    preserving any already-downloaded body from `patchBodyCache` while `updatedAtMs` matches.
             if (db.publicPatchNoteSummaries) {
                 for (const r of db.publicPatchNoteSummaries.iter()) {
                     if (String(r.status) !== 'published') continue;
                     const idBigInt = typeof r.id === 'bigint' ? r.id : BigInt(r.id);
                     const id = idBigInt.toString();
+                    const updatedAtMs = microsToMs(r.updatedAt);
+                    const cached = patchBodyCache.get(id);
+                    const hasCachedBody =
+                        cached !== undefined && cached.updatedAtMs === updatedAtMs;
                     byId.set(id, {
                         id,
                         idBigInt,
@@ -62,20 +128,25 @@ export function usePatchNotes() {
                         summary: String(r.summary ?? ''),
                         category: String(r.category) as PatchNoteCategory,
                         coverImage: String(r.coverImage ?? ''),
-                        contentMd: '',
+                        contentMd: hasCachedBody ? cached.contentMd : '',
+                        hasFullContent: hasCachedBody,
                         isPinned: Boolean(r.isPinned),
                         publishedAtMs: microsToMs(r.publishedAt),
-                        updatedAtMs: microsToMs(r.updatedAt),
+                        updatedAtMs,
                     });
                 }
             }
 
             // 2. Overlay full `patchNote` rows (loaded on-demand when modal opens or via fallback)
+            //    and persist their bodies into `patchBodyCache` so unsubscribing never drops content.
             if (db.patchNote) {
                 for (const r of db.patchNote.iter()) {
                     if (String(r.status) !== 'published') continue;
                     const idBigInt = typeof r.id === 'bigint' ? r.id : BigInt(r.id);
                     const id = idBigInt.toString();
+                    const updatedAtMs = microsToMs(r.updatedAt);
+                    const contentMd = String(r.contentMd ?? '');
+                    storeCachedPatchBody(id, updatedAtMs, contentMd);
                     byId.set(id, {
                         id,
                         idBigInt,
@@ -85,10 +156,11 @@ export function usePatchNotes() {
                         summary: String(r.summary ?? ''),
                         category: String(r.category) as PatchNoteCategory,
                         coverImage: String(r.coverImage ?? ''),
-                        contentMd: String(r.contentMd ?? ''),
+                        contentMd,
+                        hasFullContent: true,
                         isPinned: Boolean(r.isPinned),
                         publishedAtMs: microsToMs(r.publishedAt),
-                        updatedAtMs: microsToMs(r.updatedAt),
+                        updatedAtMs,
                     });
                 }
             }
@@ -100,7 +172,7 @@ export function usePatchNotes() {
                 const timeB = b.publishedAtMs || b.updatedAtMs;
                 return timeB - timeA || Number(b.idBigInt - a.idBigInt);
             });
-            setPatches(rows);
+            setPatches((prev) => (arePatchListsEqual(prev, rows) ? prev : rows));
         };
 
         const readSeenState = () => {
@@ -117,12 +189,12 @@ export function usePatchNotes() {
         };
 
         let disposed = false;
-        let rafId: number | null = null;
+        let flushScheduled = false;
         let dirtyPatches = false;
         let dirtySeen = false;
 
         const flushDirty = () => {
-            rafId = null;
+            flushScheduled = false;
             if (disposed) return;
             if (dirtyPatches) {
                 dirtyPatches = false;
@@ -138,12 +210,13 @@ export function usePatchNotes() {
             if (disposed) return;
             if (which === 'patches') dirtyPatches = true;
             else dirtySeen = true;
-            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-                if (rafId === null) {
-                    rafId = window.requestAnimationFrame(flushDirty);
+            if (!flushScheduled) {
+                flushScheduled = true;
+                if (typeof queueMicrotask === 'function') {
+                    queueMicrotask(flushDirty);
+                } else {
+                    Promise.resolve().then(flushDirty);
                 }
-            } else {
-                flushDirty();
             }
         };
 
@@ -172,10 +245,6 @@ export function usePatchNotes() {
 
         return () => {
             disposed = true;
-            if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
-                window.cancelAnimationFrame(rafId);
-                rafId = null;
-            }
             try {
                 if (db.publicPatchNoteSummaries) {
                     db.publicPatchNoteSummaries.removeOnInsert(onPatchesEvt);

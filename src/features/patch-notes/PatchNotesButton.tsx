@@ -1,4 +1,4 @@
-import { createPortal } from 'preact/compat';
+import { createPortal, memo } from 'preact/compat';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBullhorn, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -6,7 +6,7 @@ import { SITE_FEATURE_FLAGS, useSiteConfig } from '@/spacetimedb/useSiteConfig';
 import { usePatchNotes } from './usePatchNotes';
 import { PatchNotesModal } from './PatchNotesModal';
 
-export const PatchNotesButton = () => {
+export const PatchNotesButton = memo(() => {
     const { isFeatureEnabled, isSiteConfigLoaded } = useSiteConfig();
     const {
         patches,
@@ -19,6 +19,7 @@ export const PatchNotesButton = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [toastDismissedId, setToastDismissedId] = useState<string | null>(null);
     const [unreadSnapshotIds, setUnreadSnapshotIds] = useState<Set<string>>(new Set());
+    const [initialSelectedId, setInitialSelectedId] = useState<string | null>(null);
 
     const enabled = !isSiteConfigLoaded || isFeatureEnabled(SITE_FEATURE_FLAGS.PATCH_NOTES, true);
 
@@ -35,11 +36,16 @@ export const PatchNotesButton = () => {
 
     const handleOpenModal = useCallback(() => {
         setUnreadSnapshotIds(new Set(unreadIdSet));
+        setInitialSelectedId(latestUnreadPatch?.id ?? patches[0]?.id ?? null);
         setIsModalOpen(true);
         if (unreadCount > 0) {
             markAllAsSeen();
         }
-    }, [unreadIdSet, unreadCount, markAllAsSeen]);
+    }, [unreadIdSet, latestUnreadPatch, patches, unreadCount, markAllAsSeen]);
+
+    const handleCloseModal = useCallback(() => {
+        setIsModalOpen(false);
+    }, []);
 
     const dismissToast = useCallback(() => {
         if (latestUnreadPatch) {
@@ -152,15 +158,17 @@ export const PatchNotesButton = () => {
                 ? createPortal(toastNode, document.body)
                 : toastNode}
 
-            <PatchNotesModal
-                isOpen={isModalOpen}
-                patches={patches}
-                initialSelectedId={latestUnreadPatch?.id ?? patches[0]?.id ?? null}
-                unreadIds={unreadSnapshotIds}
-                onClose={() => setIsModalOpen(false)}
-            />
+            {isModalOpen && (
+                <PatchNotesModal
+                    isOpen={isModalOpen}
+                    patches={patches}
+                    initialSelectedId={initialSelectedId}
+                    unreadIds={unreadSnapshotIds}
+                    onClose={handleCloseModal}
+                />
+            )}
         </>
     );
-};
+});
 
 export default PatchNotesButton;
